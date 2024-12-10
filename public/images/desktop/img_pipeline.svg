@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="195" height="649" viewBox="0 0 195 649">
+  <defs>
+    <clipPath id="clip-path">
+      <rect id="사각형_436" data-name="사각형 436" width="195" height="649" transform="translate(0 131)" fill="#fff"/>
+    </clipPath>
+    <filter id="합치기_4" x="7.5" y="-21" width="180" height="682.999" filterUnits="userSpaceOnUse">
+      <feOffset dx="-2" input="SourceAlpha"/>
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feFlood flood-color="#8189a8" flood-opacity="0.149"/>
+      <feComposite operator="in" in2="blur"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+    <linearGradient id="linear-gradient" x1="-3.069" y1="6.287" x2="-3.005" y2="6.287" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#636364"/>
+      <stop offset="0.316" stop-color="#616162"/>
+      <stop offset="0.433" stop-color="#5a5a5b"/>
+      <stop offset="0.49" stop-color="#535354"/>
+      <stop offset="0.747" stop-color="#505050"/>
+      <stop offset="0.945" stop-color="#484747"/>
+      <stop offset="1" stop-color="#454343"/>
+    </linearGradient>
+  </defs>
+  <g id="마스크_그룹_10" data-name="마스크 그룹 10" transform="translate(0 -131)" clip-path="url(#clip-path)">
+    <g id="그룹_161" data-name="그룹 161" transform="translate(-2240 -1859)">
+      <g transform="matrix(1, 0, 0, 1, 2240, 1990)" filter="url(#합치기_4)">
+        <path id="합치기_4-2" data-name="합치기 4" d="M31.343,1391.5v-95.146H10.311a1,1,0,0,1-1-1v-5.449a1,1,0,0,1,1-1H23.345v-3.1H10.311a1,1,0,0,1-1-1v-5.449a1,1,0,0,1,1-1H31.343v-16.091h-.595s-5.721-2.561-5.721-5.721v-.749a.929.929,0,0,1,.006-.106q-.006-.075-.006-.151v-4.465a3.99,3.99,0,0,1,1.315-2.965,22.434,22.434,0,0,1-4.941-10.441,6.784,6.784,0,0,1,.554-10.495,22.391,22.391,0,0,1,2.168-4.991H20.179a1,1,0,0,1-1-1v-3.838H19.14v-5.186h12.2v-10.48h-7a1,1,0,0,1-1-1v-5.448a1,1,0,0,1,1-1h7v-2.419h-7a1,1,0,0,1-1-1v-5.449a1,1,0,0,1,1-1h7V1160.6H10.311a1,1,0,0,1-1-1v-5.447a1,1,0,0,1,1-1H31.343v-3.1H10.311a1,1,0,0,1-1-1v-5.449a1,1,0,0,1,1-1H31.343v-26.778H2a2,2,0,0,1-2-2v-76.27a2,2,0,0,1,2-2H31.343V1019.09H10.311a1,1,0,0,1-1-1V1007.7a1,1,0,0,1,1-1H31.343V995.27H24.776a1,1,0,0,1-1-1V937.012a1,1,0,0,1,1-1h3.681V920.424H10.311a1,1,0,0,1-1-1V909.039a1,1,0,0,1,1-1H31.343V871.086H21.031V865.9H31.343v-3.352h-7a1,1,0,0,1-1-1V856.1a1,1,0,0,1,1-1h7v-2.331h-7a1,1,0,0,1-1-1V846.32a1,1,0,0,1,1-1h1.447V832.487a1,1,0,0,1,1-1h4.551v-1.44H27.919a1,1,0,0,1-1-1V816.193a1,1,0,0,1,1-1h.538v-6.1a1,1,0,0,1,1-1h1.886v-4.2a.5.5,0,0,1,.5-.5h2.973V785.729H31.843a.5.5,0,0,1-.5-.5v-5.411H10.311a1,1,0,0,1-1-1V773.37a1,1,0,0,1,1-1H31.343v-3.1H10.311a1,1,0,0,1-1-1v-5.449a1,1,0,0,1,1-1H31.343V729.5H68.826v32.318H90.242a1,1,0,0,1,1,1v5.449a1,1,0,0,1-1,1H68.826v3.1H90.242a1,1,0,0,1,1,1v5.449a1,1,0,0,1-1,1H68.826v5.411a.5.5,0,0,1-.5.5H65.332v17.662h2.994a.5.5,0,0,1,.5.5v4.2h1.9a1,1,0,0,1,1,1v6.1h.547a1,1,0,0,1,1,1v12.854a1,1,0,0,1-1,1h-3.45v1.44h4.586a1,1,0,0,1,1,1v2.9H98.589v-9.892a1,1,0,0,1,1-1h2.849v-6.868a1,1,0,0,1,1-1h15V816.5a3.5,3.5,0,1,1,7,0v68.7a3.5,3.5,0,1,1-7,0v-.354h-15a1,1,0,0,1-1-1v-6.87H99.589a1,1,0,0,1-1-1V865.92H79.524v5.166h-10.7v36.953H90.242a1,1,0,0,1,1,1v10.385a1,1,0,0,1-1,1H71.728v15.588h4.05a1,1,0,0,1,1,1V953.75H86.5v-.012h.017v-.487H88.51v.487h5.524a3,3,0,0,1,2.783-1.879h19.764v-1.467a1,1,0,0,1,1-1h3.977a5,5,0,0,1,4.726,3.361,2.989,2.989,0,0,1,1.988-.753h17.152v-9.031a2,2,0,0,1,2-2h4.845a2,2,0,0,1,2,2V952H156a3,3,0,0,1,3,3v23.163a3,3,0,0,1-3,3H128.272a2.99,2.99,0,0,1-2.065-.824,5,5,0,0,1-4.648,3.152h-3.977a1,1,0,0,1-1-1v-1.469H96.818a3,3,0,0,1-2.784-1.882H88.51v.49H86.515v-.49H86.5v-.01h-9.72v15.138a1,1,0,0,1-1,1H68.826V1006.7H90.242a1,1,0,0,1,1,1v10.386a1,1,0,0,1-1,1H68.826v16.468H98.555a2,2,0,0,1,2,2v8.839h17.884a3.5,3.5,0,0,1,7,.1v68.7a3.5,3.5,0,1,1-7,0v-.508H100.358a2,2,0,0,1-1.8,1.136H68.826v26.778H90.242a1,1,0,0,1,1,1v5.449a1,1,0,0,1-1,1H68.826v3.1H90.242a1,1,0,0,1,1,1v5.447a1,1,0,0,1-1,1H68.826v23.761h7.384a1,1,0,0,1,1,1v5.449a1,1,0,0,1-1,1H68.826v2.419h7.384a1,1,0,0,1,1,1v5.448a1,1,0,0,1-1,1H68.826v10.48h12.51v4.838h.039v4.186a1,1,0,0,1-1,1H76.431a22.372,22.372,0,0,1,2.785,7.668,6.783,6.783,0,0,1-.534,9.85,22.484,22.484,0,0,1-4.772,8.76,3.985,3.985,0,0,1,.972,2.614v4.465a2,2,0,0,1-.086.58,1.133,1.133,0,0,1,.044.132c-.5,3.015-5.683,6.015-5.683,6.015h-.331v16.091H90.242a1,1,0,0,1,1,1v5.449a1,1,0,0,1-1,1H77.209v3.1H90.242a1,1,0,0,1,1,1v5.449a1,1,0,0,1-1,1H68.826V1391.5ZM69.117,865.9v-3.352h-.292V865.9Zm0-10.8v-2.331h-.292V855.1Zm5.723,401.148a2.8,2.8,0,0,0,.038-.455v.749A1.145,1.145,0,0,0,74.84,1256.247Z" transform="translate(20 -740)" fill="#fff"/>
+      </g>
+      <rect id="사각형_624" data-name="사각형 624" width="62.196" height="5.186" transform="translate(2279.14 2462.156)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_625" data-name="사각형 625" width="2.745" height="5.186" transform="translate(2279.14 2462.156)" fill="#b7c3db"/>
+      <rect id="사각형_626" data-name="사각형 626" width="2.745" height="5.186" transform="translate(2284.052 2462.156)" fill="#b7c3db"/>
+      <rect id="사각형_627" data-name="사각형 627" width="2.745" height="5.186" transform="translate(2333.041 2462.156)" fill="#b7c3db"/>
+      <rect id="사각형_628" data-name="사각형 628" width="2.745" height="5.186" transform="translate(2338.253 2462.156)" fill="#b7c3db"/>
+      <rect id="사각형_629" data-name="사각형 629" width="19.955" height="68.296" transform="translate(2359.401 2296.397)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_630" data-name="사각형 630" width="30.516" height="19.349" transform="translate(2294.816 2034.777)" fill="#fbfbfb" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_631" data-name="사각형 631" width="58.493" height="5.186" transform="translate(2281.031 2115.9)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_632" data-name="사각형 632" width="2.745" height="5.186" transform="translate(2281.031 2115.9)" fill="#b7c3db"/>
+      <rect id="사각형_633" data-name="사각형 633" width="2.745" height="5.186" transform="translate(2286.267 2115.9)" fill="#b7c3db"/>
+      <rect id="사각형_634" data-name="사각형 634" width="2.745" height="5.186" transform="translate(2331.303 2115.9)" fill="#b7c3db"/>
+      <rect id="사각형_635" data-name="사각형 635" width="2.745" height="5.186" transform="translate(2336.514 2115.9)" fill="#b7c3db"/>
+      <rect id="사각형_636" data-name="사각형 636" width="8.845" height="13.783" rx="2" transform="translate(2405.424 2190.969)" fill="#59648f"/>
+      <g id="사각형_637" data-name="사각형 637" transform="translate(2290.843 2052.892)" fill="#fbfbfb" stroke="#b7c3db" stroke-width="1">
+        <path d="M1,0H37.483a1,1,0,0,1,1,1V589.108a0,0,0,0,1,0,0H0a0,0,0,0,1,0,0V1A1,1,0,0,1,1,0Z" stroke="none"/>
+        <rect x="0.5" y="0.5" width="37.483" height="588.108" rx="0.5" fill="none"/>
+      </g>
+      <path id="패스_371" data-name="패스 371" d="M1.144,0H48.706a1.144,1.144,0,0,1,1.144,1.144V.391c0,3.16-5.721,6.47-5.721,6.47H5.721S0,4.3,0,1.139V.391C0-.241.512,0,1.144,0Z" transform="translate(2285.028 2505.402)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_638" data-name="사각형 638" width="53.865" height="7.447" transform="translate(2283.345 2533.723)" fill="#fbfbfb" stroke="#b7c3db" stroke-width="1"/>
+      <g id="사각형_639" data-name="사각형 639" transform="translate(2290.843 1979)" fill="#fbfbfb" stroke="#b7c3db" stroke-width="1">
+        <path d="M0,0H38.483a0,0,0,0,1,0,0V56.229a1,1,0,0,1-1,1H1a1,1,0,0,1-1-1V0A0,0,0,0,1,0,0Z" stroke="none"/>
+        <rect x="0.5" y="0.5" width="37.483" height="56.229" rx="0.5" fill="none"/>
+      </g>
+      <path id="사각형_640" data-name="사각형 640" d="M1,0H42.271a1,1,0,0,1,1,1V7.448a0,0,0,0,1,0,0H0a0,0,0,0,1,0,0V1A1,1,0,0,1,1,0Z" transform="translate(2288.457 2058.095)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_641" data-name="사각형 641" width="29.548" height="30.536" transform="translate(2329.117 2085.384)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <path id="사각형_642" data-name="사각형 642" d="M1,0H3.909a0,0,0,0,1,0,0V52.487a0,0,0,0,1,0,0H1a1,1,0,0,1-1-1V1A1,1,0,0,1,1,0Z" transform="translate(2358.589 2074.492)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <path id="사각형_643" data-name="사각형 643" d="M1,0H16.045a0,0,0,0,1,0,0V68.224a0,0,0,0,1,0,0H1a1,1,0,0,1-1-1V1A1,1,0,0,1,1,0Z" transform="translate(2362.437 2066.624)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_644" data-name="사각형 644" width="8.279" height="25.403" transform="translate(2346.498 2203.739)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_647" data-name="사각형 647" width="33.728" height="29.163" rx="3" transform="translate(2385.272 2202)" fill="#8189a8"/>
+      <rect id="사각형_648" data-name="사각형 648" width="100.554" height="80.27" rx="2" transform="translate(2260 2285.558)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <path id="패스_372" data-name="패스 372" d="M135.748,401.214h0a3.5,3.5,0,0,1-3.5-3.5v-68.7a3.5,3.5,0,1,1,7,0v68.7a3.5,3.5,0,0,1-3.5,3.5" transform="translate(2246.189 1967.488)" fill="#f90" stroke="#f59300" stroke-width="1"/>
+      <path id="패스_373" data-name="패스 373" d="M135.748,145.574h0a3.5,3.5,0,0,1-3.5-3.5v-68.7a3.5,3.5,0,1,1,7,0v68.7a3.5,3.5,0,0,1-3.5,3.5" transform="translate(2246.189 1993.128)" fill="#f90" stroke="#f59300" stroke-width="1"/>
+      <rect id="사각형_649" data-name="사각형 649" width="81.931" height="7.448" rx="1" transform="translate(2269.311 2392.606)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_650" data-name="사각형 650" width="81.931" height="7.447" rx="1" transform="translate(2269.311 2403.151)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_651" data-name="사각형 651" width="53.865" height="7.448" rx="1" transform="translate(2283.345 2434.36)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_652" data-name="사각형 652" width="53.865" height="7.447" rx="1" transform="translate(2283.345 2444.227)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <path id="사각형_653" data-name="사각형 653" d="M4,0H45.854a4,4,0,0,1,4,4V8.465a2,2,0,0,1-2,2H2a2,2,0,0,1-2-2V4A4,4,0,0,1,4,0Z" transform="translate(2285.028 2497.07)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <path id="사각형_654" data-name="사각형 654" d="M0,0H62.2a0,0,0,0,1,0,0V4.186a1,1,0,0,1-1,1H1a1,1,0,0,1-1-1V0A0,0,0,0,1,0,0Z" transform="translate(2279.179 2466.993)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_655" data-name="사각형 655" width="81.931" height="7.448" rx="1" transform="translate(2269.311 2528.354)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_656" data-name="사각형 656" width="81.931" height="7.448" rx="1" transform="translate(2269.311 2538.906)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_657" data-name="사각형 657" width="58.492" height="45.051" rx="22.525" transform="translate(2281.031 2461.051)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <path id="패스_374" data-name="패스 374" d="M63.492,513.374H47.446l2.675-119.519s.669-2.525,5.073-2.525c4.837,0,5.624,2.525,5.624,2.525Z" transform="translate(2255.206 1960.27)" fill="#f8fff2" stroke="#ced8c5" stroke-width="1"/>
+      <path id="패스_375" data-name="패스 375" d="M52.408,548.7,26.4,542a6.783,6.783,0,0,1,.459-13.239l25.547-4.718Z" transform="translate(2257.869 1947.21)" fill="#fff"/>
+      <path id="패스_376" data-name="패스 376" d="M52.408,548.7,26.4,542a6.783,6.783,0,0,1,.459-13.239l25.547-4.718Z" transform="translate(2257.869 1947.21)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <path id="패스_377" data-name="패스 377" d="M55.864,524.045l26.006,6.7a6.783,6.783,0,0,1-.459,13.239L55.864,548.7Z" transform="translate(2254.12 1947.21)" fill="#fff"/>
+      <path id="패스_378" data-name="패스 378" d="M55.864,524.045l26.006,6.7a6.783,6.783,0,0,1-.459,13.239L55.864,548.7Z" transform="translate(2254.12 1947.21)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <path id="패스_379" data-name="패스 379" d="M81.348,543.887h0a5.737,5.737,0,1,1,5.737-5.737,5.737,5.737,0,0,1-5.737,5.737" transform="translate(2252.093 1946.375)" fill="#b7c3db"/>
+      <path id="패스_380" data-name="패스 380" d="M29.1,541.751h0a5.737,5.737,0,1,1,5.737-5.737,5.737,5.737,0,0,1-5.737,5.737" transform="translate(2257.663 1946.59)" fill="#b7c3db"/>
+      <path id="패스_381" data-name="패스 381" d="M55.1,550.471h0a13.489,13.489,0,1,1,13.489-13.489A13.489,13.489,0,0,1,55.1,550.471" transform="translate(2255.382 1946.599)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_659" data-name="사각형 659" width="43.271" height="19.349" transform="translate(2288.457 2168.756)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <path id="패스_382" data-name="패스 382" d="M54.053,543.576l-5.59-5.59a1.455,1.455,0,0,1,0-2.057l5.59-5.589a1.454,1.454,0,0,1,2.057,0l5.59,5.589a1.455,1.455,0,0,1,0,2.057l-5.59,5.59a1.455,1.455,0,0,1-2.057,0" transform="translate(2255.115 1946.625)" fill="#b7c3db"/>
+      <path id="패스_383" data-name="패스 383" d="M54.053,543.576h0l-5.59-5.59a1.456,1.456,0,0,1,0-2.057l5.59-5.589a1.454,1.454,0,0,1,2.057,0l5.59,5.589a1.456,1.456,0,0,1,0,2.057l-5.59,5.59a1.453,1.453,0,0,1-2.057,0h0a1.453,1.453,0,0,0,2.057,0l5.59-5.59a1.456,1.456,0,0,0,0-2.057l-5.59-5.589a1.454,1.454,0,0,0-2.057,0l-5.59,5.589a1.456,1.456,0,0,0,0,2.057l5.59,5.59Z" transform="translate(2254.973 1946.625)" fill="url(#linear-gradient)"/>
+      <rect id="사각형_660" data-name="사각형 660" width="53.002" height="59.257" rx="1" transform="translate(2283.776 2186.012)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_661" data-name="사각형 661" width="81.931" height="7.448" rx="1" transform="translate(2269.311 2011.819)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_662" data-name="사각형 662" width="81.931" height="7.448" rx="1" transform="translate(2269.311 2022.37)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_663" data-name="사각형 663" width="46.356" height="14.853" rx="1" transform="translate(2286.919 2065.193)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <path id="사각형_664" data-name="사각형 664" d="M1,0H47.619a1,1,0,0,1,1,1V13.834a0,0,0,0,1,0,0H0a0,0,0,0,1,0,0V1A1,1,0,0,1,1,0Z" transform="translate(2285.792 2081.486)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_665" data-name="사각형 665" width="81.931" height="12.385" rx="1" transform="translate(2269.311 2158.039)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_666" data-name="사각형 666" width="81.931" height="12.386" rx="1" transform="translate(2269.311 2256.704)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_667" data-name="사각형 667" width="53.865" height="7.448" rx="1" transform="translate(2283.345 2095.32)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <rect id="사각형_668" data-name="사각형 668" width="53.865" height="7.448" rx="1" transform="translate(2283.345 2105.099)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <g id="패스_384" data-name="패스 384" transform="translate(2315.548 2203.25)" fill="#fff">
+        <path d="M 31.46423149108887 25.88058471679688 L 17.73147583007812 25.88058471679688 C 17.12542915344238 25.66774559020996 13.0728702545166 24.21642875671387 9.068841934204102 22.09666442871094 C 3.484682321548462 19.1403751373291 0.5216122269630432 16.25633430480957 0.4999622404575348 13.75635433197021 C 0.4782322347164154 11.24685382843018 3.398452281951904 8.162234306335449 8.944931983947754 4.835964202880859 C 12.88409423828125 2.473621129989624 16.87434768676758 0.7700640559196472 17.51834869384766 0.5000042915344238 L 31.46423149108887 0.5000042915344238 L 31.46423149108887 25.88058471679688 Z" stroke="none"/>
+        <path d="M 17.61932373046875 1.000003814697266 C 16.76226806640625 1.362592697143555 12.95979309082031 3.011241912841797 9.202093124389648 5.264764785766602 C 3.893032073974609 8.448654174804688 0.9801216125488281 11.46282386779785 0.9999427795410156 13.75202465057373 C 1.019601821899414 16.02255439758301 3.964811325073242 18.82729339599609 9.293012619018555 21.64959335327148 C 13.12420845031738 23.67893218994141 17.00614356994629 25.09296417236328 17.81712913513184 25.38058471679688 L 30.96423149108887 25.38058471679688 L 30.96423149108887 1.000003814697266 L 17.61932373046875 1.000003814697266 M 17.41841125488281 3.814697265625e-06 L 31.96423149108887 3.814697265625e-06 L 31.96423149108887 26.38058471679688 L 17.64685249328613 26.38058471679688 C 17.64685249328613 26.38058471679688 0.05709266662597656 20.3558235168457 -1.71661376953125e-05 13.7606840133667 C -0.05712699890136719 7.165534973144531 17.41841125488281 3.814697265625e-06 17.41841125488281 3.814697265625e-06 Z" stroke="none" fill="#b7c3db"/>
+      </g>
+      <path id="사각형_669" data-name="사각형 669" d="M3,0H22.834a0,0,0,0,1,0,0V29.163a0,0,0,0,1,0,0H3a3,3,0,0,1-3-3V3A3,3,0,0,1,3,0Z" transform="translate(2353.817 2201.859)" fill="#fff" stroke="#b7c3db" stroke-width="1"/>
+      <path id="사각형_646" data-name="사각형 646" d="M1,0H4.977a5,5,0,0,1,5,5V29.1a5,5,0,0,1-5,5H1a1,1,0,0,1-1-1V1A1,1,0,0,1,1,0Z" transform="translate(2376.581 2199.392)" fill="#b1bfdb"/>
+      <rect id="사각형_645" data-name="사각형 645" width="1.994" height="26.38" transform="translate(2346.515 2203.251)" fill="#b7c3db"/>
+    </g>
+  </g>
+</svg>

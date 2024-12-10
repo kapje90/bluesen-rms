@@ -1,0 +1,148 @@
+const config = require('../../../../config');
+const express = require('express');
+const router = express.Router();
+
+const DeviceDTO = require('./dto');
+
+const { validateSchema } = require('../../../middleware/validate');
+const { requireAccessToken } = require('../../../middleware/jwt');
+const DevicesControllers = require('../../../controllers/devices');
+
+const csrfAlarmSettingMiddleware = requireAccessToken({
+  csrf: true,
+  permissions: ['ALARM_SETTINGS']
+});
+const csrfAlarmMonitoringMiddleware = requireAccessToken({
+  csrf: true,
+  permissions: ['ALARM_MONITORING']
+});
+const csrfSensorCleaningMiddleware = requireAccessToken({
+  csrf: true,
+  permissions: ['SENSOR_CLEANING']
+});
+const csrfValveControlMiddleware = requireAccessToken({
+  csrf: true,
+  permissions: ['VALVE_CONTROL']
+});
+const csrfDeviceControlMiddleware = requireAccessToken({
+  csrf: true,
+  permissions: ['DEVICE_MANAGEMENT']
+});
+
+
+router.get('', () => { }); // 모든 장치 목록
+
+router.route('/ADS')
+  .post(
+    csrfDeviceControlMiddleware,
+    validateSchema(DeviceDTO.manage.ADS.ADSDeviceCreateRequestDTO),
+    DevicesControllers.ADS.device.createDevice
+  ) // ADS 장치 추가
+  .get(() => { }); // ADS 장치 목록
+
+router.route('/ADS/:deviceSrn')
+  .get(() => { }) // 장치 정보(여기에 가능한 커맨드도 보내야함)
+  .put(
+    csrfDeviceControlMiddleware,
+    validateSchema(DeviceDTO.manage.ADS.ADSDeviceUpdateRequestDTO),
+    DevicesControllers.ADS.device.updateDevice
+  ) // 장치 정보 수정
+  .delete(
+    csrfDeviceControlMiddleware,
+    validateSchema(DeviceDTO.manage.ADS.ADSDeviceDeleteRequestDTO),
+    DevicesControllers.ADS.device.deleteDevice
+  ); // 장치 등록 삭제
+
+router.route('/ADS/:deviceSrn/Alarm/Setting')
+  .post(
+    csrfAlarmSettingMiddleware,
+    validateSchema(DeviceDTO.alarm.ADS.ADSAlarmCreateRequestDTO),
+    DevicesControllers.ADS.alarm.createSetting
+  ); // 알람 설정 추가
+
+router.route('/ADS/:deviceSrn/Alarm/Setting/:rn')
+  .put(
+    csrfAlarmSettingMiddleware,
+    validateSchema(DeviceDTO.alarm.ADS.ADSAlarmUpdateRequestDTO),
+    DevicesControllers.ADS.alarm.updateSetting,
+  ) // 알람 설정 변경
+  .delete(
+    csrfAlarmSettingMiddleware,
+    validateSchema(DeviceDTO.alarm.ADS.ADSAlarmDeleteRequestDTO),
+    DevicesControllers.ADS.alarm.deleteSetting
+  ); // 알람 설정 삭제
+
+if (config.runEnv === 'development') { //  개발환경에서만 활성화
+  router.post(
+    '/ADS/:deviceSrn/Alarm/Alert',
+    requireAccessToken({
+      csrf: true,
+      permissions: ['ALARM_SETTINGS', 'ALARM_MONITORING'],
+      checkRole: 'SUPER_ADMIN',
+      useHierarchyRole: false,
+    }),
+    validateSchema(DeviceDTO.alarm.ADS.ADSAlarmAlertRequestDTO),
+    DevicesControllers.ADS.alarm.makeAlarmBySetting
+  );
+}
+
+router.post(
+  '/ADS/:deviceSrn/Alarm/:rn/recog',
+  csrfAlarmMonitoringMiddleware,
+  validateSchema(DeviceDTO.alarm.ADS.ADSAlarmRecogRequestDTO),
+  DevicesControllers.ADS.alarm.makeRecog
+);
+
+router.route('/ADS/:deviceSrn/refresh')
+  .post(
+    csrfValveControlMiddleware,
+    validateSchema(DeviceDTO.control.ADS.ADSDeviceRefreshRequestDTO),
+    DevicesControllers.ADS.request.requestNewData,
+  ); // 데이터 갱신
+
+router.route('/ADS/:deviceSrn/rebooting')
+  .post(
+    csrfValveControlMiddleware,
+    validateSchema(DeviceDTO.control.ADS.ADSDevicReboodRequestDTO),
+    DevicesControllers.ADS.request.requestRemoteBoot,
+  ); // 장치 원격 부팅 요청
+
+router.route('/ADS/:deviceSrn/DO')
+  .post(
+    csrfSensorCleaningMiddleware,
+    validateSchema(DeviceDTO.control.ADS.ADSDevicDORequestDTO),
+    DevicesControllers.ADS.aodo.createDO,
+  );
+
+
+router.route('/ADS/:deviceSrn/AO')
+  .post(
+    csrfValveControlMiddleware,
+    validateSchema(DeviceDTO.control.ADS.ADSDevicAORequestDTO),
+    DevicesControllers.ADS.aodo.createAO
+  );
+
+
+router.route('/history/alarm')
+  .get(
+    requireAccessToken({ permissions: ['ALARM_HISTORY', 'ALARM_MONITORING'] }),
+    (req, res, next) => { // ds를 리스트로 변환하는 미들웨어
+      if (req.query.ds !== undefined) {
+        req.query.ds = Array.isArray(req.query.ds)
+          ? req.query.ds
+          : [req.query.ds];
+      }
+      next();
+    },
+    validateSchema(DeviceDTO.history.DevicesHistoryRequestDTO),
+    DevicesControllers.history.findHistory
+  );
+
+router.delete(
+  '/history/alarm/count',
+  requireAccessToken({ permissions: ['ALARM_SETTINGS', 'ALARM_MONITORING'] }),
+  validateSchema(DeviceDTO.history.DevicesResetAlarmCountRequestDTO),
+  DevicesControllers.history.resetAlarmCount
+);
+
+module.exports = router;

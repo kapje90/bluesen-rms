@@ -1,0 +1,301 @@
+const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
+
+const onem2m = require('../../../utils/onem2m');
+const DeviceRepository = require('../../../core/repository/device');
+const UserRepository = require('../../../core/repository/user');
+const AlarmItemsRepository = require('../../../core/repository/alarmItems');
+const AlarmLevelRepository = require('../../../core/repository/alarmLevel');
+const AlarmTypeRepository = require('../../../core/repository/alarmType');
+const AlarmService = require('../../../core/service/alarm');
+
+const errors = require('../../../utils/response/errors');
+
+const SUCCESS_CODES = {
+  CREATE_SETTING: 'CTR_DVCS_ALRM_001',
+  UPDATE_SETTING: 'CTR_DVCS_ALRM_002',
+  DELETE_SETTING: 'CTR_DVCS_ALRM_003',
+  MAKE_RECOG: 'CTR_DVCS_ALRM_004',
+  MAKE_ALARM_ALERT: 'CTR_DVCS_ALRM_005',
+  ALARM_COUNT: 'CTR_DVCS_ALRM_006',
+};
+
+const ERROR_CODES = {
+  UNEXPECTED_ERROR: new errors.InternalServerError(
+    'ERR_CTR_DVCS_ALRM_001',
+    'Unexpected error processing alarm-related requests'
+  ),
+  DEVICE_TYPE_MISMATCH: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_002',
+    'Device type is not ADS.'
+  ),
+  CREATE_FAIL: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_003',
+    'Failed to add device alarm settings'
+  ),
+  UPDATE_FAIL: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_004',
+    'Failed to update device alarm settings'
+  ),
+  DELETE_FAIL: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_005',
+    'Failed to delete device alarm settings'
+  ),
+  UNKNOWN_ALARM_ITEM: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_006',
+    'Unknown alarm item'
+  ),
+  UNKNOWN_ALARM_TYPE: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_007',
+    'Unknown alarm type'
+  ),
+  UNKNOWN_ALARM_LEVEL: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_008',
+    'Unknown alarm level'
+  ),
+  USER_NOT_FOUND: new errors.InternalServerError(
+    'ERR_CTR_DVCS_ALRM_009',
+    'current user not found'
+  ),
+  RECOG_FAIL: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_010',
+    'Failed to recogintion device alarm monitoring'
+  ),
+  MISS_MATCHED_DATA_TYPE: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_011',
+    'Inconsistent data types'
+  ),
+};
+
+const _validateSetting = (data) => {
+  const alarmDataType = AlarmItemsRepository.nameToData[data.alarm_item];
+  const alarmType = AlarmTypeRepository.nameToData[data.alarm_type];
+
+  if (!alarmDataType)
+    throw ERROR_CODES.UNKNOWN_ALARM_ITEM;
+  if (!alarmType)
+    throw ERROR_CODES.UNKNOWN_ALARM_TYPE;
+  if (!AlarmLevelRepository.levelToData.hasOwnProperty(data.alarm_level))
+    throw ERROR_CODES.UNKNOWN_ALARM_LEVEL;
+
+  if (alarmDataType.ad_type !== alarmType.ad_type)
+    throw ERROR_CODES.MISS_MATCHED_DATA_TYPE;
+};
+
+const createSetting = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn } = req.params;
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    if (!(device && device.type_name === 'ADS'))
+      throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
+
+    _validateSetting(req.body);
+
+    const baseRn = `${deviceSrn}/Alarm/Setting`;
+    const rn = `${req.body.alarm_item}:${req.body.alarm_type}`;
+
+    const recive = await onem2m.createContainerAndContent(
+      baseRn,
+      rn,
+      req.body
+    );
+
+    if (recive.err)
+      throw ERROR_CODES.CREATE_FAIL;
+
+    const cin = recive.cin['m2m:cin'] || {};
+
+    return res.status(201).success(SUCCESS_CODES.CREATE_SETTING, {
+      lt: cin.lt,
+      rn: cin.rn,
+      con: cin.con
+    });
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const updateSetting = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn, rn } = req.params;
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    if (!(device && device.type_name === 'ADS'))
+      throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
+
+    _validateSetting(req.body);
+
+    const [alarmItem, alarmType] = rn.split(':');
+
+    let cinRecive = null;
+
+    if (alarmItem !== req.body.alarm_item || alarmType !== req.body.alarm_type) {
+      const baseRn = `${deviceSrn}/Alarm/Setting`;
+      const newRn = `${req.body.alarm_item}:${req.body.alarm_type}`;
+
+      const createRecive = await onem2m.createContainerAndContent(
+        baseRn,
+        newRn,
+        req.body
+      );
+
+      if (createRecive.err)
+        throw ERROR_CODES.UPDATE_FAIL;
+
+      const deleteRecive = await onem2m.deleteResource(`${baseRn}/${rn}`);
+      if (deleteRecive.err)
+        throw ERROR_CODES.UPDATE_FAIL;
+
+      cinRecive = createRecive.cin;
+    }
+    else {
+      cinRecive = await onem2m.core.create(
+        4,
+        `${deviceSrn}/Alarm/Setting`,
+        rn,
+        {
+          con: req.body
+        }
+      );
+      if (cinRecive.err)
+        throw ERROR_CODES.UPDATE_FAIL;
+    }
+
+
+    const cin = cinRecive['m2m:cin'] || {};
+
+    res.success(SUCCESS_CODES.UPDATE_SETTING, {
+      lt: cin.lt,
+      rn: cin.rn,
+      con: cin.con
+    });
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const deleteSetting = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn, rn } = req.params;
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    if (!(device && device.type_name === 'ADS'))
+      throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
+
+    const recive = await onem2m.deleteResource(`${deviceSrn}/Alarm/Setting/${rn}`);
+    if (recive.err)
+      throw ERROR_CODES.DELETE_FAIL;
+
+    res.success(SUCCESS_CODES.DELETE_SETTING, true);
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const makeRecog = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn, rn } = req.params;
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    if (!(device && device.type_name === 'ADS'))
+      throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
+
+    const user = await req.user.data;
+    if (!user)
+      throw ERROR_CODES.USER_NOT_FOUND;
+
+    const baseRn = `${deviceSrn}/Alarm/Monitor/${rn}`;
+    const recive = await onem2m.createContainerAndContent(
+      baseRn,
+      'recog',
+      user.email
+    );
+
+    if (recive.err && recive.err.status !== 409) throw ERROR_CODES.RECOG_FAIL;
+
+    res.success(SUCCESS_CODES.MAKE_RECOG, true);
+    AlarmService.userAlarmGenerate({
+      deviceType: device.type_name,
+      deviceSrn: device.srn,
+      alarmItem: "RECOGNITION",
+      additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @경보인식`
+    });
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+// 테스트 하기 위한 설정을 통해 알림 생성 기능
+// 주의: production에서 사용 금지
+const makeAlarmBySetting = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn } = req.params;
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    if (!(device && device.type_name === 'ADS'))
+      throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
+
+    _validateSetting(req.body);
+
+    const user = await req.user.data;
+    if (!user)
+      throw ERROR_CODES.USER_NOT_FOUND;
+
+    const baseRn = `${deviceSrn}/Alarm/Monitor`;
+    const now = new Date();
+    const nowISOStirng = now.toISOString();
+    const con = {
+      alarm_item: req.body.alarm_item,
+      alarm_type: req.body.alarm_type,
+      alarm_level: req.body.alarm_level,
+      alarm_value: Math.floor(Math.random() * 65536),
+      alarm_state: 1,
+      alarm_occ_time: nowISOStirng.replace(/[-:T.Z]/g, '').slice(0, 14),
+      alarm_occ_string: req.body.alarm_occ_string,
+    };
+    const lbl = [`bluesen:Alarm:ADS:${req.body.alarm_item}:${req.body.alarm_type}:${req.body.alarm_level}:1`];
+
+    const recive = await onem2m.createContainerWithLblAndContent(baseRn, nowISOStirng, lbl, con);
+    res.success(SUCCESS_CODES.MAKE_ALARM_ALERT, recive.err ? false : true);
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+module.exports = {
+  createSetting,
+  updateSetting,
+  deleteSetting,
+  makeRecog,
+  makeAlarmBySetting,
+};

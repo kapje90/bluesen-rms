@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센 - 지도</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+	<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=3912f2e458635c9be131401865bc7fed&libraries=clusterer"></script>
+	<script defer type="module" src="/js/pages/mobile/map/index.mjs"></script>
+</head>
+<body>
+	<!-- 상단 헤더 start-->
+	<%- include('../../include/mobile/top-header') %>
+	<!-- 상단 헤더 end-->
+
+	<!-- 전체 지도 : page_name 에 map 이 붙어야 지도 전용 스타일 나옴 -->
+	<div class="page_name home_list map prevTop nextBottom layout_max no_padding">
+		<div id="current-alarm-list" value="<%=JSON.stringify(alarmList)%>"></div>
+
+		<div class="top_control">
+			<div class="left_a">
+				<div class="select_wrap_st01">
+					<select name="region-filter">
+						<option value="$all">지역 선택</option>
+						<% for(const city of cityList) { %>
+							<option value="<%=city%>"><%=city%></option>
+						<% } %>
+					</select>
+					<div class="arrow"></div>
+				</div>
+			</div>
+			<div class="right_a">
+				<button type="button" class="type01">
+					<i><img src="/images/mobile/icon_chk_sky.svg" alt=""></i>
+					<div class="text">장애</div>
+				</button>
+				<button type="button" class="type02">
+					<i><img src="/images/mobile/icon_list_active.svg" alt=""></i>
+					<div class="text">목록</div>
+				</button>
+			</div>
+		</div>
+		<div class="tab_control">
+			<div class="tab">
+				<div class="icon">
+					<img src="/images/mobile/icon_map_top_icon01.svg" alt="">
+					<div class="text">장치현황</div>
+				</div>
+				<ul class="info">
+					<li>
+						<div class="tit">전체</div>
+						<div class="con type01"><%= deviceList.length %></div>
+					</li>
+					<li>
+						<div class="tit">장애</div>
+						<div class="con type02">0</div>
+					</li>
+				</ul>
+			</div>
+			<div class="tab">
+				<div class="icon">
+					<img src="/images/mobile/icon_map_top_icon02.svg" alt="">
+					<div class="text">경보현황</div>
+				</div>
+				<ul class="info">
+					<li>
+						<div class="tit">전체</div>
+						<div class="con type01">
+							<%=Object.values(alarmList).map(value => value.length).reduce((a, v) => a + v, 0);%>
+						</div>
+					</li>
+					<li>
+						<div class="tit">인식</div>
+						<div class="con type02">0</div>
+					</li>
+				</ul>
+			</div>
+			<div id="tab-icon-ADS" class="tab" role="tab" tabindex="0">
+				<div class="icon">
+					<img src="/images/mobile/icon_map_top_icon03.svg" alt="">
+					<div class="text">ADS</div>
+				</div>
+			</div>
+			<div id="tab-icon-DISPENSER" class="tab" role="tab" tabindex="0">
+				<div class="icon">
+					<img src="/images/mobile/icon_map_top_icon04.svg" alt="">
+					<div class="text">음수기</div>
+				</div>
+			</div>
+			<div  id="tab-icon-TU90"class="tab" role="tab" tabindex="0">
+				<div class="icon">
+					<img src="/images/mobile/icon_map_top_icon05.svg" alt="">
+					<div class="text">TU90</div>
+				</div>
+			</div>
+			<div id="tab-icon-AQUA2000-5X" class="tab" role="tab" tabindex="0">
+				<div class="icon">
+					<img src="/images/mobile/icon_map_top_icon06.svg" alt="">
+					<div class="text">Aqua2000-5x</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="con_list text">
+			<% for(const device of deviceList) { %>
+				<a href="/m/list/<%=device.type_name%>/<%=device.srn%>" 
+						class="box" srn="<%=device.srn%>"
+						city="<%=device.city%>" 
+						lat="<%=device.lat%>" 
+						lng="<%=device.lng%>" 
+						type="<%=device.type_name%>"
+						data-status="problem"
+				>
+					<div class="tit">
+						<div class="text">
+							<%=device.address%>
+						</div>
+						<div class="state">
+							<div key="is_longtime_ago_data" class="sq disorder"><img src="/images/mobile/icon_spread_gray.svg" alt=""></div>
+						</div>
+					</div>
+					<div class="info">
+						<ul>
+							<li>
+								<div class="tit">탁도</div>
+								<div key="i5_tu_val" class="con">--</div>
+							</li>
+							<li>
+								<div class="tit">잔류염소</div>
+								<div key="i5_cl_val" class="con">--</div>
+							</li>
+							<li>
+								<div class="tit">수소이온</div>
+								<div key="i5_ph_val" class="con">--</div>
+							</li>
+							<li>
+								<div class="tit">전기전도도</div>
+								<div key="i5_ec_val" class="con">--</div>
+							</li>
+							<li>
+								<div class="tit">Flow</div>
+								<div key="i5_sample_water_stts" class="con">--</div>
+							</li>
+						</ul>
+					</div>
+				</a>
+			<% } %>
+			<% if (!deviceList.length) { %>
+				<div class="no_data_layout no_padding">
+					<div class="icon"><img src="/images/mobile/icon_file.svg" alt=""></div>
+					<p>등록 된 정보가 없습니다.</p>
+				</div>
+			<% } %>
+		</div>
+
+		<div class="con_list map active">
+			<div id="map" style="width:100%;height:calc(100dvh - 150px);"></div>
+			<div class="map_layer_mk">
+			</div>
+		</div>
+	</div>
+
+	<!-- 하단 탭바 start -->
+	<%- include('../../include/mobile/bottom-tabbar') %>
+	<!-- 하단 탭바 end -->
+
+	<!-- 안내 모달 start -->
+	<%- include('../../include/mobile/fail-pop') %>
+	<!-- 안내 모달 emd -->
+</body>
+</html>

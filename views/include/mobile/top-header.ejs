@@ -1,0 +1,30 @@
+<% 
+	const showTopHeader = typeof locals.showTopHeader !=='undefined' ? locals.showTopHeader : true; 
+	const showTopHeaderRight = typeof locals.showTopHeaderRight !=='undefined' ? locals.showTopHeaderRight : true; 
+	const title = locals.title || "제목" ; 
+	const onclick = locals.backUrl ? `onclick="location.href='${locals.backUrl}'"` : `onclick="history.back()"`;
+%>
+<% if (showTopHeader) { %>
+	<div class="header">
+		<div class="in">
+			<div class="left">
+				<button id="top-header-back-btn" type="button" class="back_btn" <%-onclick%>>
+					<img src="/images/mobile/icon_back_btn.svg" alt="상위메뉴">
+				</button>
+			</div>
+			<div id="top-header-title" class="center">
+				<%= title %>
+			</div>
+			<% if (showTopHeaderRight) { %>
+				<div class="right">
+					<button type="button" id="full-menu-wrap-open-btn" class="menu_btn">
+						<img src="/images/mobile/icon_menu_btn.svg" alt="전체 메뉴">
+					</button>
+				</div>
+			<% } %>
+		</div>
+	</div>
+<% } %>
+<% if (showTopHeader && showTopHeaderRight) { %>
+	<%- include('./full-menu-wrap') %>
+<% } %>

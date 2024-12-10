@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>
+    <%= title %> - <%= summary %>
+  </title>
+  <link rel="stylesheet" href="/css/desktop/common.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+  <style>
+    @font-face {
+      font-family: 'Paperlogy-8ExtraBold';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');
+      font-weight: 800;
+      font-style: normal;
+    }
+
+    html {
+      font-size: 10px;
+    }
+
+    .error_wrap {
+      width: 100%;
+      height: 100vh;
+      background-color: #344A9A;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    .error_wrap .error_type {
+      background-image: url(/images/desktop/error_bg.png);
+      background-size: cover;
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      font-size: 21rem;
+      font-family: "Roboto";
+      font-family: 'Paperlogy-8ExtraBold';
+      letter-spacing: 1.6rem;
+    }
+
+    .error_wrap .text {
+      font-size: 2.8rem;
+      color: #FFFFFF;
+      text-align: center;
+      margin-top: 1.6rem;
+      line-height: 38px;
+    }
+
+    .error_wrap .btn {
+      margin: 0 auto;
+    }
+
+    .error_wrap .btn a {
+      display: inline-flex;
+      font-size: 1.7rem;
+      color: #fff;
+      border: 1px solid #FFFFFF;
+      border-radius: 30px;
+      padding: 20px 30px;
+      margin-top: 11rem;
+    }
+
+    @media screen and (max-width: 767px) {
+      html {
+        font-size: 5.5px;
+      }
+
+      .error_wrap .btn a {
+        display: inline-flex;
+        font-size: 1.7rem;
+        color: #fff;
+        border: 1px solid #FFFFFF;
+        border-radius: 30px;
+        padding: 14px 30px;
+        margin-top: 11rem;
+      }
+
+      .error_wrap .btn a {
+        font-size: 2.4rem;
+      }
+    }
+  </style>
+  <div class="error_wrap">
+    <div class="error_type">
+      <%= title %>
+    </div>
+    <div class="text">
+      <%= description %>
+    </div>
+    <div class="btn">
+      <a id="backLink" href="">이전 페이지로 돌아가기</a>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const backLink = document.getElementById('backLink');
+
+      backLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        history.back();
+      });
+    });
+  </script>
+</body>
+
+</html>

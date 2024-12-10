@@ -1,0 +1,49 @@
+<%- include('./full-menu-wrap') %>
+<div class="bt_tabbar">
+  <div class="in">
+    <ul>
+      <li <%=locals.bottomTabbarTargetOn === 'main' ? 'class=on' : '' %>>
+        <a class="list" <%-locals.bottomTabbarTargetOn !== 'main' && 'href="/m/main"'%>>
+          <div class="image">
+            <img src="/images/mobile/icon_tabbar_1<%=locals.bottomTabbarTargetOn === 'main' ? '_on' : '' %>.svg" alt="">
+          </div>
+          <div class="text">홈</div>
+        </a>
+      </li>
+      <li <%=locals.bottomTabbarTargetOn === 'map' ? 'class=on' : '' %>>
+        <a class="list" <%-locals.bottomTabbarTargetOn !== 'map' && 'href="/m/map"'%>>
+          <div class="image">
+            <img src="/images/mobile/icon_tabbar_2<%=locals.bottomTabbarTargetOn === 'map' ? '_on' : '' %>.svg" alt="">
+          </div>
+          <div class="text">지도</div>
+        </a>
+      </li>
+      <li <%=locals.bottomTabbarTargetOn === 'alarm' ? 'class=on' : '' %>>
+        <a class="list" <%-locals.bottomTabbarTargetOn !== 'alarm' && 'href="/m/alarm"'%>>
+          <div class="image">
+            <img src="/images/mobile/icon_tabbar_3<%=locals.bottomTabbarTargetOn === 'alarm' ? '_on' : '' %>.svg" alt="">
+            <div key="new-alarm-count-text" class="num"><%=locals.alarmCount || 0%></div>
+          </div>
+          <div class="text">경보</div>
+        </a>
+      </li>
+      <li <%=locals.bottomTabbarTargetOn === 'history' ? 'class=on' : '' %>>
+        <a class="list" <%-locals.bottomTabbarTargetOn !== 'history' && 'href="/m/history"'%>>
+          <div class="image">
+            <img src="/images/mobile/icon_tabbar_4<%=locals.bottomTabbarTargetOn === 'history' ? '_on' : '' %>.svg" alt="">
+            <!-- <div class="num">4</div> -->
+          </div>
+          <div class="text">이력</div>
+        </a>
+      </li>
+      <li>
+        <a id="full-menu-wrap-open-btn" class="list" href="">
+          <div class="image">
+            <img src="/images/mobile/icon_tabbar_5.svg" alt="">
+          </div>
+          <div class="text">전체메뉴</div>
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>

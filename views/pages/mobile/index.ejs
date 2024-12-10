@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+	<script type="module" defer src="/js/pages/mobile/index/index.mjs"></script>
+</head>
+
+<body>
+	<!-- 상단 헤더 start-->
+	<%- include('../../include/mobile/top-header') %>
+		<!-- 상단 헤더 end-->
+
+		<!-- 홈 > 컨텐츠 start -->
+		<div class="page_name home_index nextBottom layout_max no_padding">
+
+			<div class="top_area">
+				<div class="text_wrap layout_max">
+					<img src="/images/mobile/logo_bluesen_white.svg" alt="BLUESEN">
+					<div class="text">
+						깨끗하고 안전한 물관리를 위한<br>스마트 상수도 관리 장비들 입니다.
+					</div>
+				</div>
+			</div>
+			<div class="ocean">
+				<div class="wave"></div>
+				<div class="wave"></div>
+			</div>
+			<canvas id="waveCanvas"
+				style="width: 100%; max-width: 767px; transform: rotate(180deg); margin-top: -1px;"></canvas>
+			<script>
+				const canvas = document.getElementById('waveCanvas');
+				const ctx = canvas.getContext('2d');
+
+				// 초기 canvas 크기 설정
+				function resizeCanvas() {
+					canvas.width = canvas.parentElement.clientWidth;
+					canvas.height = 60;  // 고정 높이 설정
+				}
+
+				resizeCanvas();
+
+				// 두 개의 파도 정의
+				let waves = [
+					{ y: canvas.height / 2, length: 0.01, amplitude: 10, frequency: 0.05, color: '#C5DAEC' },
+					{ y: canvas.height / 2, length: 0.01, amplitude: 10, frequency: 0.045, color: '#344A9A' }
+				];
+
+				let increments = waves.map(wave => wave.frequency);
+
+				function animate() {
+					ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+					// 각 파도를 그리기
+					for (let wave of waves) {
+						ctx.beginPath();
+						ctx.moveTo(0, wave.y);
+
+						for (let i = 0; i < canvas.width; i++) {
+							ctx.lineTo(i, wave.y + Math.sin(i * wave.length + increments[waves.indexOf(wave)]) * wave.amplitude);
+						}
+
+						ctx.lineTo(canvas.width, canvas.height);
+						ctx.lineTo(0, canvas.height);
+						ctx.closePath();
+						ctx.fillStyle = wave.color;
+						ctx.fill();
+
+						increments[waves.indexOf(wave)] += wave.frequency;
+					}
+
+					requestAnimationFrame(animate);
+				}
+
+				// 창 크기 조정 시 canvas 크기 조정
+				window.addEventListener('resize', resizeCanvas);
+				animate();
+			</script>
+
+			<div class="chose_text layout_max">
+				원하시는 기기를 선택하세요.
+			</div>
+
+			<div class="item_wrap layout_max">
+				<a class="item" href="/m/list/ADS">
+					<div class="image"><img src="/images/mobile/home_product_01.png" alt=""></div>
+					<div class="text">
+						<div class="name">ADS</div>
+						<div class="info">자동드레인장치</div>
+					</div>
+				</a>
+				<a class="item disable" href="">
+					<div class="image"><img src="/images/mobile/home_product_02.png" alt=""></div>
+					<div class="text">
+						<div class="name">음수기</div>
+						<div class="info">스마트 수돗물 음수기</div>
+					</div>
+				</a>
+				<a class="item disable" href="">
+					<div class="image"><img src="/images/mobile/home_product_03.png" alt=""></div>
+					<div class="text">
+						<div class="name">TU90</div>
+						<div class="info">고정밀 탁도계</div>
+					</div>
+				</a>
+				<a class="item disable" href="">
+					<div class="image"><img src="/images/mobile/home_product_04.png" alt=""></div>
+					<div class="text">
+						<div class="name">Aqua2000-5x</div>
+						<div class="info">지능형 수질계측기</div>
+					</div>
+				</a>
+			</div>
+		</div>
+		<!-- 홈 > 컨텐츠 end -->
+
+
+
+		<!--  -->
+
+
+
+		<!-- 하단 탭바 start -->
+		<%- include('../../include/mobile/bottom-tabbar') %>
+			<!-- 하단 탭바 end -->
+
+</body>
+
+</html>

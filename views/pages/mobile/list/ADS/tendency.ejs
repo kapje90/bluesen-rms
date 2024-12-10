@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센 - 이력</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+	<script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<script defer src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+	<!-- <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script> -->
+	<script defer type="module" src="/js/pages/mobile/list/ADS/tendency/index.mjs"></script>
+</head>
+<body>
+	<!-- 상단 헤더 start-->
+	<%- include('../../../../include/mobile/top-header') %>
+	<!-- 상단 헤더 end-->
+
+	<!-- 컨텐츠 start -->
+	<div class="page_name data data_tendency prevTop layout_max no_padding">
+		<%- include('../../../../include/mobile/top-menu') %>
+		<div id="contents" class="contents">
+			<div class="info_area">
+				<button key="i5_cl_val" type="button" class="box type01">
+					<div class="left">
+						<span class="tit">잔류염소</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">㎎/l</div>
+					</div>
+				</button>
+				<button key="i5_tu_val" type="button" class="box type02">
+					<div class="left">
+						<span class="tit">탁도</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">NTU</div>
+					</div>
+				</button>
+				<button key="i5_ph_val" type="button" class="box type03">
+					<div class="left">
+						<span class="tit">수소이온</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">pH</div>
+					</div>
+				</button>
+				<button key="i5_ec_val" type="button" class="box type04">
+					<div class="left">
+						<span class="tit">전기전도도</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">㎲/㎝</div>
+					</div>
+				</button>
+				<button key="i5_water_temp_val" type="button" class="box type05">
+					<div class="left">
+						<span class="tit">수온</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">℃</div>
+					</div>
+				</button>
+				<button key="flowmeter_inst_val" type="button" class="box type06">
+					<div class="left">
+						<span class="tit">유량</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">㎥/h</div>
+					</div>
+				</button>
+				<button key="evalve_openrate_val" type="button" class="box type07">
+					<div class="left">
+						<span class="tit">개도율</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">%</div>
+					</div>
+				</button>
+				<button key="ctrlbox_temp_val" type="button" class="box type08">
+					<div class="left">
+						<span class="tit">내부온도</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">℃</div>
+					</div>
+				</button>
+			</div>
+			<div id="data-container" data="<%=JSON.stringify(conList)%>"></div>
+			<div class="chart_box">
+				<canvas id="myChart" style="width: 100%; height: calc(100% - 120px);"></canvas>
+			</div>
+		</div>
+
+		<%- include('../../../../include/mobile/fixed-bottom-state') %>
+	</div>
+	<!-- 컨텐츠 end -->
+
+	<!-- 안내 모달 start -->
+	<%- include('../../../../include/mobile/fail-pop') %>
+	<!-- 안내 모달 emd -->
+</body>
+</html>

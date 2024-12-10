@@ -1,0 +1,179 @@
+/**
+ * 입력받은 배열은 크기만큼 잘라서 청크 분할
+ * @param {Array} array 
+ * @param {number} size 
+ * @returns 
+ */
+const chunk = (array, size) => {
+  const chunked = [];
+  for (let i = 0; i < array.length; i += size) {
+    chunked.push(array.slice(i, i + size));
+  }
+  return chunked;
+};
+
+/**
+ * 밀리세컨드 만큼 딜레이
+ * @param {number} ms milliseconds
+ * @returns 
+ */
+const delay = (ms) => {
+  return new Promise(resolve => setTimeout(resolve, ms));
+};
+
+/**
+ * 
+ * @param {Array<number>} a 
+ * @param {Array<number>} b 
+ * @returns 
+ */
+const containsAll = (a, b) => {
+  if (a.length <= 4) {
+    return b.every(elementB => a.includes(elementB));
+  }
+  if (a.length * 4 < b.length) {
+    return b.every(elementB => a.some(elementA => elementA === elementB));
+  } else {
+    const setA = new Set(a);
+    return b.every(element => setA.has(element));
+  }
+};
+
+/**
+ * 
+ * @param {Object} obj 
+ * @returns 
+ */
+const cleanObj = (obj) => Object.fromEntries(
+  Object.entries(obj).filter(([_, value]) => value !== undefined)
+);
+
+/**
+ * 
+ * @param {string} str 
+ * @returns 
+ */
+const toTitleCase = (str) => str.replace(/\b\w+/g, (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+
+const dateUtil = {
+  /**
+   * Date 인스턴스의 날짜/시간을 조작하는 함수
+   * @param {Date} date - 기준이 되는 Date 인스턴스
+   * @param {number} [years=0] - 더하거나 뺄 년수
+   * @param {number} [months=0] - 더하거나 뺄 월수
+   * @param {number} [days=0] - 더하거나 뺄 일수
+   * @param {number} [hours=0] - 더하거나 뺄 시간
+   * @param {number} [minutes=0] - 더하거나 뺄 분
+   * @param {number} [seconds=0] - 더하거나 뺄 초
+   * @param {number} [milliseconds=0] - 더하거나 뺄 밀리초
+   * @returns {Date} 새로운 Date 인스턴스
+   */
+  adjust: (date, years = 0, months = 0, days = 0, hours = 0, minutes = 0, seconds = 0, milliseconds = 0) => {
+    const newDate = new Date(date);
+
+    if (years) newDate.setFullYear(newDate.getFullYear() + years);
+    if (months) newDate.setMonth(newDate.getMonth() + months);
+    if (days) newDate.setDate(newDate.getDate() + days);
+    if (hours) newDate.setHours(newDate.getHours() + hours);
+    if (minutes) newDate.setMinutes(newDate.getMinutes() + minutes);
+    if (seconds) newDate.setSeconds(newDate.getSeconds() + seconds);
+    if (milliseconds) newDate.setMilliseconds(newDate.getMilliseconds() + milliseconds);
+
+    return newDate;
+  },
+
+  /**
+   * Date 인스턴스를 지정된 형식의 문자열로 변환
+   * @param {Date} date - 변환할 Date 인스턴스
+   * @param {string} format - 변환 형식 문자열
+   * @returns {string} 포맷팅된 문자열
+   */
+  format: (date, format) => {
+    const formatMap = {
+      '%Y': date.getFullYear().toString(),
+      '%m': (date.getMonth() + 1).toString().padStart(2, '0'),
+      '%d': date.getDate().toString().padStart(2, '0'),
+      '%H': date.getHours().toString().padStart(2, '0'),
+      '%M': date.getMinutes().toString().padStart(2, '0'),
+      '%S': date.getSeconds().toString().padStart(2, '0'),
+      '%f': date.getMilliseconds().toString().padStart(3, '0'),
+      // 추가적인 포맷 지원을 위한 확장 가능
+      '%y': date.getFullYear().toString().slice(-2),
+      '%I': (date.getHours() % 12 || 12).toString().padStart(2, '0'),
+      '%p': date.getHours() < 12 ? 'AM' : 'PM'
+    };
+
+    return Object.entries(formatMap).reduce((str, [pattern, value]) => {
+      return str.replace(new RegExp(pattern, 'g'), value);
+    }, format);
+  },
+
+  /**
+   * 현재 시간을 micro 단위까지 포함한 ISO String을 리턴
+   * @returns {string} 포맷팅된 문자열
+   */
+  getPreciseISOString: () => {
+    const date = new Date();
+    const isoString = date.toISOString();
+    const nanos = process.hrtime.bigint() % 1000000000n;
+    const microseconds = (Number(nanos) / 1000).toFixed(0).padStart(6, '0').slice(0, 5);
+    return isoString.slice(0, -5) + microseconds + 'Z';
+  },
+
+  getTodayDate: () => {
+    const now = new Date(); // TODO: 사용자한테서 타임존값을 받아야함
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+};
+
+const SIDO_PATTERNS = {
+  '서울': ['서울특별시', '서울시', '서울'],
+  '부산': ['부산광역시', '부산시', '부산'],
+  '대구': ['대구광역시', '대구시', '대구'],
+  '인천': ['인천광역시', '인천시', '인천'],
+  '광주': ['광주광역시', '광주시', '광주'],
+  '대전': ['대전광역시', '대전시', '대전'],
+  '울산': ['울산광역시', '울산시', '울산'],
+  '세종': ['세종특별자치시', '세종시', '세종'],
+
+  '경기': ['경기도', '경기'],
+  '강원': ['강원도', '강원'],
+  '충북': ['충청북도', '충북'],
+  '충남': ['충청남도', '충남'],
+  '전북': ['전라북도', '전북'],
+  '전남': ['전라남도', '전남'],
+  '경북': ['경상북도', '경북'],
+  '경남': ['경상남도', '경남'],
+  '제주': ['제주특별자치도', '제주도', '제주']
+};
+
+function parseCity(address) {
+  if (!address || typeof address !== 'string') {
+    return null;
+  }
+
+  const cleanAddress = address.trim();
+  for (const [sido, patterns] of Object.entries(SIDO_PATTERNS)) {
+    for (const pattern of patterns) {
+      if (cleanAddress.startsWith(pattern)) {
+        return {
+          sido: sido,
+          originalPattern: pattern,
+          restAddress: cleanAddress.slice(pattern.length).trim()
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
+module.exports = {
+  chunk,
+  delay,
+  containsAll,
+  cleanObj,
+  toTitleCase,
+  dateUtil,
+  parseCity,
+};

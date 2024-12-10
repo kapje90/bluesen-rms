@@ -1,0 +1,423 @@
+import "/js/common/firebase.mjs";
+import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
+
+const SIDO_PATTERNS = {
+  '서울': ['서울특별시', '서울시', '서울'],
+  '부산': ['부산광역시', '부산시', '부산'],
+  '대구': ['대구광역시', '대구시', '대구'],
+  '인천': ['인천광역시', '인천시', '인천'],
+  '광주': ['광주광역시', '광주시', '광주'],
+  '대전': ['대전광역시', '대전시', '대전'],
+  '울산': ['울산광역시', '울산시', '울산'],
+  '세종': ['세종특별자치시', '세종시', '세종'],
+
+  '경기': ['경기도', '경기'],
+  '강원': ['강원도', '강원'],
+  '충북': ['충청북도', '충북'],
+  '충남': ['충청남도', '충남'],
+  '전북': ['전라북도', '전북'],
+  '전남': ['전라남도', '전남'],
+  '경북': ['경상북도', '경북'],
+  '경남': ['경상남도', '경남'],
+  '제주': ['제주특별자치도', '제주도', '제주']
+};
+
+function parseSido(address) {
+  if (!address || typeof address !== 'string') {
+    return null;
+  }
+
+  const cleanAddress = address.trim();
+  for (const [sido, patterns] of Object.entries(SIDO_PATTERNS)) {
+    for (const pattern of patterns) {
+      if (cleanAddress.startsWith(pattern)) {
+        return {
+          sido: sido,
+          originalPattern: pattern,
+          restAddress: cleanAddress.slice(pattern.length).trim()
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
+class DeviceModal {
+  static template = document.getElementById('device-popup-template').cloneNode(true);
+
+  /**
+   * 
+   * @param {{
+   *  modalType: "regist"|"edit",
+   *  title: string,
+   *  data: {
+   *    idx: number,
+   *    srn: string,
+   *    deviceType: string,
+   *    address: string,
+   *    lat: number,
+   *    lng: number,
+   *    installDt: string,
+   *    userList: Array<number>, 
+   *  } | undefined
+   * }} config 
+   */
+  constructor(config) {
+    this.config = config;
+
+    /**
+     * @type {Element}
+     */
+    this.modal = DeviceModal.template.cloneNode(true);
+    this.modal.removeAttribute('id');
+
+    this.dateSelector = null;
+
+    this.titleEle = this.modal.querySelector('.in .title_zone p[key=title]');
+    this.closeBtnEle = this.modal.querySelector('.in .title_zone .close button');
+    this.saveBtnEle = this.modal.querySelector('.save_btn button[type=submit]');
+
+    this.infoWrapEle = this.modal.querySelector('.info_wrap');
+    this.deviceSrnEle = this.infoWrapEle.querySelector('input[key=srn]');
+    this.deviceTypeEle = this.infoWrapEle.querySelector('select[name=deviceType]');
+    this.deviceAddressEle = this.infoWrapEle.querySelector('input[key=address]');
+    this.deviceLatEle = this.infoWrapEle.querySelector('input[key=lat]');
+    this.deviceLngEle = this.infoWrapEle.querySelector('input[key=lng]');
+    this.deviceInstallDtEle = this.infoWrapEle.querySelector('input[key=installDt]');
+    this.deviceUserListEle = this.infoWrapEle.querySelector('div[key=userList].chk_wrap');
+
+    this.init();
+  };
+
+
+  init() {
+    this.titleEle.textContent = this.config.title;
+
+    if (this.config.data) {
+      this.deviceSrnEle.value = this.config.data.srn;
+      this.deviceTypeEle.value = this.config.data.deviceType;
+      this.deviceAddressEle.value = this.config.data.address;
+      this.deviceLatEle.value = this.config.data.lat;
+      this.deviceLngEle.value = this.config.data.lng;
+      this.deviceInstallDtEle.value = this.config.data.installDt;
+
+      const targetUserIdxList = this.config.data.userList.map(key => `input[key="${key}"]`).join(', ');
+      this.deviceUserListEle.querySelectorAll(targetUserIdxList).forEach(value => (value.checked = true));
+    }
+
+    this.closeBtnEle.addEventListener('click', () => this.close());
+
+    if (this.config.modalType === 'regist') {
+      this.dateSelector = flatpickr(this.deviceInstallDtEle, {
+        dateFormat: "Y. m. d",
+        locale: "ko",
+        defaultDate: new Date().toLocaleDateString(),
+        disableMobile: true,
+        onChange: function (selectedDates, dateStr, instance) {
+          instance.element.value = dateStr;
+        }
+      });
+      this.saveBtnEle.addEventListener('click', () => this.regist());
+      this.saveBtnEle.textContent = '등록';
+    }
+    else if (this.config.modalType === 'edit') {
+      this.dateSelector = flatpickr(this.deviceInstallDtEle, {
+        dateFormat: "Y. m. d",
+        locale: "ko",
+        defaultDate: this.deviceInstallDtEle.value,
+        disableMobile: true,
+        onChange: function (selectedDates, dateStr, instance) {
+          instance.element.value = dateStr;
+        }
+      });
+      this.saveBtnEle.addEventListener('click', () => this.save());
+      this.saveBtnEle.textContent = '저장';
+    }
+
+    this.modal.style.display = 'block';
+    document.body.appendChild(this.modal);
+  }
+
+  close() {
+    if (this.dateSelector)
+      this.dateSelector.destroy();
+    this.modal.remove();
+  }
+
+  save() {
+    const { err, data } = this.parseData();
+    if (err) {
+      alert(err); // TODO : UI 수정
+      return;
+    }
+
+    const url = `/api/devices/${this.config.data.deviceType}/${this.config.data.srn}`;
+    const method = 'PUT';
+    authenticatedFetch(url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+      },
+      body: JSON.stringify({
+        serial_number: data.srn,
+        model_name: undefined,
+        firmware_version: undefined,
+        installation_date: data.installDt,
+        city: data.city.sido,
+        address: data.address,
+        latitude: data.lat,
+        longitude: data.lng,
+        user_list: data.userList,
+      }),
+    })
+      .then(response => {
+        return response.json();
+      })
+      .then(data => {
+        if (data.data) {
+          location.reload();
+        }
+        else
+          alert('실패하였습니다');
+      })
+      .catch(err => {
+        alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      });
+  }
+
+  regist() {
+    const { err, data } = this.parseData();
+    if (err) {
+      alert(err); // TODO : UI 수정
+      return;
+    }
+
+    const url = `/api/devices/${data.deviceType}`;
+    const method = 'POST';
+
+    authenticatedFetch(url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+      },
+      body: JSON.stringify({
+        serial_number: data.srn,
+        model_name: undefined,
+        firmware_version: undefined,
+        installation_date: data.installDt,
+        city: data.city.sido,
+        address: data.address,
+        latitude: data.lat,
+        longitude: data.lng,
+        user_list: data.userList,
+      }),
+    })
+      .then(response => {
+        return response.json();
+      })
+      .then(data => {
+        if (data.data) {
+          location.reload();
+
+        }
+        else
+          alert('실패하였습니다');
+      })
+      .catch(err => {
+        alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      });
+  }
+
+  static delete(deviceType, srn) {
+    if (!confirm('정말로 삭제 하시겠습니까?')) return;
+
+    const url = `/api/devices/${deviceType}/${srn}`;
+    const method = 'DELETE';
+
+    authenticatedFetch(url, {
+      method,
+      headers: {
+        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+      }
+    })
+      .then(response => {
+        return response.json();
+      })
+      .then(data => {
+        if (data.data) {
+          location.reload();
+        }
+        else
+          alert('실패하였습니다');
+      })
+      .catch(err => {
+        alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      });
+  }
+
+  parseData() {
+    const createErr = (text) => ({ err: text, data: {} });
+
+    const srn = this.deviceSrnEle.value;
+    const deviceType = this.deviceTypeEle.value;
+    const address = this.deviceAddressEle.value;
+    const city = parseSido(address);
+    const lat = this.deviceLatEle.value;
+    const lng = this.deviceLngEle.value;
+    const installDt = this.deviceInstallDtEle.value;
+    const userList = [];
+    this.deviceUserListEle.querySelectorAll('input[type=checkbox]:checked').forEach(
+      value => userList.push(Number(value.getAttribute('key')))
+    );
+
+    if (!srn) return createErr('일련번호를 입력해 주세요.');
+    if (!deviceType) return createErr('장치 타입을 선택해 주세요.');
+    if (!address) return createErr('설치장소를 입력해주세요.');
+    if (!city) return createErr('설치 장소로 부터 시/도를 확인할 수 없습니다.');
+    if (!lat) return createErr('위도를 입력해 주세요.');
+    if (!lng) return createErr('경도를 입력 해주세요.');
+    if (!installDt) return createErr('등록일자를 선택해주세요.');
+
+    return {
+      err: null,
+      data: {
+        srn, deviceType, address, city, lat, lng, installDt, userList
+      }
+    };
+  }
+}
+
+const deviceRegistBtn = document.getElementById('device-regist-btn');
+deviceRegistBtn.addEventListener('click', (e) => {
+  new DeviceModal({
+    modalType: "regist",
+    title: '장치 등록',
+  });
+});
+
+const deviceListItems = document.querySelectorAll('tbody[key=device-list] tr[key=device-list-item]');
+const getDeviceValue = (element, key) => element.querySelector(`td[key=${key}]`).getAttribute('value');
+for (const deviceListItem of deviceListItems) {
+  const deviceEditBtn = deviceListItem.querySelector('.edit_btn');
+  const deviceRemoveBtn = deviceListItem.querySelector('.remove_btn');
+
+  const data = {
+    idx: Number(getDeviceValue(deviceListItem, 'idx')),
+    srn: getDeviceValue(deviceListItem, 'srn'),
+    deviceType: getDeviceValue(deviceListItem, 'deviceType'),
+    address: getDeviceValue(deviceListItem, 'address'),
+    lat: Number(getDeviceValue(deviceListItem, 'lat')),
+    lng: Number(getDeviceValue(deviceListItem, 'lng')),
+    installDt: getDeviceValue(deviceListItem, 'install_dt'),
+    userList: getDeviceValue(deviceListItem, 'userList').split(', ').map(value => Number(value)),
+  };
+
+  deviceEditBtn.addEventListener('click', () => {
+    new DeviceModal({
+      modalType: 'edit',
+      title: '장치 수정',
+      data
+    });
+  });
+
+  deviceRemoveBtn.addEventListener('click', () => {
+    DeviceModal.delete(data.deviceType, data.srn);
+  });
+}
+
+const totalCheckbox = document.querySelector('th:has(.total_chk input)');
+const eachCheckboxes = document.querySelectorAll('td:has(.each_chk input)');
+totalCheckbox.addEventListener('click', (e) => {
+  e.preventDefault();
+  const totalInput = e.currentTarget.querySelector('.total_chk input');
+  totalInput.checked = !totalInput.checked;
+
+  eachCheckboxes.forEach(checkbox => {
+    const eachInput = checkbox.querySelector('.each_chk input');
+    eachInput.checked = totalInput.checked;
+  });
+});
+eachCheckboxes.forEach(checkbox => {
+  checkbox.addEventListener('click', (e) => {
+    const eachInput = e.currentTarget.querySelector('.each_chk input');
+    eachInput.checked = !eachInput.checked;
+
+    const allChecked = Array.from(eachCheckboxes)
+      .map(cb => cb.querySelector('.each_chk input'))
+      .every(cb => cb.checked);
+
+    totalCheckbox.querySelector('.total_chk input').checked = allChecked;
+  });
+});
+
+
+
+const currentURL = new URL(location.href);
+
+const redirect = (url) => history.replaceState ?
+  (history.replaceState(null, document.title, url), history.go(0)) :
+  location.replace(url);
+
+const leftAreaEle = document.querySelector('.left_area');
+const leftSrn = leftAreaEle.querySelector('select[name=left-srn]');
+leftSrn.addEventListener('change', (e) => {
+  currentURL.searchParams.set('deviceSrn', leftSrn.value);
+  redirect(currentURL.toString());
+});
+
+const leftDeviceType = leftAreaEle.querySelector('select[name=left-deviceType]');
+leftDeviceType.addEventListener('change', (e) => {
+  currentURL.searchParams.set('deviceType', leftDeviceType.value);
+  redirect(currentURL.toString());
+});
+
+const leftUser = leftAreaEle.querySelector('select[name=left-user]');
+leftUser.addEventListener('change', (e) => {
+  currentURL.searchParams.set('targetUser', leftUser.value);
+  redirect(currentURL.toString());
+});
+
+const leftAddress = leftAreaEle.querySelector('input[key=left-address]');
+leftAddress.addEventListener('change', (e) => {
+  currentURL.searchParams.set('address', leftAddress.value);
+  redirect(currentURL.toString());
+});
+
+leftAreaEle.querySelector('button[key=left-refresh]').addEventListener('click', (e) => {
+  currentURL.searchParams.delete('deviceSrn');
+  currentURL.searchParams.delete('deviceType');
+  currentURL.searchParams.delete('targetUser');
+  currentURL.searchParams.delete('address');
+
+  redirect(currentURL.toString());
+});
+
+
+
+const pagenationSt = document.querySelector('.pagination_st');
+const pageLeftBtn = pagenationSt.querySelector('.arrow.left_move');
+const pageInput = pagenationSt.querySelector('.pageInput');
+const pageRightBtn = pagenationSt.querySelector('.arrow.right_move');
+pageLeftBtn.addEventListener('click', () => {
+  const page = Number(currentURL.searchParams.get('page') || 0);
+  if (page > 1) currentURL.searchParams.set('page', page - 1);
+
+  redirect(currentURL.toString());
+});
+pageInput.addEventListener('change', () => {
+  const max = Number(pageInput.getAttribute('max') || 0);
+  if (pageInput.value < 1 || pageInput.value >= max) return;
+  currentURL.searchParams.set('page', pageInput.value);
+
+  redirect(currentURL.toString());
+});
+pageRightBtn.addEventListener('click', () => {
+  const page = Number(currentURL.searchParams.get('page') || 0);
+  const max = Number(pageInput.getAttribute('max') || 0);
+  if (page < max) currentURL.searchParams.set('page', page + 1);
+
+  redirect(currentURL.toString());
+});

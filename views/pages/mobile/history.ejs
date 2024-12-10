@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센 - 이력</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+
+	<!-- flatpickr start-->
+	<%- include('../../include/script/flatpickr') %>
+	<!-- flatpickr end-->
+	<script defer type="module" src="/js/pages/mobile/history/index.mjs"></script>
+
+</head>
+<body>
+
+	<!-- 상단 헤더 start-->
+	<%- include('../../include/mobile/top-header') %>
+	<!-- 상단 헤더 end-->
+
+	<% 
+		const parseDateTime = s => new Date(s.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6Z'));
+		const formatDate = d => d.toLocaleString('ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false})
+			.replace(/[\s,]/g, '')
+			.replace(/(?<=\d{4}\.\d{2}\.\d{2}\.)/, ' ');
+	%>
+
+	<!-- 컨텐츠 start -->
+	<!-- history 클래스가 추가되면 전체이력 -->
+	<div class="page_name data data_history history prevTop layout_max no_padding">
+		<div class="top_menu">
+			<div class="filter_wrap">
+				<div class="filter_btn">
+					<div class="filter"><img src="/images/mobile/icon_filter_sky.svg" alt=""></div>
+					<div class="num">전체</div>
+				</div>
+				<button type="button" class="filter_info">
+					<div class="date">
+						<div key="start" class="day"><%= formatDate(range.start) %></div>
+						<i>~</i>
+						<div key="end" class="day"><%= formatDate(range.end) %></div>
+					</div>
+					<div class="icon_search"><img src="/images/mobile/icon_search_blue.svg" alt=""></div>
+				</button>
+			</div>
+		</div>
+
+		<div class="contents">
+			<div id="DEFAULT_ALARM_HISTORY_PEROID" value="<%=DEFAULT_ALARM_HISTORY_PEROID%>"></div>
+			<div id="alarm-history-query-params" value="<%=JSON.stringify(selected)%>"></div>
+			<div id="alarm-level-info">
+				<% for(const [key, value] of Object.entries(alarmLevelToData)) { %>
+					<div level="<%=key%>" color="<%=value.color%>"></div>
+				<% } %>
+			</div>
+			<div 
+				id="page-navigation" 
+				start="<%=range.start.toISOString()%>"
+				end="<%=range.end.toISOString()%>" 
+				page="<%=range.page%>" 
+				totalPages="<%=range.totalPages%>">
+			</div>
+			<div class="item_wrap arrow">
+				<% for(const alarm of alarmList) { %>
+					<div 
+						class="item" 
+						key="<%=alarm.rn%>"
+						deviceType="<%=srnToTypeObj[alarm.fr[1]].type%>" 
+						srn="<%=srnToTypeObj[alarm.fr[1]].srn%>"
+						city="<%=srnToTypeObj[alarm.fr[1]].city%>"
+						alarm_item="<%=alarm.cin.con.alarm_item%>"
+						alarm_item_type="<%=alarmItemToData?.[alarm.cin.con.alarm_item]?.type_name ?? ''%>"
+						alarm_level="<%=alarm.cin.con.alarm_level%>"
+						alarm_state="<%=alarm.cin.con.alarm_state%>"
+						style="display: none;"
+					>
+						<% 
+							const alarm_occ_string = alarm.cin.con.alarm_occ_string;
+							const alarm_occ_time = alarm.cin.con.alarm_occ_time
+							const alarm_free_string = alarm.cin.con.alarm_free_string;
+							const alarm_free_time = alarm.cin.con.alarm_free_time
+							const alarm_state = alarm.cin.con.alarm_state;
+							const alarm_level = alarm.cin.con.alarm_level;
+							const isRecog = alarmRecogs[alarm.rn] ? true : false
+							let tag = 'occurrence_0';
+							let tagText = '발생';
+							if(alarm_state === 0) {
+								tag = 'clear';
+								tagText = '해제';
+							}
+							else if(isRecog) {
+								tag = 'recognition';
+								tagText = '인식';
+							}
+							else if(alarm_level !== 0) {
+								tag = 'occurrence_1';
+								tagText = '발생';
+							}
+						%>
+						<div class="top_tit">
+							<div key="alarm_item" class="left"><%=alarm_occ_string%></div>	
+							<div class="right"><span key="address"><%=srnToTypeObj[alarm.fr[1]].address%></span> <span class="tag"><%=srnToTypeObj[alarm.fr[1]].type%></span></div>
+						</div>
+						<div class="bottom_info">
+							<div class="wrap left">
+								<!-- tag 종류 : occurrence_1 Occurrence_0 recognition clear -->
+								<div key="alarm_state" class="tag <%=tag%>"><%=tagText%></div>
+								<div key="alarm_datetime" class="date">
+									<%=formatDate(parseDateTime(alarm_occ_time))%>
+									<% if (alarm_state === 0 && alarm_free_string) { %>
+										<br>
+										<%=formatDate(parseDateTime(alarm_free_time))%>
+									<% } %>
+								</div>
+							</div>
+							<div class="wrap right">
+								<div class="text">경보레벨</div>
+								<div key="alarm_level" class="num"><%=alarm_level%></div>
+							</div>
+						</div>
+					</div>
+				<% } %>
+			</div>
+			<% if (!alarmList.length) { %>
+				<div class="no_data_layout">
+					<div class="icon"><img src="/images/mobile/icon_file.svg" alt=""></div>
+					<p>등록 된 정보가 없습니다.</p>
+				</div>
+			<% } %>
+		</div>
+	</div>
+	<!-- 컨텐츠 end -->
+
+	<!-- 하단 탭바 start -->
+	<%- include('../../include/mobile/bottom-tabbar') %>
+	<!-- 하단 탭바 end -->
+
+	<!-- 로딩 랩 start -->
+	<%- include('../../include/mobile/loading-wrap') %>
+	<!-- 로딩 랩 end -->
+
+	<div class="side_plate history">
+		<div class="in">
+			<div class="top_zone">
+				<button type="button" class="close_btn"><img src="/images/mobile/icon_side_plate_close_btn.svg" alt="레이어 팝업 닫기 버튼"></button>
+				<div class="tit">이력 조회</div>
+				<div class="refresh_btn">초기화</div>
+			</div>
+			<div class="blue_line"></div>
+			<div class="item_wrap">
+				<div class="item period">
+					<div class="left_t">기간</div>
+					<div class="right_c">
+						<div class="floor floor01">
+							<% 
+								const rangeList = [
+									{class:"type01", mode:'month', month:1, text:"1개월"},
+									{class:"type02", mode:'month', month:6, text:"6개월"},
+									{class:"type03", mode:'month', month:12, text:"1년"},
+									{class:"type04", mode:'range', text:"기간설정"},
+								]
+							%>
+							<% for(const item of rangeList) { %>
+								<% 
+									let active = '';
+									if(item.mode === range.mode) {
+										if(item.mode === 'month' && item.month === range.month || item.mode === 'range') 
+											active = 'active';
+									}
+								%>
+								<button type="button" class="box <%=item.class%> <%=active%>">
+									<%=item.text%>
+								</button type="button">
+							<% } %>
+						</div>
+						<div class="floor floor02">
+							<div id="default-start-date" class="input_wrap" value="<%=range.start.toISOString()%>">
+								<input type="text" class="date_custm01 date_custom01_start">
+							</div>
+							<i>~</i>
+							<div id="default-end-date" class="input_wrap" value="<%=range.end.toISOString()%>">
+								<input type="text" class="date_custm01 date_custom01_end">
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">장비 타입</div>
+					<div class="right_c">
+						<select name="device-type">
+							<option value="">전체</option>
+							<% for(const deviceType of deviceTypes) { %>
+								<option value="<%=deviceType.name%>" <%=selected.dt === deviceType.name && 'selected'%>>
+									<%=deviceType.description%>
+								</option>
+							<% } %>
+						</select>
+						<div class="arrow"></div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">경보 레벨</div>
+					<div class="right_c">
+						<select name="alarm-level">
+							<option value="">전체</option>
+							<% for(const alarmLevel of alarmLevels ) { %>
+								<option value="<%=alarmLevel.level%>" <%=selected.al === alarmLevel.level && 'selected'%>>
+									<%=alarmLevel.level%>
+								</option>
+							<% } %>
+						</select>
+						<div class="arrow"></div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">경보 종류</div>
+					<div class="right_c">
+						<select name="alarm-type">
+							<option value="">전체</option>
+							<% for(const alarmType of alarmTypes) { %>
+								<option value="<%=alarmType.name%>" <%=selected.at === alarmType.name && 'selected'%>>
+									<%=alarmType.description%>
+								</option>
+							<% } %>
+						</select>
+						<div class="arrow"></div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">경보 상태</div>
+					<div class="right_c">
+						<select name="alarm-state">
+							<option value="">전체</option>
+							<option value="0" <%=selected.as === 0 && 'selected'%>>해제</option>
+							<option value="1" <%=selected.as === 1 && 'selected'%>>발생</option>
+							<option value="2" <%=selected.as === 2 && 'selected'%>>인식</option>
+						</select>
+						<div class="arrow"></div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">경보원</div>
+					<div class="right_c">
+						<select name="alarm-item-type">
+							<option value="">전체</option>
+							<% for(const alarmItemType of alarmItemTypes) { %>
+								<option value="<%=alarmItemType.name%>" <%=selected.ait === alarmItemType.name && 'selected'%>>
+									<%=alarmItemType.description%>
+								</option>
+							<% } %>
+						</select>
+						<div class="arrow"></div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">설치지역</div>
+					<div class="right_c">
+						<input key="installation-area" type="text" <%-selected.ia && `value="${selected.ia}"` %>>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">경보메세지</div>
+					<div class="right_c">
+						<input key="alarm-message" type="text" <%-selected.am && `value="${selected.am}"` %>>
+					</div>
+				</div>
+			</div>
+			<div class="save_wrap">
+				<div class="inner">
+					<button type="submit" class="save">조회</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

@@ -1,0 +1,322 @@
+const DeviceRepository = require('../src/core/repository/device');
+const SessionRepository = require('../src/core/repository/session');
+const AlarmCountRepository = require('../src/core/repository/alarmCount');
+const AlarmLevelRepository = require('../src/core/repository/alarmLevel');
+const AlarmDataTypeRepository = require('../src/core/repository/alarmDataType');
+const AlarmItemsRepository = require('../src/core/repository/alarmItems');
+const { aeRn } = require('../config/onem2m');
+const { withTransaction } = require('../config/db');
+const { devConsoleLog } = require('../config');
+const {
+  getDeviceRoomId,
+  getAlarmCountRoomId,
+  getAlarmMonitoringRoomId,
+  createDataResponse,
+  SEND_EVENT_NAME,
+  SEND_ALARM_COUND_NAME,
+  SEND_ALARM_MONITORING_NAME,
+} = require('../src/messaging/socket/event');
+
+const { parseNotification } = require('../src/utils/bluesen');
+const bluesen = require('../src/utils/bluesen');
+const onem2m = require('../src/utils/onem2m');
+const fcm = require('../src/utils/fcm');
+
+const { OMEN2M_TOPIC, isOmem2mTopic } = require('../src/utils/bluesen');
+
+const SOCKET_TOPIC = `${aeRn}/socketio/broadcast`;
+
+module.exports = {
+  connected: false,
+  mqtt: null,
+  /**
+   * @param {import('mqtt').MqttClient} client
+   */
+  subscribe: (client) => {
+    client.subscribe(OMEN2M_TOPIC, (err) => {
+      if (err) {
+        console.error(`MQTT bluesen ${OMEN2M_TOPIC} subscript fail :`, err);
+      }
+      else {
+        this.connected = true;
+        this.mqtt = client;
+        console.log(`MQTT bluesen ${OMEN2M_TOPIC} subscribe successful`);
+      }
+    });
+  },
+  /**
+   * @param {import('./stores/deviceStore')} deviceStore
+   * @param {string} topic
+   * @param {string} message
+   */
+  message: async (deviceStore, topic, message) => {
+    if (!isOmem2mTopic(topic)) return;
+    try {
+      const noti = parseNotification(topic, JSON.parse(message.toString()));
+      await withTransaction(async (conn) => {
+        try {
+          const deviceRep = new DeviceRepository(conn);
+          const device = await deviceRep.findWithTypeNameBySrn(noti.aeId);
+
+          if (device) {
+            if (noti.net === bluesen.NET.UPDATE) {
+              // 사용안함
+            }
+            else if (noti.net === bluesen.NET.DELETE) {
+              // 사용안함
+            }
+            else if (noti.net === bluesen.NET.CREATE_CHILD) {
+              // ContentInstance 생성일 경우
+              if (noti.resourceType === 'cin') {
+                const data = await processContentDataSend(conn, device, noti.cnt, noti);
+                if (data)
+                  deviceStore.update(noti.aeId, noti.cnt, data);
+              }
+              // Container 생성일 경우
+              else if (noti.resourceType === 'cnt') {
+                const sub = await processContainerSubscription(noti.aeId, noti.cnt, noti.rn);
+                if (sub.err && sub.err.status !== 409) {
+                  console.log('subscript failed : ', sub.err);
+                }
+
+                if (!sub.err) {
+                  await processFindDataAfterContainerSubscription(conn, deviceStore, noti, device, noti.rn);
+                }
+              }
+            }
+            else if (noti.net === bluesen.NET.DELETE_CHILD) {
+              // 사용안함
+            }
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      });
+    }
+    catch (err) {
+      console.error(err);
+    }
+  }
+};
+
+const socketRoomEmit = (room, event, args) => {
+  return new Promise((resolve, reject) => {
+    if (!this.connected) {
+      reject(new Error('Not connected to MQTT broker'));
+      return;
+    }
+
+    const message = {
+      processId: '12345',
+      type: 'room',
+      event,
+      room,
+      args,
+      timestamp: Date.now()
+    };
+
+    this.mqtt.publish(
+      `${SOCKET_TOPIC}/room`,
+      JSON.stringify(message),
+      (err) => {
+        if (err) {
+          reject(err);
+        } else {
+          resolve();
+        }
+      }
+    );
+  });
+};
+
+const processContainerSubscription = async (srn, cnt, rn) => {
+  const sub = await onem2m.core.create(
+    23,
+    `${srn}/${cnt}`,
+    rn,
+    {
+      rn: bluesen.SUB_NAME,
+      nu: bluesen.createNotiUrl(),
+      net: bluesen.NET.CREATE_CHILD,
+    }
+  );
+
+  return sub;
+};
+
+const processFindDataAfterContainerSubscription = async (conn, cache, noti, device, cntRn) => {
+  const recive = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
+  if (recive.err) return;
+
+  const cinContent = recive["m2m:cin"];
+  const newNoti = {
+    aeId: noti.aeId,
+    sur: `${noti.sur.split('/')[0]}/${noti.aeId}/${noti.cnt}/${noti.rn}/${bluesen.SUB_NAME}`,
+    net: bluesen.NET.CREATE_CHILD,
+    cnt: `${noti.cnt}/${noti.rn}`,
+    rn: cinContent?.rn,
+    lbl: null,
+    con: cinContent.con,
+    st: cinContent.st,
+    ct: cinContent.ct,
+    lt: cinContent.lt,
+    resourceType: 'cin',
+  };
+
+  const data = await processContentDataSend(conn, device, newNoti.cnt, newNoti, cntRn);
+  if (data)
+    cache.update(newNoti.aeId, newNoti.cnt, data);
+};
+
+/**
+ * 
+ * @param {import("mysql2/promise").PoolConnection} conn 
+ * @param {Object} device 
+ * @param {Object} body 
+ * @param {string} cntRn 
+ */
+const processFCMNotification = async (conn, device, body, cntRn) => {
+  const sessionRep = new SessionRepository(conn);
+  const tokenObjectList = await sessionRep.findFCMTokensAsActiveSessionByDeviceSrn(device.srn);
+  const uIdxList = new Set();
+  const tokens = tokenObjectList.reduce((filtered, option) => {
+    if (option.fcm_token) {
+      filtered.push(option.fcm_token);
+      uIdxList.add(option.u_idx);
+    }
+    return filtered;
+  }, []);
+  const sendResults = await fcm.sendFCMNotification(
+    {
+      title: `경보발생: ${body.con.alarm_occ_string}`,
+      body: `지역: ${device.address}\n장치타입: ${device.type_name}\n레벨: ${body.con.alarm_level}`,
+      imageUrl: `http://210.90.113.84:9449/favicon.ico`,
+      color: AlarmLevelRepository.levelToData[body.con.alarm_level]?.color ?? AlarmLevelRepository.DEFAULT_COLOR
+    },
+    tokens
+  );
+
+  if (sendResults.tokensToDelete?.length) {
+    sessionRep.removeFCMTokens(sendResults.tokensToDelete);
+  }
+
+  const sendCount = sendResults.initialResults?.map(value => value.tokens.length).reduce((acc, curr) => acc + curr, 0) || 0;
+  devConsoleLog(`${device.type_name} ${device.srn} send:${sendCount} fail:${sendResults.finalFailedTokens?.length} deleted:${sendResults.tokensToDelete?.length}`);
+
+  const newSocketData = [{
+    key: cntRn,
+    deviceType: device.type_name,
+    srn: device.srn,
+    city: device.city,
+    address: device.address,
+    alarm_item: body.con.alarm_item,
+    alarm_level: body.con.alarm_level,
+    alarm_state: body.con.alarm_state,
+    alarm_occ_string: body.con.alarm_occ_string,
+    alarm_occ_time: body.con.alarm_occ_time,
+    alarm_free_string: body.con.alarm_free_string,
+    alarm_free_time: body.con.alarm_free_time,
+    alarm_recog: false,
+  }];
+
+  for (const uIdx of uIdxList) {
+    const roomId = getAlarmMonitoringRoomId(uIdx);
+    socketRoomEmit(roomId, SEND_ALARM_MONITORING_NAME, [{ type: 'newAlarm', data: newSocketData }]);
+  }
+};
+
+/**
+ * 
+ * @param {import("mysql2/promise").PoolConnection} conn 
+ */
+const processAlarmCounting = async (conn, deviceSrn, rn, dt) => {
+  const alarmCountRep = new AlarmCountRepository(conn);
+  await alarmCountRep.createByDeviceSrn(deviceSrn, rn, dt);
+  const alarmCountList = await alarmCountRep.getAllCountByDeviceSrn(deviceSrn);
+  alarmCountList.forEach(value => {
+    const roomId = getAlarmCountRoomId(value.idx);
+    socketRoomEmit(roomId, SEND_ALARM_COUND_NAME, [value.alarmCount]);
+  });
+};
+
+/**
+ * 
+ * @param {import("mysql2/promise").PoolConnection} conn 
+ * @param {Object} device 
+ * @param {string} sub 
+ * @param {Object} body 
+ * @param {string} [cntRn] 
+ * @returns 
+ */
+const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) => {
+  let data = null;
+  if (sub.startsWith('Alarm/Setting')) {
+    data = body.con;
+  }
+  else if (sub.startsWith('Alarm/Monitor')) {
+    data = body.con;
+
+    if (data.alarm_state) {
+      if (AlarmItemsRepository.adtypeToName[AlarmDataTypeRepository.getEventIdx()]?.has(data.alarm_item)) {
+        // 사용자 event 알람일 경우 노티를 진행하지 않음
+        return;
+      }
+
+      try {
+        await processFCMNotification(conn, device, body, cntRn ?? body.rn);
+      }
+      catch (err) { console.error('processFCMNotification fail', err); }
+      try {
+        await processAlarmCounting(conn, device.srn, cntRn ?? body.rn, onem2m.parseDateTime(body.lt));
+      }
+      catch (err) { console.error('processAlarmCounting fail', err); }
+    }
+  }
+  else if (sub.startsWith('Info/')) {
+    data = body.con;
+  }
+  else {
+    data = bluesen.parseHexString('ADS', sub, body.con);
+  }
+
+  const roomIds = getDeviceRoomId({
+    srn: device.srn,
+    tdType: sub,
+  });
+
+  if (data) {
+    const response = createDataResponse(sub, device.srn, data, body.lt, body.st);
+    socketRoomEmit(roomIds, SEND_EVENT_NAME, [response])
+      .then(() => {
+        devConsoleLog(`NOIP - WS emit ${roomIds[0]} true`);
+      })
+      .catch(() => {
+        console.log(`NOIP - WS emit ${roomIds[0]} false`);
+      });
+
+    return response;
+  }
+  else
+    console.log(`NOIP - WS emitFail ${roomIds[0]} ${data}`);
+
+  return null;
+};
+
+/**
+   * 
+   * @param {import("mysql2/promise").PoolConnection} conn 
+   * @param {Object} device 
+   * @param {string} sub 
+   * @param {Object} body 
+   * @param {string} cntRn 
+   */
+const processContentDataSend = async (conn, device, sub, body, cntRn = undefined) => {
+  if (device.type_name === 'ADS') {
+    return await processADSDataSend(conn, device, sub, body, cntRn);
+  }
+  else if (device.type_name === '') {
+
+  }
+
+  return null;
+};

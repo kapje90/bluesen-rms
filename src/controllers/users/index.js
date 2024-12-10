@@ -1,0 +1,338 @@
+const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
+
+const RmsUserRepository = require('../../core/repository/user');
+const RmsRolesRepository = require('../../core/repository/roles');
+const RmsUserPermissionsRepository = require('../../core/repository/userPermissions');
+const AuthService = require('../../core/service/auth');
+
+const SUPERADMIN_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIn'] ?? 1;
+
+const errors = require('../../utils/response/errors');
+
+const SUCCESS_CODES = {
+  GET_USERS: 'CTR_USRS_001',
+  CREATE_USER: 'CTR_USRS_002',
+  DELETE_USERS: 'CTR_USRS_003',
+  GET_USER: 'CTR_USRS_004',
+  UPDATE_USER: 'CTR_USRS_005',
+  DELETE_USER: 'CTR_USRS_006',
+};
+
+const ERROR_CODES = {
+  UNEXPECTED_ERROR: new errors.InternalServerError(
+    'ERR_CTR_USRS_001',
+    'Unexpected error processing users info requests'
+  ),
+  NOT_FOUND_ROLE: new errors.BadRequestError(
+    'ERR_CTR_USRS_002',
+    'Unfound Role'
+  ),
+  CREATE_USER_FAILED: new errors.BadRequestError(
+    'ERR_CTR_USRS_003',
+    'Create a Failed User'
+  ),
+  FORBIDDEN_USER_ROLE: new errors.ForbiddenError(
+    'ERR_CTR_USRS_004',
+    'Unallowed Roles'
+  ),
+  UNKOWN_USER: new errors.BadRequestError(
+    'ERR_CTR_USRS_005',
+    'Unknown user'
+  ),
+  FORBIDDEN_USER: new errors.ForbiddenError(
+    'ERR_CTR_USRS_006',
+    'Managing Unauthorized Users'
+  ),
+  UPDATE_USER_FAILED: new errors.BadRequestError(
+    'ERR_CTR_USRS_007',
+    'Update a Failed User'
+  ),
+};
+
+const _cleanUserAgent = (data) => { // TODO: 세션을 생성할 때에도 사용...
+  const features = Object.entries(data)
+    .filter(([key, value]) => key.startsWith('is') && value === true)
+    .map(([key]) => key.replace('is', '').toLowerCase());
+
+  return {
+    platform: data.platform,
+    os: data.os,
+    browser: data.browser,
+    version: data.version,
+    features,
+    source: data.source
+  };
+};
+
+const getUsers = wrapAsyncDBController(async (req, res) => {
+  try {
+    const {
+      p = 1, ps = 10, r, org, da
+    } = req.query;
+
+    const authSerivce = new AuthService(req.dbConn);
+    const result = await authSerivce.findAllPaginated({
+      isDeleted: false,
+      role: r,
+      organization: org,
+      address: da,
+    },
+      p, ps);
+
+    for (const user of result.items) {
+      try {
+        user.available_session_details = JSON.parse(user.available_session_details) ?? [];
+      }
+      catch {
+        user.available_session_details = [];
+      }
+
+      user.available_session_details.forEach(detail => {
+        try {
+          detail.created_info = JSON.parse(detail.created_info);
+          detail.created_info = _cleanUserAgent(detail.created_info);
+        }
+        catch {
+          detail.created_info = {};
+        }
+
+        try {
+          detail.updated_info = JSON.parse(detail.created_info);
+          detail.updated_info = _cleanUserAgent(detail.created_info);
+        }
+        catch {
+          detail.updated_info = {};
+        }
+      });
+    }
+
+    return res.success(SUCCESS_CODES.GET_USERS, result);
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const createUser = wrapAsyncDBController(async (req, res) => {
+  try {
+    const {
+      name, organization, role, email, phone, permissions
+    } = req.body;
+
+    let r_idx = null;
+    if (isNaN(role)) {
+      r_idx = RmsRolesRepository.nameToIdx[role] ?? null;
+    } else {
+      r_idx = RmsRolesRepository.idxToDescription[role] ? role : null;
+    }
+
+    if (r_idx === null) {
+      throw ERROR_CODES.NOT_FOUND_ROLE;
+    }
+
+    if (r_idx === SUPERADMIN_IDX)
+      throw ERROR_CODES.FORBIDDEN_USER_ROLE;
+
+    const authService = new AuthService(req.dbConn);
+    const user = await authService.registUser({
+      name, organization, r_idx, email, phone
+    });
+    if(!user) throw ERROR_CODES.CREATE_USER_FAILED;
+
+    if (permissions.length) {
+      const userPermissionsRep = new RmsUserPermissionsRepository(req.dbConn);
+      if (!(await userPermissionsRep.create(user.idx, user.r_idx, permissions)))
+        throw ERROR_CODES.CREATE_USER_FAILED;
+    }
+
+    return res.status(201).success(SUCCESS_CODES.CREATE_USER, true);
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const deleteUsers = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { users } = req.body;
+
+    const authService = new AuthService(req.dbConn);
+    const userRep = new RmsUserRepository(req.dbConn);
+
+    const availableList = [];
+    const failedList = [];
+    for (const user of await authService.findAllByPermissionName('USER_MANAGEMENT', users)) {
+      if (user.r_idx !== SUPERADMIN_IDX && !user.has_user_management) {
+        availableList.push(user.idx);
+      }
+      else failedList.push(user.idx);
+    }
+
+    const result = await userRep.withdrawal(availableList);
+    const response = {
+      availableList,
+      availableListWthdrawalSuccess: result,
+      failedList,
+    };
+
+    return res.success(SUCCESS_CODES.DELETE_USERS, response);
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const getUser = wrapAsyncDBController(async (req, res) => {
+  try {
+    let { userIdx } = req.params;
+    userIdx = parseInt(userIdx);
+
+    const userservice = new AuthService(req.dbConn);
+
+    const user = await userservice.findUserInfoByUIdx2(userIdx);
+    if (!user) throw ERROR_CODES.UNKOWN_USER;
+
+    try {
+      user.available_session_details = JSON.parse(user.available_session_details) || [];
+    }
+    catch {
+      user.available_session_details = [];
+    }
+
+    try {
+      user.permissions = JSON.parse(user.permissions) || [];
+    } catch { user.permissions = []; }
+
+    user.available_session_details.forEach(detail => {
+      try {
+        detail.created_info = JSON.parse(detail.created_info);
+        detail.created_info = _cleanUserAgent(detail.created_info);
+      }
+      catch {
+        detail.created_info = {};
+      }
+
+      try {
+        detail.updated_info = JSON.parse(detail.created_info);
+        detail.updated_info = _cleanUserAgent(detail.created_info);
+      }
+      catch {
+        detail.updated_info = {};
+      }
+    });
+
+    return res.success(SUCCESS_CODES.GET_USER, user);
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const updateUser = wrapAsyncDBController(async (req, res) => {
+  try {
+    let { userIdx } = req.params;
+    userIdx = parseInt(userIdx);
+
+    const {
+      name, organization, role, email, phone, permissions
+    } = req.body;
+
+    if (userIdx === SUPERADMIN_IDX) throw ERROR_CODES.FORBIDDEN_USER;
+
+    const userRep = new RmsUserRepository(req.dbConn);
+    const user = await userRep.findWithPermissionsByIdx(userIdx);
+    if (user.permissions) {
+      for (const permission of JSON.parse(user.permissions) || []) {
+        if (permission.name === 'USER_MANAGEMENT') throw ERROR_CODES.FORBIDDEN_USER;
+      }
+    }
+
+    let r_idx = null;
+    if (isNaN(role)) {
+      r_idx = RmsRolesRepository.nameToIdx[role] ?? null;
+    } else {
+      r_idx = RmsRolesRepository.idxToDescription[role] ? role : null;
+    }
+
+    if (r_idx === null) {
+      throw ERROR_CODES.NOT_FOUND_ROLE;
+    }
+
+    if (r_idx === SUPERADMIN_IDX)
+      throw ERROR_CODES.FORBIDDEN_USER_ROLE;
+
+    const result = await userRep.update(userIdx, {
+      name, organization, r_idx, email, phone
+    });
+
+    if (!result) throw ERROR_CODES.UPDATE_USER_FAILED;
+
+    const userPermissionsRep = new RmsUserPermissionsRepository(req.dbConn);
+    await userPermissionsRep.delete(user.idx);
+    if (permissions.length) {
+      if (!(await userPermissionsRep.create(user.idx, user.r_idx, permissions)))
+        throw ERROR_CODES.UPDATE_USER_FAILED;
+    }
+
+    return res.success(SUCCESS_CODES.UPDATE_USER, true);
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const deleteUser = wrapAsyncDBController(async (req, res) => {
+  try {
+    let { userIdx } = req.params;
+    userIdx = parseInt(userIdx);
+
+    if (userIdx === SUPERADMIN_IDX) throw ERROR_CODES.FORBIDDEN_USER;
+
+    const userRep = new RmsUserRepository(req.dbConn);
+    const user = await userRep.findWithPermissionsByIdx(userIdx);
+    if (user.permissions) {
+      for (const permission of JSON.parse(user.permissions) || []) {
+        if (permission.name === 'USER_MANAGEMENT') throw ERROR_CODES.FORBIDDEN_USER;
+      }
+    }
+
+    const result = await userRep.withdrawal(userIdx);
+    return res.success(SUCCESS_CODES.DELETE_USER, result);
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+module.exports = {
+  getUsers,
+  createUser,
+  deleteUsers,
+  getUser,
+  updateUser,
+  deleteUser,
+};

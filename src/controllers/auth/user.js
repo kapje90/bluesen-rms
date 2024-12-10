@@ -1,0 +1,208 @@
+const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
+
+const AuthService = require('../../core/service/auth');
+const TokenService = require('../../core/service/token');
+
+const RmsUserRepository = require('../../core/repository/user');
+const RmsUserCredentialRepository = require('../../core/repository/userCredential');
+
+const { RmsUserCredential } = require('../../core/model/schema/userCredential');
+
+const errors = require('../../utils/response/errors');
+
+const SUCCESS_CODES = {
+  GET: 'CTR_AUTH_USER_001',
+  UPDATE: 'CTR_AUTH_USER_002',
+  WITHDRAWAL: 'CTR_AUTH_USER_003',
+  CREATE_PW: 'CTR_AUTH_USER_004',
+  UPDATE_PW: 'CTR_AUTH_USER_005',
+};
+
+const ERROR_CODES = {
+  UNEXPECTED_ERROR: new errors.InternalServerError(
+    'ERR_CTR_AUTH_USER_001',
+    'Unexpected exceptions during operations related to user information'
+  ),
+  WITHDRAWAL_FAIL: new errors.BadRequestError(
+    'ERR_CTR_AUTH_USER_002',
+    'Failed withdrawal'
+  ),
+  ALREADY_EXISTED_PW: new errors.BadRequestError(
+    'ERR_CTR_AUTH_USER_003',
+    'Password already exists'
+  ),
+  NOT_EXISTED_PW: new errors.BadRequestError(
+    'ERR_CTR_AUTH_USER_004',
+    'Password does not exist'
+  ),
+};
+
+const _cleanUserAgent = (data) => { // TODO: 세션을 생성할 때에도 사용...
+  const features = Object.entries(data)
+    .filter(([key, value]) => key.startsWith('is') && value === true)
+    .map(([key]) => key.replace('is', '').toLowerCase());
+
+  return {
+    platform: data.platform,
+    os: data.os,
+    browser: data.browser,
+    version: data.version,
+    features,
+    source: data.source
+  };
+};
+
+const getUserInfo = wrapAsyncDBController(async (req, res) => {
+  try {
+    const authService = new AuthService(req.dbConn);
+    const userInfo = await authService.findUserInfoByUIdx(req.user.id);
+
+    try {
+      userInfo.available_session_details = JSON.parse(userInfo.available_session_details);
+    }
+    catch {
+      userInfo.available_session_details = [];
+    }
+
+    userInfo.available_session_details.forEach(detail => {
+      try {
+        detail.created_info = JSON.parse(detail.created_info);
+        detail.created_info = _cleanUserAgent(detail.created_info);
+      }
+      catch {
+        detail.created_info = {};
+      }
+
+      try {
+        detail.updated_info = JSON.parse(detail.created_info);
+        detail.updated_info = _cleanUserAgent(detail.created_info);
+      }
+      catch {
+        detail.updated_info = {};
+      }
+    });
+
+    res.success(SUCCESS_CODES.GET, userInfo);
+  }
+  catch (error) {
+    if (error instanceof errors.BaseCustomError) {
+      throw error;
+    }
+    console.error(error);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const updateUserInfo = wrapAsyncDBController(async (req, res) => {
+  try {
+    const {
+      name, organization, r_idx, email, phone
+    } = req.body;
+
+    const userRep = new RmsUserRepository(req.dbConn);
+    const isSuccess = await userRep.update(req.user.id, {
+      name,
+      organization,
+      r_idx,
+      email,
+      phone
+    });
+
+    res.success(SUCCESS_CODES.UPDATE, isSuccess);
+  }
+  catch (error) {
+    if (error instanceof errors.BaseCustomError) {
+      throw error;
+    }
+    console.error(error);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const withdrawalUserInfo = wrapAsyncDBController(async (req, res) => {
+  try {
+    const info = Object.assign((req.useragent || {}), { ip: req.ip });
+    const userRep = new RmsUserRepository(req.dbConn);
+    const isSuccess = await userRep.withdrawal(req.user.id);
+
+    if (isSuccess) {
+      const authService = new AuthService(req.dbConn);
+      const tokenService = new TokenService(req.headers, req.cookies, res);
+
+      const refreshToken = tokenService.getToken("refresh");
+      if (refreshToken) {
+        const finalSuccess = authService.logout(refreshToken, info);
+        if (finalSuccess)
+          return res.success(SUCCESS_CODES.WITHDRAWAL, true);
+      }
+    }
+
+    throw ERROR_CODES.WITHDRAWAL_FAIL;
+  }
+  catch (error) {
+    if (error instanceof errors.BaseCustomError) {
+      throw error;
+    }
+    console.error(error);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const createPassword = wrapAsyncDBController(async (req, res) => {
+  try {
+    const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
+    const usercredential = await userCredentialRep.findByUIdx(req.user.id);
+
+    if (usercredential) throw ERROR_CODES.ALREADY_EXISTED_PW;
+
+    const { id, password } = req.body;
+
+    const isSuccess = await userCredentialRep.create({
+      u_idx: req.user.id,
+      id,
+      pw: await RmsUserCredential.hashPassword(password),
+    });
+
+    res.success(SUCCESS_CODES.CREATE_PW, isSuccess);
+  }
+  catch (error) {
+    if (error instanceof errors.BaseCustomError) {
+      throw error;
+    }
+    console.error(error);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const updatePassword = wrapAsyncDBController(async (req, res) => {
+  try {
+    const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
+    const usercredential = await userCredentialRep.findByUIdx(req.user.id);
+
+    if (!usercredential) throw ERROR_CODES.NOT_EXISTED_PW;
+
+    const { password } = req.body;
+
+    const isSuccess = await userCredentialRep.updatePassword(
+      req.user.id,
+      await RmsUserCredential.hashPassword(password)
+    );
+
+    res.success(SUCCESS_CODES.UPDATE_PW, isSuccess);
+  }
+  catch (error) {
+    if (error instanceof errors.BaseCustomError) {
+      throw error;
+    }
+    console.error(error);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+module.exports = {
+  getUserInfo,
+  updateUserInfo,
+  withdrawalUserInfo,
+  createPassword,
+  updatePassword,
+};

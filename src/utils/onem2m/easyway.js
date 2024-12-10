@@ -1,0 +1,320 @@
+const config = require('../../../config/onem2m');
+const onem2m = require('./core');
+const { dateUtil } = require('../data');
+
+/**
+ * CNT 생성
+ * @param {string} newResourceName 
+ * @param {Object} [option] 
+ * @param {string} [option.api] 
+ * @param {boolean} [option.rr] 
+ * @param {Array<string>} [option.poa] 
+ * @returns 
+ */
+const createAE = async (newResourceName, option= {}) => {
+  const aeRecive = await onem2m.create(
+    2,
+    '',
+    '',
+    { rn: newResourceName, ...option },
+    null,
+    'C'
+  );
+
+  return aeRecive;
+};
+
+/**
+ * CNT 생성과 동시에 CIN 생성
+ * @param {string} baseResource 
+ * @param {string} newResourceName 
+ * @param {any} content 
+ * @returns {Promise<{err: Object}|{cnt:Object, cin:Object}>}
+ */
+const createContainerAndContent = async (baseResource, newResourceName, content) => {
+  const ae = `${baseResource}/${newResourceName}`;
+
+  // cnt 생성
+  let cntRecive = await onem2m.create(
+    3,
+    baseResource,
+    '',
+    { rn: newResourceName }
+  );
+  if (cntRecive.err) {
+    if (cntRecive.err.status === 409) {
+      const cinRecive = await onem2m.get(`${ae}/la`);
+      if (cinRecive.err) {
+        cntRecive = await onem2m.get(ae);
+      }
+      else return cntRecive;
+    }
+    else return cntRecive;
+  };
+  const cnt = cntRecive['m2m:cnt'] || {};
+
+  // cin 생성
+  const cinRecive = await onem2m.create(
+    4,
+    baseResource,
+    newResourceName,
+    {
+      con: content
+    }
+  );
+  if (cinRecive.err) {
+    await onem2m.delete(ae);
+    return cinRecive;
+  }
+  const cin = cinRecive['m2m:cin'] || {};
+
+  return { cnt, cin };
+};
+
+/**
+ * CNT 생성(LBL과 함께)과 동시에 CIN 생성
+ * @param {string} baseResource 
+ * @param {string} newResourceName 
+ * @param {Array<string>} lbl 
+ * @param {any} content 
+ * @returns {Promise<{err: Object}|{cnt:Object, cin:Object}>}
+ */
+const createContainerWithLblAndContent = async (baseResource, newResourceName, lbl, content) => {
+  const ae = `${baseResource}/${newResourceName}`;
+
+  // cnt 생성
+  let cntCreateRecive = await onem2m.create(
+    3,
+    baseResource,
+    '',
+    { rn: newResourceName, lbl }
+  );
+  if (cntCreateRecive.err) {
+    if (cntCreateRecive.err.status === 409) {
+      cntCreateRecive = await onem2m.get(ae);
+    }
+    else return cntCreateRecive;
+  };
+
+  // cnt lbl 수정
+  const cntUpdateRecive = await onem2m.update(ae, { "m2m:cnt": { lbl } });
+  if (cntUpdateRecive.err) {
+    onem2m.delete(ae);
+    return cntUpdateRecive;
+  }
+  const cnt = cntUpdateRecive['m2m:cnt'] || {};
+
+  // cin 생성
+  const cinRecive = await onem2m.create(
+    4,
+    baseResource,
+    newResourceName,
+    {
+      con: content
+    }
+  );
+  if (cinRecive.err) {
+    onem2m.delete(ae);
+    return cinRecive;
+  }
+  const cin = cinRecive['m2m:cin'] || {};
+
+  return { cnt, cin };
+};
+
+/**
+ * CNT 생성
+ * @param {string} baseResource 
+ * @param {string} newResourceName 
+ * @returns 
+ */
+const createContainer = async (baseResource, newResourceName) => {
+  const cntRecive = await onem2m.create(
+    3,
+    baseResource,
+    '',
+    { rn: newResourceName }
+  );
+
+  return cntRecive;
+};
+
+/**
+ * resource의 cr 값을 가져옴(UPDATE, DELETE할 때 필요)
+ * @param {string} resourceName 
+ * @returns 
+ */
+const getCreator = async (resourceName) => {
+  const resourceRecive = await onem2m.get(resourceName);
+  if (resourceRecive.err) return null;
+
+  const cr = (
+    resourceRecive["m2m:ae"]?.cr ||
+    resourceRecive["m2m:cnt"]?.cr ||
+    resourceRecive["m2m:cin"]?.cr ||
+    resourceRecive["m2m:sub"]?.cr ||
+    resourceRecive["m2m:grp"]?.cr
+  );
+
+  return cr;
+};
+
+/**
+ * resource 삭제
+ * @param {string} resourceName 
+ * @returns 
+ */
+const deleteResource = async (resourceName) => {
+  let deleteRecive = null;
+  const cr = await getCreator(resourceName);
+  if (cr && !cr.err)
+    deleteRecive = await onem2m.delete(resourceName, {}, undefined, cr);
+  else
+    deleteRecive = await onem2m.delete(resourceName);
+
+  return deleteRecive;
+};
+
+/**
+ * 
+ * @param {string} baseResource 
+ * @param {string} resoureName 
+ * @param {Array<string>} mid 
+ */
+const _createContentGroup = async (baseResource, resoureName, mid) => {
+  const grpRecive = await onem2m.create(9, baseResource, '', {
+    rn: resoureName,
+    mt: 4,
+    mnm: mid.length,
+    mid,
+  });
+  return grpRecive;
+};
+
+/**
+ * 
+ * @param {string} baseResource 
+ * @param {Array<string>} mid 
+ */
+const _updateContentGroup = async (baseResource, mid) => {
+  const nowAfter2Minute = new Date();
+  nowAfter2Minute.setMinutes(nowAfter2Minute.getMinutes() + 2);
+
+  const grpRecive = await onem2m.update(baseResource, {
+    "m2m:grp": {
+      mnm: mid.length,
+      mid,
+    }
+  });
+  return grpRecive;
+};
+
+/**
+ * 그룹을 생성, 만약 이미 존재한다면 MID를 갱신
+ * @param {string} baseResource 
+ * @param {string} resoreceName 
+ * @param {Array<string>} mid 
+ */
+const createOrUpdateContentGroup = async (baseResource, resoreceName, mid) => {
+  // console.time('createOrUpdateContentGroup')
+  const createRecive = await _createContentGroup(baseResource, resoreceName, mid);
+  if (createRecive.err) {
+    if (createRecive.err.status === 409) {
+      const updateRecive = await _updateContentGroup(`${baseResource}/${resoreceName}`, mid);
+      // console.timeEnd('createOrUpdateContentGroup')
+      return updateRecive;
+    }
+  }
+  
+  // console.timeEnd('createOrUpdateContentGroup')
+  return createRecive;
+};
+
+/**
+ * GRP resource 명을 통해 팬 아웃값을 파싱하여 리턴함
+ * @param {string} resoureName 
+ * @returns 
+ */
+const getGroupDataWithContent = async (resoureName) => {
+  if (!resoureName.endsWith('/fopt')) resoureName = resoureName + '/fopt';
+  
+  const result = [];
+  // console.time('getGroupDataWithContent')
+  const recive = await onem2m.get(resoureName);
+  // console.timeEnd('getGroupDataWithContent')
+  if (recive.err) return result;
+  const rspList = recive["m2m:agr"]?.["m2m:rsp"] || [];
+  for (const rsp of rspList) {
+    if (rsp.rsc !== "2000") continue;
+    
+    const fr = rsp.fr;
+    const frSplit = fr.split('/');
+    const cin = rsp.pc["m2m:cin"];
+    
+    result.push({
+      fr: frSplit,
+      rn: frSplit[frSplit.length - 2],
+      cin
+    });
+  }
+  
+  return result;
+};
+
+/**
+ * 어떤 키 값을 통해 원하는 CIN 리스트로 부터 데이터를 한번에 가져옴. 
+ * @param {any} someKey 
+ * @param {Array<string>} inputMid 
+ * @returns 
+ */
+const getDataByTempGroup = async (someKey, inputMid) => {
+  if (!inputMid.length) return [];
+  
+  const groupName = `${someKey}+${dateUtil.getPreciseISOString()}`;
+  const resourceName = `${config.aeRn}/${groupName}`;
+  const mid = inputMid.map(value => `${value}/la`);
+  const createRecive = await createOrUpdateContentGroup(
+    config.aeRn,
+    groupName,
+    mid
+  );
+
+  if (createRecive.err) return createRecive;
+
+  const groupRecive = await getGroupDataWithContent(`${resourceName}/fopt`);
+  if (createRecive.err) {
+    deleteResource(resourceName).catch(err => console.error('getDataByTempGroup delete fail1', err));
+    return groupRecive;
+  }
+
+  deleteResource(resourceName).catch(err => console.error('getDataByTempGroup delete fail2', err));
+  return groupRecive;
+};
+
+/**
+ * onem2m 시간 문자열 방식을 Date 객체로 파싱
+ * @param {string} s 
+ * @returns 
+ */
+const parseDateTime = s => new Date(s.replace(/^(\d{4})(\d{2})(\d{2})[T]?(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6Z'));
+
+/**
+ * Date 객체를 onem2m 시간 문자열로 변환
+ * @param {Date} d 
+ * @returns 
+ */
+const stringfyDateTime = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, '');
+
+module.exports = {
+  createAE,
+  createContainerAndContent,
+  createContainerWithLblAndContent,
+  createContainer,
+  getCreator,
+  deleteResource,
+  getGroupDataWithContent,
+  createOrUpdateContentGroup,
+  getDataByTempGroup,
+  parseDateTime,
+  stringfyDateTime,
+};

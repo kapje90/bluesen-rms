@@ -1,0 +1,24 @@
+const PermissionsRepository = require('./core/repository/permissions');
+const AlarmItemsRepository = require('./core/repository/alarmItems');
+const AlarmItemTypeRepository = require('./core/repository/alarmItemType');
+const AlarmLevelRepository = require('./core/repository/alarmLevel');
+const AlarmTypeRepository = require('./core/repository/alarmType');
+const AlarmDataTypeRepository = require('./core/repository/alarmDataType');
+const DeviceTypeRepository = require('./core/repository/deviceType');
+const RolesRepository = require('./core/repository/roles');
+const RoleHierarchyRepository = require('./core/repository/roleHierarchy');
+
+module.exports = async () => {
+  await Promise.all([
+    PermissionsRepository.init(),
+    AlarmItemsRepository.init(),
+    AlarmItemTypeRepository.init(),
+    AlarmLevelRepository.init(),
+    AlarmTypeRepository.init(),
+    AlarmDataTypeRepository.init(),
+    DeviceTypeRepository.init(),
+    RolesRepository.init(),
+    RoleHierarchyRepository.init(),
+  ]);
+  console.log('server db constant value loaded successfully');
+}

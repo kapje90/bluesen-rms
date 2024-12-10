@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Monitoring Dashboard</title>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <script defer type="module" src="/js/pages/desktop/monitoring/index.mjs"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+  <style>
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    
+    .chart-container {
+      min-height: 300px;
+    }
+    
+    .metric-card {
+      min-height: 150px;
+    }
+    
+    @media (min-width: 768px) {
+      .chart-container {
+        min-height: 400px;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-gray-100">
+  <div class="container mx-auto px-4 py-8">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+      <h1 class="text-3xl font-bold text-gray-800">System Monitoring Dashboard</h1>
+      <div class="flex items-center">
+        <span id="lastUpdate" class="text-gray-600 mr-4">Last Update: Never</span>
+        <button id="toggleMonitoring" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+          Start Monitoring
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Metrics Cards -->
+    <div class="card-grid mb-8">
+      <!-- CPU Usage -->
+      <div class="bg-white rounded-lg shadow p-6 metric-card">
+        <h2 class="text-xl font-semibold text-gray-700 mb-2">CPU Usage</h2>
+        <p id="cpuUsage" class="text-3xl font-bold text-blue-600">--%</p>
+        <p class="text-sm text-gray-500 mt-2">Active Cores: <span id="activeCores">--</span></p>
+      </div>
+
+      <!-- Memory Usage -->
+      <div class="bg-white rounded-lg shadow p-6 metric-card">
+        <h2 class="text-xl font-semibold text-gray-700 mb-2">Memory Usage</h2>
+        <p id="memoryUsage" class="text-3xl font-bold text-green-600">--%</p>
+        <p class="text-sm text-gray-500 mt-2">Used: <span id="memoryUsedGB">--</span> GB</p>
+      </div>
+
+      <!-- Root Disk Usage -->
+      <div class="bg-white rounded-lg shadow p-6 metric-card">
+        <h2 class="text-xl font-semibold text-gray-700 mb-2">Root Disk Usage</h2>
+        <p id="diskUsage" class="text-3xl font-bold text-purple-600">--%</p>
+        <p class="text-sm text-gray-500 mt-2">Free: <span id="diskFreeGB">--</span> GB</p>
+      </div>
+
+      <!-- Load Average -->
+      <div class="bg-white rounded-lg shadow p-6 metric-card">
+        <h2 class="text-xl font-semibold text-gray-700 mb-2">Load Average</h2>
+        <p id="loadAverage1" class="text-2xl font-bold text-orange-600">--</p>
+        <div class="flex justify-between text-sm text-gray-500 mt-2">
+          <span>5min: <span id="loadAverage5">--</span></span>
+          <span>15min: <span id="loadAverage15">--</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <!-- CPU Chart -->
+      <div class="bg-white rounded-lg shadow p-6 chart-container">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">CPU Usage History</h2>
+        <canvas id="cpuChart"></canvas>
+      </div>
+
+      <!-- Memory Chart -->
+      <div class="bg-white rounded-lg shadow p-6 chart-container">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Memory Usage History</h2>
+        <canvas id="memoryChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Detailed System Info -->
+    <div class="card-grid">
+      <!-- CPU Cores -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">CPU Cores Usage</h2>
+        <div id="cpuCores" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <!-- CPU cores will be populated here -->
+        </div>
+      </div>
+
+      <!-- Disk Mounts -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Disk Mounts</h2>
+        <div id="diskMounts" class="space-y-4">
+          <!-- Disk mounts will be populated here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Toast -->
+  <div id="statusToast" class="fixed bottom-4 right-4 hidden bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg">
+    <p id="statusMessage"></p>
+  </div>
+</body>
+</html>

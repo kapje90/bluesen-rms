@@ -1,0 +1,17 @@
+# folder
+node_modules/
+logs/
+
+# file
+.env
+firebase.admin.sdk.json
+firebase.web.sdk.js
+*.log
+
+# os file
+.DS_Store
+Thumbs.db
+
+# build
+dist/
+build/

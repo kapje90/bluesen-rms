@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+  <g id="icon_tabbar_4" transform="translate(-235 -713)">
+    <rect id="사각형_617" data-name="사각형 617" width="22" height="22" transform="translate(235 713)" fill="#344a9a" opacity="0"/>
+    <g id="free-icon-font-time-fast-3914080" transform="translate(237 715.007)">
+      <path id="패스_200" data-name="패스 200" d="M6.749,23.5h-6a.75.75,0,1,1,0-1.5h6a.75.75,0,1,1,0,1.5Z" transform="translate(0 -5.505)" fill="#afb6bf"/>
+      <path id="패스_201" data-name="패스 201" d="M5.249,19.5H.75a.75.75,0,1,1,0-1.5h4.5a.75.75,0,1,1,0,1.5Z" transform="translate(0 -4.504)" fill="#afb6bf"/>
+      <path id="패스_202" data-name="패스 202" d="M3.749,15.5h-3a.75.75,0,1,1,0-1.5h3a.75.75,0,1,1,0,1.5Z" transform="translate(0 -3.504)" fill="#afb6bf"/>
+      <path id="패스_203" data-name="패스 203" d="M9.759,17.961a.751.751,0,1,1-.067-1.5A7.5,7.5,0,1,0,1.542,8.314.75.75,0,1,1,.048,8.179a9,9,0,1,1,9.779,9.779C9.8,17.961,9.781,17.961,9.759,17.961Z" transform="translate(-0.011 0)" fill="#afb6bf"/>
+      <path id="패스_204" data-name="패스 204" d="M11.75,6a.75.75,0,0,0-.75.75V10.5a.75.75,0,0,0,.22.53l2.25,2.25a.75.75,0,1,0,1.06-1.06l-2.03-2.03V6.75A.75.75,0,0,0,11.75,6Z" transform="translate(-2.752 -1.503)" fill="#afb6bf"/>
+    </g>
+  </g>
+</svg>

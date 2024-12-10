@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <g id="그룹_83" data-name="그룹 83" transform="translate(-304 -601)">
+    <rect id="사각형_278" data-name="사각형 278" width="36" height="36" transform="translate(304 601)" fill="#fff" opacity="0"/>
+    <g id="그룹_43" data-name="그룹 43" transform="translate(310 604)">
+      <path id="패스_137" data-name="패스 137" d="M17.968,28.739a9.513,9.513,0,0,1-6.529,2.453c-6.282,0-9.157-5.191-9.849-7.82-.884-3.352-.35-6.9,2.475-11.787C6.144,7.988,11.439,1.2,11.439,1.2S16.6,7.817,18.732,11.446" transform="translate(-1.2 -1.2)" fill="none" stroke="#444" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+      <path id="패스_138" data-name="패스 138" d="M36.09,38.048a6.638,6.638,0,1,1,0-9.387A6.638,6.638,0,0,1,36.09,38.048Z" transform="translate(-13.368 -14.379)" fill="#f60"/>
+      <path id="패스_180" data-name="패스 180" d="M36.09,38.048a6.638,6.638,0,1,1,0-9.387A6.638,6.638,0,0,1,36.09,38.048Z" transform="translate(-13.368 -14.379)" fill="none" stroke="#dc5800" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+      <path id="패스_139" data-name="패스 139" d="M33.979,34.609a3.341,3.341,0,0,0-.607-.055,2.373,2.373,0,0,0-2.491,2.5,2.229,2.229,0,0,0,2.356,2.412,3.968,3.968,0,0,0,.741-.068" transform="translate(-16.53 -18.427)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+      <path id="패스_140" data-name="패스 140" d="M44.068,39.484H42.144V34.716" transform="translate(-22.347 -18.51)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

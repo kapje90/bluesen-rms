@@ -1,0 +1,615 @@
+// TODO : 노티 받으면 알람 추가하는거 구현해야함
+
+import "/js/common/firebase.mjs";
+import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
+import { openLoading, closeLoading } from '/js/include/mobile/loading-wrap.mjs';
+import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
+import {
+  socket,
+  TargetDataType,
+} from "/js/common/socketClient.mjs";
+
+const filterOpenBtn = document.querySelector('.filter_open_btn');
+const filterPlate = document.querySelector('.side_plate.alarm');
+const filterCloseBtn = document.querySelector('.side_plate.alarm .close_btn');
+const filterRefreshbtn = document.querySelector('.side_plate.alarm .refresh_btn');
+const filterSaveBtn = document.querySelector('.side_plate.alarm .save_wrap .save');
+
+const alarmLevelToData = {};
+document.getElementById('alarm-level-info').querySelectorAll('div').forEach(value => {
+  alarmLevelToData[value.getAttribute('level')] = {
+    color: value.getAttribute('color'),
+  };
+});
+
+const observers = new Set();
+
+socket.on('connect', () => {
+  socket.emit(TargetDataType.ALARM_MONITORING, 'sub');
+
+  document.querySelectorAll('.contents .item_wrap .item').forEach(item => {
+    const srn = item.getAttribute('srn');
+    const alarmId = item.getAttribute('key');
+    const isClear = item.getAttribute('alarm_state') === '0';
+    if (!observers.has(`${srn}/${alarmId}`)) {
+      if (isClear) {
+        observers.add(`${srn}/${alarmId}`);
+      }
+      else {
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.ALARM_MONITOR,
+          detail: alarmId
+        });
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.ALARM_MONITOR,
+          detail: `${alarmId}/recog`
+        });
+      }
+    }
+  });
+});
+
+// const observer = new IntersectionObserver(
+//   (entries) => {
+//     entries.forEach(entry => {
+//       const srn = entry.target.getAttribute('srn');
+//       const alarmId = entry.target.getAttribute('key');
+//       if (entry.isIntersecting) {
+//         if (!observers.has(`${srn}/${alarmId}`)) {
+//           socket.emit("subToDevice", {
+//             srn,
+//             tdType: TargetDataType.ADS.ALARM_MONITOR,
+//             detail: alarmId
+//           });
+//           socket.emit("subToDevice", {
+//             srn,
+//             tdType: TargetDataType.ADS.ALARM_MONITOR,
+//             detail: `${alarmId}/recog`
+//           });
+//         }
+//       }
+//     });
+//   },
+//   {
+//     root: null,
+//     rootMargin: '0px',
+//     threshold: 0.1
+//   }
+// );
+
+// 요청에 대한 응답: 성공
+socket.on("success", (data) => {
+  if (data.event === 'subToDevice') {
+    const request = data.request;
+    if (request) {
+      if (request.detail) {
+        socket.emit("requestData", {
+          srn: request.srn,
+          tdType: request.tdType,
+          detail: request.detail,
+        });
+        observers.add(`${request.srn}/${request.detail}`);
+      }
+      else {
+        console.log('디테일 없음');
+      }
+    }
+  }
+  console.log('socket response succes', data);
+});
+
+// 요청에 대한 응답: 실패
+socket.on("error", (data) => {
+  console.error("socket response error", data);
+});
+
+class Alarm {
+  /**
+   * 
+   * @param {Element} element
+   */
+  constructor(element) {
+    this.element = element;
+  }
+  _setAttribute(attr, value) { this.element.setAttribute(attr, value); }
+  _getAttribute(attr) { return this.element.getAttribute(attr); }
+  _getTextContent(query) {
+    const element = this.element.querySelector(query);
+    return (element && element.textContent) || '';
+  }
+  _parseDt(s) {
+    if (!s || s.length !== 15) return null;
+    return new Date(Date.UTC(
+      Number(s[0] + s[1] + s[2] + s[3]),
+      Number(s[4] + s[5]) - 1,
+      Number(s[6] + s[7]),
+      Number(s[9] + s[10]),
+      Number(s[11] + s[12]),
+      Number(s[13] + s[14])
+    ));
+  }
+  _parseAlarmTime(s) {
+    if (!s || s.length !== 14) return null;
+    return new Date(s.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6Z'));
+  }
+  _writeAlarmTime(d) {
+    return d.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+      .replace(/[\s,]/g, '')
+      .replace(/(?<=\d{4}\.\d{2}\.\d{2}\.)/, ' ');
+  }
+  _removeRecogBtn() {
+    const checkBtn = this.element.querySelector('.bottom_info .recognition_btn');
+    if (checkBtn) checkBtn.remove();
+  }
+  _createRecogBtn() {
+    const bottomInfo = this.element.querySelector('.bottom_info');
+    const checkBtn = bottomInfo.querySelector('.recognition_btn');
+    if (checkBtn) checkBtn.remove();
+
+    const button = document.createElement('button');
+    button.setAttribute('type', 'button');
+    button.classList = 'recognition_btn';
+    button.textContent = '인식';
+
+    button.addEventListener('click', alarmRecognitionAction);
+
+    bottomInfo.appendChild(button);
+  }
+
+  getSrn() { return this._getAttribute("srn"); }
+  getDeviceType() { return this._getAttribute("deviceType"); }
+  getCity() { return this._getAttribute("city"); }
+  getKey() { return this._getAttribute("key"); }
+  getAlarmState() {
+    const element = this.element.querySelector('div[key=alarm_state]');
+    if (element.classList.contains('clear')) return 0;
+    if (element.classList.contains('occurrence_0')) return 1;
+    if (element.classList.contains('occurrence_1')) return 2;
+    if (element.classList.contains('recognition')) return 3;
+    return 1;
+  }
+  /**
+   * 
+   * @param {0|1|2|3} state 0: 해제, 1: 발생, 2: 발생, 3: 인식
+   */
+  setAlarmState(state) {
+    const element = this.element.querySelector('div[key=alarm_state]');
+    element.classList = 'tag';
+    if (state === 0) {
+      element.classList.add('clear');
+      element.textContent = '해제';
+      this._removeRecogBtn();
+    }
+    else if (state === 1) {
+      element.classList.add('occurrence_0');
+      element.textContent = '발생';
+      this._createRecogBtn();
+    }
+    else if (state === 2) {
+      element.classList.add('occurrence_1');
+      element.textContent = '발생';
+      this._createRecogBtn();
+    }
+    else if (state === 3) {
+      element.classList.add('recognition');
+      element.textContent = '인식';
+      this._removeRecogBtn();
+    }
+  }
+  /**
+   * 
+   * @param {number} level 
+   */
+  setAlarmLevel(level) {
+    const element = this.element.querySelector('div[key=alarm_level]');
+    element.textContent = level.toString();
+
+    const color = alarmLevelToData[level].color;
+    if (color) {
+      const border = `1px solid ${color}`;
+      element.style.backgroundColor = color;
+      element.style.border = border;
+      if (element.previousElementSibling) {
+        element.previousElementSibling.style.border = border;
+      }
+    }
+  }
+  setAlarmTime(occ, free = undefined) {
+    const occTime = this._parseAlarmTime(occ);
+    const freeTime = this._parseAlarmTime(free || '');
+    const element = this.element.querySelector('div[key=alarm_datetime]');
+    const innerHTML = `${this._writeAlarmTime(occTime)}${freeTime ? '<br>' + this._writeAlarmTime(freeTime) : ''}`;
+    element.innerHTML = innerHTML;
+  }
+  setAlarmItem(item) {
+    const element = this.element.querySelector('div[key=alarm_item]');
+    element.textContent = item;
+  }
+
+  /**
+   * 
+   * @param {Object} data 
+   * @param {string} data.alarm_item 
+   * @param {number} data.alarm_type 
+   * @param {number} data.alarm_level 
+   * @param {number} data.alarm_value 
+   * @param {number} data.alarm_state 
+   * @param {string} data.alarm_occ_time 
+   * @param {string} data.alarm_occ_string 
+   * @param {string} data.alarm_free_time 
+   * @param {string} data.alarm_free_string 
+   * @param {string} data.alarm_duration_time 
+   */
+  update(data) {
+    const currentState = this.getAlarmState();
+    if (data.alarm_item) {
+      this.setAlarmItem(data.alarm_occ_string);
+      this.setAlarmLevel(data.alarm_level);
+      if (data.alarm_state === 0)
+        this.setAlarmState(0);
+      else if (data.alarm_level === 0 && currentState !== 3)
+        this.setAlarmState(1);
+      else if (currentState !== 3)
+        this.setAlarmState(2);
+
+      this.setAlarmTime(data.alarm_occ_time, data.alarm_state === 0 ? data.alarm_free_time : undefined);
+
+      this._setAttribute('alarm_item', data.alarm_item);
+      this._setAttribute('alarm_level', data.alarm_level);
+      this._setAttribute('alarm_state', data.alarm_state);
+    }
+    else {
+      if (currentState !== 0) {
+        this.setAlarmState(3);
+      }
+    }
+  }
+}
+
+function insertItemInOrder(newItemElement) {
+  const itemsContainer = document.querySelector('.contents .item_wrap');
+  const existingItems = Array.from(itemsContainer.querySelectorAll('.item'));
+  const newItemKey = new Date(newItemElement.getAttribute('key'));
+
+  let left = 0;
+  let right = existingItems.length - 1;
+
+  while (left <= right) {
+    const mid = Math.floor((left + right) / 2);
+    const midKey = new Date(existingItems[mid].getAttribute('key'));
+
+    if (newItemKey > midKey) {
+      right = mid - 1;
+    } else {
+      left = mid + 1;
+    }
+  }
+
+  if (left < existingItems.length) {
+    itemsContainer.insertBefore(newItemElement, existingItems[left]);
+  } else {
+    itemsContainer.appendChild(newItemElement);
+  }
+}
+
+/**
+ * 
+ * @param {Object} data 
+ * @param {string} data.key 
+ * @param {string} data.deviceType 
+ * @param {string} data.srn 
+ * @param {string} data.city 
+ * @param {string} data.address 
+ * @param {string} data.alarm_item 
+ * @param {number} data.alarm_level 
+ * @param {number} data.alarm_state 
+ * @param {string} data.alarm_occ_string 
+ * @param {string} data.alarm_occ_time 
+ * @param {string} data.alarm_free_string 
+ * @param {string} data.alarm_free_time 
+ * @param {boolean} data.alarm_recog 
+ */
+const createAlarm = (data) => {
+  const isRecog = data.alarm_recog;
+  let tag = 'occurrence_0';
+  let tagText = '발생';
+  if (data.alarm_state === 0) {
+    tag = 'clear';
+    tagText = '해제';
+  }
+  else if (isRecog) {
+    tag = 'recognition';
+    tagText = '인식';
+  }
+  else if (data.alarm_level !== 0) {
+    tag = 'occurrence_1';
+    tagText = '발생';
+  }
+  const alarmItem = document.createElement('div');
+  alarmItem.classList.add("item");
+  alarmItem.setAttribute("key", data.key);
+  alarmItem.setAttribute("deviceType", data.deviceType);
+  alarmItem.setAttribute("srn", data.srn);
+  alarmItem.setAttribute("city", data.city);
+  alarmItem.setAttribute("alarm_item", data.alarm_item);
+  alarmItem.setAttribute("alarm_level", data.alarm_level);
+  alarmItem.setAttribute("alarm_state", data.alarm_state);
+  alarmItem.innerHTML = `<div class="top_tit">
+    <div key="alarm_item" class="left">
+      ${data.alarm_occ_string}
+    </div>
+    <div class="right">
+      <span key="address">${data.address}</span>
+      <span class="tag">${data.deviceType}</span>
+    </div>
+  </div>
+  <div class="bottom_info">
+    <div class="wrap left">
+      <div key="alarm_state" class="tag ${tag}">
+        ${tagText}
+      </div>
+      <div key="alarm_datetime" class="date">
+        
+      </div>
+    </div>
+    <div class="wrap right">
+      <div class="text">
+        경보레벨
+      </div>
+      <div
+        key="alarm_level"
+        class="num"
+      >
+        ${data.alarm_level}
+      </div>
+    </div>
+  </div>`;
+
+  alarmItem.addEventListener('click', alarmItemClick);
+  new Alarm(alarmItem).update(data);
+
+  insertItemInOrder(alarmItem);
+};
+
+const alarmRecognitionAction = (e) => {
+  const element = e.srcElement.closest('.item');
+  const alarm = new Alarm(element);
+
+  const url = `/api/devices/${alarm.getDeviceType()}/${alarm.getSrn()}/Alarm/${alarm.getKey()}/recog`;
+  const method = 'POST';
+  openLoading('요청 전송 중 입니다.');
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    }
+  })
+    .then(response => {
+      closeLoading();
+      return response.json();
+    })
+    .then(data => {
+      if (data.data) {
+        alarm.element.classList.remove('active');
+        alarm.setAlarmState(3);
+      }
+      else
+        openFailPop('실패하였습니다');
+    })
+    .catch(err => {
+      openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
+/**
+ * 
+ * @param {string} srn 
+ * @param {string} alarmId 
+ */
+const getAlarmItem = (srn, alarmId) => {
+  const element = document.querySelector(`.contents .item_wrap .item[srn="${srn}"][key="${alarmId}"]`);
+  return new Alarm(element);
+};
+
+const currentFilterOption = {
+  city: '',
+  levels: new Set(),
+  items: new Set(),
+};
+
+const alarmFilter = () => {
+  document.querySelectorAll('.contents .item_wrap .item').forEach(item => {
+    const alarm = new Alarm(item);
+
+    item.style.display = '';
+    if (currentFilterOption.city) {
+      if (currentFilterOption.city !== alarm.getCity())
+        item.style.display = 'none';
+    }
+
+    if (currentFilterOption.levels.size) {
+      const alarmLevel = alarm._getAttribute('alarm_level');
+
+      if (!currentFilterOption.levels.has(alarmLevel))
+        item.style.display = 'none';
+    }
+
+    if (currentFilterOption.items.size) {
+      const alarmItem = alarm._getAttribute('alarm_item');
+
+      if (!currentFilterOption.items.has(alarmItem))
+        item.style.display = 'none';
+    }
+  });
+};
+
+const filterClose = (e) => {
+  filterPlate.classList.remove('ani');
+  setTimeout(() => {
+    filterPlate.classList.remove('active');
+    window.removeEventListener('popstate', filterClose);
+    if (history.state && history.state.alarmFilterPlate) history.back();
+  }, 100);
+};
+
+filterOpenBtn.addEventListener('click', () => {
+  filterPlate.classList.add('active');
+  setTimeout(() => {
+    filterPlate.classList.add('ani');
+    history.pushState({ alarmFilterPlate: true }, '');
+    window.addEventListener('popstate', filterClose);
+  }, 100);
+});
+
+filterCloseBtn.addEventListener('click', filterClose);
+
+filterRefreshbtn.addEventListener('click', () => {
+  const checkedAlarmLevels = document.querySelectorAll('.side_plate.alarm .item_wrap .item01 input[name=type01]:checked');
+  const checkedAlarmEvents = document.querySelectorAll('.side_plate.alarm .item_wrap .item02 input[name=type02]:checked');
+  const checkedAlarmSystems = document.querySelectorAll('.side_plate.alarm .item_wrap .item03 input[name=type03]:checked');
+  checkedAlarmLevels.forEach(value => (value.checked = false));
+  checkedAlarmEvents.forEach(value => (value.checked = false));
+  checkedAlarmSystems.forEach(value => (value.checked = false));
+});
+
+filterSaveBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+
+  const checkedAlarmLevels = document.querySelectorAll('.side_plate.alarm .item_wrap .item01 input[name=type01]:checked');
+  const alarmLevels = [];
+  for (const checkAlarmLevel of checkedAlarmLevels) {
+    alarmLevels.push(checkAlarmLevel.getAttribute('key'));
+  }
+
+  const alarmItems = [];
+  const checkedAlarmEvents = document.querySelectorAll('.side_plate.alarm .item_wrap .item02 input[name=type02]:checked');
+  for (const checkedAlarmEvent of checkedAlarmEvents) {
+    alarmItems.push(checkedAlarmEvent.getAttribute('key'));
+  }
+
+  const checkedAlarmSystems = document.querySelectorAll('.side_plate.alarm .item_wrap .item03 input[name=type03]:checked');
+  for (const checkedAlarmSystem of checkedAlarmSystems) {
+    alarmItems.push(checkedAlarmSystem.getAttribute('key'));
+  }
+
+
+  currentFilterOption.levels = new Set(alarmLevels);
+  currentFilterOption.items = new Set(alarmItems);
+  alarmFilter();
+  filterClose();
+});
+
+const alarmItemClick = (e) => {
+  if (e.target.classList.contains('recognition_btn')) return;
+  const tag = e.currentTarget.querySelector('div[key="alarm_state"].tag');
+  if (tag.classList.contains('occurrence_0') || tag.classList.contains('occurrence_1')) {
+    e.currentTarget.classList.toggle('active');
+  }
+};
+
+// 모든 알람 아이템에 observer 적용
+document.querySelectorAll('.contents .item_wrap .item').forEach(item => {
+  // observer.observe(item);
+  item.addEventListener('click', alarmItemClick);
+
+  const recogBtn = item.querySelector('.recognition_btn');
+  if (recogBtn) {
+    recogBtn.addEventListener('click', alarmRecognitionAction);
+  }
+});
+
+// window.addEventListener('beforeunload', () => {
+//   // observer.disconnect();
+// });
+
+// 구독된 장치에서 새로운 데이터 수신
+socket.on("deviceData", (data) => {
+  /**
+   * @type {string}
+   */
+  const event = data.event;
+  if (event.startsWith('Alarm/Monitor/')) {
+    const alarmId = event.replace('Alarm/Monitor/', '').split('/')[0];
+    if (alarmId) {
+      const alarm = getAlarmItem(data.srn, alarmId);
+      alarm.update(data.data);
+    }
+  }
+});
+
+
+const cityFilter = document.querySelector('select[name=city-filter]');
+cityFilter.addEventListener('change', () => {
+  const checked = document.querySelector("select[name=city-filter] option:checked").value;
+  currentFilterOption.city = checked;
+
+  alarmFilter();
+});
+
+const findLatestDate = () => {
+  const items = document.querySelectorAll('.item');
+  let latestDate = new Date(0);
+  let latestDateStr = '';
+  let latestItem = null;
+
+  items.forEach(item => {
+    let dateStr;
+    let date;
+
+    const keyAttr = item.getAttribute('key');
+    const parsedKeyAttr = new Date(keyAttr);
+    if (!isNaN(parsedKeyAttr)) {
+      dateStr = keyAttr;
+      date = parsedKeyAttr;
+    } else {
+      const dateElement = item.querySelector('[key="alarm_datetime"]');
+      if (dateElement) {
+        dateStr = dateElement.textContent;
+        date = new Date(dateStr);
+      }
+    }
+
+    if (date && date > latestDate) {
+      latestDate = date;
+      latestDateStr = dateStr;
+      latestItem = item;
+    }
+  });
+
+  return {
+    dateStr: latestDateStr,
+    item: latestItem,
+    date: latestDate
+  };
+};
+
+socket.on(TargetDataType.ALARM_MONITORING, (recive) => {
+  if (recive.type === 'sub') {
+    const result = findLatestDate();
+    if (result.item) {
+      socket.emit(
+        TargetDataType.ALARM_MONITORING,
+        {
+          type: 'newAlarm',
+          date: new Date(Number(result.date) + 1)
+        }
+      );
+    }
+  }
+  else if (recive.type === 'newAlarm') {
+    for (const item of recive.data) {
+      createAlarm(item);
+    }
+
+    const method = 'DELETE';
+    const url = '/api/devices/history/alarm/count';
+    authenticatedFetch(url, {
+      method,
+      headers: {
+        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+      }
+    });
+  }
+});

@@ -1,0 +1,18 @@
+module.exports = {
+  alarmCount: require('./alarmCount'),
+  alarmItems: require('./alarmItems'),
+  alarmItemType: require('./alarmItemType'),
+  alarmLevel: require('./alarmLevel'),
+  alarmType: require('./alarmType'),
+  device: require('./device'),
+  deviceType: require('./deviceType'),
+  deviceUser: require('./deviceUser'),
+  permissions: require('./permissions'),
+  roleHierarchy: require('./roleHierarchy'),
+  rolePermissions: require('./rolePermissions'),
+  roles: require('./roles'),
+  session: require('./session'),
+  user: require('./user'),
+  userCredential: require('./userCredential'),
+  userPermissions: require('./rolePermissions'),
+};

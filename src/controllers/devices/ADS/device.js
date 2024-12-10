@@ -1,0 +1,275 @@
+const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
+
+const config = require('../../../../config');
+
+const bluesen = require('../../../utils/bluesen');
+const onem2m = require('../../../utils/onem2m');
+const { parseCity } = require('../../../utils/data');
+const DeviceRepository = require('../../../core/repository/device');
+const DeviceTypeRepository = require('../../../core/repository/deviceType');
+const DeviceUserRepository = require('../../../core/repository/deviceUser');
+const AlarmService = require('../../../core/service/alarm');
+
+const errors = require('../../../utils/response/errors');
+
+const SUCCESS_CODES = {
+  CREATE_DEVICE: 'CTR_DVCS_DVC_001',
+  UPDATE_DEVICE: 'CTR_DVCS_DVC_002',
+  ALREADY_DELETE_DEVICE: 'CTR_DVCS_DVC_003',
+  DELETE_DEVICE: 'CTR_DVCS_DVC_004',
+};
+
+const ERROR_CODES = {
+  UNEXPECTED_ERROR: new errors.InternalServerError(
+    'ERR_CTR_DVCS_DVC_001',
+    'Unexpected error during device processing'
+  ),
+  DEVICE_NOT_FOUND: new errors.NotFoundError(
+    'ERR_CTR_DVCS_DVC_002',
+    'Device not found onem2m standard server'
+  ),
+  CREATE_FAILED: new errors.BadRequestError(
+    'ERR_CTR_DVCS_DVC_003',
+    'Device registration failed'
+  ),
+  UPDATE_FAILED: new errors.BadRequestError(
+    'ERR_CTR_DVCS_DVC_004',
+    'Device update failed'
+  ),
+  DEVICE_NO_REGIST: new errors.NotFoundError(
+    'ERR_CTR_DVCS_DVC_005',
+    'Device not found bluesen server'
+  ),
+  DELETE_FAILED: new errors.BadRequestError(
+    'ERR_CTR_DVCS_DVC_006',
+    'Device delete failed'
+  ),
+  UNKONW_CITY: new errors.BadRequestError(
+    'ERR_CTR_DVCS_DVC_007',
+    'Unknown city information'
+  ),
+};
+
+const createDevice = wrapAsyncDBController(async (req, res) => {
+  try {
+    let {
+      serial_number,
+      // model_name,
+      // firmware_version,
+      installation_date,
+      city,
+      address,
+      latitude,
+      longitude,
+      user_list,
+    } = req.body;
+    const paredCity = parseCity(city);
+    if (!paredCity) throw ERROR_CODES.UNKONW_CITY;
+    city = paredCity.sido;
+
+    const installationDateObj = new Date(installation_date);
+    installation_date = bluesen.dateObjToDateStr(installationDateObj);
+
+    let deviceAE = await onem2m.core.get(serial_number);
+    if (deviceAE.err) {
+      deviceAE = await onem2m.createAE(serial_number, {
+        api: 'www.bluesen.com',
+        rr: true,
+        poa: [
+          `${config.onem2m.mqtt.protocol}://${config.onem2m.mqtt.host}:${config.onem2m.mqtt.port}/${serial_number}?ct=json`
+        ]
+      });
+      // throw ERROR_CODES.DEVICE_NOT_FOUND;
+      console.log(deviceAE)
+    }
+    if (deviceAE.err) throw ERROR_CODES.CREATE_FAILED;
+
+    const cntAndcin = await onem2m.createContainerAndContent(serial_number, 'Info', {
+      serial_number,
+      // model_name,
+      // firmware_version,
+      installation_date,
+      city,
+      address,
+      latitude,
+      longitude,
+    })
+    if (cntAndcin.err)
+      throw ERROR_CODES.CREATE_FAILED;
+
+    const resetSub = await bluesen.ADS.sub.resetSub(`${serial_number}`);
+    if (!resetSub)
+      throw ERROR_CODES.CREATE_FAILED;
+
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const deviceSuccess = await deviceRep.createDevice({
+      srn: serial_number,
+      type: DeviceTypeRepository.nameToIdx['ADS'],
+      city: city,
+      address: address,
+      lat: latitude,
+      lng: longitude,
+      install_dt: installationDateObj,
+    });
+
+    if (!deviceSuccess)
+      throw ERROR_CODES.CREATE_FAILED;
+
+    if (user_list.length) {
+      const device = await deviceRep.findBySrn(serial_number);
+      const deviceUserRep = new DeviceUserRepository(req.dbConn);
+      const success = await deviceUserRep.create(device.idx, user_list);
+
+      if (success)
+        return res.status(201).success(SUCCESS_CODES.UPDATE_DEVICE, true);
+    }
+    else {
+      res.status(201).success(SUCCESS_CODES.UPDATE_DEVICE, true);
+    }
+
+    throw ERROR_CODES.CREATE_FAILED;
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const updateDevice = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn } = req.params;
+    let {
+      serial_number,
+      // model_name,
+      // firmware_version,
+      installation_date,
+      city,
+      address,
+      latitude,
+      longitude,
+      user_list,
+    } = req.body;
+    const paredCity = parseCity(city);
+    if (!paredCity) throw ERROR_CODES.UNKONW_CITY;
+    city = paredCity.sido;
+
+    const installationDateObj = new Date(installation_date);
+    installation_date = bluesen.dateObjToDateStr(installationDateObj);
+
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findWithTypeNameBySrn(deviceSrn);
+
+    if (!device)
+      throw ERROR_CODES.DEVICE_NO_REGIST;
+
+    const updateCin = await onem2m.core.create(
+      4,
+      `${serial_number}`,
+      `Info`,
+      {
+        con: {
+          serial_number,
+          // model_name,
+          // firmware_version,
+          installation_date,
+          city,
+          address,
+          latitude,
+          longitude,
+        }
+      }
+    );
+
+    if (updateCin.err)
+      throw ERROR_CODES.UPDATE_FAILED;
+
+    const deviceSuccess = await deviceRep.updateDevice(
+      device.idx,
+      {
+        srn: serial_number,
+        type: DeviceTypeRepository.nameToIdx['ADS'],
+        city: city,
+        address: address,
+        lat: latitude,
+        lng: longitude,
+        install_dt: installationDateObj,
+      }
+    );
+
+    if (!deviceSuccess)
+      throw ERROR_CODES.UPDATE_FAILED;
+
+    const deviceUserRep = new DeviceUserRepository(req.dbConn);
+    await deviceUserRep.delete(device.idx);
+    if (user_list.length) {
+      const success = await deviceUserRep.create(device.idx, user_list);
+
+      if (success) {
+        AlarmService.userAlarmGenerate({
+          deviceType: device.type_name,
+          deviceSrn: device.srn,
+          alarmItem: "SETTING",
+          additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치설정`
+        });
+        return res.status(200).success(SUCCESS_CODES.CREATE_DEVICE, true);
+      }
+    }
+    else {
+      AlarmService.userAlarmGenerate({
+        deviceType: device.type_name,
+        deviceSrn: device.srn,
+        alarmItem: "SETTING",
+        additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치설정`
+      });
+      return res.status(200).success(SUCCESS_CODES.CREATE_DEVICE, true);
+    }
+
+    throw ERROR_CODES.CREATE_FAILED;
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const deleteDevice = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn } = req.params;
+
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findBySrn(deviceSrn);
+
+    if (!device)
+      return res.success(SUCCESS_CODES.ALREADY_DELETE_DEVICE, true);
+
+    const deleteSub = await bluesen.ADS.sub.deleteSub(device.srn);
+    if (!deleteSub)
+      throw ERROR_CODES.DELETE_FAILED;
+
+    const deviceSuccess = await deviceRep.deleteDevice(device.idx);
+
+    if (!deviceSuccess)
+      throw ERROR_CODES.DELETE_FAILED;
+
+    return res.success(SUCCESS_CODES.DELETE_DEVICE, true);
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+module.exports = {
+  createDevice,
+  updateDevice,
+  deleteDevice,
+};

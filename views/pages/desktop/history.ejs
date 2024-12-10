@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>블루센 - 이력관리</title>
+	<link rel="stylesheet" href="/css/desktop/common.css">
+	<link rel="stylesheet" href="/css/desktop/layout.css">
+	<script defer type="module" src="/js/pages/desktop/history/index.mjs"></script>
+</head>
+<body>
+
+<%- include('../../include/desktop/header') %>
+<%- include('../../include/script/flatpickr') %>
+
+<!-- 설정 레이어팝업 html -->
+<div class="layer_popup event">
+	<div class="in">
+		<div class="top_cont">
+			<div class="title_zone">
+				<div class="left">
+					<p class="textCut">
+						이벤트 상세
+					</p>
+				</div>
+				<div class="right">
+					<div class="close">
+						<button type="button" class="btn">
+							<img src="/images/desktop/icon_close_btn_black.svg" alt="">
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="bottom_cont">
+			<div class="table_wrap">
+				<table>
+					<colgroup>
+						<col style="width: 35%;">
+						<col style="width: 65%;">
+					</colgroup>
+					<tbody>
+						<tr>
+							<td>이벤트 일시</td>
+							<td>2024.08.22 09:12:00</td>
+						</tr>
+						<tr>
+							<td>설치 지역</td>
+							<td>대구시 동구 동호동 351-5</td>
+						</tr>
+						<tr>
+							<td>사용자명</td>
+							<td>대구시</td>
+						</tr>
+						<tr>
+							<td>이벤트</td>
+							<td>장치제어</td>
+						</tr>
+						<tr>
+							<td>내용</td>
+							<td>전동밸브 열림제어</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+ </div>
+<!-- 설정 레이어팝업 html -->
+
+
+<div class="page_name history type02">
+	<div class="left_area">
+		<div class="box_wrap">
+			<div class="box level">
+				<div class="title">기간</div>
+				<div class="cont">
+					<div class="floor floor01">
+						<button type="button" class="box type01">1개월</button type="button">
+						<button type="button" class="box type02">6개월</button type="button">
+						<button type="button" class="box type03 active">1년</button type="button">
+						<button type="button" class="box type04">기간 설정</button type="button">
+					</div>
+					<div class="floor floor02">
+						<div class="input_wrap">
+							<span class="text">시작</span>
+							<input type="text" class="date_custm01 date_custom01_start">
+						</div>
+						<div class="input_wrap">
+							<span class="text">종료</span>
+							<input type="text" class="date_custm01 date_custom01_end">
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="box">
+				<div class="title">검색 조건</div>
+				<div class="cont">
+					<div class="input_wrap_outer">
+						<div class="input_wrap">
+							<select name="" id="" required="required">
+								<option value="" selected disabled hidden>장치선택</option>
+								<option value="">항목 A</option>
+								<option value="">항목 B</option>
+							</select>
+						</div>
+						<div class="input_wrap">
+							<select name="" id="" required="required">
+								<option value="" selected disabled hidden>경보레벨 선택</option>
+								<option value="">항목 A</option>
+								<option value="">항목 B</option>
+							</select>
+						</div>
+						<div class="input_wrap">
+							<select name="" id="" required="required">
+								<option value="" selected disabled hidden>경보종류 선택</option>
+								<option value="">항목 A</option>
+								<option value="">항목 B</option>
+							</select>
+						</div>
+						<div class="input_wrap">
+							<select name="" id="" required="required">
+								<option value="" selected disabled hidden>경보상태 선택</option>
+								<option value="">항목 A</option>
+								<option value="">항목 B</option>
+							</select>
+						</div>
+						<div class="input_wrap">
+							<select name="" id="" required="required">
+								<option value="" selected disabled hidden>경보원 선택</option>
+								<option value="">항목 A</option>
+								<option value="">항목 B</option>
+							</select>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="box">
+				<div class="title">설치 지역</div>
+				<div class="cont">
+					<div class="input_wrap">
+						<input type="text" placeholder="설치지역 입력">
+					</div>
+				</div>
+			</div>
+			<div class="box">
+				<div class="title">경보 메세지</div>
+				<div class="cont">
+					<div class="input_wrap">
+						<input type="text" placeholder="검색어 입력">
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="refresh">
+			<button class="btn" type="button">
+				<i><img src="/images/desktop/icon_refresh_blue.svg" alt=""></i>
+				초기화
+			</button>
+		</div>
+	</div>
+	<div class="right_area">
+		<div class="top_zone">
+			<div class="left">
+				<div class="title">이력 관리</div>
+				<div class="circle">
+					전체
+					<span class="color">52</span>
+					건
+				</div>
+			</div>
+			<div class="right">
+				<button type="button" class="btn excel">
+					<i><img src="/images/desktop/icon_excel_white.svg" alt=""></i>
+					<span>엑셀로 받기</span>
+				</button>
+			</div>
+		</div>
+		<div class="table_zone">
+			<div class="table_wrap">
+				<table class="table_st01">
+					<colgroup>
+						<col style="width: 6%;">
+						<col>
+						<col style="width: 11%;">
+						<col style="width: 10%;">
+						<col style="width: 10%;">
+						<col style="width: 6%;">
+						<col style="width: 6%;">
+						<col style="width: 10%;">
+						<col style="width: 6%;">
+						<col style="width: 8%;">
+						<col style="width: 6%;">
+					</colgroup>
+					<thead>
+						<tr>
+							<th>장치타입</th>
+							<th>위치</th>
+							<th>경보메세지</th>
+							<th>발생시간</th>
+							<th>유지시간</th>
+							<th>경보상태</th>
+							<th>경보레벨</th>
+							<th>경보종류</th>
+							<th>경보값</th>
+							<th>경보원</th>
+							<th>장치보기</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td class="borderLN">계측기</td>
+							<td class="textAL">대구시 달성군 구지면 내리</td>
+							<td>수온높음</td>
+							<td>10/11 09:14</td>
+							<td>00:19:52</td>
+							<td>발생</td>
+							<td>1</td>
+							<td>
+								<button type="button" class="event_btn">
+									Event <i><img src="/images/desktop/icon_arrow_right_small_white.svg" alt=""></i>
+								</button>
+							</td>
+							<td>35.9</td>
+							<td>System</td>
+							<td class="borderRN">
+								<a href="/pages/dashboard/view.php" class="in_text device_view_move">
+									<img src="/images/desktop/icon_arrow_right_small_sky.svg" alt="장치 보기 버튼">
+								</a>
+							</td>
+						</tr>
+						<tr>
+							<td class="borderLN">계측기</td>
+							<td class="textAL">대구시 달성군 구지면 내리</td>
+							<td>수온높음</td>
+							<td>10/11 09:14</td>
+							<td>00:19:52</td>
+							<td>발생</td>
+							<td>1</td>
+							<td>
+								HiHi
+							</td>
+							<td>35.9</td>
+							<td>System</td>
+							<td class="borderRN">
+								<a href="/pages/dashboard/view.php" class="in_text device_view_move">
+									<img src="/images/desktop/icon_arrow_right_small_sky.svg" alt="장치 보기 버튼">
+								</a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="pagination_st">
+				<div class="in">
+					<div class="left">
+						<button type="button" class="arrow left_move disable">
+							<img src="/images/desktop/icon_pagination_arrow_white.svg" alt="">
+						</button>
+						<input class="pageInput" type="number" step="1" min="1" max="10000" value="1">
+						<button type="button" class="arrow right_move">
+							<img src="/images/desktop/icon_pagination_arrow_white.svg" alt="">
+						</button>
+					</div>
+					<div class="right">
+						<i class="icon">/</i>
+						<div class="total">3</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<%- include('../../include/desktop/footer') %>

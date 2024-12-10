@@ -1,0 +1,369 @@
+import "/js/common/firebase.mjs";
+import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
+
+class UserModal {
+  static template = document.getElementById('user-popup-template').cloneNode(true);
+
+  /**
+   * 
+   * @param {{
+   *  modalType: "regist"|"edit",
+   *  title: string,
+   *  data: {
+   *    idx: number,
+   *    name: string,
+   *    organization: string,
+   *    r_idx: number,
+   *    email: string,
+   *    phone: string,
+   *    permissionList: Array<number>, 
+   *  } | undefined
+   * }} config 
+   */
+  constructor(config) {
+    this.config = config;
+
+    /**
+     * @type {Element}
+     */
+    this.modal = UserModal.template.cloneNode(true);
+    this.modal.removeAttribute('id');
+
+    this.dateSelector = null;
+
+    this.titleEle = this.modal.querySelector('.in .title_zone p[key=title]');
+    this.closeBtnEle = this.modal.querySelector('.in .title_zone .close button');
+    this.saveBtnEle = this.modal.querySelector('.save_btn button[type=submit]');
+
+    this.infoWrapEle = this.modal.querySelector('.info_wrap');
+    this.userNameEle = this.infoWrapEle.querySelector('input[key=name]');
+    this.userOrganizationEle = this.infoWrapEle.querySelector('input[key=organization]');
+    this.userEmailFirstEle = this.infoWrapEle.querySelector('input[key=emailFirst]');
+    this.userEmailLastEle = this.infoWrapEle.querySelector('input[key=emailLast]');
+    this.userPhoneFirstEle = this.infoWrapEle.querySelector('input[key=phoneFirst]');
+    this.userPhoneMiddleEle = this.infoWrapEle.querySelector('input[key=phoneMiddle]');
+    this.userPhoneLastEle = this.infoWrapEle.querySelector('input[key=phoneLast]');
+    this.userRoleEle = this.infoWrapEle.querySelector('select[name=userRole]');
+    this.userPermissionListEle = this.infoWrapEle.querySelector('div[key=permissionList].chk_wrap');
+
+    this.init();
+  };
+
+
+  init() {
+    this.titleEle.textContent = this.config.title;
+
+    if (this.config.data) {
+      const _emailPartials = this.config.data.email.split('@');
+      const emailPartials = [_emailPartials.slice(0, _emailPartials.length - 1).join('@'), _emailPartials[_emailPartials.length - 1]];
+      const phonePartials = this.config.data.phone.split('-');
+
+      this.userNameEle.value = this.config.data.name;
+      this.userOrganizationEle.value = this.config.data.organization;
+      this.userEmailFirstEle.value = emailPartials[0];
+      this.userEmailLastEle.value = emailPartials[1];
+      this.userPhoneFirstEle.value = phonePartials[0];
+      this.userPhoneMiddleEle.value = phonePartials[1];
+      this.userPhoneLastEle.value = phonePartials[2];
+      this.userRoleEle.value = this.config.data.r_idx;
+
+      const targetPermissionIdxList = this.config.data.permissionList.map(key => `input[key="${key}"]`).join(', ');
+      this.userPermissionListEle.querySelectorAll(targetPermissionIdxList).forEach(value => (value.checked = true));
+    }
+
+    this.closeBtnEle.addEventListener('click', () => this.close());
+
+    if (this.config.modalType === 'regist') {
+      this.saveBtnEle.addEventListener('click', () => this.regist());
+      this.saveBtnEle.textContent = '등록';
+    }
+    else if (this.config.modalType === 'edit') {
+      this.saveBtnEle.addEventListener('click', () => this.save());
+      this.saveBtnEle.textContent = '저장';
+    }
+
+    this.modal.style.display = 'block';
+    document.body.appendChild(this.modal);
+  }
+
+  close() {
+    this.modal.remove();
+  }
+
+  save() {
+    const { err, data } = this.parseData();
+    if (err) {
+      alert(err); // TODO : UI 수정
+      return;
+    }
+    
+    const url = `/api/users/${this.config.data.idx}`;
+    const method = 'PUT';
+    authenticatedFetch(url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+      },
+      body: JSON.stringify({
+        name: data.name,
+        organization: data.organization,
+        email: data.email,
+        phone: data.phone,
+        role: data.role,
+        permissions: data.permissionList,
+      }),
+    })
+      .then(response => {
+        return response.json();
+      })
+      .then(data => {
+        if (data.data) {
+          location.reload();
+        }
+        else
+          alert('실패하였습니다');
+      })
+      .catch(err => {
+        alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      });
+  }
+
+  regist() {
+    const { err, data } = this.parseData();
+    if (err) {
+      alert(err); // TODO : UI 수정
+      return;
+    }
+
+    const url = `/api/users/`;
+    const method = 'POST';
+    authenticatedFetch(url, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+      },
+      body: JSON.stringify({
+        name: data.name,
+        organization: data.organization,
+        email: data.email,
+        phone: data.phone,
+        role: data.role,
+        permissions: data.permissionList,
+      }),
+    })
+      .then(response => {
+        return response.json();
+      })
+      .then(data => {
+        if (data.data) {
+          location.reload();
+        }
+        else
+          alert('실패하였습니다');
+      })
+      .catch(err => {
+        alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      });
+  }
+
+  static delete(idx) {
+    if (!confirm('정말로 삭제 하시겠습니까?')) return;
+
+    const url = `/api/users/${idx}`;
+    const method = 'DELETE';
+
+    authenticatedFetch(url, {
+      method,
+      headers: {
+        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+      }
+    })
+      .then(response => {
+        return response.json();
+      })
+      .then(data => {
+        if (data.data) {
+          location.reload();
+        }
+        else
+          alert('실패하였습니다');
+      })
+      .catch(err => {
+        alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      });
+
+  }
+
+  parseData() {
+    const createErr = (text) => ({ err: text, data: {} });
+    
+    const name = this.userNameEle.value.trim();
+    const organization = this.userOrganizationEle.value.trim();
+    const emailFirst = this.userEmailFirstEle.value.trim();
+    const emailLast = this.userEmailLastEle.value.trim();
+    const phoneFirst = this.userPhoneFirstEle.value.trim();
+    const phoneMiddle = this.userPhoneMiddleEle.value.trim();
+    const phoneLast = this.userPhoneLastEle.value.trim();
+    const role = Number(this.userRoleEle.value);
+
+    const permissionList = [];
+    this.userPermissionListEle.querySelectorAll('input[type=checkbox]:checked').forEach(
+      value => permissionList.push(Number(value.getAttribute('key')))
+    );
+
+    if (!name) return createErr('사용자 성함을 입력해 주세요.');
+    if (!organization) return createErr('조직의 명칭을 입력해 주세요.');
+    if (!emailFirst) return createErr('이메일 앞부분을 입력해 주세요');
+    if (!/^[a-zA-Z0-9._-]+$/.test(emailFirst))
+      return createErr('올바른 형식의 이메일 앞부분을 입력해 주세요');
+    if (!emailLast) return createErr('이메일 뒷부분을 입력해 주세요.');
+    if (!/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(emailLast))
+      return createErr('올바른 형식의 이메일 뒷부분을 입력해 주세요');
+    if (!phoneFirst) return createErr('휴대폰 앞자리를 입력해 주세요.');
+    if (!/^[0-9]{3}$/.test(phoneFirst))
+      return createErr('올바른 형식의 휴대폰 앞자리를 입력해 주세요.');
+    if (!phoneMiddle) return createErr('휴대폰 중간자리을 입력해 주세요.');
+    if (!/^[0-9]{4}$/.test(phoneMiddle))
+      return createErr('올바른 형식의 휴대폰 중간자리을 입력해 주세요.');
+    if (!phoneLast) return createErr('휴대폰 뒷자리를 입력해 주세요');
+    if (!/^[0-9]{4}$/.test(phoneLast))
+      return createErr('올바른 형식의 휴대폰 뒷자리를 입력해 주세요.');
+    if (!role) return createErr('사용자 등급을 선택해 주세요.');
+
+    return {
+      err: null,
+      data: {
+        name, organization, email: `${emailFirst}@${emailLast}`,
+        phone: `${phoneFirst}-${phoneMiddle}-${phoneLast}`, 
+        role, permissionList
+      }
+    };
+  }
+}
+
+const userRegistBtn = document.getElementById('user-regist-btn');
+userRegistBtn.addEventListener('click', (e) => {
+  new UserModal({
+    modalType: "regist",
+    title: '사용자 등록',
+  });
+});
+
+const userListItems = document.querySelectorAll('tbody[key=user-list] tr[key=user-list-item]');
+const getUserValue = (element, key) => element.querySelector(`td[key=${key}]`).getAttribute('value');
+for (const userListItem of userListItems) {
+  const userEditBtn = userListItem.querySelector('.edit_btn');
+  const userRemoveBtn = userListItem.querySelector('.remove_btn');
+
+  const data = {
+    idx: Number(getUserValue(userListItem, 'idx')),
+    name: getUserValue(userListItem, 'name'),
+    organization: getUserValue(userListItem, 'organization'),
+    r_idx: Number(getUserValue(userListItem, 'r_idx')),
+    email: getUserValue(userListItem, 'email'),
+    phone: getUserValue(userListItem, 'phone'),
+    permissionList: getUserValue(userListItem, 'permissionList').split(', ').map(value => Number(value)),
+  };
+
+  userEditBtn.addEventListener('click', () => {
+    new UserModal({
+      modalType: 'edit',
+      title: '사용자 수정',
+      data
+    });
+  });
+
+  userRemoveBtn.addEventListener('click', () => {
+    UserModal.delete(data.idx);
+  });
+}
+
+const totalCheckbox = document.querySelector('th:has(.total_chk input)');
+const eachCheckboxes = document.querySelectorAll('td:has(.each_chk input)');
+totalCheckbox.addEventListener('click', (e) => {
+  e.preventDefault();
+  const totalInput = e.currentTarget.querySelector('.total_chk input');
+  totalInput.checked = !totalInput.checked;
+
+  eachCheckboxes.forEach(checkbox => {
+    const eachInput = checkbox.querySelector('.each_chk input');
+    eachInput.checked = totalInput.checked;
+  });
+});
+eachCheckboxes.forEach(checkbox => {
+  checkbox.addEventListener('click', (e) => {
+    const eachInput = e.currentTarget.querySelector('.each_chk input');
+    eachInput.checked = !eachInput.checked;
+
+    const allChecked = Array.from(eachCheckboxes)
+      .map(cb => cb.querySelector('.each_chk input'))
+      .every(cb => cb.checked);
+
+    totalCheckbox.querySelector('.total_chk input').checked = allChecked;
+  });
+});
+
+
+
+
+const currentURL = new URL(location.href);
+
+const redirect = (url) => history.replaceState ?
+  (history.replaceState(null, document.title, url), history.go(0)) :
+  location.replace(url);
+
+const leftAreaEle = document.querySelector('.left_area');
+const leftRole = leftAreaEle.querySelector('select[name=left-role]');
+leftRole.addEventListener('change', (e) => {
+  currentURL.searchParams.set('role', leftRole.value);
+  redirect(currentURL.toString());
+});
+
+const leftOrganization = leftAreaEle.querySelector('select[name=left-organization]');
+leftOrganization.addEventListener('change', (e) => {
+  currentURL.searchParams.set('organization', leftOrganization.value);
+  redirect(currentURL.toString());
+});
+
+const leftAddress = leftAreaEle.querySelector('input[key=left-address]');
+leftAddress.addEventListener('change', (e) => {
+  currentURL.searchParams.set('deviceAddress', leftAddress.value);
+  redirect(currentURL.toString());
+});
+
+leftAreaEle.querySelector('button[key=left-refresh]').addEventListener('click', (e) => {
+  currentURL.searchParams.delete('role');
+  currentURL.searchParams.delete('organization');
+  currentURL.searchParams.delete('deviceAddress');
+
+  redirect(currentURL.toString());
+});
+
+
+
+const pagenationSt = document.querySelector('.pagination_st');
+const pageLeftBtn = pagenationSt.querySelector('.arrow.left_move');
+const pageInput = pagenationSt.querySelector('.pageInput');
+const pageRightBtn = pagenationSt.querySelector('.arrow.right_move');
+pageLeftBtn.addEventListener('click', () => {
+  const page = Number(currentURL.searchParams.get('page') || 0);
+  if (page > 1) currentURL.searchParams.set('page', page - 1);
+
+  redirect(currentURL.toString());
+});
+pageInput.addEventListener('change', () => {
+  const max = Number(pageInput.getAttribute('max') || 0);
+  if (pageInput.value < 1 || pageInput.value >= max) return;
+  currentURL.searchParams.set('page', pageInput.value);
+
+  redirect(currentURL.toString());
+});
+pageRightBtn.addEventListener('click', () => {
+  const page = Number(currentURL.searchParams.get('page') || 0);
+  const max = Number(pageInput.getAttribute('max') || 0);
+  if (page < max) currentURL.searchParams.set('page', page + 1);
+
+  redirect(currentURL.toString());
+});

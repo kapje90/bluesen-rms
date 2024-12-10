@@ -1,0 +1,136 @@
+<!-- top-menu.ejs -->
+<div class="top_menu">
+  <ul>
+    <% const menuItems=[ 
+      { id: 'index' , path: '' , label: '수질값' }, 
+      { id: 'pipeline' , path: '/pipeline' , label: '관로'}, 
+      { id: 'control' , path: '/control' , label: '제어' }, 
+      { id: 'tendency' , path: '/tendency' , label: '경향' }, 
+      { id: 'history' , path: '/history' , label: '이력' }, 
+      { id: 'setting' , path: '/setting' , label: '설정' } ]
+    ;
+    %>
+
+      <% menuItems.forEach(menu=> { %>
+        <li <%=menuActive===menu.id ? 'class=active' : '' %> data-menu-id="<%= menu.id %>">
+            <% if (menuActive===menu.id) { %>
+              <a aria-current="page">
+                <%= menu.label %>
+              </a>
+            <% } else { %>
+              <a href="/m/list/ADS/<%=device.srn%><%=menu.path%>"
+                data-href="/m/list/ADS/<%=device.srn%><%=menu.path%>"
+                onclick="event.preventDefault(), history.replaceState ? (history.replaceState(null, document.title, this.href), history.go(0)) : location.replace(this.href);">
+                <%= menu.label %>
+              </a>
+            <% } %>
+        </li>
+      <% }); %>
+  </ul>
+</div>
+
+<style>
+  .swipe-indicator {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    border-radius: 5px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .swipe-indicator.left {
+    left: 10px;
+  }
+
+  .swipe-indicator.right {
+    right: 10px;
+  }
+
+  .swipe-indicator.visible {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const pageData = document.querySelector('.page_name.data');
+    const activeMenuItem = document.querySelector('.top_menu li.active');
+
+    const device = JSON.parse(`<%- JSON.stringify(device) %>`);
+    const menuItems = JSON.parse(`<%- JSON.stringify(menuItems) %>`);
+
+    const currentIndex = menuItems.findIndex(item => item.id === activeMenuItem.dataset.menuId);
+    let touchStartX = 0;
+    let touchEndX = 0;
+    const minSwipeDistance = 110;
+
+    const leftIndicator = document.createElement('div');
+    leftIndicator.className = 'swipe-indicator left';
+    leftIndicator.textContent = `◀ ${currentIndex > 0 && menuItems[currentIndex - 1].label}`;
+
+    const rightIndicator = document.createElement('div');
+    rightIndicator.className = 'swipe-indicator right';
+    rightIndicator.textContent = `${currentIndex < menuItems.length - 1 && menuItems[currentIndex + 1].label} ▶`;
+
+    pageData.appendChild(leftIndicator);
+    pageData.appendChild(rightIndicator);
+
+    const navigateToMenu = (index) => {
+      if (index >= 0 && index < menuItems.length) {
+        const menuItem = menuItems[index];
+        const url = `/m/list/ADS/${device.srn}${menuItem.path}`;
+        history.replaceState(null, document.title, url);
+        history.go(0);
+      }
+    };
+
+    pageData.addEventListener('touchstart', e => {
+      touchStartX = e.touches[0].clientX;
+    });
+
+    pageData.addEventListener('touchmove', e => {
+      const currentX = e.touches[0].clientX;
+      const difference = touchStartX - currentX;
+
+      if (Math.abs(difference) > minSwipeDistance / 2) {
+        if (difference > 0 && currentIndex < menuItems.length - 1) {
+          rightIndicator.classList.add('visible');
+          leftIndicator.classList.remove('visible');
+        } else if (difference < 0 && currentIndex > 0) {
+          leftIndicator.classList.add('visible');
+          rightIndicator.classList.remove('visible');
+        }
+      } else {
+        leftIndicator.classList.remove('visible');
+        rightIndicator.classList.remove('visible');
+      }
+    });
+
+    pageData.addEventListener('touchend', e => {
+      touchEndX = e.changedTouches[0].clientX;
+      const difference = touchStartX - touchEndX;
+
+      leftIndicator.classList.remove('visible');
+      rightIndicator.classList.remove('visible');
+
+      if (Math.abs(difference) > minSwipeDistance) {
+        if (difference > 0) {
+          navigateToMenu(currentIndex + 1);
+        } else {
+          navigateToMenu(currentIndex - 1);
+        }
+      }
+    });
+
+    pageData.addEventListener('touchcancel', () => {
+      leftIndicator.classList.remove('visible');
+      rightIndicator.classList.remove('visible');
+    });
+  });
+</script>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>블루센 - 장치관리</title>
+	<link rel="stylesheet" href="/css/desktop/common.css">
+	<link rel="stylesheet" href="/css/desktop/layout.css">
+	<script defer type="module" src="/js/pages/desktop/device/index.mjs"></script>
+</head>
+<body>
+
+<%- include('../../include/desktop/header') %>
+<%- include('../../include/script/flatpickr') %>
+
+<!-- 설정 레이어팝업 html -->
+<div id="device-popup-template" class="layer_popup info device">
+	<div class="in">
+		<div class="top_cont">
+			<div class="title_zone">
+				<div class="left">
+					<p key="title" class="textCut">
+						
+					</p>
+				</div>
+				<div class="right">
+					<div class="close">
+						<button type="button" class="btn">
+							<img src="/images/desktop/icon_close_btn_black.svg" alt="">
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="bottom_cont">
+			<ul class="info_wrap">
+				<li>
+					<div class="left_zone">장치 S/N</div>
+					<div class="right_zone">
+						<input key="srn" type="text" />
+					</div>
+				</li>
+				<li>
+					<div class="left_zone">장치타입</div>
+					<div class="right_zone">
+						<select name="deviceType" required="required">
+							<option value="" selected disabled hidden>선택</option>
+							<% for(const deviceType of deviceTypes) { %>
+								<option value="<%=deviceType.name%>"><%=deviceType.description%></option>
+							<% } %>
+						</select>
+					</div>
+				</li>
+				<li>
+					<div class="left_zone">설치위치</div>
+					<div class="right_zone">
+						<input key="address" type="text"/>
+					</div>
+				</li>
+				<li>
+					<div class="left_zone">위도</div>
+					<div class="right_zone">
+						<input key="lat" type="number" step="0.001" class="half"/>
+					</div>
+				</li>
+				<li>
+					<div class="left_zone">경도</div>
+					<div class="right_zone">
+						<input key="lng" type="number" step="0.001" class="half"/>
+					</div>
+				</li>
+				<li>
+					<div class="left_zone">등록일자</div>
+					<div class="right_zone">
+						<input key="installDt" type="text" readonly/>
+					</div>
+				</li>
+				<li>
+					<div class="left_zone">담당자</div>
+					<div class="right_zone">
+						<div key="userList" class="chk_wrap">
+							<% for(const user of users) { %>
+								<div class="item">
+									<label>
+										<input key="<%=user.idx%>" type="checkbox"/>
+										<div class="box"></div>
+										<div class="text" email="<%=user.email%>"><%=user.name%></div>
+									</label>
+								</div>
+							<% } %>
+						</div>
+					</div>
+				</li>
+			</ul>
+		</div>
+		<div class="save_btn">
+			<button type="submit">저장</button>
+		</div>
+	</div>
+ </div>
+<!-- 설정 레이어팝업 html -->
+
+
+<div class="page_name history type02">
+	<div class="left_area">
+		<div class="box_wrap small_gap">
+			<div class="box">
+				<div class="title">장치명</div>
+				<div class="cont">
+					<div class="input_wrap_outer">
+						<div class="input_wrap">
+							<select name="left-srn" required="required">
+								<option value="" selected disabled hidden>선택</option>
+								<% for(const device of deviceSrnList ) { %>
+									<option <%=deviceSrn === device.srn && 'selected'%> value="<%=device.srn%>">
+										<%=device.srn%>
+									</option>
+								<% } %>
+								<!-- <option value="">항목 A</option>
+								<option value="">항목 B</option> -->
+							</select>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="box">
+				<div class="title">장치타입</div>
+				<div class="cont">
+					<div class="input_wrap_outer">
+						<div class="input_wrap">
+							<select name="left-deviceType" required="required">
+								<option value="" selected disabled hidden>선택</option>
+								<% for(const deviceType of deviceTypes) { %>
+									<option <%=targetDeviceType === deviceType.name && 'selected'%> value="<%=deviceType.name%>">
+										<%=deviceType.description%>
+									</option>
+								<% } %>
+								<!-- <option value="">항목 A</option>
+								<option value="">항목 B</option> -->
+							</select>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="box">
+				<div class="title">담당자</div>
+				<div class="cont">
+					<div class="input_wrap_outer">
+						<div class="input_wrap">
+							<select name="left-user" required="required">
+								<option value="" selected disabled hidden>선택</option>
+								<% for(const user of users) { %>
+									<option <%=targetUser === user.idx && 'selected'%> value="<%=user.idx%>">
+										<%=user.name%>
+									</option>
+								<% } %>
+								<!-- <option value="">항목 A</option>
+								<option value="">항목 B</option> -->
+							</select>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="box">
+				<div class="title">설치 지역</div>
+				<div class="cont">
+					<div class="input_wrap">
+						<input key="left-address" type="text" placeholder="검색어 입력" value="<%=address%>"/>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="refresh">
+			<button key="left-refresh" class="btn" type="button">
+				<i><img src="/images/desktop/icon_refresh_blue.svg" alt=""></i>
+				초기화
+			</button>
+		</div>
+	</div>
+	<div class="right_area">
+		<div class="top_zone">
+			<div class="left">
+				<div class="title">장치 관리</div>
+				<div class="circle">
+					전체
+					<span class="color"><%=devices.totalCount%></span>
+					건
+				</div>
+			</div>
+			<div class="right">
+				<div class="wrap">
+					<button id="device-regist-btn" type="button" class="btn normal device_regist">
+						<span>장치등록</span>
+					</button>
+					<button type="button" class="btn normal delete_selection" onclick="alert('기능준비중입니다.')">
+						<span>선택삭제</span>
+					</button>
+				</div>
+				<button type="button" class="btn device" onclick="alert('기능준비중입니다.')">
+					<i><img src="/images/desktop/icon_excel_white.svg" alt=""></i>
+					<span>장비 일괄등록</span>
+				</button>
+				<button type="button" class="btn excel" onclick="alert('기능준비중입니다.')">
+					<i><img src="/images/desktop/icon_excel_white.svg" alt=""></i>
+					<span>엑셀로 받기</span>
+				</button>
+			</div>
+		</div>
+		<div class="table_zone">
+			<div class="table_wrap">
+				<table class="table_st01">
+					<colgroup>
+						<col style="width: 5%;">
+						<col style="width: 8%;">
+						<col style="width: 8%;">
+						<col style="width: 8%;">
+						<col>
+						<col style="width: 10%;">
+						<col style="width: 10%;">
+						<col style="width: 14%;">
+						<col style="width: 10%;">
+						<col style="width: 5%;">
+						<col style="width: 5%;">
+					</colgroup>
+					<thead>
+						<tr>
+							<th>
+								<label class="chk_st01 total_chk">
+									<img style="display: none;" src="/images/desktop/icon_color_chk_white.svg"/>
+									<input type="checkbox"/>
+									<div class="box"></div>
+								</label>
+							</th>
+							<th>NO</th>
+							<th>장치 S/N</th>
+							<th>장치타입</th>
+							<th>설치 위치</th>
+							<th>위도</th>
+							<th>경도</th>
+							<th>담당자</th>
+							<th>등록일자</th>
+							<th>수정</th>
+							<th>삭제</th>
+						</tr>
+					</thead>
+					<tbody key="device-list">
+						<% for(const device of devices.items ) { %>
+							<tr key="device-list-item">
+								<td class="borderLN">
+									<label class="chk_st01 each_chk">
+										<input type="checkbox"/>
+										<div class="box"></div>
+									</label>
+								</td>
+								<td key="idx" value="<%=device.idx%>">
+									<%=String(device.idx).padStart(3, '0')%>
+								</td>
+								<td key="srn" value="<%=device.srn%>">
+									<%=device.srn%>
+								</td>
+								<td key="deviceType" value="<%=device.type_name%>">
+									<%=device.type_description%>
+								</td>
+								<td key="address" value="<%=device.address%>" class="textAL">
+									<%=device.address%>
+								</td>
+
+								<%
+									const lat = Math.ceil(device.lat * 10000) / 10000;
+									const lng = Math.ceil(device.lng * 10000) / 10000;
+								%>
+								<td key="lat" value="<%=lat%>">
+									<%=lat%>
+								</td>
+								<td key="lng" value="<%=lng%>">
+									<%=lng%>
+								</td>
+								<td key="userList" value="<%=device.users.map(value => value.idx).join(', ')%>">
+									<%=device.users.map(value => value.name).join(', ')%>
+								</td>
+								<td key="install_dt" value="<%=device.install_dt.toLocaleDateString()%>">
+									<%=device.install_dt.toLocaleDateString()%>
+								</td>
+								<td>
+									<button type="button" class="edit_btn">
+										<img src="/images/desktop/icon_edit_blue.svg" alt="수정버튼">
+									</button>
+								</td>
+								<td class="borderRN">
+									<button type="button" class="remove_btn">
+										<img src="/images/desktop/icon_remove_blue.svg" alt="삭제버튼">
+									</button>
+								</td>
+							</tr>
+						<% } %>
+					</tbody>
+				</table>
+			</div>
+			<div class="pagination_st">
+				<div class="in">
+					<div class="left">
+						<button 
+							type="button" 
+							class="arrow left_move <%= devices.page <= 1 ? 'disable' : '' %>"
+							<%= devices.page <= 1 ? 'disabled' : '' %>
+						>
+							<img src="/images/desktop/icon_pagination_arrow_white.svg" alt="이전">
+						</button>
+						<input 
+							class="pageInput" 
+							type="number" 
+							step="1" 
+							min="1" 
+							max="<%= devices.totalPages %>" 
+							value="<%=devices.page%>"
+						/>
+						<button 
+							type="button" 
+							class="arrow right_move <%= devices.page >= devices.totalPages ? 'disable' : '' %>"
+							<%= devices.page >= devices.totalPages ? 'disabled' : '' %>
+						>
+							<img src="/images/desktop/icon_pagination_arrow_white.svg" alt="다음">
+						</button>
+					</div>
+					<div class="right">
+						<i class="icon">/</i>
+						<div class="total"><%=devices.totalPages%></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<%- include('../../include/desktop/footer') %>

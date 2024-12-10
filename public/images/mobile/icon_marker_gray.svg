@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="34" height="33.999" viewBox="0 0 34 33.999">
+  <defs>
+    <filter id="타원_17" x="0" y="0" width="34" height="33.999" filterUnits="userSpaceOnUse">
+      <feOffset input="SourceAlpha"/>
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feFlood flood-opacity="0.071"/>
+      <feComposite operator="in" in2="blur"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+  </defs>
+  <g id="icon_marker_gray" transform="translate(-275 -245)">
+    <g transform="matrix(1, 0, 0, 1, 275, 245)" filter="url(#타원_17)">
+      <ellipse id="타원_17-2" data-name="타원 17" cx="10" cy="10" rx="10" ry="10" transform="translate(7 7)" fill="#fff" stroke="#fff" stroke-width="2"/>
+    </g>
+    <path id="제외_5" data-name="제외 5" d="M-1110-1110a10.011,10.011,0,0,1-10-10,10.011,10.011,0,0,1,10-10,10.011,10.011,0,0,1,10,10A10.011,10.011,0,0,1-1110-1110Zm0-13a3,3,0,0,0-3,3,3,3,0,0,0,3,3,3,3,0,0,0,3-3A3,3,0,0,0-1110-1123Z" transform="translate(1402 1382)" fill="#8189a8"/>
+  </g>
+</svg>

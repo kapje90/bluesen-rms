@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="82.711" height="82.711" viewBox="0 0 82.711 82.711">
+  <defs>
+    <filter id="패스_208" x="0" y="0" width="82.711" height="82.711" filterUnits="userSpaceOnUse">
+      <feOffset input="SourceAlpha"/>
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feFlood flood-opacity="0.071"/>
+      <feComposite operator="in" in2="blur"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+  </defs>
+  <g id="그룹_77" data-name="그룹 77" transform="translate(-116.879 -347.145)">
+    <g transform="matrix(1, 0, 0, 1, 116.88, 347.14)" filter="url(#패스_208)">
+      <path id="패스_208-2" data-name="패스 208" d="M23.5,0a23.5,23.5,0,0,1,0,47H0V23.5A23.5,23.5,0,0,1,23.5,0Z" transform="translate(8.12 41.36) rotate(-45)" fill="#fff" stroke="#fff" stroke-width="3"/>
+    </g>
+    <path id="제외_4" data-name="제외 4" d="M-1086.766-1063.532h0l-16.616-16.616a23.349,23.349,0,0,1-6.883-16.617,23.346,23.346,0,0,1,6.883-16.617,23.346,23.346,0,0,1,16.617-6.883,23.346,23.346,0,0,1,16.617,6.883,23.346,23.346,0,0,1,6.883,16.617,23.348,23.348,0,0,1-6.883,16.617l-16.617,16.616Zm.016-39.484a6.257,6.257,0,0,0-6.25,6.25,6.257,6.257,0,0,0,6.25,6.25,6.257,6.257,0,0,0,6.25-6.25A6.257,6.257,0,0,0-1086.75-1103.016Z" transform="translate(1245 1485.266)" fill="#16a800"/>
+  </g>
+</svg>

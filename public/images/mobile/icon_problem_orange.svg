@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="33" height="31" viewBox="0 0 33 31">
+  <defs>
+    <filter id="free-icon-font-triangle-warning-9291745_-_윤곽선" x="0" y="0" width="33" height="31" filterUnits="userSpaceOnUse">
+      <feOffset input="SourceAlpha"/>
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feFlood flood-opacity="0.2"/>
+      <feComposite operator="in" in2="blur"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+  </defs>
+  <g id="그룹_111" data-name="그룹 111" transform="translate(-200.5 -716.155)">
+    <g transform="matrix(1, 0, 0, 1, 200.5, 716.16)" filter="url(#free-icon-font-triangle-warning-9291745_-_윤곽선)">
+      <path id="free-icon-font-triangle-warning-9291745_-_윤곽선-2" data-name="free-icon-font-triangle-warning-9291745 - 윤곽선" d="M13.1,16H2.916A3.771,3.771,0,0,1-.6,14.075a3.893,3.893,0,0,1,.385-4.014L5.209,1.475a3.387,3.387,0,0,1,5.578-.019l.021.032,5.433,8.588a3.915,3.915,0,0,1,.379,4A3.77,3.77,0,0,1,13.1,16Z" transform="translate(8.49 7.5)" fill="#fff"/>
+    </g>
+    <path id="free-icon-font-triangle-warning-9291745" d="M15.4,10.558,10.009,2.047a2.442,2.442,0,0,0-4.023.02L.622,10.545a2.947,2.947,0,0,0-.334,3.041A2.858,2.858,0,0,0,2.964,15H13.051a2.851,2.851,0,0,0,2.675-1.414,2.965,2.965,0,0,0-.327-3.028Z" transform="translate(208.995 723.655)" fill="#f60"/>
+    <path id="합치기_3" data-name="합치기 3" d="M-1681-1116.475a1,1,0,0,1,1-.995,1.017,1.017,0,0,1,1,.995,1.019,1.019,0,0,1-1,1.005A1,1,0,0,1-1681-1116.475Zm.188-1.994-.188-5.5h2l-.176,5.5Z" transform="translate(1897 1852.125)" fill="#fff"/>
+  </g>
+</svg>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>블루센 - 경보알림</title>
+	<link rel="stylesheet" href="/css/desktop/common.css">
+	<link rel="stylesheet" href="/css/desktop/layout.css">
+	<script defer type="module" src="/js/pages/desktop/alarm/index.mjs"></script>
+</head>
+<body>
+
+<%- include('../../include/desktop/header') %>
+
+<div class="page_name alarm type02">
+	<div class="left_area">
+		<div class="box_wrap">
+			<div class="box level">
+				<div class="title">경보 레벨</div>
+				<table class="cont">
+					<tbody>
+						<tr>
+							<td colspan="2">
+								<label class="item two">
+									<input type="checkbox"></input>
+									<div class="text">레벨전체</div>
+								</label>
+							</td>
+							<td>
+								<label class="item one">
+									<input type="checkbox"></input>
+									<div class="text">0</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item one">
+									<input type="checkbox"></input>
+									<div class="text">1</div>
+								</label>
+							</td>
+							<td>
+								<label class="item one">
+									<input type="checkbox"></input>
+									<div class="text">2</div>
+								</label>
+							</td>
+							<td>
+								<label class="item one">
+									<input type="checkbox"></input>
+									<div class="text">3</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item one">
+									<input type="checkbox"></input>
+									<div class="text">4</div>
+								</label>
+							</td>
+							<td>
+								<label class="item one">
+									<input type="checkbox"></input>
+									<div class="text">5</div>
+								</label>
+							</td>
+							<td>
+								<label class="item one">
+									<input type="checkbox"></input>
+									<div class="text">6</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item one">
+									<input type="checkbox"></input>
+									<div class="text">7</div>
+								</label>
+							</td>
+							<td>
+								<label class="item one">
+									<input type="checkbox"></input>
+									<div class="text">8</div>
+								</label>
+							</td>
+							<td>
+								<label class="item one">
+									<input type="checkbox"></input>
+									<div class="text">9</div>
+								</label>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="box">
+				<div class="title">이벤트 종류</div>
+				<table class="cont">
+					<tbody>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">로그인</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">로그아웃</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">장치제어</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">장치설정</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">경보인식</div>
+								</label>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="box">
+				<div class="title">경보 항목</div>
+				<table class="cont">
+					<tbody>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">정전감시상태</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">현장운전상태</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">유량계통신상태</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">계측기통신상태</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">히터운전상태</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">팬운전상태</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">밸브FullOpen</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">샘플수감시</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">TU세정상태</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">CL세정상태</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">CL운전상태</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">TU운전상태</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">pH운전상태</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">EC운전상태</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">계측기pH</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">계측기CL</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">계측기TU</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">계측기EC</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">계측기수온</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">순시유량</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">적산유량</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">밸브개도율</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">관압</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">제어반온도</div>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<label class="item">
+									<input type="checkbox"></input>
+									<div class="text">운전배출량</div>
+								</label>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<div class="refresh">
+			<button class="btn" type="button">
+				<i><img src="/images/desktop/icon_refresh_blue.svg" alt=""></i>
+				초기화
+			</button>
+		</div>
+	</div>
+	<div class="right_area">
+		<div class="top_zone">
+			<div class="left">
+				<div class="title">경보 알림</div>
+				<div class="date">#2024.10.07~2024.10.11</div>
+				<div class="circle">
+					전체
+					<span class="color">36</span>
+					건
+				</div>
+			</div>
+			<div class="right">
+				<button type="button" class="btn turn_off_alarm">
+					<i><img src="/images/desktop/icon_bell_white.svg" alt=""></i>
+					<span>경보음 해제</span>
+				</button>
+			</div>
+		</div>
+		<div class="table_zone">
+			<div class="table_wrap">
+				<table class="table_st01">
+					<colgroup>
+						<col style="width: 6%;">
+						<col>
+						<col style="width: 11%;">
+						<col style="width: 10%;">
+						<col style="width: 10%;">
+						<col style="width: 6%;">
+						<col style="width: 6%;">
+						<col style="width: 6%;">
+						<col style="width: 6%;">
+						<col style="width: 9%;">
+						<col style="width: 8%;">
+					</colgroup>
+					<thead>
+						<tr>
+							<th>장치타입</th>
+							<th>위치</th>
+							<th>경보메세지</th>
+							<th>발생시간</th>
+							<th>유지시간</th>
+							<th>경보상태</th>
+							<th>경보레벨</th>
+							<th>경보종류</th>
+							<th>경보값</th>
+							<th>경보원</th>
+							<th>인식</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td class="borderLN">계측기</td>
+							<td class="textAL">대구시 달성군 구지면 내리</td>
+							<td>수온높음</td>
+							<td>10/11 09:14</td>
+							<td>-</td>
+							<td>발생</td>
+							<td>1</td>
+							<td>HiHi</td>
+							<td>35.9</td>
+							<td>System</td>
+							<td class="borderRN"><button type="button" class="confirem_btn">확인</button></td>
+						</tr>
+						<tr>
+							<td class="borderLN">계측기</td>
+							<td class="textAL">대구시 달성군 구지면 내리</td>
+							<td>수온높음</td>
+							<td>10/11 09:14</td>
+							<td>-</td>
+							<td>발생</td>
+							<td>1</td>
+							<td>HiHi</td>
+							<td>35.9</td>
+							<td>System</td>
+							<td class="borderRN"><button type="button" class="confirem_btn">확인</button></td>
+						</tr>
+						<tr>
+							<td class="borderLN">계측기</td>
+							<td class="textAL">대구시 달성군 구지면 내리</td>
+							<td>수온높음</td>
+							<td>10/11 09:14</td>
+							<td>-</td>
+							<td>발생</td>
+							<td>1</td>
+							<td>HiHi</td>
+							<td>35.9</td>
+							<td>System</td>
+							<td class="borderRN"><button type="button" class="confirem_btn">확인</button></td>
+						</tr>
+						<tr>
+							<td class="borderLN">계측기</td>
+							<td class="textAL">대구시 달성군 구지면 내리</td>
+							<td>수온높음</td>
+							<td>10/11 09:14</td>
+							<td>00:19:52</td>
+							<td>해제</td>
+							<td>1</td>
+							<td>HiHi</td>
+							<td>35.9</td>
+							<td>System</td>
+							<td class="borderRN"><button type="button" class="confirem_btn opacity">확인</button></td>
+						</tr>
+						<tr>
+							<td class="borderLN">계측기</td>
+							<td class="textAL">대구시 달성군 구지면 내리</td>
+							<td>수온높음</td>
+							<td>10/11 09:14</td>
+							<td>00:19:52</td>
+							<td>해제</td>
+							<td>1</td>
+							<td>HiHi</td>
+							<td>35.9</td>
+							<td>System</td>
+							<td class="borderRN"><button type="button" class="confirem_btn opacity">확인</button></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="pagination_st">
+				<div class="in">
+					<div class="left">
+						<button type="button" class="arrow left_move disable">
+							<img src="/images/desktop/icon_pagination_arrow_white.svg" alt="">
+						</button>
+						<input class="pageInput" type="number" step="1" min="1" max="10000" value="1">
+						<button type="button" class="arrow right_move">
+							<img src="/images/desktop/icon_pagination_arrow_white.svg" alt="">
+						</button>
+					</div>
+					<div class="right">
+						<i class="icon">/</i>
+						<div class="total">3</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<%- include('../../include/desktop/footer') %>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>블루센 - 로그인</title>
+	<link rel="stylesheet" href="/css/desktop/common.css">
+	<link rel="stylesheet" href="/css/desktop/layout.css">
+	<script defer type="module" src="/js/pages/desktop/login/index.mjs"></script>
+</head>
+<body>
+
+<div class="page_common login">
+	<div class="in">
+		<div class="left_area">
+			<div class="text">
+				<span class="t1">스마트물관리</span>
+				<span class="t2">블루센과 함께</span>
+			</div>
+			<div class="image">
+				<img src="/images/desktop/icon_bluesen_mark_big.svg" alt="">
+			</div>
+		</div>
+		<div class="right_area">
+			<div class="in">
+				<div class="logo">
+					<img src="/images/desktop/logo_bluesen.svg" alt="BLUESEN">
+				</div>
+				<div class="sub_text">
+					원격관리시스템
+				</div>
+				<div class="input_wrap">
+					<div class="in in01">
+						<input id="login-id" type="text" placeholder="아이디 입력">
+						<button type="button" class="btn">
+							<img src="/images/desktop/icon_x_small_white.svg" alt="아이디 입력칸 지우기 버튼">
+						</button>
+					</div>
+					<div class="in in02">
+						<input id="login-pw" type="password" class="pw_input" placeholder="비밀번호 입력">
+						<button type="button" class="show_pw">
+							<img src="/images/desktop/icon_show_eye.svg" alt="">
+						</button>
+					</div>
+				</div>
+				<a id="login-btn" href class="login_st_btn">로그인</a>
+				<!-- <button class="login_st_btn" type="submit">로그인</button> -->
+			</div>
+
+			<div class="inquiry_info">
+				<i><img src="/images/desktop/icon_noti_circle.svg" alt=""></i>
+				<span>문의안내</span>
+				<a href="tel:1588-7084">1588-7084</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+<%- include('../../include/desktop/footer') %>

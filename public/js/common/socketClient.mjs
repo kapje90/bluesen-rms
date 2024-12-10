@@ -1,0 +1,180 @@
+import { io } from "/plugins/socket.io@4.7.5/index.esm.min.js";
+import { refreshToken } from "/js/common/authenticatedFetch.mjs";
+
+export const socket = io({ transports: ["websocket"] });
+
+export const getDesktopDeviceSrnByUrl = () => {
+  const pathname = window.location.pathname;
+  const pathSegments = pathname.split('/');
+  if (pathSegments.length > 3) {
+    const deviceSrn = pathSegments[3];
+    return deviceSrn;
+  }
+
+  return null;
+};
+
+export const getMobileDeviceSrnByUrl = () => {
+  const pathname = window.location.pathname;
+  const pathSegments = pathname.split('/');
+  if (pathSegments.length > 4) {
+    const deviceSrn = pathSegments[4];
+    return deviceSrn;
+  }
+
+  return null;
+};
+
+export const getDeviceSrnByUrl = () => {
+  if (window.location.pathname.startsWith('/m/list'))
+    return getMobileDeviceSrnByUrl();
+  else if (window.location.pathname.startsWith('/list/'))
+    return getDesktopDeviceSrnByUrl();
+
+  return null;
+};
+
+export const isListurl = () => {
+  return window.location.pathname.startsWith('/m/list') ||
+    window.location.pathname.startsWith('/main');
+};
+
+export const isMapUrl = () => {
+  return window.location.pathname.startsWith('/m/map')
+};
+
+export const isAlarmUrl = () => {
+  return window.location.pathname.startsWith('/m/alarm') ||
+    window.location.pathname.startsWith('/alarm');
+};
+
+export const isHistoryUrl = () => {
+  return window.location.pathname.startsWith('/m/history') ||
+    window.location.pathname.startsWith('/history');
+};
+
+socket.on("connect_error", async (error) => {
+  if (error.message === 'VALID_TOKEN_REQUIRED') {
+    Object
+      .entries(sessionStorage)
+      .filter(([key]) => key.startsWith('socket.io/'))
+      .forEach(([key]) => {
+        window.sessionStorage.removeItem(key);
+      });
+
+    for (let retry = 0; retry < 3; retry++) {
+      try {
+        await refreshToken();
+        console.log('Socket communication authentication regeneration successful');
+        socket.connect();
+        break;
+      }
+      catch (error) {
+        console.error('Socket communication authentication regeneration failure', error);
+      }
+    }
+  } else {
+    console.error(`Socket Connection error:`, error.message);
+  }
+});
+
+socket.on("disconnect", (reason) => {
+  if (socket.active) {
+    console.log("Socket disconnection :", reason);
+    console.log("Socket temporary disconnection, the socket will automatically try to reconnect");
+  } else {
+    console.error("Socket disconnection :", reason);
+  }
+});
+
+export const TargetDataType = {
+  ADS: {
+    DI: "DI",
+    AI: "AI",
+    DO: "DO",
+    AO: "AO",
+    // ALARM_SETTING: "Alarm/Setting",
+    ALARM_MONITOR: "Alarm/Monitor",
+  },
+  ALARM_COUNT: "alarmCount",
+  ALARM_MONITORING: "alarmMonitoring",
+};
+
+
+
+export const parseDt = (s) => {
+  if (s.length !== 15) return null;
+  return new Date(Date.UTC(
+    Number(s[0] + s[1] + s[2] + s[3]),
+    Number(s[4] + s[5]) - 1,
+    Number(s[6] + s[7]),
+    Number(s[9] + s[10]),
+    Number(s[11] + s[12]),
+    Number(s[13] + s[14])
+  ));
+};
+export const getAiDt = (ele) => Number(ele.getAttribute("ai-dt") || '0');
+export const setAiDt = (ele, value) => { ele.setAttribute('ai-dt', value); };
+export const getAoDt = (ele) => Number(ele.getAttribute("ao-dt") || '0');
+export const setAoDt = (ele, value) => { ele.setAttribute('ao-dt', value); };
+export const getDiDt = (ele) => Number(ele.getAttribute("di-dt") || '0');
+export const setDiDt = (ele, value) => { ele.setAttribute('di-dt', value); };
+export const getDoDt = (ele) => Number(ele.getAttribute("do-dt") || '0');
+export const setDoDt = (ele, value) => { ele.setAttribute('do-dt', value); };
+
+export const isValid = (v) => v !== null && !isNaN(v);
+
+socket.on("deviceData", (data) => {
+  if (data.localEvent) return;
+
+  if (data.srn && data.event && data.data && data.dt && data.st) {
+    const key = `socket.io/${data.srn}/${data.event}`;
+    const storedData = window.sessionStorage.getItem(key);
+
+    if (storedData) {
+      try {
+        const parsedData = JSON.parse(storedData);
+        if (parsedData.dt > data.dt || (parsedData.dt === data.dt && parsedData.st >= data.st)) return;
+      } catch { }
+    }
+
+    window.sessionStorage.setItem(
+      key,
+      JSON.stringify(data)
+    );
+  }
+});
+
+document.addEventListener('DOMContentLoaded', (e) => {
+  if (socket._callbacks.$deviceData) {
+    const srn = getDeviceSrnByUrl();
+    if (srn) {
+      const keyFilter = `socket.io/${srn}/`;
+      Object
+        .entries(sessionStorage)
+        .filter(([key]) => key.startsWith(keyFilter))
+        .forEach(([key, value]) => {
+          try {
+            const data = JSON.parse(value);
+            data.localEvent = true;
+            socket._callbacks.$deviceData.forEach((fn => {
+              fn(data);
+            }));
+          } catch { }
+        });
+    }
+    else if (isListurl() || isMapUrl() || isAlarmUrl() || isHistoryUrl()) {
+      Object.entries(sessionStorage)
+        .filter(([key]) => key.startsWith('socket.io/'))
+        .forEach(([key, value]) => {
+          try {
+            const data = JSON.parse(value);
+            data.localEvent = true;
+            socket._callbacks.$deviceData.forEach((fn => {
+              fn(data);
+            }));
+          } catch { }
+        });
+    }
+  }
+});

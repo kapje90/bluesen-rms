@@ -1,0 +1,34 @@
+<script defer src="/js/include/desktop/header.js"></script>
+<header class="header">
+  <div class="logo_wrap">
+    <a href="/">
+      <i><img src="/images/desktop/logo_header_blue.svg" alt=""></i>
+      원격관리스시템
+    </a>
+  </div>
+  <div class="navi_wrap">
+    <% 
+      const menuItems = [
+        { id: 'main', path: '/main', label: '대시보드' },
+        { id: 'alarm', path: '/alarm', label: '경보' },
+        { id: 'history', path: '/history', label: '이력' },
+        { id: 'device', path: '/device', label: '장치' },
+        { id: 'user', path: '/user', label: '사용자' },
+      ];
+    %>
+    <ul>
+      <% for(const menu of menuItems) { %>
+        <li <%=locals.menuActive===menu.id && 'class=active' %>>
+          <a href="<%=menu.path%>"><%=menu.label%></a>
+        </li>
+      <% } %>
+    </ul>
+  </div>
+  <div class="info_wrap">
+    <div class="name"><%=locals.userName%></div>
+    <div class="type"><%=locals.userRole%></div>
+    <a id="header-logout-btn" href class="log" title="로그아웃">
+      <img src="/images/desktop/icon_lock_white.svg" alt="">
+    </a>
+  </div>
+</header>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="22.5" height="18.69" viewBox="0 0 22.5 18.69">
+  <defs>
+    <clipPath id="clip-path">
+      <rect id="사각형_1217" data-name="사각형 1217" width="22.5" height="18.69" fill="none" stroke="#fff" stroke-width="1"/>
+    </clipPath>
+  </defs>
+  <g id="그룹_248" data-name="그룹 248" transform="translate(0 0)">
+    <g id="그룹_247" data-name="그룹 247" transform="translate(0 0)" clip-path="url(#clip-path)">
+      <path id="패스_680" data-name="패스 680" d="M6.717,4.347v8.2M18.649,5.8V2.427a1.118,1.118,0,0,0-1.619-1L13.183,3.35a1.118,1.118,0,0,1-1,0L7.217.868a1.118,1.118,0,0,0-1,0L1.369,3.291a1.119,1.119,0,0,0-.619,1V16.707a1.119,1.119,0,0,0,1.619,1l3.847-1.923a1.114,1.114,0,0,1,1,0l4.966,2.483a1.118,1.118,0,0,0,1,0h0l4.847-2.424a1.117,1.117,0,0,0,.619-1V13.676" transform="translate(-0.223 -0.223)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+      <path id="패스_681" data-name="패스 681" d="M25.905,18.986l-3.654-3.654m0,0a5.274,5.274,0,1,0-7.458,0A5.274,5.274,0,0,0,22.251,15.332ZM20.632,11.6H16.413" transform="translate(-3.933 -1.879)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

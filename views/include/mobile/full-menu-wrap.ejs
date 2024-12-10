@@ -1,0 +1,111 @@
+<script defer type="module" src="/js/include/mobile/full-menu-wrap.mjs"></script>
+<div class="full_menu_wrap">
+	<div class="in">
+		<div class="top_area">
+			<div class="left">
+				<div class="logo">
+					<img src="/images/mobile/icon_full_menu_logo.svg" alt="BLUESSEN">
+				</div>
+			</div>
+			<div class="right">
+				<a href="/m/main" class="house">
+					<img src="/images/mobile/icon_full_menu_house.svg" alt="홈">
+				</a>
+				<button id="full-menu-wrap-close-btn" type="button" class="close">
+					<img src="/images/mobile/icon_full_menu_close.svg" alt="닫기버튼">
+				</button>
+			</div>
+		</div>
+		<div class="list_area">
+			<div class="list_tit">
+				장비 목록
+			</div>
+			<ul>
+				<li>
+					<a href="/m/list/ADS" class="text">ADS</a>
+				</li>
+				<li class="ing">
+					<div class="text">음수기</div>
+					<div class="state">준비중</div>
+				</li>
+				<li class="ing">
+					<div class="text">TU90</div>
+					<div class="state">준비중</div>
+				</li>
+				<li class="ing">
+					<div class="text">Aqua2000-5x</div>
+					<div class="state">준비중</div>
+				</li>
+			</ul>
+		</div>
+		<div class="icon_area">
+			<div class="box_wrap">
+				<a href="/m/map" class="box">
+					<div class="image">
+						<img src="/images/mobile/icon_full_menu_type01.svg" alt="">
+					</div>
+					<div class="text">지도</div>
+				</a>
+				<a href="/m/alarm" class="box">
+					<div class="image">
+						<img src="/images/mobile/icon_full_menu_type02.svg" alt="">
+						<div key="new-alarm-count-text" class="num">0</div>
+					</div>
+					<div class="text">경보</div>
+				</a>
+				<a href="/m/history" class="box">
+					<div class="image">
+						<img src="/images/mobile/icon_full_menu_type03.svg" alt="">
+					</div>
+					<div class="text">이력</div>
+				</a>
+			</div>
+		</div>
+		<div class="info_area">
+			<ul>
+				<li>
+					<a href="" class="title">기술지원 서비스</a>
+				</li>
+				<li>
+					<a href="" class="title">고객센터</a>
+				</li>
+				<li class="li_alarm">
+					<div class="title">알림 받기</div>
+					<label>
+						<input id="alert-toggle-btn" role="switch" type="checkbox" />
+					</label>
+				</li>
+				<li>
+					<a id="logout-btn" href="" class="title">로그아웃</a>
+				</li>
+			</ul>
+		</div>
+		<div class="footer_area">
+			<dl>
+				<dt>회사명</dt>
+				<dd>블루센 주식회사</dd>
+			</dl>
+			<dl>
+				<dt>대표자</dt>
+				<dd>손창식</dd>
+			</dl>
+			<dl>
+				<dt>주소</dt>
+				<dd>대구광역시 달성군 구지면 국가산단대로 34길 30</dd>
+			</dl>
+			<dl>
+				<dt>문의안내</dt>
+				<dd>1588-7084</dd>
+			</dl>
+		</div>
+	</div>
+</div>
+<div id="full-menu-wrap-fail-pop" class="fail_pop" style="display: none;">
+	<div class="in">
+		<div class="text">안내</div>
+		<p>
+
+		</p>
+		<button id="full-menu-wrap-fail-pop-ok-btn" type="button" class="btn">확인</button>
+	</div>
+</div>

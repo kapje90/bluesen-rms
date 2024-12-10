@@ -1,0 +1,72 @@
+const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
+const { errors } = require('../../../utils/response');
+
+const RmsUserRepository = require('../../../core/repository/user');
+const RmsRolesRepository = require('../../../core/repository/roles');
+const RmsDeviceRepository = require('../../../core/repository/device');
+const RmsDeviceTypeRepository = require('../../../core/repository/deviceType');
+
+module.exports = wrapAsyncDBController(async (req, res) => {
+  let {
+    page = 1,
+    pageSize = 10,
+    deviceSrn,
+    deviceType,
+    targetUser,
+    address
+  } = req.query;
+  page = page > 0 ? parseInt(page) : 1;
+  pageSize = pageSize > 0 ? parseInt(pageSize) : 10;
+  deviceSrn = deviceSrn ? deviceSrn.slice(0, 50) : undefined;
+  deviceType = deviceType ? deviceType.slice(0, 50) : undefined;
+  targetUser = targetUser > 0 ? parseInt(targetUser) : undefined;
+  address = address ? address.slice(0, 255) : undefined;
+
+  const user = await req.user.data;
+
+  if (!user)
+    throw new errors.UnauthorizedError();
+
+  const userRep = new RmsUserRepository(req.dbConn);
+  const users = await userRep.findAllDefaultInfo() || [];
+
+  const deviceRep = new RmsDeviceRepository(req.dbConn);
+  const deviceSrnList = await deviceRep.findAllDeviceSrn() || [];
+
+  let devices = {
+    items: [],
+    totalCount: 0,
+    totalPages: 1,
+    page: 1,
+    pageSize: 10,
+  };
+
+  try {
+    devices = await deviceRep.findListWithTypeNamePaginated(
+      {
+        srn: deviceSrn,
+        type: deviceType,
+        uIdx: targetUser,
+        address: address,
+      },
+      page, pageSize
+    );
+  }
+  catch (err) { console.log(err); }
+  res.render(
+    'pages/desktop/device',
+    {
+      menuActive: 'device',
+      userName: user.name,
+      userRole: RmsRolesRepository.idxToDescription[user.r_idx],
+      deviceTypes: RmsDeviceTypeRepository.list,
+      deviceSrnList,
+      devices,
+      users,
+      deviceSrn,
+      targetDeviceType: deviceType,
+      targetUser,
+      address,
+    }
+  );
+});

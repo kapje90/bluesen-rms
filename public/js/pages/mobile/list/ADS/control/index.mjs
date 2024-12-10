@@ -1,0 +1,430 @@
+import {
+  socket,
+  TargetDataType,
+  getMobileDeviceSrnByUrl,
+  parseDt,
+  getDiDt,
+  setDiDt,
+  getAoDt,
+  setAoDt,
+  getAiDt,
+  setAiDt,
+} from "/js/common/socketClient.mjs";
+import "/js/common/firebase.mjs";
+import { openLoading, closeLoading } from "/js/include/mobile/loading-wrap.mjs";
+import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
+import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
+
+const contents = document.getElementById('contents');
+const srn = getMobileDeviceSrnByUrl();
+
+const tdType = [
+  TargetDataType.ADS.DI, // 시간 운전 선택 상태, 자동, 수동, 개도, 열림, 닫힘, 정지, 탁도, 염소, 이온, 전기전도 운전 상태
+  TargetDataType.ADS.AO, // 시간운전 HHmm 및 지속시간 설정값
+  TargetDataType.ADS.AI, // 전동밸브 개도율
+];
+
+// 장치 구독
+socket.on("connect", () => {
+  socket.emit("subToDevice", { srn, tdType });
+});
+
+// 요청에 대한 응답: 성공
+socket.on("success", (data) => {
+  if (data.event === 'subToDevice') {
+    socket.emit("requestData", { srn, tdType });
+
+  }
+  console.log('socket response succes', data);
+});
+
+// 요청에 대한 응답: 실패
+socket.on("error", (data) => {
+  console.error("socket response error", data.code);
+});
+
+const remoteControlAutomaticBtn = document.getElementById('remote-control-automatic-btn');
+const remoteControlManualBtn = document.getElementById('remote-control-manual-btn');
+const remoteControlGaedoBtn = document.getElementById('remote-control-gaedo-btn');
+const remoteControlAutomatic = document.getElementById('remote-control-automatic');
+const remoteControlManual = document.getElementById('remote-control-manual');
+const remoteControlManualOpen = document.getElementById('remote-control-manual-open');
+const remoteControlManualStop = document.getElementById('remote-control-manual-stop');
+const remoteControlManualClose = document.getElementById('remote-control-manual-close');
+const remoteControlGaedo = document.getElementById('remote-control-gaedo');
+const remoteControlGaedoApplyValue = document.getElementById('remote-control-gaedo-apply-value');
+const remoteControlGaedoApplyBtn = document.getElementById('remote-control-gaedo-apply-btn');
+const deviceRemoteRebootBtn = document.getElementById('device-remote-reboot-btn');
+const resetRemoteController = () => {
+  remoteControlAutomaticBtn.classList.remove('active');
+  remoteControlManualBtn.classList.remove('active');
+  remoteControlGaedoBtn.classList.remove('active');
+
+  remoteControlAutomatic.style.display = 'none';
+  remoteControlManual.style.display = 'none';
+  remoteControlGaedo.style.display = 'none';
+
+  resetManualRemoteController();
+};
+
+const onAutomaticRemoteController = () => {
+  resetRemoteController();
+  remoteControlAutomaticBtn.classList.add('active');
+  remoteControlAutomatic.style.display = 'flex';
+};
+
+const onManualRemoteController = (stop, close, open) => {
+  resetRemoteController();
+  resetManualRemoteController();
+  remoteControlManualBtn.classList.add('active');
+  remoteControlManual.style.display = 'block';
+
+  if (stop) {
+    remoteControlManualStop.classList.add('active');
+  }
+  else if (close) {
+    remoteControlManualClose.classList.add('active');
+  }
+  else if (open) {
+    remoteControlManualOpen.classList.add('active');
+  }
+};
+const resetManualRemoteController = () => {
+  remoteControlManualOpen.classList.remove('active');
+  remoteControlManualStop.classList.remove('active');
+  remoteControlManualClose.classList.remove('active');
+};
+
+const onGaedoRemoteController = () => {
+  resetRemoteController();
+  remoteControlGaedoBtn.classList.add('active');
+  remoteControlGaedo.style.display = 'block';
+};
+
+remoteControlAutomaticBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (remoteControlAutomaticBtn.classList.contains('active')) return;
+  requestValve('evalve_auto_ctrl', onAutomaticRemoteController);
+});
+remoteControlManualBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (remoteControlManualBtn.classList.contains('active')) return;
+  requestValve('evalve_manual_ctrl', onManualRemoteController);
+});
+remoteControlManualStop.addEventListener('click', (e) => {
+  if (remoteControlManualStop.classList.contains('active')) return;
+
+  requestValve('evalve_stop_ctrl', () => {
+    resetManualRemoteController();
+    remoteControlManualStop.classList.add('active');
+  });
+});
+remoteControlManualClose.addEventListener('click', (e) => {
+  if (remoteControlManualClose.classList.contains('active')) return;
+
+  requestValve('evalve_close_ctrl', () => {
+    resetManualRemoteController();
+    remoteControlManualClose.classList.add('active');
+  });
+});
+remoteControlManualOpen.addEventListener('click', (e) => {
+  if (remoteControlManualOpen.classList.contains('active')) return;
+
+  requestValve('evalve_open_ctrl', () => {
+    resetManualRemoteController();
+    remoteControlManualOpen.classList.add('active');
+  });
+});
+remoteControlGaedoBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (remoteControlGaedoBtn.classList.contains('active')) return;
+  requestValve('evalve_step_manual_ctrl', onGaedoRemoteController);
+});
+remoteControlGaedoApplyBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+
+  requestValveSetting(remoteControlGaedoApplyValue.value, () => {
+    requestValve('evalve_step_apply_ctrl');
+  });
+});
+deviceRemoteRebootBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  const animation = `refresh 2s linear infinite`;
+  const img = deviceRemoteRebootBtn.querySelector('img');
+  if (img.style.animation) return;
+
+  img.style.animation = animation;
+  requestDeviceReboot(() => { img.style.animation = ''; });
+});
+
+/**
+ * 세정시작 버튼
+ * @param {
+ *  "evalve_auto_ctrl"|
+ *  "evalve_manual_ctrl"|
+ *  "evalve_step_manual_ctrl"|
+ *  "evalve_open_ctrl"|
+ *  "evalve_stop_ctrl"|
+ *  "evalve_close_ctrl"|
+ *  "evalve_step_apply_ctrl"
+ * } key 
+ */
+const requestValve = (key, onResult) => {
+  openLoading('요청을 전송 중 입니다.', '닫기');
+  const deviceSrn = getMobileDeviceSrnByUrl();
+  const url = `/api/devices/ADS/${deviceSrn}/DO`;
+  const method = 'POST';
+  const body = {};
+  body[key] = true;
+
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    },
+    body: JSON.stringify(body),
+  })
+    .then(response => {
+      closeLoading();
+      return response.json();
+    })
+    .then(data => {
+      if (data.data) {
+        onResult && onResult();
+      }
+      else {
+        if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
+        else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
+
+const requestValveSetting = (value, onResult) => {
+  openLoading('요청을 전송 중 입니다.', '닫기');
+  const deviceSrn = getMobileDeviceSrnByUrl();
+  const url = `/api/devices/ADS/${deviceSrn}/AO`;
+  const method = 'POST';
+  const body = {
+    manual_openrate_set: value
+  };
+
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    },
+    body: JSON.stringify(body),
+  })
+    .then(response => {
+      closeLoading();
+      return response.json();
+    })
+    .then(data => {
+      if (data.data) {
+        onResult && onResult();
+      }
+      else {
+        if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
+        else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
+const requestDeviceReboot = (onEnd) => {
+  const deviceSrn = getMobileDeviceSrnByUrl();
+  const url = `/api/devices/ADS/${deviceSrn}/rebooting`;
+  const method = 'POST';
+
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    }
+  })
+    .then(response => {
+      onEnd && onEnd();
+      return response.json();
+    })
+    .then(data => {
+      if (data.data)
+        openFailPop('리부팅 요청을 성공적으로 전송하였습니다.');
+      else {
+        if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
+        else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
+/**
+  * 
+  * @param {Object} data 
+  * @param {boolean} data.time_driving_sel_stts
+  * @param {boolean} data.evalve_fclose_stts
+  * @param {boolean} data.evalve_fopen_stts
+  * @param {boolean} data.evalve_auto_stts
+  * @param {boolean} data.evalve_manual_stts
+  * @param {boolean} data.evalve_step_manual_stts
+  * @param {boolean} data.evalve_stop_stts
+  * @param {boolean} data.evalve_closing_stts
+  * @param {boolean} data.evalve_opening_stts
+  * @param {boolean} data.cl_driving_stts
+  * @param {boolean} data.tu_driving_stts
+  * @param {boolean} data.ph_driving_stts
+  * @param {boolean} data.ec_driving_stts
+  * @param {boolean} data.time_driving_hh_set
+  * @param {boolean} data.time_driving_mm_set
+  * @param {boolean} data.time_driving_duration_set
+  * @param {string} dt
+  */
+const updateDigitalData = (data, dt) => {
+  const parsedDt = parseDt(dt);
+  if (parsedDt <= getDiDt(contents)) return false;
+  setDiDt(contents, parsedDt.getTime());
+
+  if(data === null) {
+    openFailPop('장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.')
+    return false;
+  }
+
+  // 운전제어
+  const time_driving_sel_stts = contents.querySelector('[key="time_driving_sel_stts"]');
+  if (time_driving_sel_stts) {
+    if (data.time_driving_sel_stts) {
+      time_driving_sel_stts.classList.add('green');
+      time_driving_sel_stts.textContent = '사용중';
+    }
+    else {
+      time_driving_sel_stts.classList.remove('green');
+      time_driving_sel_stts.textContent = '사용안함';
+    }
+  }
+  if (data.evalve_auto_stts) {
+    onAutomaticRemoteController();
+  }
+  else if (data.evalve_manual_stts) {
+    const isClose = data.evalve_fclose_stts || data.evalve_closing_stts;
+    const isOpen = data.evalve_fopen_stts || data.evalve_opening_stts;
+    const isStop = data.evalve_stop_stts;
+    onManualRemoteController(isStop, isClose, isOpen);
+  }
+  else if (data.evalve_step_manual_stts) {
+    onGaedoRemoteController();
+  }
+
+  // 측정상태 항목
+  const updateValue1 = (ele, key, value) => {
+    const targetElement = ele.querySelector(`li[key="${key}"]`);
+    if (targetElement) {
+      if (value) targetElement.classList.add('active');
+      else targetElement.classList.remove('active');
+    }
+  };
+
+  updateValue1(contents, 'cl_driving_stts', data.cl_driving_stts);
+  updateValue1(contents, 'tu_driving_stts', data.tu_driving_stts);
+  updateValue1(contents, 'ph_driving_stts', data.ph_driving_stts);
+  updateValue1(contents, 'ec_driving_stts', data.ec_driving_stts);
+
+  // 운전 사용시간
+  const updateValue2 = (ele, key, value) => {
+    const targetElement = ele.querySelector(`span[key="${key}"]`);
+    if (targetElement) {
+      targetElement.textContent = value;
+    }
+  };
+
+  updateValue2(contents, 'time_driving_hh_set', data.time_driving_hh_set);
+  updateValue2(contents, 'time_driving_mm_set', data.time_driving_mm_set);
+  updateValue2(contents, 'time_driving_duration_set', data.time_driving_duration_set);
+
+  return true;
+};
+
+/**
+  * 
+  * @param {Object} data 
+  * @param {number} data.pipe_depth_set
+  * @param {number} data.step1_pipe_len_set
+  * @param {number} data.step2_pipe_len_set
+  * @param {number} data.step3_pipe_len_set
+  * @param {number} data.step4_pipe_len_set
+  * @param {number} data.step5_pipe_len_set
+  * @param {number} data.step1_openrate_set
+  * @param {number} data.step2_openrate_set
+  * @param {number} data.step3_openrate_set
+  * @param {number} data.step4_openrate_set
+  * @param {number} data.step5_openrate_set
+  * @param {number} data.manual_openrate_set
+  * @param {string} dt
+  */
+const updateAnanlogOutData = (data, dt) => {
+  const parsedDt = parseDt(dt);
+  if (parsedDt <= getAoDt(contents)) return false;
+  setAoDt(contents, parsedDt.getTime());
+
+  if(data === null) {
+    openFailPop('장치로부터 잘못된 형식의 아날로그 출력을 수신 받아 표시할 수 없는 데이터가 존재합니다.')
+    return false;
+  }
+
+  const manual_openrate_set = contents.querySelector('input[key="manual_openrate_set"]');
+  if (manual_openrate_set) {
+    manual_openrate_set.value = data.manual_openrate_set;
+  }
+  return true;
+};
+
+/**
+  * 
+  * @param {Object} data 
+  * @param {number} data.evalve_openrate_val
+  * @param {string} dt
+  */
+const updateAnanlogData = (data, dt) => {
+  const parsedDt = parseDt(dt);
+  if (parsedDt <= getAiDt(contents)) return false;
+  setAiDt(contents, parsedDt.getTime());
+
+  if(data === null) {
+    openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.')
+    return false;
+  }
+
+  const manual_openrate_set = contents.querySelector('input[key="manual_openrate_set"]');
+  if (manual_openrate_set) {
+    manual_openrate_set.value = data.evalve_openrate_val;
+  }
+  return true;
+};
+
+// 구독된 장치에서 새로운 데이터 수신
+socket.on("deviceData", (data) => {
+  if (data.event === TargetDataType.ADS.DI) {
+    updateDigitalData(data.data, data.dt);
+  }
+  else if (data.event === TargetDataType.ADS.AO) {
+    updateAnanlogOutData(data.data, data.dt);
+  }
+  else if (data.event === TargetDataType.ADS.AI) {
+    updateAnanlogData(data.data, data.dt);
+  }
+  else {
+    if (!data.localEvent)
+      console.error('Receipt of device data in an unexpected format :', data);
+  }
+});

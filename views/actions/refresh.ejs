@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>세션 리프래시</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #f5f5f5;
+    }
+
+    .container {
+      background-color: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 80%;
+    }
+
+    .loading-spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3498db;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .message {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .error {
+      color: #e74c3c;
+    }
+
+    .button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.3s;
+    }
+
+    .button:hover {
+      background-color: #2980b9;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div id="loading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p class="message">세션을 갱신하는 중입니다. 잠시만 기다려주세요...</p>
+    </div>
+    <div id="error" class="error-container hidden">
+      <p class="message error" id="errorMessage"></p>
+      <button class="button" onclick="retryRefresh()">다시 시도</button>
+    </div>
+  </div>
+  <script>
+    // 전역 변수로 리다이렉트 정보 저장
+    const redirectInfo = {
+      redirectUrl: '/',
+      failedUrl: '/login'
+    };
+
+    // 초기화 함수
+    function init() {
+      // 현재 페이지를 히스토리에서 제거
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.href);
+      }
+
+
+      const queryString = window.location.search.slice(1);
+      const params = new URLSearchParams(queryString);
+
+      redirectInfo.redirectUrl = params.get('redirect_url') || '/';
+      redirectInfo.failedUrl = redirectInfo.redirectUrl.startsWith('/m/') ? '/m/login' : '/login';
+
+      refreshToken();
+    }
+
+    // CSRF 토큰 가져오기
+    function getCSRFToken() {
+      return document.cookie.split('; ').find(row => row.startsWith('csrf_refresh_token='))?.split('=')[1];
+    }
+
+    // 토큰 리프레시 함수
+    async function refreshToken() {
+      const csrfToken = getCSRFToken();
+      if (!csrfToken) {
+        redirectToFailedUrl();
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/auth/token/refresh', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrfToken,
+          },
+          credentials: 'include'
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          if (result.code === 'ERR_SRV_AUTH_011') {
+            redirectToSuccessUrl();
+            return;
+          };
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        if (result.data) {
+          redirectToSuccessUrl();
+        } else {
+          redirectToFailedUrl();
+        }
+      } catch (error) {
+        console.error('토큰 갱신 중 오류 발생:', error.message);
+        showError(error instanceof TypeError ? '네트워크 연결 상태가 좋지 않습니다.' : '예기치 않은 오류가 발생했습니다.');
+      }
+    }
+
+    // 에러 표시 함수
+    function showError(message) {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('error').classList.remove('hidden');
+      document.getElementById('errorMessage').textContent = message;
+    }
+
+    // 리프레시 재시도 함수
+    function retryRefresh() {
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('error').classList.add('hidden');
+      refreshToken();
+    }
+
+    // 리다이렉트 함수들
+    function redirect(url) {
+      if (history.replaceState) {
+        history.replaceState(null, document.title, url);
+        history.go(0);
+      }
+      else {
+        location.replace(url);
+      }
+    }
+    
+    function redirectToSuccessUrl() {
+      const refreshOkUrl = `/actions/refresh-ok?redirect_url=${encodeURIComponent(redirectInfo.redirectUrl)}`;
+      redirect(refreshOkUrl);
+    }
+
+    function redirectToFailedUrl() {
+      redirect(redirectInfo.failedUrl);
+    }
+
+    // 페이지 로드 시 초기화 함수 실행
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+
+</html>

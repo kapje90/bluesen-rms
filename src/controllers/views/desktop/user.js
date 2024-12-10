@@ -1,0 +1,62 @@
+const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
+const { errors } = require('../../../utils/response');
+
+const AuthService = require('../../../core/service/auth')
+const RmsUserRepository = require('../../../core/repository/user');
+const RmsPermissionsRepository = require('../../../core/repository/permissions');
+const RmsRolesRepository = require('../../../core/repository/roles');
+const RmsDeviceRepository = require('../../../core/repository/device');
+const RmsDeviceTypeRepository = require('../../../core/repository/deviceType');
+
+module.exports = wrapAsyncDBController(async (req, res) => {
+  let { page = 1, pageSize = 10, role, organization, deviceAddress } = req.query;
+  page = page > 0 ? parseInt(page) : 1;
+  pageSize = pageSize > 0 ? parseInt(pageSize) : 10;
+  role = isNaN(role) ? role : parseInt(role);
+
+  const user = await req.user.data;
+  if (!user)
+    throw new errors.UnauthorizedError();
+
+  let users = {
+    items: [],
+    totalCount: 0,
+    totalPages: 1,
+    page: page,
+    pageSize: pageSize,
+  };
+  let organizations = [];
+  try {
+    const authService = new AuthService(req.dbConn)
+    const userRep = new RmsUserRepository(req.dbConn);
+    users = await authService.findAllPaginated(
+      {
+        isDeleted: false,
+        role,
+        organization,
+        address: deviceAddress
+      },
+      page, pageSize
+    );
+
+    organizations = await userRep.findALLOrganization() || [];
+    organizations = organizations.map(org => org.organization);
+  }
+  catch (err) { console.error(err); }
+
+  res.render(
+    'pages/desktop/user',
+    {
+      menuActive: 'user',
+      userName: user.name,
+      userRole: RmsRolesRepository.idxToDescription[user.r_idx],
+      userRoles: RmsRolesRepository.idxToDescription,
+      permissions: RmsPermissionsRepository.list,
+      users,
+      organizations,
+      role,
+      organization,
+      deviceAddress,
+    }
+  );
+});

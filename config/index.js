@@ -1,0 +1,38 @@
+require('dotenv').config();
+const runEnv = process.env.NODE_ENV || 'production';
+const version = process.env.APP_VERSION || '1.0.0';
+const port = process.env.APP_PORT || 9449;
+const key = process.env.KEY;
+const cert = process.env.CERT;
+const isSecured = key && cert ? true : false;
+
+const db = require('./db');
+const jwt = require('./jwt');
+const onem2m = require('./onem2m');
+const firebase = require('./firebase');
+const _const = require('./const');
+
+/**
+ * 개발환경에서만 발생하는 로그
+ * @param {...*} args 
+ */
+const devConsoleLog = (...args) => {
+  if (runEnv === 'production') return;
+
+  console.log(...args);
+};
+
+module.exports = {
+  runEnv,
+  version,
+  port,
+  key,
+  cert,
+  isSecured,
+  db,
+  jwt,
+  onem2m,
+  firebase,
+  const: _const,
+  devConsoleLog,
+};

@@ -1,0 +1,346 @@
+/* 
+	[z-index]
+
+	header : 3
+	hamburger 버튼 : 1001
+	popup : 2000
+	submenu : 10
+	sub_top_menu_wrap : 2
+*/
+
+
+/* 
+	max1590
+ 	max1350
+	max1024
+	max767
+	max500
+	max425
+	max350
+*/
+
+/* 모바일 터치 파란 박스 제거 */
+*{
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+}
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+a {
+	color: #222;
+	text-decoration: none;
+	font-family: "Roboto", "Pretendard";
+}
+
+img {
+	width: 100%;
+	height: 100%;
+    border: none;
+	vertical-align: middle;
+}
+
+ul, ol, li {
+	list-style: none;
+}
+
+html {
+
+}
+html.over_h{
+	overflow: hidden;
+}
+/* 스크롤바 스타일 */
+html::-webkit-scrollbar {
+    width: 10px; /* 스크롤바 너비 */
+}
+
+html::-webkit-scrollbar-thumb {
+    background: #888; /* 스크롤바 색상 */
+    /* border-radius: 5px; */
+}
+
+html::-webkit-scrollbar-thumb:hover {
+    background: #555; /* 스크롤바 호버 색상 */
+}
+
+html::-webkit-scrollbar-track {
+    background: #f1f1f1; /* 스크롤바 트랙 색상 */
+}
+html>/**/body{overflow-y: scroll;}
+html, body {
+	padding: 0;
+	margin: 0;
+	width: 100%;
+	font-family: "Roboto", "Pretendard";
+	font-weight: 400;
+	word-break: keep-all;
+	color: #222;
+}
+html, body > * {
+
+}
+body.no_scroll{
+	overflow: hidden;
+}
+button {
+	cursor: pointer;
+	font-family: "Roboto", "Pretendard";
+	color: inherit;
+	background-color: transparent;
+	border: 0px solid transparent;
+}
+input{
+	font-family: "Roboto", "Pretendard";
+}
+select {
+    font-family: "Roboto", "Pretendard";
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-size: contain;
+    background-size: 15px;
+	padding-right: 25px;
+	background-color: transparent;
+}
+textarea{
+	font-family: "Roboto", "Pretendard";
+}
+caption {
+	position: absolute;
+    width:0px;
+    height: 0px;
+    overflow: hidden;
+}
+table{
+	width:100%;
+	table-layout:fixed;
+	word-break:break-all;
+	border-collapse:collapse;
+	border-spacing:0;
+}
+i{
+	font-style: normal;
+}
+
+*::after, *::before {
+    box-sizing: border-box;
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px white inset !important;
+}
+
+html,body{
+	font-family: "Roboto", "Pretendard";
+	color: #222;
+}
+
+.layout_max{
+	max-width: 767px;
+	width: 100%;
+	margin: 0 auto;
+	padding-left: 5.556vw;
+	padding-right: 5.556vw;
+}
+.layout_max.no_padding{
+	padding-left: 0;
+	padding-right: 0;
+}
+@media screen and (max-width: 1590px) {
+	.layout_max{
+		width: 100%;
+		padding-left: 8.333vw;
+		padding-right: 8.333vw;
+	}
+}
+@media screen and (max-width: 1024px) {
+	.layout_max{
+		padding-left: 5.556vw;
+		padding-right: 5.556vw;
+	}
+}
+@media screen and (max-width: 767px) {
+	.layout_max{
+		padding-left: 4.167vw;
+		padding-right: 4.167vw;
+	}
+}
+
+
+
+.borderLN{
+	border-left: 0 !important;
+}
+.borderRN{
+	border-right: 0 !important;
+}
+.borderTN{
+	border-top: 0 !important;
+}
+.borderBN{
+	border-bottom: 0 !important;
+}
+.borderLRight{
+	border-left: 1px solid #ECECEC !important;
+}
+.borderRRight{
+	border-right: 1px solid #ECECEC !important;
+}
+.borderTRight{
+	border-top: 1px solid #ECECEC !important;
+}
+.textAL{
+	text-align: left !important;
+}
+.textAR{
+	text-align: right !important;
+}
+.textAC{
+	text-align: center !important;
+}
+table.borderLRN th{
+	border-left: none !important;
+	border-right: none !important;
+}
+table.borderLRN td{
+	border-left: none !important;
+	border-right: none !important;
+}
+
+.state_mobile {
+    display: none; /* 가로모드일 때 내용을 숨김 */
+}
+
+
+/* 폰트 start*/
+/* @import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap'); */
+
+@font-face {
+	font-family: 'Roboto';
+	src: url('/fonts/Roboto-Thin.woff') format('woff');
+	font-weight: 100;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Roboto';
+	src: url('/fonts/Roboto-Light.woff') format('woff');
+	font-weight: 300;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Roboto';
+	src: url('/fonts/Roboto-Regular.woff') format('woff');
+	font-weight: 400;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Roboto';
+	src: url('/fonts/Roboto-Medium.woff') format('woff');
+	font-weight: 500;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Roboto';
+	src: url('/fonts/Roboto-Bold.woff') format('woff');
+	font-weight: 700;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Roboto';
+	src: url('/fonts/Roboto-Black.woff') format('woff');
+	font-weight: 900;
+	font-style: normal;
+}
+
+
+
+@font-face {
+	font-family: 'Pretendard';
+	src: url('/fonts/Pretendard-Light.woff') format('woff');
+	font-weight: 300;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Pretendard';
+	src: url('/fonts/Pretendard-Regular.woff') format('woff');
+	font-weight: 400;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Pretendard';
+	src: url('/fonts/Pretendard-Medium.woff') format('woff');
+	font-weight: 500;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Pretendard';
+	src: url('/fonts/Pretendard-SemiBold.woff') format('woff');
+	font-weight: 600;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Pretendard';
+	src: url('/fonts/Pretendard-Bold.woff') format('woff');
+	font-weight: 700;
+	font-style: normal;
+}
+
+
+/* input number 화살표 숨기기 */
+.no-spinner {
+    -moz-appearance: textfield; /* Firefox */
+}
+
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+    -webkit-appearance: none; /* Chrome, Safari, Edge */
+    margin: 0; /* Chrome, Safari, Edge */
+}
+
+
+/* 로딩 스피너 */
+.loading_wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background-color: #000000c7;
+    position: fixed;
+    z-index: 55555;
+    top: 0;
+    left: 0;
+}
+.loading_wrap .close_btn{
+    margin-top: 2.778vw;
+	background-color: #fff;
+	border-radius: 5.556vw;
+    color: #000;
+    font-size: 3.889vw;
+	padding: 1.667vw 4.167vw;
+}
+.loading_wrap .in{
+    border-radius: 15px;
+    padding: 0 0 4.167vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    width:65%;
+    max-width: 400px;
+}
+.loading_wrap .loding_ball{
+	width: 15.278vw;
+	margin-top: 2.778vw;
+}
+.loading_wrap p{
+	color: #ffffff;
+	font-weight: 600;
+	font-size: 5.556vw;
+}

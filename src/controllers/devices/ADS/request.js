@@ -1,0 +1,140 @@
+const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
+
+const onem2m = require('../../../utils/onem2m');
+const UserRepository = require('../../../core/repository/user');
+const DeviceRepository = require('../../../core/repository/device');
+const AlarmService = require('../../../core/service/alarm');
+
+const errors = require('../../../utils/response/errors');
+
+const SUCCESS_CODES = {
+  NEW_DATA: 'CTR_DVCS_REQ_001',
+  REMOTE_BOOT: 'CTR_DVCS_REQ_002',
+};
+
+const ERROR_CODES = {
+  UNEXPECTED_ERROR: new errors.InternalServerError(
+    'ERR_CTR_DVCS_REQ_001',
+    'Unexpected error processing new data requests'
+  ),
+  DEVICE_TYPE_MISMATCH: new errors.BadRequestError(
+    'ERR_CTR_DVCS_REQ_002',
+    'Device type is not ADS.'
+  ),
+  USER_NOT_FOUND: new errors.UnauthorizedError(
+    'ERR_CTR_DVCS_REQ_003',
+    'Invalid session due to user not found.'
+  ),
+  REQUEST_FAIL: new errors.BadRequestError(
+    'ERR_CTR_DVCS_REQ_004',
+    'Failed to send data update request or remote boot request'
+  ),
+};
+
+const requestNewData = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn } = req.params;
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    if (!(device && device.type_name === 'ADS'))
+      throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
+
+    const user = await req.user.data;
+
+    if (!user || !user.email)
+      throw ERROR_CODES.USER_NOT_FOUND;
+
+    const now = new Date();
+    const nowIsoString = now.toISOString();
+
+    const baseRn = `${deviceSrn}/Info/Request`;
+    const newRn = nowIsoString;
+    const con = {
+      requester: `bluesen-rms:${user.email}`,
+      request_time: nowIsoString.replace(/[-:T.Z]/g, '').slice(0, 14),
+      request_type: 2, // 데이터 조회
+    };
+
+    const recive = await onem2m.createContainerAndContent(baseRn, newRn, con);
+    if (recive.err)
+      throw ERROR_CODES.REQUEST_FAIL;
+
+    const cin = recive.cin['m2m:cin'] || {};
+
+    AlarmService.userAlarmGenerate({
+      deviceType: device.type_name,
+      deviceSrn: device.srn,
+      alarmItem: "CONTROL",
+      additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @리프래시요청`
+    });
+    return res.success(SUCCESS_CODES.NEW_DATA, {
+      lt: cin.lt,
+      rn: cin.rn,
+      con: cin.con
+    });
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const requestRemoteBoot = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn } = req.params;
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    if (!(device && device.type_name === 'ADS'))
+      throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
+
+    const user = await req.user.data;
+    if (!user || !user.email)
+      throw ERROR_CODES.USER_NOT_FOUND;
+
+    const now = new Date();
+    const nowIsoString = now.toISOString();
+
+    const baseRn = `${deviceSrn}/Info/Request`;
+    const newRn = nowIsoString;
+    const con = {
+      requester: `bluesen-rms:${user.email}`,
+      request_time: nowIsoString.replace(/[-:T.Z]/g, '').slice(0, 14),
+      request_type: 3, // 원격부팅
+    };
+
+    const recive = await onem2m.createContainerAndContent(baseRn, newRn, con);
+    if (recive.err)
+      throw ERROR_CODES.REQUEST_FAIL;
+
+    const cin = recive.cin['m2m:cin'] || {};
+
+    AlarmService.userAlarmGenerate({
+      deviceType: device.type_name,
+      deviceSrn: device.srn,
+      alarmItem: "CONTROL",
+      additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치재부팅`
+    });
+    return res.success(SUCCESS_CODES.REMOTE_BOOT, {
+      lt: cin.lt,
+      rn: cin.rn,
+      con: cin.con
+    });
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+module.exports = {
+  requestNewData,
+  requestRemoteBoot
+};

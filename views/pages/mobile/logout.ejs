@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>블루센 > 로그인</title>
+  <link rel="stylesheet" href="/css/mobile/common.css">
+  <link rel="stylesheet" href="/css/mobile/layout.css" />
+  <script>
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/auth', false);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+
+    xhr.onload = function () {
+      if (xhr.status === 200) {
+        var response = JSON.parse(xhr.responseText);
+        if (response.data.isLogin) {
+          history.back();
+        }
+      }
+    };
+
+    xhr.send();
+  </script>
+</head>
+
+<body class="logout-bg">
+  <div class="logout_wrap">
+    <div class="in">
+      <div class="logout-container">
+        <div class="top_tit">
+          <div class="logo_box">
+            <img src="/images/mobile/icon_logo_shape_white.svg" alt="">
+          </div>
+          <p>정상적으로 로그아웃<br>되었습니다.</p>
+        </div>
+        <a href="/m/login" class="move_btn button" id="loginButton">로그인 페이지</a>
+      </div>
+      <div class="logout-bottom_area">
+        <div class="text_wrap">
+          <i class="i_img"><img src="/images/mobile/icon_noti_mark_white_.svg" alt=""></i>
+          <span>문의안내</span>
+          <a href="tel:1588-7084" class="tel_st">1588-7084</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
