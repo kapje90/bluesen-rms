@@ -5,4 +5,5 @@ module.exports = {
   main: require('./main'),
   user: require('./user'),
   list: require('./list'),
+  auth: require('./auth'),
 };

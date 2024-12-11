@@ -84,4 +84,13 @@ router.get(
   DesktopViewController.user
 );
 
+router.get(
+  '/auth/certified/:token',
+  // requireAccessTokenWithRefresh({
+  //   checkRole: "ADMIN",
+  //   permissions: ["USER_MANAGEMENT"],
+  // }),
+  DesktopViewController.auth.certified
+);
+
 module.exports = router;

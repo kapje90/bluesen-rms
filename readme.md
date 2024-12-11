@@ -21,8 +21,18 @@
         | NODE_ENV | 선택 | production | 실행 환경 설정 (development/production) |
         | APP_VERSION | 선택 | 1.0.0 | 애플리케이션 버전 |
         | APP_PORT | 선택 | 9449 | 서버 실행 포트 |
-        | KEY | 선택 | undefined | SSL 키 파일 경로 |
-        | CERT | 선택 | undefined | SSL 인증서 파일 경로 |
+        | KEY | 선택 | - | SSL 키 파일 경로 |
+        | CERT | 선택 | - | SSL 인증서 파일 경로 |
+
+        ## 이메일 설정
+        | 변수명 | 필수여부 | 기본값 | 설명 |
+        |--------|----------|---------|------|
+        | EMAIL_HOST | **필수** | - | smtp 호스트 명(ex: smtp.gmail.com) |
+        | EMAIL_PORT | 선택 | - | smtp 포트 번호 |
+        | EMAIL_NAME | 선택 | 블루센 | 사용자 이름 |
+        | EMAIL_USER | **필수** | - | 사용자 이메일 |
+        | EMAIL_PASSWORD | **필수** | - | 사용자 비밀번호 |
+        | EMAIL_SECURE | 선택 | - |  ssl 또는 tls 유무(true\|false) |
 
         ## 데이터베이스 설정
         | 변수명 | 필수여부 | 기본값 | 설명 |

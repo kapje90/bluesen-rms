@@ -6,11 +6,12 @@ const key = process.env.KEY;
 const cert = process.env.CERT;
 const isSecured = key && cert ? true : false;
 
+const _const = require('./const');
 const db = require('./db');
+const email = require('./email');
+const firebase = require('./firebase');
 const jwt = require('./jwt');
 const onem2m = require('./onem2m');
-const firebase = require('./firebase');
-const _const = require('./const');
 
 /**
  * 개발환경에서만 발생하는 로그
@@ -29,10 +30,11 @@ module.exports = {
   key,
   cert,
   isSecured,
+  const: _const,
   db,
+  email,
+  firebase,
   jwt,
   onem2m,
-  firebase,
-  const: _const,
   devConsoleLog,
 };
