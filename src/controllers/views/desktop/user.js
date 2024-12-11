@@ -8,6 +8,8 @@ const RmsRolesRepository = require('../../../core/repository/roles');
 const RmsDeviceRepository = require('../../../core/repository/device');
 const RmsDeviceTypeRepository = require('../../../core/repository/deviceType');
 
+const SUPERADMIN_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
+
 module.exports = wrapAsyncDBController(async (req, res) => {
   let { page = 1, pageSize = 10, role, organization, deviceAddress } = req.query;
   page = page > 0 ? parseInt(page) : 1;
@@ -34,11 +36,13 @@ module.exports = wrapAsyncDBController(async (req, res) => {
         isDeleted: false,
         role,
         organization,
-        address: deviceAddress
+        address: deviceAddress,
+        // ignoreRole: user.r_idx !== SUPERADMIN_IDX ? SUPERADMIN_IDX : undefined,
+        ignoreRole: SUPERADMIN_IDX,
       },
       page, pageSize
     );
-
+    
     organizations = await userRep.findALLOrganization() || [];
     organizations = organizations.map(org => org.organization);
   }

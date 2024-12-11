@@ -519,6 +519,7 @@ class AuthService {
    * @param {string} [target.phone] - 전화번호로 검색 (부분일치)
    * @param {boolean} [target.isDeleted] - 삭제된 계정 포함 여부
    * @param {string|number} [target.role] - 사용자 역할로 검색(역할명 or idx)
+   * @param {string|number} [target.ignoreRole] - 특정 사용자 역할 제외(역할명 or idx)
    * @param {string} [target.address] - 사용자와 연동된 장치의 주소로 검색
    * @param {number} page - 페이지 번호 (기본값: 1)
    * @param {number} pageSize - 페이지당 항목 수 (기본값: 10)
@@ -570,7 +571,6 @@ class AuthService {
       params.push(target.isDeleted);
     }
 
-    // 역할 검색 조건 추가
     if (target.role) {
       if (typeof target.role === 'number') {
         conditions.push('u.r_idx = ?');
@@ -578,6 +578,16 @@ class AuthService {
       } else {
         conditions.push('r.name LIKE ?');
         params.push(`%${target.role}%`);
+      }
+    }
+
+    if (target.ignoreRole) {
+      if (typeof target.ignoreRole === 'number') {
+        conditions.push('u.r_idx != ?');
+        params.push(target.ignoreRole);
+      } else {
+        conditions.push('r.name NOT LIKE ?');
+        params.push(`%${target.ignoreRole}%`);
       }
     }
 

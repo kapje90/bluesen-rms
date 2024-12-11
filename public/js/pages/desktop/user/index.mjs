@@ -267,6 +267,13 @@ for (const userListItem of userListItems) {
     permissionList: getUserValue(userListItem, 'permissionList').split(', ').map(value => Number(value)),
   };
 
+  userListItem.addEventListener('click', () => {
+    const haveToToggle = !userListItem.classList.contains('highlighted')
+    userListItems.forEach(item => item.classList.remove('highlighted'))
+    
+    if(haveToToggle) userListItem.classList.toggle('highlighted')
+  });
+
   userEditBtn.addEventListener('click', () => {
     new UserModal({
       modalType: 'edit',

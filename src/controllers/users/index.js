@@ -7,7 +7,7 @@ const AuthService = require('../../core/service/auth');
 
 const email = require('../../../config/email')
 
-const SUPERADMIN_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIn'] ?? 1;
+const SUPERADMIN_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
 
 const errors = require('../../utils/response/errors');
 
