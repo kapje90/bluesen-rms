@@ -152,7 +152,7 @@ class Device {
     const before2Hour = getDateBefore2Hour();
 
     let isConnected = true;
-    if (aiDt < before2Hour || diDt < before2Hour) isConnected = false;
+    if (aiDt < before2Hour && diDt < before2Hour) isConnected = false;
 
     const td = this.element.querySelector('td[key="is_longtime_ago_data"]');
     const div = td.querySelector('div.communication');

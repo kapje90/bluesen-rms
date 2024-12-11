@@ -205,7 +205,7 @@ class Device {
     const before2Hour = getDateBefore2Hour();
 
     let isConnected = true;
-    if (aiDt < before2Hour || diDt < before2Hour) isConnected = false;
+    if (aiDt < before2Hour && diDt < before2Hour) isConnected = false;
 
     for (const element of this.elements) {
       const stateDiv = element.querySelector('.state');
