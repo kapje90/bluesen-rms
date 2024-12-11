@@ -9,7 +9,6 @@
 	<link rel="stylesheet" href="/css/desktop/layout.css">
 	<script defer type="module" src="/js/pages/desktop/list/ADS/index.mjs"></script>
 </head>
-
 <body>
 
 <%- include('../../../include/desktop/header') %>
@@ -262,13 +261,13 @@
 				<i><img src="/images/desktop/icon_top_spot_white.svg" alt=""></i>
 				대구시 달성군 구지면 내리
 			</div>
-			<canvas id="myChart"></canvas>
+			<canvas id="myChart" width="1373" height="686" style="display: block; box-sizing: border-box; height: 686px; width: 1373px;"></canvas>
 		</div>		
 		<div class="category_wrap">
 			<div class="select_area">
 				<div class="watch">
 					<label>
-						<input type="radio" class="visually_hidden real_time" name="watch_name" checked>
+						<input type="radio" class="visually_hidden real_time" name="watch_name" checked="">
 						<div class="box real_time">실시간 감시 중</div>
 					</label>
 					<label>
@@ -280,7 +279,7 @@
 				<div class="wc_item disable">
 					<div class="time">
 						<label>
-							<input type="radio" class="visually_hidden" name="ex_time_input" checked>
+							<input type="radio" class="visually_hidden" name="ex_time_input" checked="">
 							<div class="box">1H</div>
 						</label>
 						<label>
@@ -319,7 +318,7 @@
 			<div class="info_area">
 				<label class="box type1">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">수소이온</span>
 					</div>
@@ -330,7 +329,7 @@
 				</label>
 				<label class="box type2">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">잔류염소</span>
 					</div>
@@ -340,7 +339,7 @@
 				</label>
 				<label class="box type3">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">관압</span>
 					</div>
@@ -350,7 +349,7 @@
 				</label>
 				<label class="box type4">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">탁도</span>
 					</div>
@@ -360,7 +359,7 @@
 				</label>
 				<label class="box type5">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">전기전도도</span>
 					</div>
@@ -370,7 +369,7 @@
 				</label>
 				<label class="box type6">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">수온</span>
 					</div>
@@ -380,7 +379,7 @@
 				</label>
 				<label class="box type7">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">유량</span>
 					</div>
@@ -390,7 +389,7 @@
 				</label>
 				<label class="box type8">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">전동밸브</span>
 					</div>
@@ -400,7 +399,7 @@
 				</label>
 				<label class="box type9">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">내부 온도</span>
 					</div>
@@ -410,7 +409,7 @@
 				</label>
 				<label class="box type10">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">FLOW</span>
 					</div>
@@ -420,7 +419,7 @@
 				</label>
 				<label class="box type11">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">탁도세정</span>
 					</div>
@@ -430,7 +429,7 @@
 				</label>
 				<label class="box type12">
 					<div class="left">
-						<input type="checkbox" checked class="visually_hidden">
+						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">염소세정</span>
 					</div>
@@ -444,14 +443,13 @@
 </div>
 
 
-
 <!-- 설정 레이어팝업 html -->
- <div class="layer_popup setting">
+<div class="layer_popup setting">
 	<div class="in">
 		<div class="top_cont">
 			<div class="title_zone">
 				<div class="left">
-					<i><img src="/images/desktop/icon_top_spot_black.svg" alt=""></i>
+					<i><img src="/assets/images/icon_top_spot_black.svg" alt=""></i>
 					<p class="textCut">
 						대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리
 					</p>
@@ -460,7 +458,7 @@
 					<div class="text">장치 설정</div>
 					<div class="close">
 						<button type="button" class="btn">
-							<img src="/images/desktop/icon_close_btn_black.svg" alt="">
+							<img src="/assets/images/icon_close_btn_black.svg" alt="">
 						</button>
 					</div>
 				</div>
@@ -531,16 +529,16 @@
 										<tr class="border_b_st">
 											<td>탁도</td>
 											<td>0.040 <span class="type">NTU</span></td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_02.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td>0.040</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_02.svg" alt=""></i></td>
 											<td>0.000</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i></td>
 											<td>0.000</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_03.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
@@ -551,24 +549,24 @@
 										</tr>
 										<tr class="border_b_st">
 											<td>잔류염소</td>
-											<td>0.040 <span class="type">mg/L</div></td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
+											<td>0.040 <span class="type">mg/L</span></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td>0.040</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
 											<td>0.000</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i></td>
 											<td>0.000</td>
 											<td>
-												<i class="operator"><img src="/images/desktop/icon_operators_04.svg" alt=""></i>
+												<i class="operator"><img src="/assets/images/icon_operators_04.svg" alt=""></i>
 											</td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td>
-												<i class="operator"><img src="/images/desktop/icon_operators_05.svg" alt=""></i>
+												<i class="operator"><img src="/assets/images/icon_operators_05.svg" alt=""></i>
 											</td>
 											<td>
 												<input type="text" value="60">
@@ -576,22 +574,22 @@
 										</tr>
 										<tr>
 											<td rowspan="2">수소이온</td>
-											<td rowspan="2">7.42 <span class="type">pH</div></td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
+											<td rowspan="2">7.42 <span class="type">pH</span></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td rowspan="2">7.42</td>
 											<td>
-												<i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i>
+												<i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i>
 											</td>
 											<td>0.00</td>
 											<td>
-												<i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i>
+												<i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i>
 											</td>
 											<td rowspan="2">0.00</td>
 											<td>
-												<i class="operator"><img src="/images/desktop/icon_operators_07.svg" alt=""></i>
+												<i class="operator"><img src="/assets/images/icon_operators_07.svg" alt=""></i>
 											</td>
 											<td>
 												<input type="text" value="0.005">
@@ -602,18 +600,18 @@
 											</td>
 										</tr>
 										<tr class="border_b_st">
-											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_02.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td>
-												<i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i>
+												<i class="operator"><img src="/assets/images/icon_operators_02.svg" alt=""></i>
 											</td>
 											<td>0.00</td>
 											<td>
-												<i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i>
+												<i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i>
 											</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_03.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
@@ -621,17 +619,17 @@
 										</tr>
 										<tr>
 											<td rowspan="2">전기전도도</td>
-											<td rowspan="2">214.0 <span class="type">μS/cm</div></td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
+											<td rowspan="2">214.0 <span class="type">μS/cm</span></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_02.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td rowspan="2">7.42</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
 											<td>0.00</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i></td>
 											<td rowspan="2">0.00</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_03.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
@@ -641,14 +639,14 @@
 											</td>
 										</tr>
 										<tr class="border_b_st">
-											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
 											<td>0.00</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/assets/images/icon_operators_03.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
@@ -968,7 +966,7 @@
 							</button>
 							<!-- 데이터 없을때 start -->
 							<div class="no_data_layout no_padding">
-								<div class="icon"><img src="/images/desktop/icon_file.svg" alt=""></div>
+								<div class="icon"><img src="/assets/images/icon_file.svg" alt=""></div>
 								<p>등록 된 정보가 없습니다.</p>
 							</div>
 							<!-- 데이터 없을때 end -->
@@ -1031,93 +1029,93 @@
 											<div class="list">
 												<div class="button_wrapper">
 													<label>
-														<input type="radio" name="wrap01" class="visually_hidden" checked></input>
+														<input type="radio" name="wrap01" class="visually_hidden" checked="">
 														<div class="inner_box color01"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap01" class="visually_hidden"></input>
+														<input type="radio" name="wrap01" class="visually_hidden">
 														<div class="inner_box color02"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap01" class="visually_hidden"></input>
+														<input type="radio" name="wrap01" class="visually_hidden">
 														<div class="inner_box color03"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap01" class="visually_hidden"></input>
+														<input type="radio" name="wrap01" class="visually_hidden">
 														<div class="inner_box color04"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap01" class="visually_hidden"></input>
+														<input type="radio" name="wrap01" class="visually_hidden">
 														<div class="inner_box color05"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap01" class="visually_hidden"></input>
+														<input type="radio" name="wrap01" class="visually_hidden">
 														<div class="inner_box color06"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap01" class="visually_hidden"></input>
+														<input type="radio" name="wrap01" class="visually_hidden">
 														<div class="inner_box color07"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap01" class="visually_hidden"></input>
+														<input type="radio" name="wrap01" class="visually_hidden">
 														<div class="inner_box color08"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap01" class="visually_hidden"></input>
+														<input type="radio" name="wrap01" class="visually_hidden">
 														<div class="inner_box color09"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap01" class="visually_hidden"></input>
+														<input type="radio" name="wrap01" class="visually_hidden">
 														<div class="inner_box color10"></div>
 													</label>
 												</div>
-												<button type="button" class="close_btn">닫기</button>
-											</div>
+												<button type="button" class="close_btn">닫기<!--ㅠ-->
+											</button></div>
 										</div>
 										<div class="select_layer_wrap sound">
 											<button type="button" class="select_btn">
-												<div class="box"><img src="/images/desktop/icon_sound_blue.svg" alt=""></div>
+												<div class="box"><img src="/assets/images/icon_sound_blue.svg" alt=""></div>
 											</button>
 											<div class="list">
 												<div class="button_wrapper">
 													<label>
-														<input type="radio" name="wrap02" class="visually_hidden"></input>
+														<input type="radio" name="wrap02" class="visually_hidden">
 														<div class="inner_img_wrap"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap02" class="visually_hidden"></input>
+														<input type="radio" name="wrap02" class="visually_hidden">
 														<div class="inner_img_wrap"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap02" class="visually_hidden"></input>
+														<input type="radio" name="wrap02" class="visually_hidden">
 														<div class="inner_img_wrap"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap02" class="visually_hidden"></input>
+														<input type="radio" name="wrap02" class="visually_hidden">
 														<div class="inner_img_wrap"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap02" class="visually_hidden"></input>
+														<input type="radio" name="wrap02" class="visually_hidden">
 														<div class="inner_img_wrap"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap02" class="visually_hidden"></input>
+														<input type="radio" name="wrap02" class="visually_hidden">
 														<div class="inner_img_wrap"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap02" class="visually_hidden"></input>
+														<input type="radio" name="wrap02" class="visually_hidden">
 														<div class="inner_img_wrap"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap02" class="visually_hidden"></input>
+														<input type="radio" name="wrap02" class="visually_hidden">
 														<div class="inner_img_wrap"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap02" class="visually_hidden"></input>
+														<input type="radio" name="wrap02" class="visually_hidden">
 														<div class="inner_img_wrap"></div>
 													</label>
 													<label>
-														<input type="radio" name="wrap02" class="visually_hidden"></input>
+														<input type="radio" name="wrap02" class="visually_hidden">
 														<div class="inner_img_wrap"></div>
 													</label>
 												</div>
@@ -1155,8 +1153,8 @@
 										<div class="tit">HiHi</div>
 										<div class="con">
 											<div class="input_outer w100 outer">
-												<input type="text" readonly>
-												<button type="button" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button>
+												<input type="text" readonly="">
+												<button type="button" class="in_b"><img src="/assets/images/icon_refresh_white.svg" alt=""></button>
 											</div>
 										</div>
 									</div>
@@ -1182,8 +1180,8 @@
 										<div class="tit">LoLo</div>
 										<div class="con">
 											<div class="input_outer w100 outer">
-												<input type="text" readonly>
-												<button type="button" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button>
+												<input type="text" readonly="">
+												<button type="button" class="in_b"><img src="/assets/images/icon_refresh_white.svg" alt=""></button>
 											</div>
 										</div>
 									</div>
@@ -1203,37 +1201,7 @@
 			</div>
 		</div>
 	</div>
- </div>
+</div>
 <!-- 설정 레이어팝업 html -->
 
-
-
-
-
-
-		<!-- 센서 세정 버튼 스크립트 start -->
-
-		<!-- 센서 세정 버튼 스크립트 end -->
-
-
-
-
-		<!-- 운전 원격제어 (자동 , 수정 , 개도) start -->
-
-		<!-- 운전 원격제어 (자동 , 수정 , 개도) end -->
-
-
-
-
-		<!-- 차트 start -->
-
-		<!-- 차트 end -->
-
-
-
-
-		<!-- 설정 start -->
-
-		<!-- 설정 end -->
-
-	<%- include('../../../include/desktop/footer') %>
+<%- include('../../../include/desktop/footer') %>
