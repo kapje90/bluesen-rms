@@ -495,6 +495,18 @@ const createMap = () => {
   return { map, markerManager };
 };
 
+const checkTimer = setInterval(
+  () => {
+    const srns = getAllDeviceSrns();
+    for(const srn of srns) {
+      const device = getDeviceBySrn(srn);
+      device.checkLongtimeAgo()
+    }
+    console.log('장치 통신상태 확인 완료');
+  },
+  10 * 60 * 1000 // 10분
+);
+
 const { map, markerManager } = createMap();
 const type02Button = document.querySelector('.page_name.home_list .top_control .right_a > button.type02');
 const contents_map = document.querySelector('.page_name.home_list .con_list.map');

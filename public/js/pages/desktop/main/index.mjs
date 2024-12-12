@@ -682,6 +682,18 @@ const createMap = () => {
   return { map, polygonManager };
 };
 
+const checkTimer = setInterval(
+  () => {
+    const srns = getAllDeviceSrns();
+    for(const srn of srns) {
+      const device = getDeviceBySrn(srn);
+      device.checkLongtimeAgo()
+    }
+    console.log('장치 통신상태 확인 완료');
+  },
+  10 * 60 * 1000 // 10분
+);
+
 const { map, polygonManager } = createMap();
 
 window.addEventListener('resize', (e) => {
