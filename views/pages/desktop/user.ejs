@@ -6,8 +6,8 @@
 	<title>블루센 - 사용자관리</title>
 	<link rel="stylesheet" href="/css/desktop/common.css">
 	<link rel="stylesheet" href="/css/desktop/layout.css">
-	<script defer src="/plugins/sorttable/index.min.js"></script>
 	<script defer type="module" src="/js/pages/desktop/user/index.mjs"></script>
+	<script defer src="/js/common/tablesort.js"></script>
 </head>
 <body>
 
@@ -185,7 +185,7 @@
 		</div>
 		<div class="table_zone">
 			<div class="table_wrap">
-				<table class="table_st01 sortable">
+				<table class="table_st01" sortable>
 					<colgroup>
 						<col style="width: 4%;">
 						<col style="width: 8%;">
@@ -207,13 +207,13 @@
 									<div class="box"></div>
 								</label>
 							</th>
-							<th>NO</th>
-							<th>사용자명</th>
-							<th>기관명</th>
+							<th sort-target>NO</th>
+							<th sort-target>사용자명</th>
+							<th sort-target>기관명</th>
 							<th>사용자 등급</th>
-							<th>E-mail</th>
+							<th sort-target>E-mail</th>
 							<th>연락처</th>
-							<th>최근 로그인</th>
+							<th sort-target>최근 로그인</th>
 							<th>수정</th>
 							<th>삭제</th>
 						</tr>

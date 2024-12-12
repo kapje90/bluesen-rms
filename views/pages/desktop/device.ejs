@@ -7,6 +7,7 @@
 	<link rel="stylesheet" href="/css/desktop/common.css">
 	<link rel="stylesheet" href="/css/desktop/layout.css">
 	<script defer type="module" src="/js/pages/desktop/device/index.mjs"></script>
+	<script defer src="/js/common/tablesort.js"></script>
 </head>
 <body>
 
@@ -208,7 +209,7 @@
 		</div>
 		<div class="table_zone">
 			<div class="table_wrap">
-				<table class="table_st01">
+				<table class="table_st01" sortable>
 					<colgroup>
 						<col style="width: 5%;">
 						<col style="width: 8%;">
@@ -231,14 +232,14 @@
 									<div class="box"></div>
 								</label>
 							</th>
-							<th>NO</th>
-							<th>장치 S/N</th>
-							<th>장치타입</th>
-							<th>설치 위치</th>
+							<th sort-target>NO</th>
+							<th sort-target>장치 S/N</th>
+							<th sort-target>장치타입</th>
+							<th sort-target>설치 위치</th>
 							<th>위도</th>
 							<th>경도</th>
 							<th>담당자</th>
-							<th>등록일자</th>
+							<th sort-target>등록일자</th>
 							<th>수정</th>
 							<th>삭제</th>
 						</tr>
