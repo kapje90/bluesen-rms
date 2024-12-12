@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>블루센 - 로그인</title>
+	<title>블루센 - 계정설정</title>
 	<link rel="stylesheet" href="/css/desktop/common.css">
 	<link rel="stylesheet" href="/css/desktop/layout.css">
 	<script defer type="module" src="/js/pages/desktop/auth/certified.mjs"></script>
@@ -27,25 +27,37 @@
 					<img src="/images/desktop/logo_bluesen.svg" alt="BLUESEN">
 				</div>
 				<div class="sub_text">
-					반갑습니다 <%=user.name%>님, 회원가입을 위한 ID 및 Password를 입력해주세요.
+					원격관리시스템
 				</div>
 				<div class="input_wrap">
+					<div class="in">
+						<div>반갑습니다 <%=user.name%>님</div>
+						<div>회원가입을 위한 ID 및 Password를 입력해주세요.</div>
+					</div>
 					<div class="in in01">
-						<input id="login-id" type="text" placeholder="아이디 입력">
-						<button type="button" class="btn">
-							<img src="/images/desktop/icon_x_small_white.svg" alt="아이디 입력칸 지우기 버튼">
+						<input 
+							id="regist-id" 
+							type="text" 
+							placeholder="아이디 입력"
+							value="<%=user.email%>"
+							class="has_value"
+						>
+						<button type="button" class="btn" title="아아디 입력칸 지우기" tabindex="-1">
+							<img 
+								src="/images/desktop/icon_x_small_white.svg" 
+								alt="아이디 입력칸 지우기 버튼">
 						</button>
 					</div>
 					<div class="in in02">
-						<input id="login-pw" type="password" class="pw_input" placeholder="비밀번호 입력">
-						<button type="button" class="show_pw">
-							<img src="/images/desktop/icon_show_eye.svg" alt="">
+						<input id="regist-pw" type="password" class="pw_input" placeholder="비밀번호 입력">
+						<button type="button" class="show_pw" title="ON/OFF" tabindex="-1">
+							<img src="/images/desktop/icon_show_eye.svg" alt="비밀번호 보이기 ON/OFF">
 						</button>
 					</div>
 					<div class="in in03">
-						<input id="login-pw-ck" type="password" class="pw_input" placeholder="비밀번호 확인">
-						<button type="button" class="show_pw">
-							<img src="/images/desktop/icon_show_eye.svg" alt="">
+						<input id="regist-pw-ck" type="password" class="pw_input" placeholder="비밀번호 확인">
+						<button type="button" class="show_pw" title="ON/OFF" tabindex="-1">
+							<img src="/images/desktop/icon_show_eye.svg" alt="비밀번호 보이기 ON/OFF">
 						</button>
 					</div>
 				</div>

@@ -40,7 +40,12 @@ class RmsRegistrationTokenRepository extends BaseRepository {
   async findByToken(hexToken) {
     const token = Buffer.from(hexToken, 'hex');
     return await this.findOne(
-      'SELECT * FROM rms_registration_token WHERE token = ? AND is_used = 0 AND expires_at > NOW()',
+      `SELECT rt.* FROM rms_registration_token rt
+        LEFT JOIN rms_user u ON rt.u_idx = u.idx
+        WHERE rt.token = ? 
+          AND rt.is_used = 0 
+          AND rt.expires_at > NOW()
+          AND u.is_deleted = 0`,
       [token]
     );
   }
