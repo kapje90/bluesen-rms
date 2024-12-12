@@ -19,7 +19,7 @@ module.exports = wrapAsyncDBController(async (req, res, next) => {
   const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
   const credential = await userCredentialRep.findByUIdx(user.idx);
   if(credential) { //인증정보가 있다면
-    if(token) rgstTokenRep.markAsUsed(token) // 토큰이 있다면
+    if(token) await rgstTokenRep.markAsUsed(token) // 토큰이 있다면
     return next(); 
   }
 
