@@ -3,9 +3,12 @@ const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
 const RmsUserRepository = require('../../core/repository/user');
 const RmsRolesRepository = require('../../core/repository/roles');
 const RmsUserPermissionsRepository = require('../../core/repository/userPermissions');
+const RmsRegistrationTokenRepository = require('../../core/repository/registrationToken');
 const AuthService = require('../../core/service/auth');
 
-const email = require('../../../config/email')
+const { cleanUserAgent, createMailFormat } = require('./utils');
+
+const { sendEmail } = require('../../../config/email');
 
 const SUPERADMIN_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
 
@@ -51,21 +54,6 @@ const ERROR_CODES = {
   ),
 };
 
-const _cleanUserAgent = (data) => { // TODO: 세션을 생성할 때에도 사용...
-  const features = Object.entries(data)
-    .filter(([key, value]) => key.startsWith('is') && value === true)
-    .map(([key]) => key.replace('is', '').toLowerCase());
-
-  return {
-    platform: data.platform,
-    os: data.os,
-    browser: data.browser,
-    version: data.version,
-    features,
-    source: data.source
-  };
-};
-
 const getUsers = wrapAsyncDBController(async (req, res) => {
   try {
     const {
@@ -92,7 +80,7 @@ const getUsers = wrapAsyncDBController(async (req, res) => {
       user.available_session_details.forEach(detail => {
         try {
           detail.created_info = JSON.parse(detail.created_info);
-          detail.created_info = _cleanUserAgent(detail.created_info);
+          detail.created_info = cleanUserAgent(detail.created_info);
         }
         catch {
           detail.created_info = {};
@@ -100,7 +88,7 @@ const getUsers = wrapAsyncDBController(async (req, res) => {
 
         try {
           detail.updated_info = JSON.parse(detail.created_info);
-          detail.updated_info = _cleanUserAgent(detail.created_info);
+          detail.updated_info = cleanUserAgent(detail.created_info);
         }
         catch {
           detail.updated_info = {};
@@ -143,13 +131,23 @@ const createUser = wrapAsyncDBController(async (req, res) => {
     const user = await authService.registUser({
       name, organization, r_idx, email, phone
     });
-    if(!user) throw ERROR_CODES.CREATE_USER_FAILED;
+    if (!user) throw ERROR_CODES.CREATE_USER_FAILED;
 
     if (permissions.length) {
       const userPermissionsRep = new RmsUserPermissionsRepository(req.dbConn);
       if (!(await userPermissionsRep.create(user.idx, user.r_idx, permissions)))
         throw ERROR_CODES.CREATE_USER_FAILED;
     }
+
+    try {
+      const rgstTokenRep = new RmsRegistrationTokenRepository(req.dbConn);
+      const token = await rgstTokenRep.createToken(user.idx, user.email);
+      if (token.success) {
+        sendEmail(createMailFormat(user.email, req, token.token));
+      }
+    }
+    catch (err) { console.error('create fail rgstToken', err); }
+
 
     return res.status(201).success(SUCCESS_CODES.CREATE_USER, true);
   }
@@ -220,7 +218,7 @@ const getUser = wrapAsyncDBController(async (req, res) => {
     user.available_session_details.forEach(detail => {
       try {
         detail.created_info = JSON.parse(detail.created_info);
-        detail.created_info = _cleanUserAgent(detail.created_info);
+        detail.created_info = cleanUserAgent(detail.created_info);
       }
       catch {
         detail.created_info = {};
@@ -228,7 +226,7 @@ const getUser = wrapAsyncDBController(async (req, res) => {
 
       try {
         detail.updated_info = JSON.parse(detail.created_info);
-        detail.updated_info = _cleanUserAgent(detail.created_info);
+        detail.updated_info = cleanUserAgent(detail.created_info);
       }
       catch {
         detail.updated_info = {};

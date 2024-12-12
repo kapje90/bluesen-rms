@@ -24,7 +24,7 @@ class RmsUserCredentialRepository extends BaseRepository {
    */
   async findByUIdx(uIdx) {
     this.validatePositiveInteger(uIdx, 'uIdx');
-    const [rows] = await this._getConn().execute('SELECT * FROM rms_user_credential WHERE u_idx = ?', [value]);
+    const [rows] = await this._getConn().execute('SELECT * FROM rms_user_credential WHERE u_idx = ?', [uIdx]);
     return rows[0] ? new RmsUserCredential(rows[0]) : null;
   }
 

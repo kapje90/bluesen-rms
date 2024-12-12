@@ -772,6 +772,8 @@ class AuthService {
     catch (err) {
       if (err.code === 'ER_DUP_ENTRY') {
         result = await this.#user.reactivate(userInfo.email);
+        if (result)
+          await this.#user.updateByEmail(userInfo.email, userInfo);
       }
       else throw err;
     }

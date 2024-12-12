@@ -36,7 +36,7 @@ const UserCreateRequestDTO = {
     ).required(), 
     email: Joi.string().required(), 
     phone: Joi.string().required(), 
-    permissions: Joi.array().items(Joi.number().integer().positive().required()).required()
+    permissions: Joi.array().items(Joi.number().integer().positive()).required()
   }).required()
 };
 
@@ -77,7 +77,7 @@ const UserUpdateRequestDTO = {
     ).required(), 
     email: Joi.string().required(), 
     phone: Joi.string().required(), 
-    permissions: Joi.array().items(Joi.number().integer().positive().required()).required()
+    permissions: Joi.array().items(Joi.number().integer().positive()).required()
   }).required()
 };
 

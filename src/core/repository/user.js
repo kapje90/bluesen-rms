@@ -144,6 +144,30 @@ class RmsUserRepository extends BaseRepository {
 
   /**
    * 
+   * @param {string} email
+   * @param {import('../model/schema/user').RmsUserObject} data 
+   */
+  updateByEmail(email, data) {
+    this.validateRequiredString(email, 'email');
+
+    const query = `UPDATE rms_user 
+      SET name = ?, organization = ?, r_idx = ?, email = ?, phone = ?
+      WHERE email = ?`;
+    const params = [
+      data.name,
+      data.organization,
+      data.r_idx,
+      data.email,
+      data.phone,
+      email
+    ];
+
+    return this.executeUpdate(query, params);
+  }
+
+
+  /**
+   * 
    * @param {number|Array<number>} idx 
    * @returns 
    */
@@ -186,7 +210,7 @@ class RmsUserRepository extends BaseRepository {
       return this.executeUpdate(query, parmas);
     }
     else if (typeof idxOrEmail === 'string') {
-      this.requiredStringSchema(idxOrEmail, 'idxOrEmail');
+      this.validateRequiredString(idxOrEmail, 'idxOrEmail');
 
       const query = `UPDATE rms_user
         SET is_deleted = 0
