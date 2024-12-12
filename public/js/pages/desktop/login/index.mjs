@@ -1,4 +1,4 @@
-import "/js/common/firebase.mjs"
+import "/js/common/firebase.mjs";
 
 // 상수 정의
 const CONSTANTS = {
@@ -56,7 +56,7 @@ document.querySelector('.page_common.login .right_area .input_wrap .in.in01 .btn
   }
 });
 
-const login = (id, pw) => {
+const loginAPI = (id, pw) => {
   const url = '/api/auth/login';
   const data = { id, pw };
 
@@ -78,6 +78,7 @@ const login = (id, pw) => {
     })
     .catch(error => {
       console.error('Login failed:', error);
+      alert('잘못된 아이디 또는 패스워드 입니다.');
     });
 };
 
@@ -85,24 +86,43 @@ const idEle = document.getElementById('login-id');
 const pwEle = document.getElementById('login-pw');
 const loginBtnEle = document.getElementById('login-btn');
 
-loginBtnEle.addEventListener('click', (e) => {
+const loginBtnAction = (e) => {
   e.preventDefault();
+  const id = idEle.value.trim();
+  const pw = pwEle.value.trim();
 
-  if (!idEle.value) {
+  if (!id) {
     return alert('아이디을 입력해주세요.');
-  } else if (idEle.value.length < 6) {
-    return alert('아이디는 6자 이상이어야 합니다.');
+  } else if (id.length < 6 || id.length > 15) {
+    return alert('아이디는 6자 이상 15자 이하이여야 합니다.');
   } else {
 
   }
 
-  if (!pwEle.value) {
+  if (!pw) {
     return alert('비밀번호를 입력해주세요.');
-  } else if (pwEle.value.length < 6) {
-    return alert('비밀번호는 6자 이상이어야 합니다.');
+  } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[\S]{8,20}$/.test(pw)) {
+    return alert('비밀번호는 8자 이상 20자 이하의 영문 소, 대문자와 특수 문자 그리고 숫자를 포함해야 합니다.');
   } else {
 
   };
 
-  login(idEle.value, pwEle.value);
+  loginAPI(id, pw);
+};
+
+loginBtnEle.addEventListener('click', loginBtnAction);
+
+idEle.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    pwEle.focus();
+  }
+});
+
+pwEle.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+
+    loginBtnEle.click();
+  }
 });
