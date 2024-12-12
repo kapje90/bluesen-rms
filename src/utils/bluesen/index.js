@@ -27,6 +27,11 @@ const parseDigitalHexString = (hexString, FIELD_ORDER) => {
   FIELD_ORDER.forEach((field, index) => {
     const byteValue = hexString.slice(index * 2, index * 2 + 2);
 
+    if (byteValue === '**') {
+      result[field] = null;
+      return;
+    }
+
     if (byteValue !== '00' && byteValue !== '01') {
       throw new Error(`Invalid byte value: ${byteValue} at index ${index}`);
     }
@@ -44,7 +49,8 @@ const parseDigitalHexString = (hexString, FIELD_ORDER) => {
  * @returns {string} - 1바이트(2자리 헥사값)로 표현된 문자열
  */
 const serializeDigitalHexString = (object, FIELD_ORDER) => {
-  return FIELD_ORDER.map(field =>
+  return FIELD_ORDER.map(field => 
+    object[field] === undefined || object[field] === null ? '**' : 
     object[field] ? '01' : '00'
   ).join('');
 };
@@ -62,38 +68,50 @@ const serializeDigitalHexString = (object, FIELD_ORDER) => {
  */
 const parseAnalogHexString = (hexString, FIELD_ORDER) => {
   const result = {};
-  if (/^[0-9A-Fa-f]+$/.test(hexString) && hexString.length === FIELD_ORDER.stringLength) {
-    const buffer = Buffer.from(hexString, 'hex');
-    let offset = 0;
+  if (hexString.length !== FIELD_ORDER.stringLength) {
+    console.error('Invalid hex string length : ', hexString.length, FIELD_ORDER.stringLength);
+    return result;
+  }
 
-    for (const field of FIELD_ORDER.fields) {
+  let currentPosition = 0;
+
+  for (const field of FIELD_ORDER.fields) {
+    const fieldHexString = hexString.slice(currentPosition, currentPosition + field.bytes * 2);
+    const isMasked = fieldHexString === '*'.repeat(field.bytes * 2);
+
+    if (isMasked) {
+      result[field.name] = null;
+    } else {
+      if (!/^[0-9A-Fa-f]+$/.test(fieldHexString)) {
+        throw new Error(`Invalid hex value: ${fieldHexString} for field ${field.name}`);
+      }
+
+      const fieldBuffer = Buffer.from(fieldHexString, 'hex');
       let value;
 
       switch (field.type) {
         case 'UINT8':
-          value = buffer.readUInt8(offset);
+          value = fieldBuffer.readUInt8(0);
           break;
         case 'UINT16':
-          value = buffer.readUInt16BE(offset);
+          value = fieldBuffer.readUInt16BE(0);
           break;
         case 'UINT32':
-          value = buffer.readUInt32BE(offset);
+          value = fieldBuffer.readUInt32BE(0);
           break;
         case 'INT16':
-          value = buffer.readInt16BE(offset);
+          value = fieldBuffer.readInt16BE(0);
           break;
         default:
           throw new Error(`Unknown type: ${field.type}`);
       }
 
       result[field.name] = field.scale ? value / field.scale : value;
-      offset += field.bytes;
     }
 
-    return result;
+    currentPosition += field.bytes * 2;
   }
 
-  console.error('Invalid hex string length : ', hexString.length, FIELD_ORDER.stringLength);
   return result;
 };
 
@@ -110,8 +128,15 @@ const parseAnalogHexString = (hexString, FIELD_ORDER) => {
 const serializeAnalogHexString = (object, FIELD_ORDER) => {
   const buffer = Buffer.alloc(FIELD_ORDER.stringLength / 2);
   let offset = 0;
+  let result = '';
 
   for (const field of FIELD_ORDER.fields) {
+    if (object[field.name] === undefined || object[field.name] === null) {
+      result += '*'.repeat(field.bytes * 2);
+      offset += field.bytes;
+      continue;
+    }
+
     const scaledValue = Math.round((object[field.name] || 0) * (field.scale || 1));
 
     switch (field.type) {
@@ -128,11 +153,14 @@ const serializeAnalogHexString = (object, FIELD_ORDER) => {
         buffer.writeInt16BE(scaledValue, offset);
         break;
     }
+    
+    result += buffer.toString('hex', offset, offset + field.bytes);
     offset += field.bytes;
   }
 
-  return buffer.toString('hex');
+  return result;
 };
+
 
 /**
  * 

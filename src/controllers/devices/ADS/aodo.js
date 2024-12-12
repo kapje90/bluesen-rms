@@ -54,30 +54,7 @@ const createDO = wrapAsyncDBController(async (req, res) => {
     if (device.type_name !== 'ADS')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
-    const _con = {
-      local_driving_ctrl: false,
-      remote_driving_ctrl: false,
-      em_closing_enable_ctrl: false,
-      time_drving_enable_ctrl: false,
-      evalve_auto_ctrl: false,
-      evalve_manual_ctrl: false,
-      evalve_step_manual_ctrl: false,
-      evalve_open_ctrl: false,
-      evalve_stop_ctrl: false,
-      evalve_close_ctrl: false,
-      evalve_step_apply_ctrl: false,
-      cl_select_enable_ctrl: false,
-      tu_select_enable_ctrl: false,
-      ph_select_enable_ctrl: false,
-      ec_select_enable_ctrl: false,
-      i5_tu_cleaning_open_ctrl: false,
-      i5_tu_cleaning_close_ctrl: false,
-      i5_cl_cleaning_open_ctrl: false,
-      i5_cl_cleaning_close_ctrl: false,
-      ...req.body,
-    };
-
-    const con = bluesen.serializeDigitalHexString(_con, bluesen.ADS.define.ValidateSchema.DO.rawSchema);
+    const con = bluesen.serializeDigitalHexString(req.body, bluesen.ADS.define.ValidateSchema.DO.rawSchema);
 
     const recive = await onem2m.core.create(
       4,
@@ -127,56 +104,12 @@ const createAO = wrapAsyncDBController(async (req, res) => {
     if (device.type_name !== 'ADS')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
-    const _con = {
-      time_driving_hh_set: 0,
-      time_driving_mm_set: 0,
-      time_driving_duration_set: 0,
-      em_closing_time_set: 0,
-      ctrlbox_lotemp_set: 0,
-      ctrlbox_lotemp_duration_set: 0,
-      ctrlbox_lotemp_openrate_set: 0,
-      ctrlbox_heater_temp_set: 0,
-      ctrlbox_fan_temp_set: 0,
-      pipe_depth_set: 0,
-      step1_pipe_len_set: 0,
-      step2_pipe_len_set: 0,
-      step3_pipe_len_set: 0,
-      step4_pipe_len_set: 0,
-      step5_pipe_len_set: 0,
-      step1_openrate_set: 0,
-      step2_openrate_set: 0,
-      step3_openrate_set: 0,
-      step4_openrate_set: 0,
-      step5_openrate_set: 0,
-      manual_openrate_set: 0,
-      cl_th_set: 0,
-      cl_avr_set: 0,
-      cl_delaytime_set: 0,
-      tu_th_set: 0,
-      tu_surcharge_set: 0,
-      tu_delaytime_set: 0,
-      ph_loth_set: 0,
-      ph_hith_set: 0,
-      ph_discount_set: 0,
-      ph_surcharge_set: 0,
-      ph_delaytime_set: 0,
-      ec_loth_set: 0,
-      ec_hith_set: 0,
-      ec_discount_set: 0,
-      ec_surcharge_set: 0,
-      ec_delaytime_set: 0,
-      ...req.body,
-    };
+    const con = bluesen.serializeAnalogHexString(req.body, bluesen.ADS.define.ValidateSchema.AO.rawSchema);
 
-    const con = bluesen.serializeAnalogHexString(_con, bluesen.ADS.define.ValidateSchema.AO.rawSchema);
-
-    const recive = await onem2m.core.create(
-      4,
+    const recive = await onem2m.createContentOrLastContainer(
       deviceSrn,
-      "AO",
-      {
-        con,
-      }
+      "AO/Setting",
+      { con }
     );
 
     if (recive.err)

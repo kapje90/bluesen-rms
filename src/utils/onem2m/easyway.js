@@ -11,7 +11,7 @@ const { dateUtil } = require('../data');
  * @param {Array<string>} [option.poa] 
  * @returns 
  */
-const createAE = async (newResourceName, option= {}) => {
+const createAE = async (newResourceName, option = {}) => {
   const aeRecive = await onem2m.create(
     2,
     '',
@@ -140,6 +140,46 @@ const createContainer = async (baseResource, newResourceName) => {
 };
 
 /**
+ * 
+ * @param {string} aeResource 
+ * @param {string} cntResource 
+ * @param {*} con 
+ * @returns 
+ */
+const createContent = async (aeResource, cntResource, con) => {
+  const cinRecive = await onem2m.create(
+    4,
+    aeResource,
+    cntResource,
+    { con }
+  );
+
+  return cinRecive;
+};
+
+/**
+ * 
+ * @param {string} aeResource 
+ * @param {string} cntResource 
+ * @param {*} con 
+ * @returns 
+ */
+const createContentOrLastContainer = async (aeResource, cntResource, con) => {
+  const cinRecive = await createContent(aeResource, cntResource, con);
+  if (cinRecive.err && cinRecive.err.status === 404) {
+    const list = cntResource.split('/');
+
+    const baseResource = `${aeResource}${list.length > 1 ? '/': ''}${list.slice(0, list.length - 1).join('/')}`;
+    const contanierName = list[list.length - 1];
+
+    const recive = await createContainerAndContent(baseResource, contanierName, con);
+    return recive.err ? recive : recive.cin;
+  }
+
+  return cinRecive;
+};
+
+/**
  * resource의 cr 값을 가져옴(UPDATE, DELETE할 때 필요)
  * @param {string} resourceName 
  * @returns 
@@ -225,7 +265,7 @@ const createOrUpdateContentGroup = async (baseResource, resoreceName, mid) => {
       return updateRecive;
     }
   }
-  
+
   // console.timeEnd('createOrUpdateContentGroup')
   return createRecive;
 };
@@ -237,7 +277,7 @@ const createOrUpdateContentGroup = async (baseResource, resoreceName, mid) => {
  */
 const getGroupDataWithContent = async (resoureName) => {
   if (!resoureName.endsWith('/fopt')) resoureName = resoureName + '/fopt';
-  
+
   const result = [];
   // console.time('getGroupDataWithContent')
   const recive = await onem2m.get(resoureName);
@@ -246,18 +286,18 @@ const getGroupDataWithContent = async (resoureName) => {
   const rspList = recive["m2m:agr"]?.["m2m:rsp"] || [];
   for (const rsp of rspList) {
     if (rsp.rsc !== "2000") continue;
-    
+
     const fr = rsp.fr;
     const frSplit = fr.split('/');
     const cin = rsp.pc["m2m:cin"];
-    
+
     result.push({
       fr: frSplit,
       rn: frSplit[frSplit.length - 2],
       cin
     });
   }
-  
+
   return result;
 };
 
@@ -269,7 +309,7 @@ const getGroupDataWithContent = async (resoureName) => {
  */
 const getDataByTempGroup = async (someKey, inputMid) => {
   if (!inputMid.length) return [];
-  
+
   const groupName = `${someKey}+${dateUtil.getPreciseISOString()}`;
   const resourceName = `${config.aeRn}/${groupName}`;
   const mid = inputMid.map(value => `${value}/la`);
@@ -310,6 +350,8 @@ module.exports = {
   createContainerAndContent,
   createContainerWithLblAndContent,
   createContainer,
+  createContent,
+  createContentOrLastContainer,
   getCreator,
   deleteResource,
   getGroupDataWithContent,
