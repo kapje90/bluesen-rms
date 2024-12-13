@@ -39,8 +39,8 @@ form.addEventListener('submit', (e) => {
 
   if (!id) {
     return openFailPop('아이디을 입력해주세요.');
-  } else if (id.length < 6 || id.length > 255) {
-    return openFailPop('아이디는 6자 이상 255자 이하이여야 합니다.');
+  } else if (id.length < 6 || id.length > 255 || !/^[A-Za-z0-9@$!%*?&]+$/.test(id)) {
+    return openFailPop('아이디는 6자 이상 255자 이하의 영문자, 숫자, 특수문자(@$!%*?&)만 사용 가능합니다.');
   } else {
 
   }
@@ -48,7 +48,7 @@ form.addEventListener('submit', (e) => {
   if (!pw) {
     return openFailPop('비밀번호를 입력해주세요.');
   } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[\S]{8,20}$/.test(pw)) {
-    return openFailPop('비밀번호는 8자 이상 20자 이하의 영문 소, 대문자와 특수 문자 그리고 숫자를 포함해야 합니다.');
+    return openFailPop('비밀번호는 8자 이상 20자 이하의 영문 대/소문자, 숫자, 특수문자(@$!%*?&)를 포함해야 합니다.');
   } else {
 
   };
