@@ -258,7 +258,7 @@ const ValidateSchema = {
       step5_openrate_set: Joi.number().min(0).max(100),
       manual_openrate_set: Joi.number().min(0).max(100),
       cl_th_set: Joi.number().min(0).max(10),
-      cl_avr_set: Joi.number().min(0).max(10),
+      cl_avr_set: Joi.number().min(0).max(100),
       cl_delaytime_set: Joi.number().min(0).max(65535),
       tu_th_set: Joi.number().min(0).max(200),
       tu_surcharge_set: Joi.number().min(0).max(200),
