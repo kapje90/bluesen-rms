@@ -51,6 +51,22 @@ class RmsRegistrationTokenRepository extends BaseRepository {
   }
 
   /**
+   * 이메일로 정보 조회
+   * @param {string} email 이메일
+   */
+  async findByEmail(email) {
+    return await this.findOne(
+      `SELECT rt.* FROM rms_registration_token rt
+        LEFT JOIN rms_user u ON rt.u_idx = u.idx
+        WHERE rt.email = ? 
+          AND rt.is_used = 0 
+          AND rt.expires_at > NOW()
+          AND u.is_deleted = 0`,
+      [email]
+    );
+  }
+
+  /**
    * 토큰 사용 완료 처리
    * @param {string} hexToken hex 문자열 토큰
    * @returns {Promise<boolean>}

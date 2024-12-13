@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
-const { requireAccessToken } = require('../../../middleware/jwt');
+const { requireAccessToken, requireSimpleToken } = require('../../../middleware/jwt');
 const { validateSchema } = require('../../../middleware/validate');
 const AuthDTO = require('./dto');
 const AuthControllers = require('../../../controllers/auth');
@@ -51,7 +51,6 @@ router.post(
 );
 
 // user
-// router.post('/register', (req, res, next) => { });
 router.route('/user')
   .get(
     getFreshAuthMiddleware,
@@ -68,17 +67,25 @@ router.route('/user')
     validateSchema(AuthDTO.user.UserWithDrawalRequestDTO),
     AuthControllers.withdrawalUserInfo
   ); // 사용자 삭제(회원탈퇴)
-router.route('/user/password')
-  .post(
-    // TODO: 보안 필요
-    validateSchema(AuthDTO.user.UserPasswordCreateRequestDTO),
-    AuthControllers.createPassword
-  ) // 비밀번호 생성(없을 경우 가능)
-  .put(
-    freshCsrfAuthMiddleware,
-    validateSchema(AuthDTO.user.UserPasswordUpdateRequestDTO),
-    AuthControllers.updatePassword
-  ); // 비밀번호 수정;
+
+router.put(
+  '/user/password',
+  freshCsrfAuthMiddleware,
+  validateSchema(AuthDTO.user.UserPasswordUpdateRequestDTO),
+  AuthControllers.updatePassword
+); // 비밀번호 수정
+
+// password
+router.post(
+  '/password/:email',
+  requireSimpleToken({
+    name: 'registration', 
+    code: AuthControllers.createPassword.registrationTokenValidator,
+    csrf: true
+  }),
+  validateSchema(AuthDTO.user.PasswordCreateRequestDTO),
+  AuthControllers.createPassword
+)
 
 // FCM
 router.route('/fcm')

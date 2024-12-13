@@ -183,12 +183,15 @@ const requireRefreshToken = (options = {}) => {
   };
 };
 
+/**
+ * @typedef {(req: express.Request, conn: import('mysql2/promise').PoolConnection) => string | Promise<string>} CodeGenerator
+ */
 
 /**
  * Simple Token 검증 미들웨어
  * @param {Object} options
  * @param {string} options.name - token name
- * @param {string} options.code - verification code
+ * @param {string|CodeGenerator} options.code - verification code
  * @param {boolean} [options.csrf=false] - CSRF 검증 여부
  * @returns {express.RequestHandler}
  */
@@ -198,15 +201,20 @@ const requireSimpleToken = (options) => {
       try {
         const tokenService = new TokenService(req.headers, req.cookies);
         const token = req.cookies[options.name];
-        
+
         if (!token) {
           throw ERROR_CODES.REQUIREMENT_CREDENTIALS;
         }
 
+        // code 또는 codeGenerator로부터 실제 코드 얻기
+        const verificationCode = typeof options.code === 'function'
+          ? await options.code(req, conn)
+          : options.code;
+
         const authService = new AuthService(conn);
         const decoded = await authService.verifySimpleToken(
           token,
-          options.code,
+          verificationCode,
           options.csrf ? tokenService.getSimpleCsrfToken() : undefined
         );
 

@@ -56,6 +56,11 @@ const createSimpleToken = (options) => {
   };
 };
 
+const verify = (token) => {
+  return jwt.verify(token, config.jwt.access.key)
+}
+
 module.exports = {
   createSimpleToken,
+  verify,
 };

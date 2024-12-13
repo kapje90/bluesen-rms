@@ -5,6 +5,7 @@ const TokenService = require('../../core/service/token');
 
 const RmsUserRepository = require('../../core/repository/user');
 const RmsUserCredentialRepository = require('../../core/repository/userCredential');
+const RmsRegistrationTokenRepository = require('../../core/repository/registrationToken');
 
 const { RmsUserCredential } = require('../../core/model/schema/userCredential');
 
@@ -150,15 +151,18 @@ const withdrawalUserInfo = wrapAsyncDBController(async (req, res) => {
 
 const createPassword = wrapAsyncDBController(async (req, res) => {
   try {
+    const { email } = req.params;
+    const userRep = new RmsUserRepository(req.dbConn);
+    const user = await userRep.findByEmail(email);
     const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
-    const usercredential = await userCredentialRep.findByUIdx(req.user.id);
+    const usercredential = await userCredentialRep.findByUIdx(user.idx);
 
     if (usercredential) throw ERROR_CODES.ALREADY_EXISTED_PW;
 
     const { id, password } = req.body;
 
     const isSuccess = await userCredentialRep.create({
-      u_idx: req.user.id,
+      u_idx: user.idx,
       id,
       pw: await RmsUserCredential.hashPassword(password),
     });
@@ -173,6 +177,18 @@ const createPassword = wrapAsyncDBController(async (req, res) => {
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
+createPassword.registrationTokenValidator = async (req, conn) => {
+  try {
+    const rep = new RmsRegistrationTokenRepository(conn);
+    // TODO: idx와 email 중 뭘로? 일단 email
+    const token = await rep.findByEmail(req.params.email ?? '');
+    return token?.token?.toString('hex') ?? '';
+  }
+  catch (error) {
+    console.error('Failed to validate registration token:', error);
+    return '';
+  }
+};
 
 const updatePassword = wrapAsyncDBController(async (req, res) => {
   try {

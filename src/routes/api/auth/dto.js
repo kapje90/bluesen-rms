@@ -3,7 +3,7 @@ const {
   AccessTokenDTO,
   CsrfAccessTokenDTO,
   CsrfRefreshTokenDTO,
-  createResponseSchemas
+  createCsrfSimpleTokenDTO
 } = require('../dto');
 const {
   CORE_SUCCESS_CODES,
@@ -210,22 +210,12 @@ const UserWithDrawalRequestDTO = {
   ...CsrfAccessTokenDTO,
 };
 
-const UserPasswordCreateRequestDTO = {
-  summary: '비밀번호 적용',
-  description: '현재 적용된 비밀번호가 없다면 적용합니다.',
+const UserPasswordUpdateRequestDTO = {
+  summary: '비밀번호 변경',
+  description: '현재 적용된 비밀번호가 존재한다면 변경합니다.',
   tags: ['내정보관리'],
   ...CsrfAccessTokenDTO,
   body: Joi.object({
-    id: Joi.string().min(6).max(15).required()
-      .pattern(/^\S*$/)
-      .trim()
-      .description('사용자 ID')
-      .messages({
-        'string.pattern.base': 'User ID must not contain any whitespace.',
-        'string.empty': 'User ID is required.',
-        'string.min': 'User ID must be at least 6 characters long.',
-        'string.max': 'User ID must be no more than 15 characters.'
-      }),
     password: Joi.string().min(8).max(20)
       .pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[\S]{8,20}$/)
       .required()
@@ -239,12 +229,25 @@ const UserPasswordCreateRequestDTO = {
   })
 };
 
-const UserPasswordUpdateRequestDTO = {
-  summary: '비밀번호 변경',
-  description: '현재 적용된 비밀번호가 존재한다면 변경합니다.',
+const PasswordCreateRequestDTO = {
+  summary: '비밀번호 적용',
+  description: '현재 적용된 비밀번호가 없다면 적용합니다.',
   tags: ['내정보관리'],
-  ...CsrfAccessTokenDTO,
+  ...createCsrfSimpleTokenDTO('registration'),
+  params: Joi.object({
+    email: Joi.string().email().required(),
+  }).required(),
   body: Joi.object({
+    id: Joi.string().min(6).max(15).required()
+      .pattern(/^\S*$/)
+      .trim()
+      .description('사용자 ID')
+      .messages({
+        'string.pattern.base': 'User ID must not contain any whitespace.',
+        'string.empty': 'User ID is required.',
+        'string.min': 'User ID must be at least 6 characters long.',
+        'string.max': 'User ID must be no more than 15 characters.'
+      }),
     password: Joi.string().min(8).max(20)
       .pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[\S]{8,20}$/)
       .required()
@@ -277,7 +280,7 @@ module.exports = {
     UserInfoRequestDTO,
     UserInfoUpdateRequestDTO,
     UserWithDrawalRequestDTO,
-    UserPasswordCreateRequestDTO,
     UserPasswordUpdateRequestDTO,
+    PasswordCreateRequestDTO,
   }
 };

@@ -220,10 +220,55 @@ const _jwtResponses = {
   }
 };
 
+const createSimpleTokenDTO = (name) => {
+  const cookies = {}
+  cookies[name] = { 
+    security: true, 
+    description: 'simple token'
+  }
+  return {
+    cookies,
+    headers: {
+      'auth-delivery-method': {
+        enum: {
+          BROWSER: 'browser',
+          API: 'api',
+          WEBVIEW: 'webview'
+        },
+        description: 'jwt 사용처를 결정합니다. 이 헤더가 비어있으면 "browser"로 인식합니다.'
+      }
+    }
+  }
+}
+
+const createCsrfSimpleTokenDTO = (name) => {
+  const cookies = {}
+  cookies[name] = { 
+    security: true, 
+    description: 'simple token'
+  }
+  return {
+    cookies,
+    headers: {
+      'auth-delivery-method': {
+        enum: {
+          BROWSER: 'browser',
+          API: 'api',
+          WEBVIEW: 'webview'
+        },
+        description: 'jwt 사용처를 결정합니다. 이 헤더가 비어있으면 "browser"로 인식합니다.'
+      },
+      'X-Simple-Csrf-Token': { security: true, description: 'csrf simple token' },
+    }
+  }
+}
+
 module.exports = {
   AccessTokenDTO,
   CsrfAccessTokenDTO,
   RefreshTokenDTO,
   CsrfRefreshTokenDTO,
   DeviceSrnDTO,
+  createSimpleTokenDTO,
+  createCsrfSimpleTokenDTO,
 };

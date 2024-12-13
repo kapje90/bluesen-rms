@@ -797,13 +797,13 @@ class AuthService {
    */
   async verifySimpleToken(token, code, csrfToken) {
     try {
-      const decoded = jwt.verify(token, config.jwt.access.key);
-      
-      if (decoded.type !== TokenService.SIMPLE_TOKEN_TYPE) {
+      const decoded = jwt.simple.verify(token);
+      console.log(decoded)
+      if (decoded.type !== require('./token').SIMPLE_TOKEN_TYPE) {
         throw ERROR_CODES.INVALID_SIMPLE_TOKEN;
       }
 
-      const providedCodeHash = crypto
+      const providedCodeHash = require('crypto')
         .createHash('sha256')
         .update(code)
         .digest('hex');
@@ -826,6 +826,7 @@ class AuthService {
         else if (error.message === 'jwt expired')
           throw ERROR_CODES.EXPIRES_TOKEN;
       }
+      console.error(error)
       throw ERROR_CODES.INVALID_SIMPLE_TOKEN;
     }
   }
