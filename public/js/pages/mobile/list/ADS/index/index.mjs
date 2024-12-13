@@ -68,16 +68,16 @@ const updateAnalogData = (data, dt) => {
     return false;
   }
 
-  const updateValue = (element, key, value) => {
+  const updateValue = (element, key, value, fixed=2) => {
     const targetElement = element.querySelector(`[key="${key}"].num`);
     if (targetElement) {
-      targetElement.textContent = isValid(value) && value.toFixed(2) || '--';
+      targetElement.textContent = isValid(value) && value.toFixed(fixed) || '--';
     }
   };
 
-  updateValue(contents, 'i5_tu_val', data.i5_tu_val); // 탁도
-  updateValue(contents, 'i5_cl_val', data.i5_cl_val); // 잔류염소
-  updateValue(contents, 'i5_ph_val', data.i5_ph_val); // 수소이온
+  updateValue(contents, 'i5_tu_val', data.i5_tu_val, 3); // 탁도
+  updateValue(contents, 'i5_cl_val', data.i5_cl_val, 3); // 잔류염소
+  updateValue(contents, 'i5_ph_val', data.i5_ph_val, 3); // 수소이온
   updateValue(contents, 'i5_ec_val', data.i5_ec_val); // 전기전도도
   updateValue(contents, 'i5_water_temp_val', data.i5_water_temp_val); // 수온
 
