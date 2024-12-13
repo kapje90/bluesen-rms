@@ -798,7 +798,7 @@ class AuthService {
   async verifySimpleToken(token, code, csrfToken) {
     try {
       const decoded = jwt.simple.verify(token);
-      console.log(decoded)
+
       if (decoded.type !== require('./token').SIMPLE_TOKEN_TYPE) {
         throw ERROR_CODES.INVALID_SIMPLE_TOKEN;
       }

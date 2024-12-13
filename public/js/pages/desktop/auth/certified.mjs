@@ -1,3 +1,5 @@
+import { getCsrfToken } from '/js/common/authenticatedFetch.mjs';
+
 // 상수 정의
 const CONSTANTS = {
   CLASSES: {
@@ -8,6 +10,8 @@ const CONSTANTS = {
     EYE_CLOSED: '/images/desktop/icon_show_eye.svg'
   }
 };
+
+const email = document.querySelector('div[key="email"]').getAttribute('value');
 
 // 모든 입력 필드에 대한 값 변경 감지
 document.querySelectorAll('.input_wrap input').forEach(input => {
@@ -31,7 +35,7 @@ document.querySelectorAll('.page_common.login .right_area .input_wrap .in .pw_in
 
     // 비밀번호 보기/숨기기 토글
     const showPasswordButton = passwordInput.nextElementSibling;
-    console.log(showPasswordButton)
+    console.log(showPasswordButton);
     showPasswordButton.addEventListener('click', function () {
       const eyeIcon = this.querySelector('img');
 
@@ -55,36 +59,70 @@ document.querySelector('.page_common.login .right_area .input_wrap .in.in01 .btn
   }
 });
 
-const registAPI = (id, pw, pwCk) => {
-  const url = '/api/auth/login';
-  const data = { id, pw };
+const registAPI = (id, pw) => {
+  const url = `/api/auth/password/${email}`;
+  const data = { id, password: pw };
 
-  // fetch(url, {
-  //   method: 'POST',
-  //   headers: {
-  //     'Content-Type': 'application/json',
-  //   },
-  //   body: JSON.stringify(data)
-  // })
-  //   .then(response => {
-  //     if (response.ok)
-  //       return response.json();
-  //     throw new Error('login failed');
-  //   })
-  //   .then(data => {
-  //     if (data)
-  //       window.location.href = '/actions/refresh-ok?redirect_url=/main';
-  //   })
-  //   .catch(error => {
-  //     console.error('Login failed:', error);
-  //     alert('잘못된 아이디 또는 패스워드 입니다.');
-  //   });
+  fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Simple-Csrf-Token': getCsrfToken('registration_csrf_token'),
+    },
+    body: JSON.stringify(data)
+  })
+    .then(response => {
+      if (response.ok)
+        return response.json();
+      throw new Error('register failed');
+    })
+    .then(data => {
+      if (data) {
+        confirm('계정 생성이 완료되었습니다.');
+        window.location.href = '/login';
+      }
+    })
+    .catch(error => {
+      console.error('Login failed:', error);
+      alert('잘못된 형식의 아이디 또는 패스워드 입니다. 수정 후 다시 시도해 주세요.');
+    });
 };
 
 const idEle = document.getElementById('regist-id');
 const pwEle = document.getElementById('regist-pw');
 const pwCkEle = document.getElementById('regist-pw-ck');
-const registBtnEle = document.getElementById('regist-btn');
+const registBtnEle = document.getElementById('save-btn');
+
+const registBtnAction = (e) => {
+  e.preventDefault();
+  const id = idEle.value.trim();
+  const pw = pwEle.value.trim();
+  const pwCk = pwCkEle.value.trim();
+
+  if (!id) {
+    return alert('아이디을 입력해주세요.');
+  } else if (id.length < 6 || id.length > 255) {
+    return alert('아이디는 6자 이상 255자 이하이여야 합니다.');
+  } else {
+
+  }
+
+  if (!pw) {
+    return alert('비밀번호를 입력해주세요.');
+  } else if (!pwCk) {
+    return alert('비밀번호 확인을 입력해주세요.');
+  } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[\S]{8,20}$/.test(pw)) {
+    return alert('비밀번호는 8자 이상 20자 이하의 영문 소, 대문자와 특수 문자 그리고 숫자를 포함해야 합니다.');
+  } else if (pw !== pwCk) {
+    return alert('비밀번호와 비밀번호 확인이 서로 다릅니다.');
+  } else {
+
+  };
+
+  registAPI(id, pw);
+};
+
+registBtnEle.addEventListener('click', registBtnAction);
 
 idEle.addEventListener('keypress', (e) => {
   if (e.key === 'Enter') {

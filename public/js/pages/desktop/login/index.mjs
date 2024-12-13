@@ -93,8 +93,8 @@ const loginBtnAction = (e) => {
 
   if (!id) {
     return alert('아이디을 입력해주세요.');
-  } else if (id.length < 6 || id.length > 15) {
-    return alert('아이디는 6자 이상 15자 이하이여야 합니다.');
+  } else if (id.length < 6 || id.length > 255) {
+    return alert('아이디는 6자 이상 255자 이하이여야 합니다.');
   } else {
 
   }

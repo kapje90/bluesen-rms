@@ -8,7 +8,7 @@ const Joi = require('joi');
 class RmsUserCredentialRepository extends BaseRepository {
   constructor(conn) {
     super(conn, RmsUserCredential);
-    this.idSchema = Joi.string().min(6).max(15);
+    this.idSchema = Joi.string().min(6).max(255);
     this.passwordSchema = Joi.string().min(8);
     this.credentialSchema = Joi.object({
       u_idx: this.positiveIntegerSchema.required(),

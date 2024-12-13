@@ -23,7 +23,7 @@ class RmsRegistrationTokenRepository extends BaseRepository {
     const query = `INSERT INTO rms_registration_token 
       (token, u_idx, email, expires_at, is_used)
       VALUES (?, ?, ?, ?, ?)`;
-    
+
     const params = [token, u_idx, email, expires_at, false];
     const success = await this.executeUpdate(query, params);
 
@@ -76,6 +76,19 @@ class RmsRegistrationTokenRepository extends BaseRepository {
     return await this.executeUpdate(
       'UPDATE rms_registration_token SET is_used = 1 WHERE token = ? AND is_used = 0',
       [token]
+    );
+  }
+
+  /**
+   * 토큰 사용 완료 처리
+   * @param {number} uIdx
+   * @returns {Promise<boolean>}
+   */
+  async markAsUsedByUIdx(uIdx) {
+    this.validatePositiveInteger(uIdx, 'uIdx');
+    return await this.executeUpdate(
+      'UPDATE rms_registration_token SET is_used = 1 WHERE u_idx = ? AND is_used = 0',
+      [uIdx]
     );
   }
 

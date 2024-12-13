@@ -167,6 +167,9 @@ const createPassword = wrapAsyncDBController(async (req, res) => {
       pw: await RmsUserCredential.hashPassword(password),
     });
 
+    const rep = new RmsRegistrationTokenRepository(req.dbConn);
+    await rep.markAsUsedByUIdx(user.idx)
+
     res.success(SUCCESS_CODES.CREATE_PW, isSuccess);
   }
   catch (error) {

@@ -54,7 +54,7 @@ const LoginRequestDTO = {
   description: '로그인 요청을 보냅니다. 응답으로 jwt 토큰이 cookie로 옵니다.',
   tags: ['인증/인가'],
   body: Joi.object({
-    id: Joi.string().min(6).max(15).required()
+    id: Joi.string().min(6).max(255).required()
       .pattern(/^\S*$/)
       .trim()
       .description('사용자 ID')
@@ -238,7 +238,7 @@ const PasswordCreateRequestDTO = {
     email: Joi.string().email().required(),
   }).required(),
   body: Joi.object({
-    id: Joi.string().min(6).max(15).required()
+    id: Joi.string().min(6).max(255).required()
       .pattern(/^\S*$/)
       .trim()
       .description('사용자 ID')
