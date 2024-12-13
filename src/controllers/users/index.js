@@ -146,6 +146,7 @@ const createUser = wrapAsyncDBController(async (req, res) => {
 
     try {
       const rgstTokenRep = new RmsRegistrationTokenRepository(req.dbConn);
+      await rgstTokenRep.expireTokens(user.idx);
       const token = await rgstTokenRep.createToken(user.idx, user.email);
       if (token.success) {
         sendEmail(createMailFormat(user.email, req, token.token));

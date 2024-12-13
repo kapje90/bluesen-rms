@@ -16,6 +16,7 @@ module.exports = wrapAsyncDBController(async (req, res, next) => {
   const rgstTokenRep = new RmsRegistrationTokenRepository(req.dbConn);
   const foundToken = await rgstTokenRep.findByToken(token);
   if (!foundToken) return next(); // 토큰이 없으면
+  if(foundToken.isExpired) throw new errors.GoneError() // 만료되었을 경우
 
   const userRep = new RmsUserRepository(req.dbConn);
   const user = await userRep.findByIdx(foundToken.u_idx);

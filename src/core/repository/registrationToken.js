@@ -12,11 +12,14 @@ class RmsRegistrationTokenRepository extends BaseRepository {
 
   /**
    * 새로운 등록 토큰 생성
-   * @param {number} u_idx 사용자 인덱스
+   * @param {number} uIdx 사용자 인덱스
    * @param {string} email 이메일
    * @returns {Promise<{success: boolean, token: string}>}
    */
-  async createToken(u_idx, email) {
+  async createToken(uIdx, email) {
+    this.validatePositiveInteger(uIdx, 'uIdx');
+    this.validateRequiredString(email, 'email');
+
     const token = crypto.randomBytes(16);
     const expires_at = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
@@ -24,7 +27,7 @@ class RmsRegistrationTokenRepository extends BaseRepository {
       (token, u_idx, email, expires_at, is_used)
       VALUES (?, ?, ?, ?, ?)`;
 
-    const params = [token, u_idx, email, expires_at, false];
+    const params = [token, uIdx, email, expires_at, false];
     const success = await this.executeUpdate(query, params);
 
     return {
@@ -33,21 +36,42 @@ class RmsRegistrationTokenRepository extends BaseRepository {
     };
   }
 
+  expireTokens(uIdx) {
+    this.validatePositiveInteger(uIdx, 'uIdx');
+    const query = `UPDATE rms_registration_token 
+      SET expires_at = created_dt 
+      WHERE u_idx = ?
+        AND expires_at > created_dt;`;
+    const params = [uIdx];
+
+    return this.executeUpdate(query, params);
+  }
+
   /**
    * 토큰으로 정보 조회
    * @param {string} hexToken hex 문자열 토큰
+   * @returns {Promise<{
+   *  token: BinaryData,
+   *  u_idx: number,
+   *  email: string,
+   *  expires_at: Date,
+   *  is_used: boolean,
+   *  created_dt: Date,
+   *  updated_dt: Date,
+   *  isExpired: boolean,
+   * }>}
    */
   async findByToken(hexToken) {
     const token = Buffer.from(hexToken, 'hex');
-    return await this.findOne(
-      `SELECT rt.* FROM rms_registration_token rt
+    const [row] = await this._getConn().execute(
+      `SELECT rt.*, (rt.expires_at <= NOW() OR rt.is_used = 1) as isExpired
+        FROM rms_registration_token rt
         LEFT JOIN rms_user u ON rt.u_idx = u.idx
-        WHERE rt.token = ? 
-          AND rt.is_used = 0 
-          AND rt.expires_at > NOW()
-          AND u.is_deleted = 0`,
+        WHERE rt.token = ? AND u.is_deleted = 0`,
       [token]
     );
+
+    return row[0]
   }
 
   /**

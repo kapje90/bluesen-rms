@@ -77,6 +77,9 @@ const viewsErrorHandlers = {
       else if (err.statusCode === 403) {
         description = '권한이 없습니다.';
       }
+      else if (err.statusCode === 410) {
+        description = '더 이상 사용할 수 없습니다. <br>관리자에게 문의해 주십시오.';
+      }
       else if (err.statusCode === 500) {
         description = '서버에 오류가 발생했습니다.<br>관리자에게 문의해 주십시오.';
       }
