@@ -33,6 +33,9 @@ const ERROR_CODES = {
   REQUIRED_PERMISSION_TOKEN: new errors.UnauthorizedError(`ERR_SRV_AUTH_016`, 'Permission token must be required', true),
   INVALID_PERMISSION_TOKEN: new errors.UnauthorizedError(`ERR_SRV_AUTH_017`, 'Invalid permission token'),
   NO_PERMISSION: new errors.ForbiddenError(`ERR_SRV_AUTH_018`, 'Request is prohibited because you do not have permission'),
+  INVALID_SIMPLE_TOKEN: new errors.UnauthorizedError('ERR_SRV_AUTH_019', 'Invalid simple token'),
+  INVALID_SIMPLE_CODE: new errors.UnauthorizedError('ERR_SRV_AUTH_020', 'Invalid simple token code'),
+  INVALID_SIMPLE_CSRF: new errors.UnauthorizedError('ERR_SRV_AUTH_021', 'Invalid simple token csrf'),
 };
 
 class AuthService {
@@ -783,6 +786,48 @@ class AuthService {
     }
 
     return null;
+  }
+
+  /**
+   * Simple Token 검증
+   * @param {string} token
+   * @param {string} code
+   * @param {string} [csrfToken]
+   * @returns {Promise<Object>}
+   */
+  async verifySimpleToken(token, code, csrfToken) {
+    try {
+      const decoded = jwt.verify(token, config.jwt.access.key);
+      
+      if (decoded.type !== TokenService.SIMPLE_TOKEN_TYPE) {
+        throw ERROR_CODES.INVALID_SIMPLE_TOKEN;
+      }
+
+      const providedCodeHash = crypto
+        .createHash('sha256')
+        .update(code)
+        .digest('hex');
+      
+      if (providedCodeHash !== decoded.code_hash) {
+        throw ERROR_CODES.INVALID_SIMPLE_CODE;
+      }
+
+      if (csrfToken && csrfToken !== decoded.csrf) {
+        throw ERROR_CODES.INVALID_SIMPLE_CSRF;
+      }
+
+      return decoded;
+    } catch (error) {
+      if (error instanceof errors.BaseCustomError) {
+        throw error;
+      } else if (error instanceof JsonWebTokenError) {
+        if (error.message === 'jwt must be provided')
+          throw ERROR_CODES.REQUIRED_TOKEN;
+        else if (error.message === 'jwt expired')
+          throw ERROR_CODES.EXPIRES_TOKEN;
+      }
+      throw ERROR_CODES.INVALID_SIMPLE_TOKEN;
+    }
   }
 }
 

@@ -20,6 +20,9 @@ class TokenService {
   static CSRF_REFRESH_TOKEN_COOKIE_NAME = 'csrf_refresh_token';
   static PERMISSION_TOKEN_COOKIE_NAME = 'permission_token';
 
+  static SIMPLE_TOKEN_TYPE = 'simple_access';
+  static SIMPLE_TOKEN_CSRF_HEADER_NAME = 'x-simple-csrf-token';
+
   static COMMON_COOKIE_OPTION = {
     httpOnly: true,
     sameSite: 'strict'
@@ -138,7 +141,7 @@ class TokenService {
     this.res.cookie(TokenService.CSRF_ACCESS_TOKEN_COOKIE_NAME, tokens.access.csrf, accessCsrfOption);
     this.res.cookie(TokenService.REFRESH_TOKEN_COOKIE_NAME, tokens.refresh.token, refreshOption);
     this.res.cookie(TokenService.CSRF_REFRESH_TOKEN_COOKIE_NAME, tokens.refresh.csrf, refreshCsrfOption);
-    this.res.cookie(TokenService.PERMISSION_TOKEN_COOKIE_NAME, tokens.permission.token, TokenService.COMMON_COOKIE_OPTION)
+    this.res.cookie(TokenService.PERMISSION_TOKEN_COOKIE_NAME, tokens.permission.token, TokenService.COMMON_COOKIE_OPTION);
   }
 
   clearJwtTokens() {
@@ -146,7 +149,57 @@ class TokenService {
     this.res.clearCookie(TokenService.CSRF_ACCESS_TOKEN_COOKIE_NAME, TokenService.COMMON_ACCESS_COOKIE_OPTION);
     this.res.clearCookie(TokenService.REFRESH_TOKEN_COOKIE_NAME, TokenService.COMMON_REFRESH_COOKIE_OPTION);
     this.res.clearCookie(TokenService.CSRF_REFRESH_TOKEN_COOKIE_NAME, TokenService.COMMON_ACCESS_COOKIE_OPTION);
-    this.res.clearCookie(TokenService.PERMISSION_TOKEN_COOKIE_NAME, TokenService.COMMON_COOKIE_OPTION)
+    this.res.clearCookie(TokenService.PERMISSION_TOKEN_COOKIE_NAME, TokenService.COMMON_COOKIE_OPTION);
+  }
+
+
+  /**
+   * Simple Token의 쿠키 이름을 생성
+   * @param {string} name - Token name
+   * @param {boolean} isCsrf - CSRF token 여부
+   * @returns {string}
+   */
+  getSimpleTokenCookieName(name, isCsrf = false) {
+    return isCsrf ? `${name}_csrf_token` : name;
+  }
+
+  /**
+   * Simple Token을 쿠키에 설정
+   * @param {Object} tokenData - createSimpleToken의 반환값
+   */
+  setSimpleToken(tokenData) {
+    const tokenOption = {
+      ...TokenService.COMMON_ACCESS_COOKIE_OPTION,
+      expires: tokenData.expiresAt,
+    };
+
+    const csrfOption = {
+      ...tokenOption,
+      httpOnly: false,
+    };
+
+    this.res.cookie(tokenData.cookie_names.jwt, tokenData.token, tokenOption);
+    this.res.cookie(tokenData.cookie_names.csrf, tokenData.csrf_token, csrfOption);
+  }
+
+  /**
+   * Simple Token을 쿠키에서 제거
+   * @param {string} name - Token name
+   */
+  clearSimpleToken(name) {
+    this.res.clearCookie(name, TokenService.COMMON_ACCESS_COOKIE_OPTION);
+    this.res.clearCookie(`${name}_csrf_token`, {
+      ...TokenService.COMMON_ACCESS_COOKIE_OPTION,
+      httpOnly: false
+    });
+  }
+
+  /**
+   * Simple Token의 CSRF 토큰 가져오기
+   * @returns {string|undefined}
+   */
+  getSimpleCsrfToken() {
+    return this.headers[TokenService.SIMPLE_TOKEN_CSRF_HEADER_NAME];
   }
 }
 

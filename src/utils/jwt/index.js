@@ -6,4 +6,5 @@ module.exports = {
   verifyToken: require('./verify'),
   decodedToken: require('jsonwebtoken').decode,
   utils: require('./utils'),
+  simple: require('./simple'),
 };

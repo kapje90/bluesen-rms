@@ -1,9 +1,14 @@
 const { wrapAsyncDBController } = require('../../../../middleware/asyncWrapper');
 const { errors } = require('../../../../utils/response');
+const { simple: jwtSimple } = require('../../../../utils/jwt')
 
 const RmsUserRepository = require('../../../../core/repository/user');
 const RmsUserCredentialRepository = require('../../../../core/repository/userCredential')
 const RmsRegistrationTokenRepository = require('../../../../core/repository/registrationToken');
+
+const TokenService = require('../../../../core/service/token');
+
+const SIMPLE_TOKEN_NAME = 'registration';
 
 module.exports = wrapAsyncDBController(async (req, res, next) => {
   const { token } = req.params;
@@ -23,6 +28,18 @@ module.exports = wrapAsyncDBController(async (req, res, next) => {
     return next(); 
   }
 
+  if(!req.cookies[SIMPLE_TOKEN_NAME]) {
+    const tokenData = jwtSimple.createSimpleToken({
+      name: SIMPLE_TOKEN_NAME,
+      code: token,
+      expiresIn: '1d',
+      payload: { idx: user.idx }
+    });
+    
+    const tokenService = new TokenService(req.headers, req.cookies, res);
+    tokenService.setSimpleToken(tokenData);
+  }
+ 
   return res.render(
     'pages/desktop/auth/certified',
     { user }
