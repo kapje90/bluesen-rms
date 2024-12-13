@@ -25,27 +25,20 @@ document.querySelectorAll('.input_wrap input').forEach(input => {
 // 비밀번호 입력 필드 블러 이벤트
 document.querySelectorAll('.page_common.login .right_area .input_wrap .in .pw_input')
   .forEach(passwordInput => {
+    const showPasswordButton = passwordInput.nextElementSibling;
+    const eyeIcon = showPasswordButton.querySelector('img');
     passwordInput.addEventListener('blur', function () {
       this.type = 'password';
-      const showPwButton = document.querySelector('.show_pw img');
-      if (showPwButton) {
-        showPwButton.src = CONSTANTS.IMAGES.EYE_CLOSED;
-      }
+      eyeIcon.src = CONSTANTS.IMAGES.EYE_CLOSED;
     });
 
     // 비밀번호 보기/숨기기 토글
-    const showPasswordButton = passwordInput.nextElementSibling;
-    console.log(showPasswordButton);
     showPasswordButton.addEventListener('click', function () {
-      const eyeIcon = this.querySelector('img');
-
-      if (passwordInput && eyeIcon) {
-        const isPassword = passwordInput.type === 'password';
-        passwordInput.type = isPassword ? 'text' : 'password';
-        eyeIcon.src = isPassword ?
-          CONSTANTS.IMAGES.EYE_OPEN :
-          CONSTANTS.IMAGES.EYE_CLOSED;
-      }
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      eyeIcon.src = isPassword ?
+        CONSTANTS.IMAGES.EYE_OPEN :
+        CONSTANTS.IMAGES.EYE_CLOSED;
     });
   });
 
