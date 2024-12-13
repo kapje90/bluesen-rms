@@ -126,7 +126,10 @@ const withdrawalUserInfo = wrapAsyncDBController(async (req, res) => {
     const userRep = new RmsUserRepository(req.dbConn);
     const isSuccess = await userRep.withdrawal(req.user.id);
 
-    if (isSuccess) {
+    const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
+    const isSuccess2 = await userCredentialRep.delete(req.user.id);
+
+    if (isSuccess && isSuccess2) {
       const authService = new AuthService(req.dbConn);
       const tokenService = new TokenService(req.headers, req.cookies, res);
 

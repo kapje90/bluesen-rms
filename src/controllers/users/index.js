@@ -2,6 +2,7 @@ const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
 
 const RmsUserRepository = require('../../core/repository/user');
 const RmsRolesRepository = require('../../core/repository/roles');
+const RmsUserCredentialRepository = require('../../core/repository/userCredential');
 const RmsUserPermissionsRepository = require('../../core/repository/userPermissions');
 const RmsRegistrationTokenRepository = require('../../core/repository/registrationToken');
 const AuthService = require('../../core/service/auth');
@@ -51,6 +52,10 @@ const ERROR_CODES = {
   UPDATE_USER_FAILED: new errors.BadRequestError(
     'ERR_CTR_USRS_007',
     'Update a Failed User'
+  ),
+  DELETE_USER_FAILED: new errors.BadRequestError(
+    'ERR_CTR_USRS_008',
+    'Delete a Failed User'
   ),
 };
 
@@ -166,6 +171,7 @@ const deleteUsers = wrapAsyncDBController(async (req, res) => {
 
     const authService = new AuthService(req.dbConn);
     const userRep = new RmsUserRepository(req.dbConn);
+    const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
 
     const availableList = [];
     const failedList = [];
@@ -177,9 +183,10 @@ const deleteUsers = wrapAsyncDBController(async (req, res) => {
     }
 
     const result = await userRep.withdrawal(availableList);
+    const result2 = await userCredentialRep.delete(availableList);
     const response = {
       availableList,
-      availableListWthdrawalSuccess: result,
+      availableListWthdrawalSuccess: result && result2,
       failedList,
     };
 
@@ -316,8 +323,14 @@ const deleteUser = wrapAsyncDBController(async (req, res) => {
       }
     }
 
+    const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
+
     const result = await userRep.withdrawal(userIdx);
-    return res.success(SUCCESS_CODES.DELETE_USER, result);
+    const result2 = await userCredentialRep.delete(userIdx);
+
+    if(!result || !result2) throw ERROR_CODES.DELETE_USER_FAILED
+    
+    return res.success(SUCCESS_CODES.DELETE_USER, true);
   }
   catch (err) {
     if (err instanceof errors.BaseCustomError) {

@@ -40,7 +40,7 @@ class RmsUserCredentialRepository extends BaseRepository {
     }
     const [rows] = await this._getConn().execute('SELECT * FROM rms_user_credential WHERE id = ?', [value]);
     const test = rows[0] ? new RmsUserCredential(rows[0]) : null;
-    return test
+    return test;
   }
 
   /**
@@ -97,14 +97,23 @@ class RmsUserCredentialRepository extends BaseRepository {
 
   /**
    * 
-   * @param {number} uIdx 
+   * @param {number|Array<number>} uIdx 
    * @returns 
    */
-  async delete(uIdx) {
-    this.validatePositiveInteger(uIdx, 'uIdx');
-    const query = 'DELETE FROM rms_user_credential WHERE u_idx = ?';
-    const [result] = await this._getConn().execute(query, [value]);
-    return result.affectedRows > 0;
+  delete(uIdx) {
+    if (Array.isArray(uIdx)) {
+      this.validatePositiveIntegerArray(uIdx, 'uIdx');
+
+      const query = `DELETE FROM rms_user_credential
+      WHERE u_idx IN (${uIdx.map(_ => '?').join(', ')})`;
+
+      return this.executeUpdate(query, uIdx);
+    }
+    else {
+      this.validatePositiveInteger(uIdx, 'uIdx');
+      const query = 'DELETE FROM rms_user_credential WHERE u_idx = ?';
+      return this.executeUpdate(query, [uIdx]);
+    }
   }
 }
 
