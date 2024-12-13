@@ -16,7 +16,7 @@ const _createADSController = (pageName) => {
     const deviceRep = new RmsDeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
 
-    if (device.type_name !== 'ADS') return next();
+    if (device?.type_name !== 'ADS') return next();
     
     const other = {};
     if (pageName === 'tendency') {
