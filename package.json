@@ -7,14 +7,14 @@
     "start": "pm2 start ecosystem.config.js --env production --only 'sync-server,web-server'",
     "stop": "pm2 stop all",
     "logs": "pm2 logs web-server",
-    "restart": "pm2 restart sync-server web-server",
-    "reload": "pm2 reload sync-server web-server",
+    "restart": "pm2 restart sync-server web-server --update-env",
+    "reload": "pm2 reload --only 'sync-server,web-server' --update-env",
     "delete": "pm2 delete sync-server web-server",
     "dev": "concurrently \"nodemon web-server.js\" \"nodemon sync-server/index.js\"",
     "dev:bg": "pm2 start ecosystem.config.js --env development --only 'sync-server-dev,web-server-dev'",
     "dev:bg:stop": "pm2 stop sync-server-dev web-server-dev",
-    "dev:bg:restart": "pm2 restart sync-server-dev web-server-dev",
-    "dev:bg:reload": "pm2 reload sync-server-dev web-server-dev",
+    "dev:bg:restart": "pm2 restart sync-server-dev web-server-dev --update-env",
+    "dev:bg:reload": "pm2 reload ecosystem.config.js --only 'sync-server-dev,web-server-dev' --update-env",
     "dev:bg:delete": "pm2 delete sync-server-dev web-server-dev",
     "dev:bg:logs": "pm2 logs web-server-dev"
   },
@@ -64,7 +64,8 @@
       "config/",
       "src/",
       ".env",
-      "package.json"
+      "package.json",
+      ".git/"
     ]
   }
 }

@@ -7,7 +7,7 @@ module.exports = {
       instances: 1,
       exec_mode: "fork",
       watch: true,
-      ignore_watch: ["node_modules", "public", "views", "logs/*.log"],
+      ignore_watch: ["node_modules", "public", "views", "logs/*.log", '.git'],
       max_memory_restart: '500M',
       log_file: "logs/dev.log",
       env_development: {
@@ -22,7 +22,7 @@ module.exports = {
       exec_mode: "cluster",
       watch: true,
       wait_ready: true,
-      ignore_watch: ["node_modules", "public", "views", "logs/*.log"],
+      ignore_watch: ["node_modules", "public", "views", "logs/*.log", '.git'],
       max_memory_restart: '500M',
       log_file: "logs/dev.log",
       env_development: {
