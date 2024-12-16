@@ -16,7 +16,7 @@ const ADSDeviceCreateRequestDTO = {
   tags: ['장치관리'],
   ...CsrfAccessTokenDTO,
   body: Joi.object({
-    serial_number: Joi.string().min(1).max(50).required(),
+    serial_number: Joi.string().pattern(/^[A-Z]{3}[0-9]{8}[0-9]{2}$/).required(),
     installation_date: Joi.date().required().example(new Date()),
     city: Joi.string().min(1).max(50).required(),
     address: Joi.string().min(1).max(255).required(),
@@ -35,7 +35,7 @@ const ADSDeviceUpdateRequestDTO = {
     deviceSrn: DeviceSrnDTO,
   }).required(),
   body: Joi.object({
-    serial_number: Joi.string().min(1).max(50).required(),
+    // serial_number: Joi.string().min(1).max(50).required(),
     installation_date: Joi.date().required().example(new Date()),
     city: Joi.string().min(1).max(50).required(),
     address: Joi.string().min(1).max(255).required(),

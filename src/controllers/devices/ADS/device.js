@@ -149,7 +149,7 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
   try {
     const { deviceSrn } = req.params;
     let {
-      serial_number,
+      // serial_number,
       // model_name,
       // firmware_version,
       installation_date,
@@ -174,11 +174,11 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
 
     const updateCin = await onem2m.core.create(
       4,
-      `${serial_number}`,
+      `${device.srn}`,
       `Info`,
       {
         con: {
-          serial_number,
+          serial_number: device.srn,
           // model_name,
           // firmware_version,
           installation_date,
@@ -195,7 +195,7 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
     const deviceSuccess = await deviceRep.updateDevice(
       device.idx,
       {
-        srn: serial_number,
+        srn: device.srn,
         type: DeviceTypeRepository.nameToIdx['ADS'],
         city: city,
         address: address,
