@@ -254,20 +254,23 @@ const getUser = wrapAsyncDBController(async (req, res) => {
 
 const updateUser = wrapAsyncDBController(async (req, res) => {
   try {
-    let { userIdx } = req.params;
-    userIdx = parseInt(userIdx);
+    const { userIdx } = req.params;
+    const targetUserIdx = parseInt(userIdx);
 
     const {
       name, organization, role, email, phone, permissions
     } = req.body;
 
-    if (userIdx === SUPERADMIN_ROLE_IDX) throw ERROR_CODES.FORBIDDEN_USER;
+    if (targetUserIdx === SUPERADMIN_ROLE_IDX) throw ERROR_CODES.FORBIDDEN_USER;
 
+    const user = await req.user.data;
     const userRep = new RmsUserRepository(req.dbConn);
-    const user = await userRep.findWithPermissionsByIdx(userIdx);
-    if (user.permissions) {
-      for (const permission of JSON.parse(user.permissions) || []) {
-        if (permission.name === 'USER_MANAGEMENT') throw ERROR_CODES.FORBIDDEN_USER;
+    const targetUser = await userRep.findWithPermissionsByIdx(targetUserIdx);
+    if(user.r_idx !== SUPERADMIN_ROLE_IDX) {
+      if (targetUser.permissions) {
+        for (const permission of JSON.parse(targetUser.permissions) || []) {
+          if (permission.name === 'USER_MANAGEMENT') throw ERROR_CODES.FORBIDDEN_USER;
+        }
       }
     }
 
@@ -285,16 +288,15 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
     if (r_idx === SUPERADMIN_ROLE_IDX)
       throw ERROR_CODES.FORBIDDEN_USER_ROLE;
 
-    const result = await userRep.update(userIdx, {
+    const result = await userRep.update(targetUserIdx, {
       name, organization, r_idx, email, phone
     });
 
     if (!result) throw ERROR_CODES.UPDATE_USER_FAILED;
-
     const userPermissionsRep = new RmsUserPermissionsRepository(req.dbConn);
-    await userPermissionsRep.delete(user.idx);
+    await userPermissionsRep.delete(targetUser.idx);
     if (permissions.length) {
-      if (!(await userPermissionsRep.create(user.idx, user.r_idx, permissions)))
+      if (!(await userPermissionsRep.create(targetUser.idx, targetUser.r_idx, permissions)))
         throw ERROR_CODES.UPDATE_USER_FAILED;
     }
 
