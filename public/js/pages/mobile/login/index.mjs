@@ -39,8 +39,8 @@ form.addEventListener('submit', (e) => {
 
   if (!id) {
     return openFailPop('아이디을 입력해주세요.');
-  } else if (id.length < 6 || id.length > 255 || !/^[A-Za-z0-9@$!%*?&]+$/.test(id)) {
-    return openFailPop('아이디는 6자 이상 255자 이하의 영문자, 숫자, 특수문자(@$!%*?&)만 사용 가능합니다.');
+  } else if (id.length < 6 || id.length > 255 || !/^[A-Za-z0-9@$!%*?&.]+$/.test(id)) {
+    return openFailPop('아이디는 6자 이상 255자 이하의 영문자, 숫자, 특수문자(@$!%*?&.)만 사용 가능합니다.');
   } else {
 
   }

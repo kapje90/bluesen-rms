@@ -55,11 +55,11 @@ const LoginRequestDTO = {
   tags: ['인증/인가'],
   body: Joi.object({
     id: Joi.string().min(6).max(255).required()
-      .pattern(/^[A-Za-z0-9@$!%*?&]+$/)
+      .pattern(/^[A-Za-z0-9@$!%*?&.]+$/)
       .trim()
       .description('사용자 ID')
       .messages({
-        'string.pattern.base': 'User ID must contain only English letters, numbers, and special characters (@$!%*?&).',
+        'string.pattern.base': 'User ID must contain only English letters, numbers, and special characters (@$!%*?&.).',
         'string.empty': 'User ID is required.',
         'string.min': 'User ID must be at least 6 characters long.',
         'string.max': 'User ID must be no more than 15 characters.'
@@ -239,7 +239,7 @@ const PasswordCreateRequestDTO = {
   }).required(),
   body: Joi.object({
     id: Joi.string().min(6).max(255).required()
-      .pattern(/[A-Za-z0-9@$!%*?&]+$/)
+      .pattern(/[A-Za-z0-9@$!%*?&.]+$/)
       .trim()
       .description('사용자 ID')
       .messages({

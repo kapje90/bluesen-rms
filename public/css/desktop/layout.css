@@ -181,6 +181,17 @@ header .info_wrap .log img{
 	align-items: safe center;
 	flex-direction: column;
 }
+.page_common.login .right_area .in .big_text{
+	font-size: 30px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-align: center;
+}
+.page_common.login .right_area .in .small_text{
+	font-size: 19px;
+	text-align: center;
+	margin-top: 17px;
+}
 .page_common.login .right_area .in .logo{
 	width: 11.979vw;
 }
@@ -314,6 +325,19 @@ input:-webkit-autofill:active {
 	font-weight: 500;
 	color: #6674A8;
 }
+.page_common.login .top_right_wrap{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	position: absolute;
+	top: 1.406vw;
+	right: 1.719vw;
+	width: 130px;
+}
+.page_common.login .top_right_wrap .bottom_a{
+	font-size: 22px;
+}
 @media screen and (max-width: 1880px) {
 	.page_common.login .left_area {
 		width: 35%;
@@ -420,9 +444,21 @@ input:-webkit-autofill:active {
 	.page_common.login .right_area .in {
         max-width: 350px;
     }
+	.page_common.login .right_area .in .big_text{
+		font-size: 23px;
+	}
+	.page_common.login .right_area .in .small_text{
+		font-size: 15px;
+	}
 }
 
 @media screen and (max-width: 1300px) {
+	.page_common.login .top_right_wrap{
+		width: 100px;
+	}
+	.page_common.login .top_right_wrap .bottom_a {
+		font-size: 17px;
+	}
 	.page_common.login .left_area {
         width: 500px;
     }
@@ -432,6 +468,9 @@ input:-webkit-autofill:active {
 }
 
 @media screen and (max-width: 1100px) {
+	.page_common.login .top_right_wrap{
+		display: none;
+	}
 	.page_common.login > .in {
 		display: flex;
 		width: 100%;
@@ -2350,6 +2389,7 @@ input:-webkit-autofill:active {
 .layer_popup .bottom_cont .tab_con.con04 .divide_top > .left .wrap_con .alarm_box{
 	border: 1px solid #B7C3DB;
 	border-radius: 10px;
+	cursor: pointer;
 }
 .layer_popup .bottom_cont .tab_con.con04 .divide_top > .left .wrap_con .alarm_box.active{
 	border: 1px solid #344A9A;

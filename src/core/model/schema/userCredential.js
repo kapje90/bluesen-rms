@@ -34,7 +34,7 @@ class RmsUserCredential extends AbstractBaseModel {
 
   static schema = Joi.object({
     u_idx: Joi.number().integer().positive().required(),
-    id: Joi.string().pattern(/^[A-Za-z0-9@$!%*?&]+$/).min(6).max(255).required(),
+    id: Joi.string().pattern(/^[A-Za-z0-9@$!%*?&.]+$/).min(6).max(255).required(),
     pw: Joi.string().pattern(/^\$2[ayb]\$[0-9]{2}\$[A-Za-z0-9./]{53}$/).required().messages({
       'string.pattern.base': 'must be a valid bcrypt hash'
     }),
