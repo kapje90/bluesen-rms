@@ -45,9 +45,11 @@
 					<div class="left_zone">장치타입</div>
 					<div class="right_zone">
 						<select name="deviceType" required="required">
-							<option value="" selected disabled hidden>선택</option>
+							<option value="" disabled hidden>선택</option>
 							<% for(const deviceType of deviceTypes) { %>
-								<option value="<%=deviceType.name%>"><%=deviceType.description%></option>
+								<option <%=deviceType.type_name === 'ADS' && 'selected'%> value="<%=deviceType.name%>">
+									<%=deviceType.description%>
+								</option>
 							<% } %>
 						</select>
 					</div>
