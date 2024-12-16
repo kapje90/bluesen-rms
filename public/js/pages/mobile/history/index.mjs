@@ -381,47 +381,71 @@ const loadMoreItems = async () => {
   if (pageNavigation.loading) return;
   pageNavigation.loading = true;
   openLoading('모든 데이터를 불러오는 중...');
+  
   try {
-    for (pageNavigation.page; pageNavigation.page < pageNavigation.totalPages; pageNavigation.page++) {
-      if (pageNavigation.cancel) break;
-      const url = new URL(`${location.origin}/api/devices/history/alarm`);
-      Object
-        .entries(alarmHistoryQueryParmas)
-        .forEach(([key, value]) => {
-          if (
-            key === 'p' || key === 'sm' || key === 'em' ||
-            key === 'ait' || key === 'ia' || key === 'am'
-          ) return;
-          if (key === 'as' && value === 2) return;
+    // 남은 페이지들에 대한 URL 배열 생성
+    const remainingPages = Array.from(
+      { length: pageNavigation.totalPages - pageNavigation.page },
+      (_, i) => pageNavigation.page + i
+    );
 
-          if (value !== undefined && value !== '') {
-            url.searchParams.append(key, value);
-          }
-        });
-      url.searchParams.append('p', pageNavigation.page);
+    // URL 생성 함수
+    const createPageUrl = (page) => {
+      const url = new URL(`${location.origin}/api/devices/history/alarm`);
+      Object.entries(alarmHistoryQueryParmas).forEach(([key, value]) => {
+        if (
+          key === 'p' || key === 'sm' || key === 'em' ||
+          key === 'ait' || key === 'ia' || key === 'am'
+        ) return;
+        if (key === 'as' && value === 2) return;
+
+        if (value !== undefined && value !== '') {
+          url.searchParams.append(key, value);
+        }
+      });
+      url.searchParams.append('p', page);
       url.searchParams.append('sm', pageNavigation.start);
       url.searchParams.append('em', pageNavigation.end);
+      return url.toString();
+    };
 
-      const response = await authenticatedFetch(url.toString());
-      if (response.ok) {
-        const resJson = await response.json();
-        const data = resJson.data;
-
-        for (const item of data.data) {
-          const html = createAlarmItemHtml(item);
-          const element = htmlToElement(html);
-
-          alarmLevelColorApply(element);
-
-          const filterdElement = alarmItemFilter(element);
-
-          if (filterdElement)
-            itemWrapEle.appendChild(filterdElement);
+    // 데이터 처리 함수
+    const processData = (data) => {
+      for (const item of data.data) {
+        const html = createAlarmItemHtml(item);
+        const element = htmlToElement(html);
+        alarmLevelColorApply(element);
+        const filterdElement = alarmItemFilter(element);
+        if (filterdElement) {
+          itemWrapEle.appendChild(filterdElement);
         }
       }
+    };
+
+    // 한 번에 처리할 최대 요청 수 (서버 부하 고려)
+    const CHUNK_SIZE = 20;
+    
+    // chunks로 나누어 처리
+    for (let i = 0; i < remainingPages.length && !pageNavigation.cancel; i += CHUNK_SIZE) {
+      const chunk = remainingPages.slice(i, i + CHUNK_SIZE);
+      const promises = chunk.map(async (page) => {
+        const response = await authenticatedFetch(createPageUrl(page));
+        if (!response.ok) {
+          throw new Error(`Failed to fetch page ${page}`);
+        }
+        return response.json();
+      });
+
+      const results = await Promise.all(promises);
+      results.forEach(resJson => processData(resJson.data));
+      
+      // 현재 진행상황 업데이트
+      pageNavigation.page = chunk[chunk.length - 1] + 1;
     }
-  }
-  finally {
+  } catch (error) {
+    console.error('Error loading items:', error);
+    // 에러 처리 로직 추가
+  } finally {
     pageNavigation.loading = false;
     pageNavigation.cancel = false;
     closeLoading();
