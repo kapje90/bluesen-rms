@@ -18,7 +18,7 @@ class RmsDeviceUserRepository extends BaseRepository {
    */
   create(dIdx, uIdxList) {
     this.validatePositiveInteger(dIdx, 'dIdx');
-    this.validatePositiveIntegerArray(uIdxList, 'uIuIdxListdx');
+    this.validatePositiveIntegerArray(uIdxList, 'uIdxList');
 
     const params = uIdxList.flatMap(value => [dIdx, value]);
     const query = `INSERT INTO rms_device_user (d_idx, u_idx)
