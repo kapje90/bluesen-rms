@@ -8,9 +8,14 @@ const { parseCity } = require('../../../utils/data');
 const DeviceRepository = require('../../../core/repository/device');
 const DeviceTypeRepository = require('../../../core/repository/deviceType');
 const DeviceUserRepository = require('../../../core/repository/deviceUser');
+const RolesRepository = require('../../../core/repository/roles');
+const UserRepository = require('../../../core/repository/user');
+
 const AlarmService = require('../../../core/service/alarm');
 
 const errors = require('../../../utils/response/errors');
+
+const SUPERADMIN_ROLE_IDX = RolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
 
 const SUCCESS_CODES = {
   CREATE_DEVICE: 'CTR_DVCS_DVC_001',
@@ -79,12 +84,10 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
           `${config.onem2m.mqtt.protocol}://${config.onem2m.mqtt.host}:${config.onem2m.mqtt.port}/${serial_number}?ct=json`
         ]
       });
-      // throw ERROR_CODES.DEVICE_NOT_FOUND;
-      console.log(deviceAE)
     }
     if (deviceAE.err) throw ERROR_CODES.CREATE_FAILED;
 
-    const cntAndcin = await onem2m.createContainerAndContent(serial_number, 'Info', {
+    const cntAndcin = await onem2m.createContentOrLastContainer(serial_number, 'Info', {
       serial_number,
       // model_name,
       // firmware_version,
@@ -93,7 +96,7 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
       address,
       latitude,
       longitude,
-    })
+    });
     if (cntAndcin.err)
       throw ERROR_CODES.CREATE_FAILED;
 
@@ -115,10 +118,14 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
     if (!deviceSuccess)
       throw ERROR_CODES.CREATE_FAILED;
 
-    if (user_list.length) {
+    const userRep = new UserRepository(req.dbConn);
+    const superAdminIdxList = await userRep.findAllByRIdx(SUPERADMIN_ROLE_IDX);
+    const userList = [...new Set([...user_list, ...superAdminIdxList.map(user => user.idx)])];
+
+    if (userList.length) {
       const device = await deviceRep.findBySrn(serial_number);
       const deviceUserRep = new DeviceUserRepository(req.dbConn);
-      const success = await deviceUserRep.create(device.idx, user_list);
+      const success = await deviceUserRep.create(device.idx, userList);
 
       if (success)
         return res.status(201).success(SUCCESS_CODES.UPDATE_DEVICE, true);
@@ -182,7 +189,6 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
         }
       }
     );
-
     if (updateCin.err)
       throw ERROR_CODES.UPDATE_FAILED;
 
@@ -202,10 +208,14 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
     if (!deviceSuccess)
       throw ERROR_CODES.UPDATE_FAILED;
 
+    const userRep = new UserRepository(req.dbConn);
+    const superAdminIdxList = await userRep.findAllByRIdx(SUPERADMIN_ROLE_IDX);
+    const userList = [...new Set([...user_list, ...superAdminIdxList.map(user => user.idx)])];
+
     const deviceUserRep = new DeviceUserRepository(req.dbConn);
     await deviceUserRep.delete(device.idx);
-    if (user_list.length) {
-      const success = await deviceUserRep.create(device.idx, user_list);
+    if (userList.length) {
+      const success = await deviceUserRep.create(device.idx, userList);
 
       if (success) {
         AlarmService.userAlarmGenerate({

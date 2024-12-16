@@ -82,7 +82,9 @@
 					<div class="left_zone">담당자</div>
 					<div class="right_zone">
 						<div key="userList" class="chk_wrap">
-							<% for(const user of users) { %>
+							<% for(const user of users) { 
+								if(user.r_idx === SUPERADMIN_ROLE_IDX) continue;	
+							%>
 								<div class="item">
 									<label>
 										<input key="<%=user.idx%>" type="checkbox"/>

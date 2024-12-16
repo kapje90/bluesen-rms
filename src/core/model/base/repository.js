@@ -137,6 +137,18 @@ class BaseRepository {
     };
   }
 
+  /**
+   * 
+   * @param {number} rIdx 
+   */
+  findAllByRIdx(rIdx) {
+    this.validatePositiveInteger(rIdx, 'rIdx');
+    const query = `SELECT * FROM rms_user WHERE r_idx = ?`;
+    const params = [rIdx];
+
+    return this.findAll(query, params)
+  }
+
   _getConn = () => this.#conn;
 }
 

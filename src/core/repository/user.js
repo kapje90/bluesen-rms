@@ -110,7 +110,7 @@ class RmsUserRepository extends BaseRepository {
   }
 
   async findAllDefaultInfo() {
-    const [rows] = await this._getConn().execute('SELECT idx, name, email FROM rms_user WHERE is_deleted = 0');
+    const [rows] = await this._getConn().execute('SELECT idx, name, r_idx, email FROM rms_user WHERE is_deleted = 0');
     return rows;
   }
 
