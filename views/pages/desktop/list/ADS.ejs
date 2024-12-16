@@ -23,9 +23,15 @@
 				</div>
 				<div class="tool">
 					<button type="button" class="box setting"><img src="/images/desktop/icon_setting_btn_white.svg" alt="설정 레이어 팝업 실행버튼"></button>
-					<a href="" class="box left_btn"><img src="/images/desktop/icon_big_arrow_left.svg" alt="이전글 이동 버튼"></a>
-					<a href="" class="box right_btn"><img src="/images/desktop/icon_big_arrow_right.svg" alt="다음글 이동 버튼"></a>
-					<a href="" class="box list"><img src="/images/desktop/icon_list_active.svg" alt="목록 이동 버튼"></a>
+					<a <%-prevDevice && `href="/list/${prevDevice.type_name}/${prevDevice.srn}"`%> class="box left_btn">
+						<img src="/images/desktop/icon_big_arrow_left.svg" alt="이전글 이동 버튼">
+					</a>
+					<a <%-nextDevice && `href="/list/${nextDevice.type_name}/${nextDevice.srn}"`%> class="box right_btn">
+						<img src="/images/desktop/icon_big_arrow_right.svg" alt="다음글 이동 버튼">
+					</a>
+					<a href="/main" class="box list">
+						<img src="/images/desktop/icon_list_active.svg" alt="목록 이동 버튼">
+					</a>
 				</div>
 			</div>
 			<div class="floor floor02">
@@ -101,7 +107,7 @@
 						</div>
 						<div class="sensor_btn">
 							<div class="area_tit">
-								센서 세정 버튼
+								&nbsp;센서 세정 버튼
 							</div>
 							<div class="box_wrap">
 								<div class="box">
@@ -179,32 +185,32 @@
 										<div class="box">
 											<div class="title_st">배출량</div>
 											<div class="con_st">
-												<div class="num">2.58</div>
-												<div class="t">m2</div>
+												<div class="num">--</div>
+												<div class="t">m3</div>
 											</div>
 											<div class="title_st">개도율</div>
 											<div class="con_st">
-												<div class="num">2.58</div>
-												<div class="t">m2</div>
+												<div class="num">--</div>
+												<div class="t">%</div>
 											</div>
 										</div>
 										<div class="box">
 											<div class="title_st">관압</div>
 											<div class="con_st">
-												<div class="num">2.8</div>
+												<div class="num">--</div>
 												<div class="t">kgf/㎠</div>
 											</div>
 										</div>
 										<div class="box">
 											<div class="title_st">순시유량</div>
 											<div class="con_st">
-												<div class="num">5.9</div>
-												<div class="t">㎡/h</div>
+												<div class="num">--</div>
+												<div class="t">㎥/h</div>
 											</div>
 											<div class="title_st">적산유량</div>
 											<div class="con_st">
-												<div class="num">7.477</div>
-												<div class="t">㎡</div>
+												<div class="num">--</div>
+												<div class="t">㎥</div>
 											</div>
 										</div>
 										<div class="box no_line">
@@ -216,7 +222,7 @@
 												</div>
 											</div>
 											<div class="con_st">
-												<div class="num">25.3</div>
+												<div class="num">--</div>
 												<div class="t">℃</div>
 											</div>
 										</div>
@@ -228,7 +234,7 @@
 				</div>
 				<div class="data data_pipeline_info">
 					<div class="area_tit">
-						센서 세정 버튼
+						&nbsp;내부온도
 					</div>
 					<div class="area_con">
 						<ul>
@@ -449,7 +455,7 @@
 		<div class="top_cont">
 			<div class="title_zone">
 				<div class="left">
-					<i><img src="/assets/images/icon_top_spot_black.svg" alt=""></i>
+					<i><img src="/images/desktop/icon_top_spot_black.svg" alt=""></i>
 					<p class="textCut">
 						대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리
 					</p>
@@ -458,7 +464,7 @@
 					<div class="text">장치 설정</div>
 					<div class="close">
 						<button type="button" class="btn">
-							<img src="/assets/images/icon_close_btn_black.svg" alt="">
+							<img src="/images/desktop/icon_close_btn_black.svg" alt="">
 						</button>
 					</div>
 				</div>
@@ -529,16 +535,16 @@
 										<tr class="border_b_st">
 											<td>탁도</td>
 											<td>0.040 <span class="type">NTU</span></td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_02.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td>0.040</td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_02.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
 											<td>0.000</td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
 											<td>0.000</td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_03.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
@@ -550,23 +556,23 @@
 										<tr class="border_b_st">
 											<td>잔류염소</td>
 											<td>0.040 <span class="type">mg/L</span></td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td>0.040</td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
 											<td>0.000</td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
 											<td>0.000</td>
 											<td>
-												<i class="operator"><img src="/assets/images/icon_operators_04.svg" alt=""></i>
+												<i class="operator"><img src="/images/desktop/icon_operators_04.svg" alt=""></i>
 											</td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td>
-												<i class="operator"><img src="/assets/images/icon_operators_05.svg" alt=""></i>
+												<i class="operator"><img src="/images/desktop/icon_operators_05.svg" alt=""></i>
 											</td>
 											<td>
 												<input type="text" value="60">
@@ -575,21 +581,21 @@
 										<tr>
 											<td rowspan="2">수소이온</td>
 											<td rowspan="2">7.42 <span class="type">pH</span></td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td rowspan="2">7.42</td>
 											<td>
-												<i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i>
+												<i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i>
 											</td>
 											<td>0.00</td>
 											<td>
-												<i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i>
+												<i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i>
 											</td>
 											<td rowspan="2">0.00</td>
 											<td>
-												<i class="operator"><img src="/assets/images/icon_operators_07.svg" alt=""></i>
+												<i class="operator"><img src="/images/desktop/icon_operators_07.svg" alt=""></i>
 											</td>
 											<td>
 												<input type="text" value="0.005">
@@ -600,18 +606,18 @@
 											</td>
 										</tr>
 										<tr class="border_b_st">
-											<td><i class="operator"><img src="/assets/images/icon_operators_02.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td>
-												<i class="operator"><img src="/assets/images/icon_operators_02.svg" alt=""></i>
+												<i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i>
 											</td>
 											<td>0.00</td>
 											<td>
-												<i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i>
+												<i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i>
 											</td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_03.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
@@ -620,16 +626,16 @@
 										<tr>
 											<td rowspan="2">전기전도도</td>
 											<td rowspan="2">214.0 <span class="type">μS/cm</span></td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_02.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
 											<td rowspan="2">7.42</td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
 											<td>0.00</td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
 											<td rowspan="2">0.00</td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_03.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
@@ -639,14 +645,14 @@
 											</td>
 										</tr>
 										<tr class="border_b_st">
-											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_01.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
 											<td>0.00</td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_06.svg" alt=""></i></td>
-											<td><i class="operator"><img src="/assets/images/icon_operators_03.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
 											<td>
 												<input type="text" value="0.005">
 											</td>
@@ -966,7 +972,7 @@
 							</button>
 							<!-- 데이터 없을때 start -->
 							<div class="no_data_layout no_padding">
-								<div class="icon"><img src="/assets/images/icon_file.svg" alt=""></div>
+								<div class="icon"><img src="/images/desktop/icon_file.svg" alt=""></div>
 								<p>등록 된 정보가 없습니다.</p>
 							</div>
 							<!-- 데이터 없을때 end -->
@@ -1074,7 +1080,7 @@
 										</div>
 										<div class="select_layer_wrap sound">
 											<button type="button" class="select_btn">
-												<div class="box"><img src="/assets/images/icon_sound_blue.svg" alt=""></div>
+												<div class="box"><img src="/images/desktop/icon_sound_blue.svg" alt=""></div>
 											</button>
 											<div class="list">
 												<div class="button_wrapper">
@@ -1154,7 +1160,7 @@
 										<div class="con">
 											<div class="input_outer w100 outer">
 												<input type="text" readonly="">
-												<button type="button" class="in_b"><img src="/assets/images/icon_refresh_white.svg" alt=""></button>
+												<button type="button" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button>
 											</div>
 										</div>
 									</div>
@@ -1181,7 +1187,7 @@
 										<div class="con">
 											<div class="input_outer w100 outer">
 												<input type="text" readonly="">
-												<button type="button" class="in_b"><img src="/assets/images/icon_refresh_white.svg" alt=""></button>
+												<button type="button" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button>
 											</div>
 										</div>
 									</div>
