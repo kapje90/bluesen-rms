@@ -275,7 +275,7 @@ class DeviceModal {
     );
 
     if (!srn) return createErr('일련번호를 입력해 주세요.');
-    if (!/^[A-Z]{3}[0-9]{8}[0-9]{2}$/.test(srn)) 
+    if (!/^[A-Z]{3}_[0-9]{8}_[0-9]{2}$/.test(srn)) 
       return createErr('일련번호는 [대문자 알파벳 3자리]_[행정코드 숫자 8자리]_[일련번호 2자리] 형식으로 이루어 져야 합니다.');
     if (!deviceType) return createErr('장치 타입을 선택해 주세요.');
     if (!address) return createErr('설치장소를 입력해주세요.');
