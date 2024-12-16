@@ -173,6 +173,7 @@ const createPassword = wrapAsyncDBController(async (req, res) => {
     const rep = new RmsRegistrationTokenRepository(req.dbConn);
     await rep.markAsUsedByUIdx(user.idx)
 
+    new TokenService(req.headers, req.cookies, res).clearSimpleToken('registration')
     res.success(SUCCESS_CODES.CREATE_PW, isSuccess);
   }
   catch (error) {
