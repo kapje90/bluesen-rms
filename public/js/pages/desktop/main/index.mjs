@@ -356,27 +356,7 @@ class PolygonManager {
     });
 
     // 마커 개수 계산
-    const areaMarkerData = this.markersData.find((markerData) => {
-      return markerData.name === area.name;
-    });
-    const markerCount = areaMarkerData ? areaMarkerData.markers.length : 0;
-    const labelText = `${area.name} <span class="number">${markerCount}</span>`;
-
-    const seoulData = this.markersData.find((data) => {
-      return data.name === `${area.name}`;
-    });
-
-    if (seoulData) {
-      const center = seoulData.center;
-
-      // 폴리곤 중심에 텍스트 표시
-      new kakao.maps.CustomOverlay({
-        map: map,
-        position: center,
-        content: `<div class="area_special">${labelText}</div>`,
-        zIndex: 100
-      });
-    }
+   this.updateCustomOverlay(area);
 
     const areaSpecial = document.querySelector('.area_special');
     if (areaSpecial) {
@@ -400,6 +380,36 @@ class PolygonManager {
     });
 
     if (currentStatus.areaFilter === area.name) this.togglePolygonMarkers(area, polygon);
+  }
+
+  updateCustomOverlay(area) {
+    // 마커 개수 계산
+    const areaMarkerData = this.markersData.find((markerData) => {
+      return markerData.name === area.name;
+    });
+    const markers = areaMarkerData.markers.filter(marker => {
+      const device = getDeviceBySrn(marker.srn)
+
+      let isShow = true;
+      if (currentStatus.faultFilter && !device.getFault()) isShow = false;
+      else if (!currentStatus.typeFilter.length) isShow = false;
+      else if (currentStatus.typeFilter.length && !currentStatus.typeFilter.includes(device.getDeviceType()))
+        isShow = false;
+      return isShow;
+    });
+    const markerCount = areaMarkerData ? markers.length : 0;
+    const labelText = `${area.name} <span class="number">${markerCount}</span>`;
+    areaMarkerData.ele.innerHTML = labelText;
+
+    if (areaMarkerData) {
+      // 폴리곤 중심에 텍스트 표시
+      new kakao.maps.CustomOverlay({
+        map: map,
+        position: areaMarkerData.center,
+        content: areaMarkerData.ele,
+        zIndex: 100
+      });
+    }
   }
 
   togglePolygonMarkers(area, polygon) {
@@ -604,25 +614,26 @@ const createMap = () => {
   const map = new kakao.maps.Map(mapContainer, mapOption);
   map.mapOption = mapOption;
 
-
+  const areaSpeicalEle = document.createElement('div');
+  areaSpeicalEle.classList.add('area_special');
   const markersData = {
-    '서울': { center: new kakao.maps.LatLng(37.5665, 126.9780), name: '서울', markers: [] },
-    '대구': { center: new kakao.maps.LatLng(35.8714, 128.6014), name: '대구', markers: [] },
-    '부산': { center: new kakao.maps.LatLng(35.1796, 129.0756), name: '부산', markers: [] },
-    '광주': { center: new kakao.maps.LatLng(35.1595, 126.8526), name: '광주', markers: [] },
-    '대전': { center: new kakao.maps.LatLng(36.3504, 127.3845), name: '대전', markers: [] },
-    '인천': { center: new kakao.maps.LatLng(37.4563, 126.7052), name: '인천', markers: [] },
-    '경기': { center: new kakao.maps.LatLng(37.365, 127.4052), name: '경기', markers: [] },
-    '전남': { center: new kakao.maps.LatLng(34.8201, 126.4633), name: '전남', markers: [] },
-    '울산': { center: new kakao.maps.LatLng(35.5630, 129.2404), name: '울산', markers: [] },
-    '세종': { center: new kakao.maps.LatLng(36.4798, 127.2895), name: '세종', markers: [] },
-    '강원': { center: new kakao.maps.LatLng(37.6034, 128.4154), name: '강원', markers: [] },
-    '충북': { center: new kakao.maps.LatLng(36.8714, 127.7428), name: '충북', markers: [] },
-    '충남': { center: new kakao.maps.LatLng(36.5437, 126.8062), name: '충남', markers: [] },
-    '전북': { center: new kakao.maps.LatLng(35.7236, 127.1152), name: '전북', markers: [] },
-    '경북': { center: new kakao.maps.LatLng(36.4823, 128.6932), name: '경북', markers: [] },
-    '경남': { center: new kakao.maps.LatLng(35.4313, 128.2269), name: '경남', markers: [] },
-    '제주': { center: new kakao.maps.LatLng(33.4960, 126.5736), name: '제주', markers: [] },
+    '서울': { center: new kakao.maps.LatLng(37.5665, 126.9780), name: '서울', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '대구': { center: new kakao.maps.LatLng(35.8714, 128.6014), name: '대구', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '부산': { center: new kakao.maps.LatLng(35.1796, 129.0756), name: '부산', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '광주': { center: new kakao.maps.LatLng(35.1595, 126.8526), name: '광주', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '대전': { center: new kakao.maps.LatLng(36.3504, 127.3845), name: '대전', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '인천': { center: new kakao.maps.LatLng(37.4563, 126.7052), name: '인천', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '경기': { center: new kakao.maps.LatLng(37.365, 127.4052), name: '경기', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '전남': { center: new kakao.maps.LatLng(34.8201, 126.4633), name: '전남', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '울산': { center: new kakao.maps.LatLng(35.5630, 129.2404), name: '울산', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '세종': { center: new kakao.maps.LatLng(36.4798, 127.2895), name: '세종', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '강원': { center: new kakao.maps.LatLng(37.6034, 128.4154), name: '강원', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '충북': { center: new kakao.maps.LatLng(36.8714, 127.7428), name: '충북', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '충남': { center: new kakao.maps.LatLng(36.5437, 126.8062), name: '충남', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '전북': { center: new kakao.maps.LatLng(35.7236, 127.1152), name: '전북', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '경북': { center: new kakao.maps.LatLng(36.4823, 128.6932), name: '경북', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '경남': { center: new kakao.maps.LatLng(35.4313, 128.2269), name: '경남', markers: [], ele: areaSpeicalEle.cloneNode(true) },
+    '제주': { center: new kakao.maps.LatLng(33.4960, 126.5736), name: '제주', markers: [], ele: areaSpeicalEle.cloneNode(true) },
   };
 
   const devices = getDevices();
@@ -666,6 +677,7 @@ const createMap = () => {
     });
 
     PolygonManager.areas.forEach(a => {
+      polygonManager.updateCustomOverlay(a)
       if (PolygonManager.areaMarkers[a.name]) {
         PolygonManager.areaMarkers[a.name].forEach(marker => {
           const device = getDeviceBySrn(marker.srn);
@@ -685,9 +697,9 @@ const createMap = () => {
 const checkTimer = setInterval(
   () => {
     const srns = getAllDeviceSrns();
-    for(const srn of srns) {
+    for (const srn of srns) {
       const device = getDeviceBySrn(srn);
-      device.checkLongtimeAgo()
+      device.checkLongtimeAgo();
     }
     console.log('장치 통신상태 확인 완료');
   },
