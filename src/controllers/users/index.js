@@ -11,7 +11,7 @@ const { cleanUserAgent, createMailFormat } = require('./utils');
 
 const { sendEmail } = require('../../../config/email');
 
-const SUPERADMIN_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
+const SUPERADMIN_ROLE_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
 
 const errors = require('../../utils/response/errors');
 
@@ -129,7 +129,7 @@ const createUser = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.NOT_FOUND_ROLE;
     }
 
-    if (r_idx === SUPERADMIN_IDX)
+    if (r_idx === SUPERADMIN_ROLE_IDX)
       throw ERROR_CODES.FORBIDDEN_USER_ROLE;
 
     const authService = new AuthService(req.dbConn);
@@ -177,7 +177,7 @@ const deleteUsers = wrapAsyncDBController(async (req, res) => {
     const availableList = [];
     const failedList = [];
     for (const user of await authService.findAllByPermissionName('USER_MANAGEMENT', users)) {
-      if (user.r_idx !== SUPERADMIN_IDX && !user.has_user_management) {
+      if (user.r_idx !== SUPERADMIN_ROLE_IDX && !user.has_user_management) {
         availableList.push(user.idx);
       }
       else failedList.push(user.idx);
@@ -261,7 +261,7 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
       name, organization, role, email, phone, permissions
     } = req.body;
 
-    if (userIdx === SUPERADMIN_IDX) throw ERROR_CODES.FORBIDDEN_USER;
+    if (userIdx === SUPERADMIN_ROLE_IDX) throw ERROR_CODES.FORBIDDEN_USER;
 
     const userRep = new RmsUserRepository(req.dbConn);
     const user = await userRep.findWithPermissionsByIdx(userIdx);
@@ -282,7 +282,7 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.NOT_FOUND_ROLE;
     }
 
-    if (r_idx === SUPERADMIN_IDX)
+    if (r_idx === SUPERADMIN_ROLE_IDX)
       throw ERROR_CODES.FORBIDDEN_USER_ROLE;
 
     const result = await userRep.update(userIdx, {
@@ -314,7 +314,7 @@ const deleteUser = wrapAsyncDBController(async (req, res) => {
     let { userIdx } = req.params;
     userIdx = parseInt(userIdx);
 
-    if (userIdx === SUPERADMIN_IDX) throw ERROR_CODES.FORBIDDEN_USER;
+    if (userIdx === SUPERADMIN_ROLE_IDX) throw ERROR_CODES.FORBIDDEN_USER;
 
     const userRep = new RmsUserRepository(req.dbConn);
     const user = await userRep.findWithPermissionsByIdx(userIdx);
