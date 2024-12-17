@@ -22,7 +22,9 @@
 					<%=device.address%>
 				</div>
 				<div class="tool">
-					<button type="button" class="box setting"><img src="/images/desktop/icon_setting_btn_white.svg" alt="설정 레이어 팝업 실행버튼"></button>
+					<button type="button" class="box setting">
+						<img src="/images/desktop/icon_setting_btn_white.svg" alt="설정 레이어 팝업 실행버튼">
+					</button>
 					<a <%-prevDevice && `href="/list/${prevDevice.type_name}/${prevDevice.srn}"`%> class="box left_btn">
 						<img src="/images/desktop/icon_big_arrow_left.svg" alt="이전글 이동 버튼">
 					</a>
@@ -36,18 +38,18 @@
 			</div>
 			<div class="floor floor02">
 				<div class="date">
-					2024-10-08 
-					<span class="time">18:57:13</span>
+					<span key="di-update-date">2024-10-08</span> 
+					<span key="di-update-time" class="time">18:57:13</span>
 				</div>
 				<div class="fixed_bottom_state">
 					<div class="item item_01"><img src="/images/desktop/icon_bottomstate_img02.svg" alt=""></div>
-					<div class="line line01">
+					<div key="i5_comm_stts" class="line line01">
 						<div class="line_bg">
 							<div class="in_line"></div>
 						</div>
 					</div>
 					<div class="item item_02"><img src="/images/desktop/icon_bottomstate_img03.svg" alt=""></div>
-					<div class="line line02 problem">
+					<div key="plc_comm_stts" class="line line02">
 						<div class="line_bg">
 							<div class="in_line"></div>
 						</div>
@@ -64,43 +66,43 @@
 							<div class="item">
 								<div class="title">탁도</div>
 								<div class="info">
-									<div class="num">--</div>
+									<div key="i5_tu_val" class="num">--</div>
 									<div class="unit">NTU</div>
 								</div>
 							</div>
 							<div class="item">
 								<div class="title">잔류염소</div>
 								<div class="info">
-									<div class="num">--</div>
+									<div key="i5_cl_val" class="num">--</div>
 									<div class="unit">mg/L</div>
 								</div>
 							</div>
 							<div class="item">
 								<div class="title">수소이온</div>
 								<div class="info">
-									<div class="num orange">--</div>
+									<div key="i5_ph_val" class="num">--</div>
 									<div class="unit">pH</div>
 								</div>
 							</div>
 							<div class="item">
 								<div class="title">수온</div>
 								<div class="info">
-									<div class="num">--</div>
+									<div key="i5_water_temp_val" class="num">--</div>
 									<div class="unit">℃</div>
 								</div>
 							</div>
 							<div class="item">
 								<div class="title">전기전도도</div>
 								<div class="info">
-									<div class="num">--</div>
+									<div key="i5_ec_val" class="num">--</div>
 									<div class="unit">μS/cm</div>
 								</div>
 							</div>
 							<div class="item">
 								<div class="title">유량</div>
 								<div class="info center">
-									<div class="cnter_text">
-										Normal Flow
+									<div key="i5_sample_water_stts" class="cnter_text">
+										--
 									</div>
 								</div>
 							</div>
@@ -112,7 +114,7 @@
 							<div class="box_wrap">
 								<div class="box">
 									<div class="tit">탁도세정</div>
-									<div class="state">
+									<div key="i5_tu_cleaning_stts" class="state ing">
 										<button type="button">세정시작</button>
 										<div class="img_zone">
 											<img src="/images/desktop/icon_washup.svg" alt="">
@@ -121,7 +123,7 @@
 								</div>
 								<div class="box">
 									<div class="tit">잔류염소 세정</div>
-									<div class="state">
+									<div key="i5_cl_cleaning_stts" class="state ing">
 										<button type="button">세정시작</button>
 										<div class="img_zone">
 											<img src="/images/desktop/icon_cleaning.svg" alt="">
@@ -139,33 +141,33 @@
 								<div class="left">전동벨브 원격제어</div>
 							</div>
 							<div class="btn_zone">
-								<button type="button" class="automatic active">자동</button>
-								<button type="button" class="manual">수동</button>
-								<button type="button" class="gaedo">개도</button>
+								<button id="remote-control-automatic-btn" type="button" class="automatic">자동</button>
+								<button id="remote-control-manual-btn" type="button" class="manual">수동</button>
+								<button id="remote-control-gaedo-btn" type="button" class="gaedo">개도</button>
 							</div>
 							<div class="cont_zone">
-								<div class="box automatic">
+								<div id="remote-control-automatic" class="box automatic" style="display: none;">
 									<div class="loading-circle"><div class="inner_line"><img src="/images/desktop/icon_circle_inner_line.svg" alt=""></div></div>
 									시스템 자동운전 중
 								</div>
-								<div class="box manual">
+								<div id="remote-control-manual" class="box manual">
 									<div class="in_btn">
 										<div class="text">벨브</div>
 										<div class="btn">
-											<button type="button" class="active">열림</button>
-											<button type="button">정지</button>
-											<button type="button">닫힘</button>
+											<button id="remote-control-manual-open" type="button">열림</button>
+											<button id="remote-control-manual-stop" type="button">정지</button>
+											<button id="remote-control-manual-close" type="button">닫힘</button>
 										</div>
 									</div>
 								</div>
-								<div class="box gaedo">
+								<div id="remote-control-gaedo" class="box gaedo">
 									<form class="in_wrap">
 										<div class="in_input">
-											<input type="number" class="no-spinner">
+											<input id="remote-control-gaedo-apply-value" key="manual_openrate_set" type="number" class="no-spinner">
 											<span>%</span>
 										</div>
 										<div class="in_btn">
-											<button type="submit">적용</button>
+											<button id="remote-control-gaedo-apply-btn" type="submit">적용</button>
 										</div>
 									<!--ㄹ-->
 								</form></div>
@@ -185,31 +187,31 @@
 										<div class="box">
 											<div class="title_st">배출량</div>
 											<div class="con_st">
-												<div class="num">--</div>
+												<div key="driving_emission_val" class="num">--</div>
 												<div class="t">㎥</div>
 											</div>
 											<div class="title_st">개도율</div>
 											<div class="con_st">
-												<div class="num">--</div>
+												<div key="evalve_openrate_val" class="num">--</div>
 												<div class="t">%</div>
 											</div>
 										</div>
 										<div class="box">
 											<div class="title_st">관압</div>
 											<div class="con_st">
-												<div class="num">--</div>
+												<div key="pipe_pressure_val" class="num">--</div>
 												<div class="t">kgf/㎠</div>
 											</div>
 										</div>
 										<div class="box">
 											<div class="title_st">순시유량</div>
 											<div class="con_st">
-												<div class="num">--</div>
+												<div key="flowmeter_inst_val" class="num">--</div>
 												<div class="t">㎥/h</div>
 											</div>
 											<div class="title_st">적산유량</div>
 											<div class="con_st">
-												<div class="num">--</div>
+												<div key="flowmeter_accum_val" class="num">--</div>
 												<div class="t">㎥</div>
 											</div>
 										</div>
@@ -218,11 +220,11 @@
 												<div class="left">내부온도</div>
 												<div class="right state">
 													<!-- <i><img src="/images/desktop/icon_blue_down.svg" alt=""></i> -->
-													<i><img src="/images/desktop/icon_orange_up.svg" alt=""></i>
+													<i key="heater_fan_driving_stts"><img src="/images/desktop/icon_orange_up.svg" alt=""></i>
 												</div>
 											</div>
 											<div class="con_st">
-												<div class="num">--</div>
+												<div key="ctrlbox_temp_val" class="num">--</div>
 												<div class="t">℃</div>
 											</div>
 										</div>
@@ -241,14 +243,14 @@
 							<li>
 								<div class="tit">FAN</div>
 								<div class="info">
-									<div class="val blue">25.0</div>
+									<div key="ctrlbox_fan_temp_set" class="val blue">--</div>
 									<div class="type">℃</div>
 								</div>
 							</li>
 							<li>
 								<div class="tit">HEATER</div>
 								<div class="info">
-									<div class="val red">15.0</div>
+									<div key="ctrlbox_heater_temp_set" class="val blue">--</div>
 									<div class="type">℃</div>
 								</div>
 							</li>
@@ -265,7 +267,7 @@
 			</div>
 			<div class="full_screen_area">
 				<i><img src="/images/desktop/icon_top_spot_white.svg" alt=""></i>
-				대구시 달성군 구지면 내리
+				<%=device.address%>
 			</div>
 			<canvas id="myChart" width="1373" height="686" style="display: block; box-sizing: border-box; height: 686px; width: 1373px;"></canvas>
 		</div>		
@@ -329,7 +331,7 @@
 						<span class="tit">수소이온</span>
 					</div>
 					<div class="right">
-						<span class="val">7.630</span>
+						<span class="val"></span>
 					</div>
 			
 				</label>
@@ -340,7 +342,7 @@
 						<span class="tit">잔류염소</span>
 					</div>
 					<div class="right">
-						<span class="val">7.630</span>
+						<span class="val"></span>
 					</div>
 				</label>
 				<label class="box type3">
@@ -350,7 +352,7 @@
 						<span class="tit">관압</span>
 					</div>
 					<div class="right">
-						<span class="val">7.630</span>
+						<span class="val"></span>
 					</div>
 				</label>
 				<label class="box type4">
@@ -360,7 +362,7 @@
 						<span class="tit">탁도</span>
 					</div>
 					<div class="right">
-						<span class="val">7.630</span>
+						<span class="val"></span>
 					</div>
 				</label>
 				<label class="box type5">
@@ -370,7 +372,7 @@
 						<span class="tit">전기전도도</span>
 					</div>
 					<div class="right">
-						<span class="val">7.630</span>
+						<span class="val"></span>
 					</div>
 				</label>
 				<label class="box type6">
@@ -380,7 +382,7 @@
 						<span class="tit">수온</span>
 					</div>
 					<div class="right">
-						<span class="val">7.630</span>
+						<span class="val"></span>
 					</div>
 				</label>
 				<label class="box type7">
@@ -390,7 +392,7 @@
 						<span class="tit">유량</span>
 					</div>
 					<div class="right">
-						<span class="val">7.630</span>
+						<span class="val"></span>
 					</div>
 				</label>
 				<label class="box type8">
@@ -400,7 +402,7 @@
 						<span class="tit">전동밸브</span>
 					</div>
 					<div class="right">
-						<span class="val">7.630</span>
+						<span class="val"></span>
 					</div>
 				</label>
 				<label class="box type9">
@@ -410,7 +412,7 @@
 						<span class="tit">내부 온도</span>
 					</div>
 					<div class="right">
-						<span class="val">7.630</span>
+						<span class="val"></span>
 					</div>
 				</label>
 				<label class="box type10">
@@ -420,7 +422,7 @@
 						<span class="tit">FLOW</span>
 					</div>
 					<div class="right">
-						<span class="val">ON</span>
+						<span class="val"></span>
 					</div>
 				</label>
 				<label class="box type11">
@@ -430,7 +432,7 @@
 						<span class="tit">탁도세정</span>
 					</div>
 					<div class="right">
-						<span class="val">CLOSE</span>
+						<span class="val"></span>
 					</div>
 				</label>
 				<label class="box type12">
@@ -440,7 +442,7 @@
 						<span class="tit">염소세정</span>
 					</div>
 					<div class="right">
-						<span class="val">CLOSE</span>
+						<span class="val"></span>
 					</div>
 				</label>
 			</div>
@@ -450,14 +452,14 @@
 
 
 <!-- 설정 레이어팝업 html -->
-<div class="layer_popup setting">
+<div id="setting-layer-popup-template" class="layer_popup setting">
 	<div class="in">
 		<div class="top_cont">
 			<div class="title_zone">
 				<div class="left">
 					<i><img src="/images/desktop/icon_top_spot_black.svg" alt=""></i>
 					<p class="textCut">
-						대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리대구시 달성군 구지면 내리
+						<%=device.address%>
 					</p>
 				</div>
 				<div class="right">
@@ -485,10 +487,10 @@
 						</div>
 						<div class="right_con">
 							<ul>
-								<li class="active"><button type="button">탁도</button></li>
-								<li><button type="button">잔류염소</button></li>
-								<li><button type="button">수소이온</button></li>
-								<li><button type="button">전기전도도</button></li>
+								<li key="tu_driving_stts"><button type="button">탁도</button></li>
+								<li key="cl_driving_stts"><button type="button">잔류염소</button></li>
+								<li key="ph_driving_stts"><button type="button">수소이온</button></li>
+								<li key="ec_driving_stts"><button type="button">전기전도도</button></li>
 							</ul>
 						</div>
 					</div>
@@ -534,127 +536,127 @@
 									<tbody>
 										<tr class="border_b_st">
 											<td>탁도</td>
-											<td>0.040 <span class="type">NTU</span></td>
+											<td><span key="i5_tu_val" class="num">--</span> <span class="type">NTU</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="tu_th_set" type="number" step="0.001" min="0" max="200" onblur="this.reportValidity();">
 											</td>
-											<td>0.040</td>
+											<td><span key="i5_tu_val" class="num">--</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
-											<td>0.000</td>
+											<td><span key="tu_1hour_avr_th_val" class="num">--</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
-											<td>0.000</td>
+											<td><span key="tu_1hour_avr_val" class="num">--</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="tu_surcharge_set" type="number" step="0.001" min="0" max="200" onblur="this.reportValidity();">
 											</td>
 											<td></td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="tu_delaytime_set" type="number" min="0" max="65536" onblur="this.reportValidity();">
 											</td>
 										</tr>
 										<tr class="border_b_st">
 											<td>잔류염소</td>
-											<td>0.040 <span class="type">mg/L</span></td>
+											<td><span key="i5_cl_val" class="num">--</span> <span class="type">mg/L</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="cl_th_set" type="number" step="0.001" min="0" max="10" onblur="this.reportValidity();">
 											</td>
-											<td>0.040</td>
+											<td><span key="i5_cl_val" class="num">--</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
-											<td>0.000</td>
+											<td><span key="cl_1hour_avr_th_val" class="num">--</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
-											<td>0.000</td>
+											<td><span key="cl_1hour_avr_val" class="num">--</span></td>
 											<td>
 												<i class="operator"><img src="/images/desktop/icon_operators_04.svg" alt=""></i>
 											</td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="cl_avr_set" type="number" step="0.1" min="0" max="10" onblur="this.reportValidity();">
 											</td>
 											<td>
 												<i class="operator"><img src="/images/desktop/icon_operators_05.svg" alt=""></i>
 											</td>
 											<td>
-												<input type="text" value="60">
+												<input key="cl_delaytime_set" type="number" min="0" max="65536" onblur="this.reportValidity();">
 											</td>
 										</tr>
 										<tr>
 											<td rowspan="2">수소이온</td>
-											<td rowspan="2">7.42 <span class="type">pH</span></td>
+											<td rowspan="2"><span key="i5_ph_val" class="num">--</span> <span class="type">pH</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="ph_loth_set" type="number" step="0.001" min="0" max="14" onblur="this.reportValidity();">
 											</td>
-											<td rowspan="2">7.42</td>
+											<td rowspan="2"><span key="i5_ph_val" class="num">--</span></td>
 											<td>
 												<i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i>
 											</td>
-											<td>0.00</td>
+											<td><span key="ph_1hour_avr_lo_val" class="num">--</span></td>
 											<td>
 												<i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i>
 											</td>
-											<td rowspan="2">0.00</td>
+											<td rowspan="2"><span key="ph_1hour_avr_val" class="num">--</span></td>
 											<td>
 												<i class="operator"><img src="/images/desktop/icon_operators_07.svg" alt=""></i>
 											</td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="ph_discount_set" type="number" step="0.001" min="0" max="14" onblur="this.reportValidity();">
 											</td>
 											<td></td>
 											<td rowspan="2">
-												<input type="text" value="0.005">
+												<input key="ph_delaytime_set" type="number" min="0" max="65536" onblur="this.reportValidity();">
 											</td>
 										</tr>
 										<tr class="border_b_st">
 											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="ph_hith_set" type="number" step="0.001" min="0" max="14" onblur="this.reportValidity();">
 											</td>
 											<td>
 												<i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i>
 											</td>
-											<td>0.00</td>
+											<td><span key="ph_1hour_avr_hi_val" class="num">--</span></td>
 											<td>
 												<i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i>
 											</td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="ph_surcharge_set" type="number" step="0.001" min="0" max="14" onblur="this.reportValidity();">
 											</td>
 											<td></td>
 										</tr>
 										<tr>
 											<td rowspan="2">전기전도도</td>
-											<td rowspan="2">214.0 <span class="type">μS/cm</span></td>
+											<td rowspan="2"><span key="i5_ec_val" class="num">--</span> <span class="type">μS/cm</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="ec_hith_set" type="number" step="0.1" min="0" max="500" onblur="this.reportValidity();">
 											</td>
-											<td rowspan="2">7.42</td>
+											<td rowspan="2"><span key="i5_ec_val" class="num">--</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
-											<td>0.00</td>
+											<td><span key="ec_1hour_avr_lo_val" class="num">--</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
-											<td rowspan="2">0.00</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
+											<td rowspan="2"><span key="ec_1hour_avr_val" class="num">--</span></td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_07.svg" alt=""></i></td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="ec_discount_set" type="number" step="0.1" min="0" max="500" onblur="this.reportValidity();">
 											</td>
 											<td></td>
 											<td rowspan="2">
-												<input type="text" value="60">
+												<input key="ec_delaytime_set" type="number" min="0" max="65536" onblur="this.reportValidity();">
 											</td>
 										</tr>
 										<tr class="border_b_st">
 											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="ec_loth_set" type="number" step="0.1" min="0" max="500" onblur="this.reportValidity();">
 											</td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
-											<td>0.00</td>
+											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
+											<td><span key="ec_1hour_avr_hi_val" class="num">--</span></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_06.svg" alt=""></i></td>
 											<td><i class="operator"><img src="/images/desktop/icon_operators_03.svg" alt=""></i></td>
 											<td>
-												<input type="text" value="0.005">
+												<input key="ec_surcharge_set" type="number" step="0.1" min="0" max="500" onblur="this.reportValidity();">
 											</td>
 											<td></td>
 										</tr>
@@ -672,17 +674,17 @@
 								<div class="left">운전시간</div>
 								<div class="right">
 									<div class="input_wrap">
-										<input type="text" value="3">
+										<input key="time_driving_hh_set" type="number" min="0" max="23" onblur="this.reportValidity();">
 										<span>시</span>
-										<input type="text" value="10">
+										<input key="time_driving_mm_set" type="number" min="0" max="59" onblur="this.reportValidity();">
 										<span>분 일 때,</span>
-										<input type="text" value="30">
+										<input key="time_driving_duration_set" type="number" min="0" max="65536" onblur="this.reportValidity();">
 										<span>분 동안 운전</span>
 									</div>
 									<div class="toggle_wrap">
 										<span>시간운전</span>
 										<label>
-											<input role="switch" type="checkbox">
+											<input key="time_driving_sel_stts" role="switch" type="checkbox">
 										</label>
 									</div>
 								</div>
@@ -718,14 +720,14 @@
 												1단계
 											</td>
 											<td class="bg01">
-												<input type="text" value="15">
+												<input key="step1_openrate_set" type="number" min="0" max="100" step="0.01" onblur="this.reportValidity();">
 												%
 											</td>
 											<td>
-												<input type="text" value="5">
+												<input key="step1_pipe_len_set" type="number" min="0" max="999" step="0.1" onblur="this.reportValidity();">
 											</td>
 											<td rowspan="5">
-												<input type="text" value="80">
+												<input key="pipe_depth_set" type="number" min="0" max="500" step="0.1" onblur="this.reportValidity();">
 												mm
 											</td>
 											<td>
@@ -737,11 +739,11 @@
 												2단계
 											</td>
 											<td class="bg02">
-												<input type="text" value="20">
+												<input key="step2_openrate_set" type="number" min="0" max="100" step="0.01" onblur="this.reportValidity();">
 												%
 											</td>
 											<td>
-												<input type="text" value="10">
+												<input key="step2_pipe_len_set" type="number" min="0" max="999" step="0.1" onblur="this.reportValidity();">
 											</td>
 											<td>
 												0.04
@@ -752,11 +754,11 @@
 												3단계
 											</td>
 											<td class="bg03">
-												<input type="text" value="25">
+												<input key="step3_openrate_set" type="number" min="0" max="100" step="0.01" onblur="this.reportValidity();">
 												%
 											</td>
 											<td>
-												<input type="text" value="15">
+												<input key="step3_pipe_len_set" type="number" min="0" max="999" step="0.1" onblur="this.reportValidity();">
 											</td>
 											<td>
 												0.06
@@ -767,11 +769,11 @@
 												4단계
 											</td>
 											<td class="bg04">
-												<input type="text" value="30">
+												<input key="step4_openrate_set" type="number" min="0" max="100" step="0.01" onblur="this.reportValidity();">
 												%
 											</td>
 											<td>
-												<input type="text" value="20">
+												<input key="step4_pipe_len_set" type="number" min="0" max="999" step="0.1" onblur="this.reportValidity();">
 											</td>
 											<td>
 												0.08
@@ -782,11 +784,11 @@
 												5단계
 											</td>
 											<td class="bg05">
-												<input type="text" value="35">
+												<input key="step5_openrate_set" type="number" min="0" max="100" step="0.01" onblur="this.reportValidity();">
 												%
 											</td>
 											<td>
-												<input type="text" value="25">
+												<input key="step5_pipe_len_set" type="number" min="0" max="999" step="0.1" onblur="this.reportValidity();">
 											</td>
 											<td>
 												0.11
@@ -813,7 +815,7 @@
 								<div class="left">밸브 개방</div>
 								<div class="right">
 									<div class="input_wrap">
-										<input type="text" value="60">
+										<input key="em_closing_time_set" type="number" min="0" max="65536" onblur="this.reportValidity();">
 										<span class="type_text">Min</span>
 										<span class="semibold">이상 지속되면,</span>
 										<span class="color_orange">닫힘</span>
@@ -821,7 +823,7 @@
 									<div class="toggle_wrap">
 										<span>강제닫힘</span>
 										<label>
-											<input role="switch" type="checkbox">
+											<input key="em_closure_sel_stts" role="switch" type="checkbox">
 										</label>
 									</div>
 								</div>
@@ -864,7 +866,7 @@
 												내부온도
 											</td>
 											<td>
-												<input type="text" value="60">
+												<input key="ctrlbox_lotemp_set" type="number" min="-30" max="80" step="0.01" onblur="this.reportValidity();">
 												<span class="type">℃</span>
 											</td>
 											<td>
@@ -876,7 +878,7 @@
 												지속시간
 											</td>
 											<td>
-												<input type="text" value="60">
+												<input key="ctrlbox_lotemp_duration_set" type="number" min="0" max="65536" onblur="this.reportValidity();">
 												<span class="type">Min</span>
 											</td>
 											<td>
@@ -888,7 +890,7 @@
 												밸브개도율
 											</td>
 											<td>
-												<input type="text" value="60">
+												<input key="ctrlbox_lotemp_openrate_set" type="number" min="0" max="100" step="0.01" onblur="this.reportValidity();">
 												<span class="type">%</span>
 											</td>
 											<td>
