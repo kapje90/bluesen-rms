@@ -331,6 +331,11 @@ const updateDigitalData = (data, dt) => {
 
   updateCommStts('plc_comm_stts', data.plc_comm_stts);  // 현장장비 통신상태
   updateCommStts('i5_comm_stts', data.i5_comm_stts);    // 수질계측기 통신상태
+  // 연결상태 시간 갱신
+  dashboardView.querySelector('[key="di-update-date"]').textContent =
+    parsedDt.toISOString().slice(0, 10);
+  dashboardView.querySelector('[key="di-update-time"]').textContent =
+    parsedDt.toTimeString().slice(0, 8);
 
   // 전동밸브 운전 상태
   if (data.evalve_auto_stts) {
@@ -637,7 +642,7 @@ const openSettingPopup = () => {
     const tab = tabList[tabIndex];
     const tabCon = tabConList[tabIndex];
     tab.addEventListener('click', (e) => {
-      if(tab.classList.contains('btn04')) return alert('기능 준비 중 입니다.')
+      if (tab.classList.contains('btn04')) return alert('기능 준비 중 입니다.');
       tabList.forEach(tab => tab.classList.remove('active'));
       tabConList.forEach(tabCon => tabCon.classList.remove('active'));
 
