@@ -7,7 +7,6 @@ const axiosRetry = require('axios-retry').default;
 const config = require('./config');
 
 const dbConstInit = require('./src/dbConstInit');
-const bluesen = require('./src/utils/bluesen');
 const DeviceService = require('./src/core/service/device');
 
 const createServers = async () => {
@@ -20,11 +19,6 @@ const createServers = async () => {
 
   console.log('is cluster primary? :', cluster.isPrimary);
   console.log('process.env.pm_id :', process.env.pm_id);
-  if (cluster.isPrimary) {
-    await bluesen.ae.resetBluesenAE();
-    await bluesen.ae.resetBluesenCNT();
-    console.log('bluesen onem2m resource init success');
-  }
 
   const app = require('./src/app');
   const messaging = require('./src/messaging');
@@ -41,7 +35,7 @@ const createServers = async () => {
     console.log('HTTP server created');
   }
   const messagingServers = messaging(server);
-  await DeviceService.init(messagingServers.io, cluster.isPrimary);
+  await DeviceService.bind(messagingServers.io);
   console.log('mqtt, socketio, cache init success');
 
   return {

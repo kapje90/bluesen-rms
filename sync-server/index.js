@@ -4,6 +4,8 @@ const timeRangeStore = require('./stores/timeRangeStore');
 
 const config = require('../config');
 const dbConstInit = require('../src/dbConstInit');
+const bluesen = require('../src/utils/bluesen');
+const DeviceService = require('../src/core/service/device');
 
 const SERVER_ID = `cache-server-${process.pid}:${process.env.pm_id}`;
 const CACHE_TOPIC = `${config.onem2m.aeRn}/cache`;
@@ -60,7 +62,7 @@ class CacheServer {
             result
           }));
 
-          config.devConsoleLog('success', responseTopic);
+          // config.devConsoleLog('success', responseTopic);
         } catch (error) {
           this.client.publish(responseTopic, JSON.stringify({
             success: false,
@@ -95,6 +97,12 @@ class CacheServer {
 }
 
 dbConstInit()
+  .then(async () => {
+    await DeviceService.init();
+    await bluesen.ae.resetBluesenAE();
+    await bluesen.ae.resetBluesenCNT();
+    console.log('bluesen onem2m resource init success');
+  })
   .then(() => {
     const server = new CacheServer();
     process.on('SIGTERM', () => server.cleanup());

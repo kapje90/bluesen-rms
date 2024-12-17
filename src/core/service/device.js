@@ -43,33 +43,32 @@ class DeviceService {
 
   /**
    * @param {import("socket.io").Server} io
-   * @param {boolean} [checkSub]
    */
-  static async init(io, checkSub = true) {
+  static async bind(io) {
     DeviceService.io = io;
+  };
 
-    if (checkSub) {
-      await withTransaction(async (conn) => {
-        const deviceRep = new DeviceRepository(conn);
-        const devices = await deviceRep.findAllDeviceSrn();
-        for (const device of devices) {
-          const sub = bluesen[device.type_name]?.sub;
-          // const result = await sub.resetSub(device.srn);
-          // console.log(`${device.type_name} ${device.srn} reset subscriptions result :`, result);
-          const hasSub = await sub?.hasSub(device.srn);
-          if (hasSub === true) {
-            console.log(`${device.type_name} ${device.srn} already subscribed`);
-          }
-          else if (hasSub === false) {
-            const result = await sub.resetSub(device.srn);
-            console.log(`${device.type_name} ${device.srn} reset subscriptions result :`, result);
-          }
-          else {
-            console.log(`${device.type_name} ${device.srn} unsubscribed`);
-          }
+  static async init() {
+    await withTransaction(async (conn) => {
+      const deviceRep = new DeviceRepository(conn);
+      const devices = await deviceRep.findAllDeviceSrn();
+      for (const device of devices) {
+        const sub = bluesen[device.type_name]?.sub;
+        // const result = await sub.resetSub(device.srn);
+        // console.log(`${device.type_name} ${device.srn} reset subscriptions result :`, result);
+        const hasSub = await sub?.hasSub(device.srn);
+        if (hasSub === true) {
+          console.log(`${device.type_name} ${device.srn} already subscribed`);
         }
-      });
-    }
+        else if (hasSub === false) {
+          const result = await sub.resetSub(device.srn);
+          console.log(`${device.type_name} ${device.srn} reset subscriptions result :`, result);
+        }
+        else {
+          console.log(`${device.type_name} ${device.srn} unsubscribed`);
+        }
+      }
+    });
   };
 }
 
