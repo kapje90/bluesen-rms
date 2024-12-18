@@ -28,7 +28,7 @@ const parseDigitalHexString = (hexString, FIELD_ORDER) => {
     const byteValue = hexString.slice(index * 2, index * 2 + 2);
 
     if (byteValue === '**') {
-      result[field] = null;
+      result[field] = undefined;
       return;
     }
 
@@ -80,7 +80,7 @@ const parseAnalogHexString = (hexString, FIELD_ORDER) => {
     const isMasked = fieldHexString === '*'.repeat(field.bytes * 2);
 
     if (isMasked) {
-      result[field.name] = null;
+      result[field.name] = undefined;
     } else {
       if (!/^[0-9A-Fa-f]+$/.test(fieldHexString)) {
         throw new Error(`Invalid hex value: ${fieldHexString} for field ${field.name}`);
