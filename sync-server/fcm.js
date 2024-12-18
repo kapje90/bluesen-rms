@@ -68,12 +68,14 @@ module.exports = {
             else if (noti.net === bluesen.NET.CREATE_CHILD) {
               // ContentInstance 생성일 경우
               if (noti.resourceType === 'cin') {
+                devConsoleLog('cin', noti);
                 const data = await processContentDataSend(conn, device, noti.cnt, noti);
                 if (data)
                   deviceStore.update(noti.aeId, noti.cnt, data);
               }
               // Container 생성일 경우
               else if (noti.resourceType === 'cnt') {
+                devConsoleLog('cnt', noti);
                 const sub = await processContainerSubscription(noti.aeId, noti.cnt, noti.rn);
                 if (sub.err && sub.err.status !== 409) {
                   console.log('subscript failed : ', sub.err);

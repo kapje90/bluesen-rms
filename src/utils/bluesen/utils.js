@@ -44,9 +44,8 @@ const parseNotification = (topic, message) => {
     };
 
     if (nev.rep) {
-      if(nev.rep['m2m:cnt']) {
+      if (nev.rep['m2m:cnt']) {
         const cntContent = nev.rep['m2m:cnt'];
-        console.log(cntContent)
         result.rn = cntContent.rn;
         result.lbl = cntContent.lbl ?? null;
         result.ct = cntContent.ct;
@@ -62,7 +61,7 @@ const parseNotification = (topic, message) => {
         result.ct = cinContent.ct;
         result.lt = cinContent.lt;
         result.resourceType = 'cin';
-      } 
+      }
     }
 
     return result;
