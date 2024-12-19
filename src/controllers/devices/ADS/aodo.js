@@ -109,7 +109,7 @@ const createAO = wrapAsyncDBController(async (req, res) => {
     const recive = await onem2m.createContentOrLastContainer(
       deviceSrn,
       "AO/Setting",
-      { con }
+      con
     );
 
     if (recive.err)
