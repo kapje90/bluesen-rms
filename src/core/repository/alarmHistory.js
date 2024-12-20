@@ -1,5 +1,5 @@
 const BaseRepository = require('../model/base/repository');
-const { RmsAlarmHistory } = require('../model/schema/alarmHistory');
+const { RmsAlarmHistory, RmsAlarmHistoryObject } = require('../model/schema/alarmHistory');
 const Joi = require('joi');
 
 /**
@@ -8,6 +8,94 @@ const Joi = require('joi');
 class RmsAlarmHistoryRepository extends BaseRepository {
   constructor(conn) {
     super(conn, RmsAlarmHistory);
+  }
+
+  /**
+   * 
+   * @param {RmsAlarmHistoryObject} data 
+   */
+  creaetAlarm(data) {
+    const {
+      // 필수 파라미터
+      device_srn,
+      device_type,
+      alarm_origin,
+      alarm_item,
+      alarm_type,
+      alarm_level,
+      alarm_state,
+      occ_time,
+      created_dt = new Date(),
+      // 옵션 파라미터
+      alarm_value = null,
+      free_time = null,
+      free_string = '',
+      duration_time = null,
+      recog = null,
+      occ_string = ''
+    } = data;
+
+    const query = `
+      INSERT INTO rms_alarm_history (
+        device_srn,
+        device_type,
+        alarm_origin,
+        alarm_item,
+        alarm_type,
+        alarm_level,
+        alarm_state,
+        occ_time,
+        created_dt,
+        alarm_value,
+        free_time,
+        free_string,
+        duration_time,
+        recog,
+        occ_string
+      ) VALUES (
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+      ) ON DUPLICATE KEY UPDATE
+        device_type = VALUES(device_type),
+        alarm_origin = VALUES(alarm_origin),
+        alarm_type = VALUES(alarm_type),
+        alarm_level = VALUES(alarm_level),
+        alarm_state = VALUES(alarm_state),
+        alarm_value = VALUES(alarm_value),
+        free_time = VALUES(free_time),
+        free_string = VALUES(free_string),
+        duration_time = VALUES(duration_time),
+        recog = VALUES(recog),
+        occ_string = VALUES(occ_string)
+    `;
+
+    return this.executeUpdate(query, [
+      device_srn,
+      device_type,
+      alarm_origin,
+      alarm_item,
+      alarm_type,
+      alarm_level,
+      alarm_state,
+      occ_time,
+      created_dt,
+      alarm_value,
+      free_time,
+      free_string,
+      duration_time,
+      recog,
+      occ_string
+    ]);
+  }
+
+  processRecog(device_srn, created_dt, email) {
+    const query = `
+      UPDATE rms_alarm_history 
+        SET recog = ?
+      WHERE device_srn = ? 
+        AND created_dt = ?
+    `;
+
+    return this.executeUpdate(query, [email, device_srn, created_dt]);
   }
 
   /**
@@ -81,12 +169,12 @@ class RmsAlarmHistoryRepository extends BaseRepository {
 
     query += ' ORDER BY created_dt DESC';
 
-    if(params.offset) {
+    if (params.offset) {
       query += ' offset ?';
       values.push(params.offset);
     }
 
-    if(params.limit) {
+    if (params.limit) {
       query += ' limit ?';
       values.push(params.limit);
     }
@@ -111,6 +199,13 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       [device_srn]
     );
     return rows;
+  }
+
+  async getLastOccTime() {
+    const [rows] = await this._getConn()
+      .execute(`SELECT MAX(occ_time) AS max_occ_time FROM rms_alarm_history`);
+
+    return rows[0]?.max_occ_time ?? new Date(0);
   }
 }
 

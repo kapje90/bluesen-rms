@@ -9,6 +9,7 @@ const RmsAlarmCountRepository = require('../repository/alarmCount');
 const RmsAlarmItemsRepository = require('../repository/alarmItems');
 const RmsAlarmDataTypeRepository = require('../repository/alarmDataType');
 const RmsAlarmTypeRepository = require('../repository/alarmType');
+const RmsAlarmHistoryRepository = require('../repository/alarmHistory');
 
 class AlarmService {
   #conn;
@@ -252,6 +253,123 @@ class AlarmService {
         console.err(err);
       }
     });
+  }
+
+  static async init() {
+    /**
+     * 1. 장치 테이블에서 모든 장치 일련번호 가져오기
+     * 2. 일련번호를 통해 Mobius에서 해당 AE 를 순회하며 Alarm/Monitor에서 fu=1을 통해 CNT 를 가져오는데 MS를 db에 마지막으로 기록된 일시를 기준으로 함.
+     * 3. 가져온 CNT에 `/la`를 붙인 후 GROUP로 한번에 가져옴
+     * 4. DB에 INSERT DUPLICATE UPDATE 수행
+     */
+    await config.db.withTransaction(async (conn) => {
+      const deviceRep = new RmsDeviceRepository(conn);
+      const srnInfos = await deviceRep.findAllDeviceSrn();
+      const srnToType = {};
+
+      const alarmHistoryRep = new RmsAlarmHistoryRepository(conn);
+      const lastDate = await alarmHistoryRep.getLastOccTime();
+
+      const fu = 1;
+      const ms = onem2m.stringfyDateTime(lastDate);
+
+      const onem2mPromises = [];
+
+      for (const srnInfo of srnInfos) {
+        const resource = `${srnInfo.srn}/Alarm/Monitor`;
+
+        const filterResult = await onem2m.core.get(resource, { ty: 3, fu, ms });
+        const uril = filterResult?.['m2m:uril'] ?? [];
+
+        onem2mPromises.push(onem2m.getDataByTempGroup(srnInfo.srn, uril));
+
+        srnToType[srnInfo.srn] = srnInfo.type_name;
+      }
+
+      const result = await Promise.all(onem2mPromises);
+
+
+      const alarmPromises = [];
+      const listToBeRecog = [];
+      const recogPromises = [];
+      for (const part of result) {
+        // 경보인식은 경보가 생성된 다음에 발생하고 part는 현재 생성시간기준 내림차순으로 되어 있어서
+        // 역순 정렬을 하지 않으면 db에 삽입할 때 문제가 발생함.
+        for (const alarm of part.reverse()) {
+          if (alarm.fr.length < 6) continue;
+          const srn = alarm.fr[1];
+          const created_dt = new Date(alarm.fr[4]);
+          const isRecog = alarm.fr[5] === 'recog';
+
+          if (isRecog) {
+            listToBeRecog.push({
+              srn,
+              created_dt,
+              email: alarm.cin.con
+            });
+          }
+          else {
+            let occ_time = null;
+            if (alarm.cin.con.alarm_occ_time) {
+              occ_time = alarm.cin.con.alarm_occ_time;
+              occ_time = new Date(
+                occ_time.replace(
+                  /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/,
+                  '$1-$2-$3T$4:$5:$6'
+                )
+              );
+            }
+            let free_time = null;
+            if (alarm.cin.con.alarm_free_time) {
+              free_time = alarm.cin.con.alarm_free_time;
+              free_time = new Date(
+                free_time.replace(
+                  /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/,
+                  '$1-$2-$3T$4:$5:$6'
+                )
+              );
+            }
+            let duration_time = null;
+            if (alarm.cin.con.alarm_duration_time) {
+              duration_time = alarm.cin.con.alarm_duration_time;
+              duration_time = `${duration_time.slice(0, 2)}:${duration_time.slice(2, 4)}:${duration_time.slice(4, 6)}`;
+            }
+
+            const data = {
+              device_srn: srn,
+              device_type: srnToType[srn],
+              alarm_origin: RmsAlarmItemsRepository.nameToData[alarm.cin.con.alarm_item]?.type_name ?? '',
+              alarm_item: alarm.cin.con.alarm_item,
+              alarm_type: alarm.cin.con.alarm_type,
+              alarm_level: alarm.cin.con.alarm_level,
+              alarm_state: alarm.cin.con.alarm_state,
+              alarm_value: alarm.cin.con.alarm_value,
+              created_dt,
+              occ_time,
+              occ_string: alarm.cin.con.alarm_occ_string,
+              free_time,
+              free_string: alarm.cin.con.alarm_free_string,
+              duration_time,
+            };
+            alarmPromises.push(alarmHistoryRep.creaetAlarm(data));
+          }
+        }
+      }
+
+      await Promise.all(alarmPromises);
+
+      for (const recog of listToBeRecog) {
+        recogPromises.push(alarmHistoryRep.processRecog(recog.srn, recog.created_dt, recog.email));
+      }
+
+      await Promise.all(recogPromises);
+
+      console.log('rms_alarm_history init success');
+    });
+  }
+
+  async create() {
+
   }
 }
 

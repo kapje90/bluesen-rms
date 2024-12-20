@@ -6,6 +6,7 @@ const config = require('../config');
 const dbConstInit = require('../src/dbConstInit');
 const bluesen = require('../src/utils/bluesen');
 const DeviceService = require('../src/core/service/device');
+const AlarmService = require('../src/core/service/alarm');
 
 const SERVER_ID = `cache-server-${process.pid}:${process.env.pm_id}`;
 const CACHE_TOPIC = `${config.onem2m.aeRn}/cache`;
@@ -101,6 +102,7 @@ dbConstInit()
     await DeviceService.init();
     await bluesen.ae.resetBluesenAE();
     await bluesen.ae.resetBluesenCNT();
+    await AlarmService.init();
     console.log('bluesen onem2m resource init success');
   })
   .then(() => {
