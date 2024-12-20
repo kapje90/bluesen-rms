@@ -72,19 +72,19 @@ router.route('/ADS/:deviceSrn/Alarm/Setting/:rn')
     DevicesControllers.ADS.alarm.deleteSetting
   ); // 알람 설정 삭제
 
-if (config.runEnv === 'development') { //  개발환경에서만 활성화
-  router.post(
-    '/ADS/:deviceSrn/Alarm/Alert',
-    requireAccessToken({
-      csrf: true,
-      permissions: ['ALARM_SETTINGS', 'ALARM_MONITORING'],
-      checkRole: 'SUPER_ADMIN',
-      useHierarchyRole: false,
-    }),
-    validateSchema(DeviceDTO.alarm.ADS.ADSAlarmAlertRequestDTO),
-    DevicesControllers.ADS.alarm.makeAlarmBySetting
-  );
-}
+// if (config.runEnv === 'development') { //  개발환경에서만 활성화
+//   router.post(
+//     '/ADS/:deviceSrn/Alarm/Alert',
+//     requireAccessToken({
+//       csrf: true,
+//       permissions: ['ALARM_SETTINGS', 'ALARM_MONITORING'],
+//       checkRole: 'SUPER_ADMIN',
+//       useHierarchyRole: false,
+//     }),
+//     validateSchema(DeviceDTO.alarm.ADS.ADSAlarmAlertRequestDTO),
+//     DevicesControllers.ADS.alarm.makeAlarmBySetting
+//   );
+// }
 
 router.post(
   '/ADS/:deviceSrn/Alarm/:rn/recog',

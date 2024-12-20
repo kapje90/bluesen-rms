@@ -1,5 +1,5 @@
 import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
-import { RapidClickDetector } from '/js/common/rapidClickDetector.mjs';
+// import { RapidClickDetector } from '/js/common/rapidClickDetector.mjs';
 import { openLoading, closeLoading } from '/js/include/mobile/loading-wrap.mjs';
 import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 import "/js/common/firebase.mjs";
@@ -305,48 +305,48 @@ for (const btn of alarmInfoBtns) {
   });
 
   // TODO: 개발자 전용 프로덕션에서는 사용하면 안됨
-  const debugEle = alarmSetting.querySelector('.div_td');
-  const _ = new RapidClickDetector(debugEle);
-  debugEle.addEventListener('rapidclick', (e) => {
-    const deviceSrn = getDeviceSrn();
-    const url = `/api/devices/ADS/${deviceSrn}/Alarm/Alert`;
-    const method = 'POST';
-    const data = {
-      alarm_item: alarmSetting.getAttribute('alarm_item'),
-      alarm_enable: Boolean(alarmSetting.getAttribute('alarm_enable')),
-      alarm_level: Number(alarmSetting.getAttribute('alarm_level')),
-      alarm_occ_string: alarmSetting.getAttribute('alarm_occ_string'),
-      alarm_type: Number(alarmSetting.getAttribute('alarm_type')),
-      alarm_delay: Number(alarmSetting.getAttribute('alarm_delay')),
-      alarm_free_string: alarmSetting.getAttribute('alarm_free_string'),
-      hihi_value: Number(alarmSetting.getAttribute('hihi_value')),
-      high_value: Number(alarmSetting.getAttribute('high_value')),
-      low_value: Number(alarmSetting.getAttribute('low_value')),
-      lolo_value: Number(alarmSetting.getAttribute('lolo_value')),
-    };
-    authenticatedFetch(url, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
-      },
-      body: JSON.stringify(data),
-    })
-      .then(response => {
-        return response.json();
-      })
-      .then(json => {
-        if (json.data) {
-          openFailPop('성공');
-        }
-        else {
-          openFailPop('실패');
-        }
-      })
-      .catch(err => {
+  // const debugEle = alarmSetting.querySelector('.div_td');
+  // const _ = new RapidClickDetector(debugEle);
+  // debugEle.addEventListener('rapidclick', (e) => {
+  //   const deviceSrn = getDeviceSrn();
+  //   const url = `/api/devices/ADS/${deviceSrn}/Alarm/Alert`;
+  //   const method = 'POST';
+  //   const data = {
+  //     alarm_item: alarmSetting.getAttribute('alarm_item'),
+  //     alarm_enable: Boolean(alarmSetting.getAttribute('alarm_enable')),
+  //     alarm_level: Number(alarmSetting.getAttribute('alarm_level')),
+  //     alarm_occ_string: alarmSetting.getAttribute('alarm_occ_string'),
+  //     alarm_type: Number(alarmSetting.getAttribute('alarm_type')),
+  //     alarm_delay: Number(alarmSetting.getAttribute('alarm_delay')),
+  //     alarm_free_string: alarmSetting.getAttribute('alarm_free_string'),
+  //     hihi_value: Number(alarmSetting.getAttribute('hihi_value')),
+  //     high_value: Number(alarmSetting.getAttribute('high_value')),
+  //     low_value: Number(alarmSetting.getAttribute('low_value')),
+  //     lolo_value: Number(alarmSetting.getAttribute('lolo_value')),
+  //   };
+  //   authenticatedFetch(url, {
+  //     method,
+  //     headers: {
+  //       'Content-Type': 'application/json',
+  //       'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+  //     },
+  //     body: JSON.stringify(data),
+  //   })
+  //     .then(response => {
+  //       return response.json();
+  //     })
+  //     .then(json => {
+  //       if (json.data) {
+  //         openFailPop('성공');
+  //       }
+  //       else {
+  //         openFailPop('실패');
+  //       }
+  //     })
+  //     .catch(err => {
 
-      });
-  });
+  //     });
+  // });
 };
 
 
