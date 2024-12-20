@@ -243,6 +243,13 @@ class RmsAlarmHistoryRepository extends BaseRepository {
 
     return rows[0]?.max_occ_time ?? new Date(0);
   }
+
+  async getLastCreatedTime() {
+    const [rows] = await this._getConn()
+      .execute(`SELECT MAX(created_dt) AS max_created_dt FROM rms_alarm_history`);
+
+    return rows[0]?.max_created_dt ?? new Date(0);
+  }
 }
 
 module.exports = RmsAlarmHistoryRepository;

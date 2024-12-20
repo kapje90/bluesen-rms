@@ -335,7 +335,7 @@ class AlarmService {
       const srnToType = {};
 
       const alarmHistoryRep = new RmsAlarmHistoryRepository(conn);
-      const lastDate = await alarmHistoryRep.getLastOccTime();
+      const lastDate = await alarmHistoryRep.getLastCreatedTime();
 
       const fu = 1;
       const ms = onem2m.stringfyDateTime(lastDate);

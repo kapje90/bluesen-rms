@@ -179,7 +179,7 @@ const login = wrapAsyncDBController(async (req, res) => {
     AlarmService.userAlarmGenerateByUIdx({
       uIdx: result.user.idx,
       alarmItem: "LOGIN",
-      additionalMessage: `• ${result.user.name}(#${result.user.idx}) • @로그인(${info.platform})`
+      additionalMessage: `• ${result.user.name}(#${result.user.idx}) • @로그인(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
     });
   }
   catch (error) {
@@ -228,7 +228,7 @@ const logout = wrapAsyncDBController(async (req, res) => {
       AlarmService.userAlarmGenerateByUIdx({
         uIdx: rClaims.sub,
         alarmItem: "LOGOUT",
-        additionalMessage: `• ${user?.name}(#${rClaims.sub}) • @로그아웃(${info.platform})`
+        additionalMessage: `• ${user?.name}(#${rClaims.sub}) • @로그아웃(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
       });
     } catch (err) { console.error(err); }
   }
@@ -309,7 +309,7 @@ const tokenRefresh = wrapAsyncDBController(async (req, res, next) => {
           AlarmService.userAlarmGenerateByUIdx({
             uIdx: req.user.id,
             alarmItem: "LOGOUT",
-            additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @비정상접속차단(${info.platform})`
+            additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @비정상접속차단(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
           });
         }
         catch { }
@@ -394,7 +394,7 @@ const freshTokenRefresh = wrapAsyncDBController(async (req, res, next) => {
           AlarmService.userAlarmGenerateByUIdx({
             uIdx: req.user.id,
             alarmItem: "LOGOUT",
-            additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @비정상접속차단(${info.platform})`
+            additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @비정상접속차단(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
           });
         }
         catch { }

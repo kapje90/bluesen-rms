@@ -259,7 +259,6 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
   }
   else if (sub.startsWith('Alarm/Monitor')) {
     data = body.con;
-
     if (sub.endsWith('/recog')) {
       try {
         const subParts = sub.split('/');
@@ -270,19 +269,17 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
     }
     else {
       if (data.alarm_state) {
-        if (AlarmItemsRepository.adtypeToName[AlarmDataTypeRepository.getEventIdx()]?.has(data.alarm_item)) {
-          // 사용자 event 알람일 경우 노티를 진행하지 않음
-          return;
+        // 사용자 event 알람이 아닐 경우에만 노티를 진행
+        if (!AlarmItemsRepository.adtypeToName[AlarmDataTypeRepository.getEventIdx()]?.has(data.alarm_item)) {
+          try {
+            await processFCMNotification(conn, device, body, cntRn ?? body.rn);
+          }
+          catch (err) { console.error('processFCMNotification fail', err); }
+          try {
+            await processAlarmCounting(conn, device.srn, cntRn ?? body.rn, onem2m.parseDateTime(body.lt));
+          }
+          catch (err) { console.error('processAlarmCounting fail', err); }
         }
-
-        try {
-          await processFCMNotification(conn, device, body, cntRn ?? body.rn);
-        }
-        catch (err) { console.error('processFCMNotification fail', err); }
-        try {
-          await processAlarmCounting(conn, device.srn, cntRn ?? body.rn, onem2m.parseDateTime(body.lt));
-        }
-        catch (err) { console.error('processAlarmCounting fail', err); }
       }
 
       try {
