@@ -315,7 +315,7 @@ class AlarmService {
               occ_time = new Date(
                 occ_time.replace(
                   /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/,
-                  '$1-$2-$3T$4:$5:$6'
+                  '$1-$2-$3T$4:$5:$6Z'
                 )
               );
             }
@@ -325,7 +325,7 @@ class AlarmService {
               free_time = new Date(
                 free_time.replace(
                   /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/,
-                  '$1-$2-$3T$4:$5:$6'
+                  '$1-$2-$3T$4:$5:$6Z'
                 )
               );
             }
@@ -368,8 +368,60 @@ class AlarmService {
     });
   }
 
-  async create() {
+  static create(device, created_dt, alarm) {
+    return config.db.withTransaction(async (conn) => {
+      const alarmHistoryRep = new RmsAlarmHistoryRepository(conn);
+      let occ_time = null;
+      if (alarm.alarm_occ_time) {
+        occ_time = alarm.alarm_occ_time;
+        occ_time = new Date(
+          occ_time.replace(
+            /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/,
+            '$1-$2-$3T$4:$5:$6Z'
+          )
+        );
+      }
+      let free_time = null;
+      if (alarm.alarm_free_time) {
+        free_time = alarm.alarm_free_time;
+        free_time = new Date(
+          free_time.replace(
+            /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/,
+            '$1-$2-$3T$4:$5:$6Z'
+          )
+        );
+      }
+      let duration_time = null;
+      if (alarm.alarm_duration_time) {
+        duration_time = alarm.alarm_duration_time;
+        duration_time = `${duration_time.slice(0, 2)}:${duration_time.slice(2, 4)}:${duration_time.slice(4, 6)}`;
+      }
 
+      const data = {
+        device_srn: device.srn,
+        device_type: device.type_name,
+        alarm_origin: RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type_name ?? '',
+        alarm_item: alarm.alarm_item,
+        alarm_type: alarm.alarm_type,
+        alarm_level: alarm.alarm_level,
+        alarm_state: alarm.alarm_state,
+        alarm_value: alarm.alarm_value,
+        created_dt,
+        occ_time,
+        occ_string: alarm.alarm_occ_string,
+        free_time,
+        free_string: alarm.alarm_free_string,
+        duration_time,
+      };
+      return await alarmHistoryRep.creaetAlarm(data);
+    });
+  }
+
+  static recog(srn, created_dt, email) {
+    return config.db.withTransaction(async (conn) => {
+      const alarmHistoryRep = new RmsAlarmHistoryRepository(conn);
+      return await alarmHistoryRep.processRecog(srn, created_dt, email);
+    });    
   }
 }
 

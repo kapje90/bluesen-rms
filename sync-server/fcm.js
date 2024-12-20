@@ -1,5 +1,7 @@
 const DeviceRepository = require('../src/core/repository/device');
 const SessionRepository = require('../src/core/repository/session');
+const AlarmService = require('../src/core/service/alarm');
+const AlarmHistoryRepository = require('../src/core/repository/alarmHistory');
 const AlarmCountRepository = require('../src/core/repository/alarmCount');
 const AlarmLevelRepository = require('../src/core/repository/alarmLevel');
 const AlarmDataTypeRepository = require('../src/core/repository/alarmDataType');
@@ -272,6 +274,20 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
         await processAlarmCounting(conn, device.srn, cntRn ?? body.rn, onem2m.parseDateTime(body.lt));
       }
       catch (err) { console.error('processAlarmCounting fail', err); }
+      try {
+        const subParts = sub.split('/');
+        const createdDt = new Date(subParts[subParts.length - 1]);
+        await AlarmService.create(device, createdDt, body.con);
+      }
+      catch (err) { console.error('AlarmService.create fail', err); }
+    }
+    else if (sub.endsWith('/recog')) {
+      try {
+        const subParts = sub.split('/');
+        const createdDt = new Date(subParts[subParts.length - 2]);
+        await AlarmService.recog(device.srn, createdDt, data);
+      }
+      catch (err) { console.error(err); }
     }
   }
   else if (sub.startsWith('Info/')) {
