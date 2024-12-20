@@ -17,8 +17,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const now = new Date();
   const start = new Date(now);
   start.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
-  const alarmHistory = await AlarmService.findMonitorsByOptions(
-    req.user.id,
+  const alarmHistory = await new AlarmService(req.dbConn).findMonitorsByOptions2(
     Object.keys(srnToTypeObj),
     {
       startMonth: start,
@@ -27,8 +26,8 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     }
   );
 
-  const alarmList = alarmHistory.alarmList;
-  const alarmRecogs = alarmHistory.alarmRecogs;
+  const alarmList = alarmHistory.data;
+  // const alarmRecogs = alarmHistory.alarmRecogs;
 
   res.render('pages/mobile/alarm', {
     title: '경보',
@@ -39,7 +38,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     alarmLevelToData: RmsAlarmLevelRepository.levelToData,
     alarmItems: RmsAlarmItemsRepository.list,
     alarmList,
-    alarmRecogs,
+    // alarmRecogs,
     srnToTypeObj,
     cityList,
     alarmCount,

@@ -41,8 +41,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
 
   const alarmService = new AlarmService(req.dbConn);
   const alarmCount = await alarmService.getAlarmCount(req.user.id);
-  const alarmHistory = await AlarmService.findMonitorsByOptions(
-    req.user.id,
+  const alarmHistory = await alarmService.findMonitorsByOptions2(
     Object.keys(srnToTypeObj),
     {
       month: m,
@@ -52,11 +51,10 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       alarmStatus: as,
       startMonth: sm,
       endMonth: em,
-      page: 1,
     }
   );
-  const alarmList = alarmHistory.alarmList;
-  const alarmRecogs = alarmHistory.alarmRecogs;
+  const alarmList = alarmHistory.data;
+  // const alarmRecogs = alarmHistory.alarmRecogs;
 
   res.render('pages/mobile/history', {
     title: '이력',
@@ -71,7 +69,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     alarmItemToData: RmsAlarmItemsRepository.nameToData,
     srnToTypeObj,
     alarmList,
-    alarmRecogs,
+    // alarmRecogs,
     range: {
       mode: alarmHistory.mode,
       month: alarmHistory.month,

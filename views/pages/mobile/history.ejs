@@ -66,24 +66,24 @@
 				<% for(const alarm of alarmList) { %>
 					<div 
 						class="item" 
-						key="<%=alarm.rn%>"
-						deviceType="<%=srnToTypeObj[alarm.fr[1]].type%>" 
-						srn="<%=srnToTypeObj[alarm.fr[1]].srn%>"
-						city="<%=srnToTypeObj[alarm.fr[1]].city%>"
-						alarm_item="<%=alarm.cin.con.alarm_item%>"
-						alarm_item_type="<%=alarmItemToData?.[alarm.cin.con.alarm_item]?.type_name ?? ''%>"
-						alarm_level="<%=alarm.cin.con.alarm_level%>"
-						alarm_state="<%=alarm.cin.con.alarm_state%>"
+						key="<%=alarm.created_dt.toISOString()%>"
+						deviceType="<%=alarm.device_type%>" 
+						srn="<%=alarm.device_srn%>"
+						city="<%=srnToTypeObj[alarm.device_srn].city%>"
+						alarm_item="<%=alarm.alarm_item%>"
+						alarm_item_type="<%=alarmItemToData?.[alarm.alarm_item]?.type_name ?? ''%>"
+						alarm_level="<%=alarm.alarm_level%>"
+						alarm_state="<%=alarm.alarm_state%>"
 						style="display: none;"
 					>
 						<% 
-							const alarm_occ_string = alarm.cin.con.alarm_occ_string;
-							const alarm_occ_time = alarm.cin.con.alarm_occ_time
-							const alarm_free_string = alarm.cin.con.alarm_free_string;
-							const alarm_free_time = alarm.cin.con.alarm_free_time
-							const alarm_state = alarm.cin.con.alarm_state;
-							const alarm_level = alarm.cin.con.alarm_level;
-							const isRecog = alarmRecogs[alarm.rn] ? true : false
+							const alarm_occ_string = alarm.occ_string;
+							const alarm_occ_time = alarm.occ_time;
+							const alarm_free_string = alarm.free_string;
+							const alarm_free_time = alarm.free_time;
+							const alarm_state = alarm.alarm_state;
+							const alarm_level = alarm.alarm_level;
+							const isRecog = alarm.recog ? true : false;
 							let tag = 'occurrence_0';
 							let tagText = '발생';
 							if(alarm_state === 0) {
@@ -101,17 +101,17 @@
 						%>
 						<div class="top_tit">
 							<div key="alarm_item" class="left"><%=alarm_occ_string%></div>	
-							<div class="right"><span key="address"><%=srnToTypeObj[alarm.fr[1]].address%></span> <span class="tag"><%=srnToTypeObj[alarm.fr[1]].type%></span></div>
+							<div class="right"><span key="address"><%=srnToTypeObj[alarm.device_srn].address%></span> <span class="tag"><%=srnToTypeObj[alarm.device_srn].type%></span></div>
 						</div>
 						<div class="bottom_info">
 							<div class="wrap left">
 								<!-- tag 종류 : occurrence_1 Occurrence_0 recognition clear -->
 								<div key="alarm_state" class="tag <%=tag%>"><%=tagText%></div>
 								<div key="alarm_datetime" class="date">
-									<%=formatDate(parseDateTime(alarm_occ_time))%>
+									<%=formatDate(alarm_occ_time)%>
 									<% if (alarm_state === 0 && alarm_free_string) { %>
 										<br>
-										<%=formatDate(parseDateTime(alarm_free_time))%>
+										<%=formatDate(alarm_free_time)%>
 									<% } %>
 								</div>
 							</div>

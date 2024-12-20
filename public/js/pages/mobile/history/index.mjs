@@ -285,181 +285,155 @@ const contents = document.querySelector('.contents');
 const itemWrapEle = contents.querySelector('.item_wrap');
 itemWrapEle.querySelectorAll('.item').forEach(alarmItemFilter);
 
-const parseDateTime = s => new Date(s.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6Z'));
-const formatDate = d => d.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
-  .replace(/[\s,]/g, '')
-  .replace(/(?<=\d{4}\.\d{2}\.\d{2}\.)/, ' ');
+// const parseDateTime = s => new Date(s);
+// const formatDate = d => d.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+//   .replace(/[\s,]/g, '')
+//   .replace(/(?<=\d{4}\.\d{2}\.\d{2}\.)/, ' ');
 
+// const createAlarmItemHtml = (item) => {
+//   const alarm_occ_string = item.occ_string;
+//   const alarm_occ_time = item.occ_time;
+//   const alarm_free_string = item.free_string;
+//   const alarm_free_time = item.free_time;
+//   const alarm_state = item.alarm_state;
+//   const alarm_level = item.alarm_level;
+//   let tag = 'occurrence_0';
+//   let tagText = '발생';
+//   if (alarm_state === 0) {
+//     tag = 'clear';
+//     tagText = '해제';
+//   }
+//   else if (item.recog) {
+//     tag = 'recognition';
+//     tagText = '인식';
+//   }
+//   else if (alarm_level !== 0) {
+//     tag = 'occurrence_1';
+//     tagText = '발생';
+//   }
+//   let alarm_datetime = formatDate(parseDateTime(alarm_occ_time));
+//   if (alarm_state === 0 && alarm_free_string) {
+//     alarm_datetime += `<br>${formatDate(parseDateTime(alarm_free_time))}`;
+//   }
+//   return `<div class="item" 
+//     key="${item.created_dt}"
+//     deviceType="${item.device_type}" 
+//     srn="${item.device_srn}"
+//     city="${item.city}"
+//     alarm_item="${item.alarm_item}"
+//     alarm_item_type="${item.source}"
+//     alarm_level="${item.alarm_level}"
+//     alarm_state="${item.alarm_state}"
+//   >
+//     <div class="top_tit">
+//       <div key="alarm_item" class="left">${alarm_occ_string}</div>
+//       <div class="right">
+//         <span key="address">${item.address}</span> 
+//         <span class="tag">${item.device_type}</span>
+//       </div>
+//     </div>
+//     <div class="bottom_info">
+//       <div class="wrap left">
+//         <div key="alarm_state" class="tag ${tag}">${tagText}</div>
+//         <div key="alarm_datetime" class="date">${alarm_datetime}</div>
+//       </div>
+//       <div class="wrap right">
+//         <div class="text">경보레벨</div>
+//         <div key="alarm_level" class="num">${alarm_level}</div>
+//       </div>
+//     </div>
+//   </div>`;
+// };
 
-/**
- * 
- * @param {Object} item 
- * @param {string} item.name
- * @param {string} item.deviceSrn
- * @param {string} item.address
- * @param {string} item.type
- * @param {string} item.city
- * @param {string} item.source
- * @param {Array<string>} item.container
- * @param {string} item.date
- * @param {Object} item.data
- * @param {string} item.data.alarm_item
- * @param {number} item.data.alarm_type
- * @param {number} item.data.alarm_level
- * @param {number} item.data.alarm_value
- * @param {number} item.data.alarm_state
- * @param {string} item.data.alarm_occ_time
- * @param {string} item.data.alarm_occ_string
- * @param {string} item.data.alarm_free_string
- * @param {string} item.data.alarm_free_time
- * @param {string} item.data.alarm_duration_time
- * @param {string|false} item.recog
- * @returns 
- */
-const createAlarmItemHtml = (item) => {
-  const alarm_occ_string = item.data.alarm_occ_string;
-  const alarm_occ_time = item.data.alarm_occ_time;
-  const alarm_free_string = item.data.alarm_free_string;
-  const alarm_free_time = item.data.alarm_free_time;
-  const alarm_state = item.data.alarm_state;
-  const alarm_level = item.data.alarm_level;
-  let tag = 'occurrence_0';
-  let tagText = '발생';
-  if (alarm_state === 0) {
-    tag = 'clear';
-    tagText = '해제';
-  }
-  else if (item.recog) {
-    tag = 'recognition';
-    tagText = '인식';
-  }
-  else if (alarm_level !== 0) {
-    tag = 'occurrence_1';
-    tagText = '발생';
-  }
-  let alarm_datetime = formatDate(parseDateTime(alarm_occ_time));
-  if (alarm_state === 0 && alarm_free_string) {
-    alarm_datetime += `<br>${formatDate(parseDateTime(alarm_free_time))}`;
-  }
-  return `<div class="item" 
-    key="${item.name}"
-    deviceType="${item.type}" 
-    srn="${item.deviceSrn}"
-    city="${item.city}"
-    alarm_item="${item.data.alarm_item}"
-    alarm_item_type="${item.source}"
-    alarm_level="${item.data.alarm_level}"
-    alarm_state="${item.data.alarm_state}"
-  >
-    <div class="top_tit">
-      <div key="alarm_item" class="left">${alarm_occ_string}</div>
-      <div class="right">
-        <span key="address">${item.address}</span> 
-        <span class="tag">${item.type}</span>
-      </div>
-    </div>
-    <div class="bottom_info">
-      <div class="wrap left">
-        <div key="alarm_state" class="tag ${tag}">${tagText}</div>
-        <div key="alarm_datetime" class="date">${alarm_datetime}</div>
-      </div>
-      <div class="wrap right">
-        <div class="text">경보레벨</div>
-        <div key="alarm_level" class="num">${alarm_level}</div>
-      </div>
-    </div>
-  </div>`;
-};
+// const htmlToElement = (html) => {
+//   const div = document.createElement('div');
+//   div.innerHTML = html;
+//   return div.firstChild;
+// };
 
-const htmlToElement = (html) => {
-  const div = document.createElement('div');
-  div.innerHTML = html;
-  return div.firstChild;
-};
-
-const loadMoreItems = async () => {
-  if (pageNavigation.loading) return;
-  pageNavigation.loading = true;
-  openLoading('모든 데이터를 불러오는 중...');
+// const loadMoreItems = async () => {
+//   if (pageNavigation.loading) return;
+//   pageNavigation.loading = true;
+//   openLoading('모든 데이터를 불러오는 중...');
   
-  try {
-    // 남은 페이지들에 대한 URL 배열 생성
-    const remainingPages = Array.from(
-      { length: pageNavigation.totalPages - pageNavigation.page },
-      (_, i) => pageNavigation.page + i
-    );
+//   try {
+//     // 남은 페이지들에 대한 URL 배열 생성
+//     const remainingPages = Array.from(
+//       { length: pageNavigation.totalPages - pageNavigation.page },
+//       (_, i) => pageNavigation.page + i
+//     );
 
-    // URL 생성 함수
-    const createPageUrl = (page) => {
-      const url = new URL(`${location.origin}/api/devices/history/alarm`);
-      Object.entries(alarmHistoryQueryParmas).forEach(([key, value]) => {
-        if (
-          key === 'p' || key === 'sm' || key === 'em' ||
-          key === 'ait' || key === 'ia' || key === 'am'
-        ) return;
-        if (key === 'as' && value === 2) return;
+//     // URL 생성 함수
+//     const createPageUrl = (page) => {
+//       const url = new URL(`${location.origin}/api/devices/history/alarm`);
+//       Object.entries(alarmHistoryQueryParmas).forEach(([key, value]) => {
+//         if (
+//           key === 'p' || key === 'sm' || key === 'em' ||
+//           key === 'ait' || key === 'ia' || key === 'am'
+//         ) return;
+//         if (key === 'as' && value === 2) return;
 
-        if (value !== undefined && value !== '') {
-          url.searchParams.append(key, value);
-        }
-      });
-      url.searchParams.append('p', page);
-      url.searchParams.append('sm', pageNavigation.start);
-      url.searchParams.append('em', pageNavigation.end);
-      return url.toString();
-    };
+//         if (value !== undefined && value !== '') {
+//           url.searchParams.append(key, value);
+//         }
+//       });
+//       url.searchParams.append('p', page);
+//       url.searchParams.append('sm', pageNavigation.start);
+//       url.searchParams.append('em', pageNavigation.end);
+//       return url.toString();
+//     };
 
-    // 데이터 처리 함수
-    const processData = (data) => {
-      for (const item of data.data) {
-        const html = createAlarmItemHtml(item);
-        const element = htmlToElement(html);
-        alarmLevelColorApply(element);
-        const filterdElement = alarmItemFilter(element);
-        if (filterdElement) {
-          itemWrapEle.appendChild(filterdElement);
-        }
-      }
-    };
+//     // 데이터 처리 함수
+//     const processData = (data) => {
+//       for (const item of data.data) {
+//         const html = createAlarmItemHtml(item);
+//         const element = htmlToElement(html);
+//         alarmLevelColorApply(element);
+//         const filterdElement = alarmItemFilter(element);
+//         if (filterdElement) {
+//           itemWrapEle.appendChild(filterdElement);
+//         }
+//       }
+//     };
 
-    // 한 번에 처리할 최대 요청 수 (서버 부하 고려)
-    const CHUNK_SIZE = 20;
+//     // 한 번에 처리할 최대 요청 수 (서버 부하 고려)
+//     const CHUNK_SIZE = 20;
     
-    // chunks로 나누어 처리
-    for (let i = 0; i < remainingPages.length && !pageNavigation.cancel; i += CHUNK_SIZE) {
-      const chunk = remainingPages.slice(i, i + CHUNK_SIZE);
-      const promises = chunk.map(async (page) => {
-        const response = await authenticatedFetch(createPageUrl(page));
-        if (!response.ok) {
-          throw new Error(`Failed to fetch page ${page}`);
-        }
-        return response.json();
-      });
+//     // chunks로 나누어 처리
+//     for (let i = 0; i < remainingPages.length && !pageNavigation.cancel; i += CHUNK_SIZE) {
+//       const chunk = remainingPages.slice(i, i + CHUNK_SIZE);
+//       const promises = chunk.map(async (page) => {
+//         const response = await authenticatedFetch(createPageUrl(page));
+//         if (!response.ok) {
+//           throw new Error(`Failed to fetch page ${page}`);
+//         }
+//         return response.json();
+//       });
 
-      const results = await Promise.all(promises);
-      results.forEach(resJson => processData(resJson.data));
+//       const results = await Promise.all(promises);
+//       results.forEach(resJson => processData(resJson.data));
       
-      // 현재 진행상황 업데이트
-      pageNavigation.page = chunk[chunk.length - 1] + 1;
-    }
-  } catch (error) {
-    console.error('Error loading items:', error);
-    // 에러 처리 로직 추가
-  } finally {
-    pageNavigation.loading = false;
-    pageNavigation.cancel = false;
-    closeLoading();
-  }
-};
+//       // 현재 진행상황 업데이트
+//       pageNavigation.page = chunk[chunk.length - 1] + 1;
+//     }
+//   } catch (error) {
+//     console.error('Error loading items:', error);
+//     // 에러 처리 로직 추가
+//   } finally {
+//     pageNavigation.loading = false;
+//     pageNavigation.cancel = false;
+//     closeLoading();
+//   }
+// };
 
-contents.addEventListener('scroll', () => {
-  if (contents.scrollHeight - contents.clientHeight <= contents.scrollTop + 5) {
-    loadMoreItems();
-  }
-});
+// contents.addEventListener('scroll', () => {
+//   if (contents.scrollHeight - contents.clientHeight <= contents.scrollTop + 5) {
+//     loadMoreItems();
+//   }
+// });
 
-loadingWrapCloseBtn.addEventListener('click', (e) => {
-  pageNavigation.cancel = true;
-});
+// loadingWrapCloseBtn.addEventListener('click', (e) => {
+//   pageNavigation.cancel = true;
+// });
 
-loadMoreItems();
+// loadMoreItems();

@@ -41,18 +41,6 @@ class AlarmService {
     return recive["m2m:uril"];
   }
 
-  static async findMonitorsMidByDeviceSrn(deviceSrn) {
-    const start = `2000-01-01T00:00:00Z`;
-    const end = new Date();
-    return await bluesen.alarmMonitor.getData(
-      { start, end },
-      {
-        deviceSrns: [deviceSrn],
-        format: "paths"
-      }
-    ) || [];
-  }
-
   /**
    * @param {number} userIdx 
    * @param {Array<string>} deviceSrns 
@@ -136,6 +124,85 @@ class AlarmService {
     }
 
     return { mode, month, start, end, page, pageSize, totalPages, data, alarmRecogs, alarmList };
+  }
+
+  /**
+   * @param {Array<string>} deviceSrns 
+   * @param {{
+  *  month: number|undefined,
+  *  deviceType:string|undefined,
+  *  alarmLevel:number|undefined,
+  *  alarmType:number|undefined,
+  *  alarmStatus:0|1|undefined,
+  *  startMonth:Date|undefined,
+  *  endMonth:Date|undefined,
+  *  ignoreEvent:boolean|undefined,
+  *  page:number|undefined,
+  *  pageSize:number|undefined,
+  * }} options 
+  * @returns {Promise<{
+  *  mode: string,
+  *  month: number,
+  *  start: Date,
+  *  end: Date,
+  *  page:number|undefined,
+  *  pageSize:number|undefined,
+  *  totalPages:number|undefined,
+  *  data: Array<{fr: Array<string>, rn: string, cin:Object}>,
+  *  alarmRecogs: Object<string, {fr: Array<string>, rn: string, cin:Object}>,
+  *  alarmList: Array<{fr: Array<string>, rn: string, cin:Object}>
+  * }>}
+  */
+  async findMonitorsByOptions2(deviceSrns, options = {}) {
+    let {
+      month = config.const.DEFAULT_ALARM_HISTORY_PEROID,
+      deviceType = undefined,
+      alarmLevel = undefined,
+      alarmType = undefined,
+      alarmStatus = undefined,
+      startMonth = undefined,
+      endMonth = undefined,
+      ignoreEvent = undefined,
+      page = undefined,
+      pageSize = undefined,
+    } = options;
+
+    const now = new Date();
+    let start = new Date(new Date(now).setMonth(now.getMonth() - month));
+    let end = now;
+    if (startMonth) start = new Date(startMonth);
+    if (endMonth) end = new Date(endMonth);
+
+    let totalPages = undefined;
+    if (page || pageSize) {
+      page = page > 0 ? Number(page) : 1;
+      pageSize = pageSize > 0 ? Number(pageSize) : 10;
+    }
+
+    const alarmHistoryRep = new RmsAlarmHistoryRepository(this.#conn);
+
+    const alarm_state = alarmStatus === 0 || alarmStatus === 1? alarmStatus : undefined;
+    const hasRecog = alarmStatus === 2;
+    const result = await alarmHistoryRep.search({
+      startCreatedTime: startMonth,
+      endCreatedTime: endMonth,
+      device_srn: deviceSrns,
+      device_type: deviceType,
+      alarm_level: alarmLevel,
+      alarm_type: alarmType,
+      alarm_state,
+      hasRecog,
+      ignoreEvent: ignoreEvent,
+      offset: page ? (page - 1) * pageSize : undefined,
+      limit: pageSize ? pageSize : undefined,
+    });
+
+    if (page || pageSize)
+      totalPages = parseInt((result.totalPages - 1) / pageSize) + 1;
+
+    const mode = (startMonth || endMonth) ? 'range' : 'month';
+
+    return { mode, month, start, end, page, pageSize, totalPages, data: result.data };
   }
 
   /**
@@ -421,7 +488,7 @@ class AlarmService {
     return config.db.withTransaction(async (conn) => {
       const alarmHistoryRep = new RmsAlarmHistoryRepository(conn);
       return await alarmHistoryRep.processRecog(srn, created_dt, email);
-    });    
+    });
   }
 }
 

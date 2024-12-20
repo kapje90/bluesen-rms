@@ -2,7 +2,7 @@ const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 
 const onem2m = require('../../../utils/onem2m');
 const DeviceRepository = require('../../../core/repository/device');
-const AlarmItemsRepository = require('../../../core/repository/alarmItems')
+const AlarmItemsRepository = require('../../../core/repository/alarmItems');
 const AlarmService = require('../../../core/service/alarm');
 
 const errors = require('../../../utils/response/errors');
@@ -39,8 +39,7 @@ const findHistory = wrapAsyncDBController(async (req, res) => {
       ])
     );
 
-    const response = await AlarmService.findMonitorsByOptions(
-      req.user.id,
+    const response = await new AlarmService(req.dbConn).findMonitorsByOptions2(
       Object.keys(srnToTypeObj),
       {
         month: m,
@@ -55,39 +54,19 @@ const findHistory = wrapAsyncDBController(async (req, res) => {
       }
     );
 
-    if (response.err)
-      throw ERROR_CODES.ALARM_FIND_FAIL;
+    // if (response.err)
+    //   throw ERROR_CODES.ALARM_FIND_FAIL;
 
-    const newData = response.alarmList.map(value => {
-      const deviceSrn = value.fr[1];
-      const name = value.rn;
-      const device = srnToTypeObj[deviceSrn];
-      const recog = response.alarmRecogs[name]?.cin?.con ?? false 
+    response.data = response.data.map(value => {
+      const device = srnToTypeObj[value.device_srn];
       return {
-        name,
-        deviceSrn,
         address: device.address,
-        type: device.type,
         city: device.city,
-        source: AlarmItemsRepository.nameToData[value.cin.con.alarm_item]?.type_name ?? '',
-        container: value.fr.slice(2, value.fr.length - 2),
-        date: onem2m.parseDateTime(value.cin.lt).toISOString(),
-        data: value.cin.con,
-        recog,
+        ...value
       };
     });
 
-    res.success(SUCCESS_CODES.FIND_HISTORY, {
-      mode: response.mode,
-      month: response.month,
-      start: response.start,
-      usingPage: response.page && response.pageSize ? true : false,
-      page: response.page,
-      pageSize: response.pageSize,
-      totalPages: response.totalPages,
-      end: response.end,
-      data: newData,
-    });
+    res.success(SUCCESS_CODES.FIND_HISTORY, response);
   }
   catch (err) {
     if (err instanceof errors.BaseCustomError) {

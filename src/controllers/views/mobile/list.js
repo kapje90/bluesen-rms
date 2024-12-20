@@ -60,10 +60,9 @@ const _createADSController = (pageName) => {
       };
     }
     else if (pageName === 'history') {
-      const monitors = await AlarmService.findMonitorsByOptions(
-        req.user.id,
+      const monitors = await new AlarmService(req.dbConn).findMonitorsByOptions2(
         [deviceSrn],
-        { startMonth: `2000-01-01T00:00:00Z`, page: 1 }
+        { startMonth: `2000-01-01T00:00:00Z`}
       );
       other.pageNavigation = {
         start: monitors.start,
@@ -72,8 +71,7 @@ const _createADSController = (pageName) => {
         pageSize: monitors.pageSize,
         totalPages: monitors.totalPages,
       }
-      other.monitors = monitors.alarmList;
-      other.monitorRecogs = monitors.alarmRecogs;
+      other.monitors = monitors.data;
       other.alarmLevelToData = RmsAlarmLevelRepository.levelToData;
     }
 

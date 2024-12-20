@@ -101,86 +101,122 @@ class RmsAlarmHistoryRepository extends BaseRepository {
   /**
    * 알람 이력 검색
    * @param {Object} params 검색 조건
-   * @param {string} [params.device_srn] 장치 일련번호
+   * @param {string|string[]} [params.device_srn] 장치 일련번호
    * @param {string} [params.device_type] 장치 타입
    * @param {string} [params.alarm_origin] 경보원
    * @param {number} [params.alarm_type] 경보 종류
    * @param {number} [params.alarm_level] 경보 레벨
    * @param {number} [params.alarm_state] 경보 상태
    * @param {boolean} [params.hasRecog] 인식 여부
+   * @param {boolean} [params.ignoreEvent] Event origin 제외 여부
    * @param {string} [params.occ_string] 경보 메시지
    * @param {Date} [params.startOccTime] 시작 시간
    * @param {Date} [params.endOccTime] 종료 시간
-   * @param {number} [params.limit=100] 조회 제한
+   * @param {Date} [params.startCreatedTime] 시작 시간
+   * @param {Date} [params.endCreatedTime] 종료 시간
+   * @param {number} [params.offset] 시작 위치
+   * @param {number} [params.limit] 제한 수
    * @returns {Promise<Array<import('../model/schema/alarmHistory').RmsAlarmHistoryObject>>}
    */
   async search(params) {
-    let query = 'SELECT * FROM rms_alarm_history WHERE 1=1';
+    const conditions = ['1=1'];
     const values = [];
 
     if (params.device_srn) {
-      query += ' AND device_srn = ?';
-      values.push(params.device_srn);
+      if (Array.isArray(params.device_srn)) {
+        if (params.device_srn.length > 0) {
+          conditions.push(` AND device_srn IN (${params.device_srn.map(() => '?').join(',')})`);
+          values.push(...params.device_srn);
+        }
+      } else {
+        conditions.push(' AND device_srn = ?');
+        values.push(params.device_srn);
+      }
     }
 
     if (params.device_type) {
-      query += ' AND device_type = ?';
+      conditions.push(' AND device_type = ?');
       values.push(params.device_type);
     }
 
     if (params.alarm_origin) {
-      query += ' AND alarm_origin = ?';
+      conditions.push(' AND alarm_origin = ?');
       values.push(params.alarm_origin);
     }
 
     if (params.alarm_type !== undefined) {
-      query += ' AND alarm_type = ?';
+      conditions.push(' AND alarm_type = ?');
       values.push(params.alarm_type);
     }
 
     if (params.alarm_level !== undefined) {
-      query += ' AND alarm_level = ?';
+      conditions.push(' AND alarm_level = ?');
       values.push(params.alarm_level);
     }
 
     if (params.alarm_state !== undefined) {
-      query += ' AND alarm_state = ?';
+      conditions.push(' AND alarm_state = ?');
       values.push(params.alarm_state);
     }
 
     if (params.hasRecog === true) {
-      query += ' AND recog IS NOT NULL';
+      conditions.push(' AND recog IS NOT NULL');
+    }
+
+    if (params.ignoreEvent) {
+      conditions.push(' AND alarm_origin != ?');
+      values.push('Event');
     }
 
     if (params.occ_string) {
-      query += ' AND occ_string LIKE ?';
+      conditions.push(' AND occ_string LIKE ?');
       values.push(`%${params.occ_string.replace(/%/g, '\\%')}%`);
     }
 
     if (params.startOccTime) {
-      query += ' AND occ_time >= ?';
+      conditions.push(' AND occ_time >= ?');
       values.push(params.startOccTime);
     }
 
     if (params.endOccTime) {
-      query += ' AND occ_time <= ?';
+      conditions.push(' AND occ_time <= ?');
       values.push(params.endOccTime);
     }
 
-    query += ' ORDER BY created_dt DESC';
-
-    if (params.offset) {
-      query += ' offset ?';
-      values.push(params.offset);
+    if (params.startCreatedTime) {
+      conditions.push(' AND created_dt >= ?');
+      values.push(params.startCreatedTime);
     }
 
+    if (params.endCreatedTime) {
+      conditions.push(' AND created_dt <= ?');
+      values.push(params.endCreatedTime);
+    }
+
+    const countQuery = `SELECT COUNT(*) as total FROM rms_alarm_history WHERE ${conditions.join('')}`;
+    const countValues = [...values];
+
+    conditions.push(' ORDER BY created_dt DESC');
     if (params.limit) {
-      query += ' limit ?';
+      conditions.push(' LIMIT ?');
       values.push(params.limit);
     }
 
-    const [rows] = await this._getConn().execute(query, values);
-    return rows;
+    if (params.offset) {
+      conditions.push(' OFFSET ?');
+      values.push(params.offset);
+    }
+    const query = `SELECT * FROM rms_alarm_history WHERE ${conditions.join('')}`;
+
+    const [rows, [countResult]] = await Promise.all([
+      this._getConn().execute(query, values),
+      this._getConn().execute(countQuery, countValues)
+    ]);
+
+    return {
+      data: rows[0],
+      totalPages: countResult[0].total
+    };
   }
 
   /**

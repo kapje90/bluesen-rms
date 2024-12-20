@@ -43,16 +43,16 @@
 					<% for(const monitor of monitors) { %>
 						<div 
 							class="item" 
-							key="<%=monitor.rn%>"
+							key="<%=monitor.created_dt.toISOString()%>"
 						>
 							<% 
-								const alarm_occ_string = monitor.cin.con.alarm_occ_string;
-								const alarm_occ_time = monitor.cin.con.alarm_occ_time
-								const alarm_free_string = monitor.cin.con.alarm_free_string;
-								const alarm_free_time = monitor.cin.con.alarm_free_time
-								const alarm_state = monitor.cin.con.alarm_state;
-								const alarm_level = monitor.cin.con.alarm_level;
-								const isRecog = monitorRecogs[monitor.rn] ? true : false
+								const alarm_occ_string = monitor.occ_string;
+								const alarm_occ_time = monitor.occ_time;
+								const alarm_free_string = monitor.free_string;
+								const alarm_free_time = monitor.free_time;
+								const alarm_state = monitor.alarm_state;
+								const alarm_level = monitor.alarm_level;
+								const isRecog = monitor.recog ? true : false
 								let tag = 'occurrence_0';
 								let tagText = '발생';
 								if(alarm_state === 0) {
@@ -77,10 +77,10 @@
 									<!-- tag 종류 : occurrence_1 Occurrence_0 recognition clear -->
 									<div key="alarm_state" class="tag <%=tag%>"><%=tagText%></div>
 									<div key="alarm_datetime" class="date">
-										<%=formatDate(parseDateTime(alarm_occ_time))%>
+										<%=formatDate(alarm_occ_time)%>
 										<% if (alarm_state === 0 && alarm_free_string) { %>
 											<br>
-											<%=formatDate(parseDateTime(alarm_free_time))%>
+											<%=formatDate(alarm_free_time)%>
 										<% } %>
 									</div>
 								</div>
