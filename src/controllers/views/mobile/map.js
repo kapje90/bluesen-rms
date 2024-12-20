@@ -18,15 +18,24 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const now = new Date();
   const start = new Date(now);
   start.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
-  const alarmList = await bluesen.alarmMonitor.getData(
-    { start, end: now },
+  const result = await alarmService.findMonitorsByOptions2(
+    deviceList.map(value => value.srn),
     {
-      deviceSrns: deviceList.map(value => value.srn),
-      format: "object",
-      query: { ignoreEvent: true, alarmStatus: 1 }
+      startMonth: start,
+      endMonth: now,
+      ignoreEvent: true,
+      alarmStatus: 1,
     }
-  ) || [];
-  
+  );
+  const alarmList = {};
+  let recogCount = 0;
+  for (const item of result.data) {
+    if(item.recog) recogCount++;
+    if(!alarmList[item.device_srn]) alarmList[item.device_srn] = []
+
+    alarmList[item.device_srn].push(item.created_dt.toISOString())
+  }
+
   res.render('pages/mobile/map', {
     deviceTypeList,
     deviceList,
@@ -37,5 +46,6 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     backUrl: '/m/main',
     alarmCount,
     alarmList,
+    recogCount
   });
 });
