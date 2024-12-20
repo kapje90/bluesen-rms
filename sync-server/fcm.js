@@ -260,34 +260,37 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
   else if (sub.startsWith('Alarm/Monitor')) {
     data = body.con;
 
-    if (data.alarm_state) {
-      if (AlarmItemsRepository.adtypeToName[AlarmDataTypeRepository.getEventIdx()]?.has(data.alarm_item)) {
-        // 사용자 event 알람일 경우 노티를 진행하지 않음
-        return;
-      }
-
-      try {
-        await processFCMNotification(conn, device, body, cntRn ?? body.rn);
-      }
-      catch (err) { console.error('processFCMNotification fail', err); }
-      try {
-        await processAlarmCounting(conn, device.srn, cntRn ?? body.rn, onem2m.parseDateTime(body.lt));
-      }
-      catch (err) { console.error('processAlarmCounting fail', err); }
-      try {
-        const subParts = sub.split('/');
-        const createdDt = new Date(subParts[subParts.length - 1]);
-        await AlarmService.create(device, createdDt, body.con);
-      }
-      catch (err) { console.error('AlarmService.create fail', err); }
-    }
-    else if (sub.endsWith('/recog')) {
+    if (sub.endsWith('/recog')) {
       try {
         const subParts = sub.split('/');
         const createdDt = new Date(subParts[subParts.length - 2]);
         await AlarmService.recog(device.srn, createdDt, data);
       }
       catch (err) { console.error(err); }
+    }
+    else {
+      if (data.alarm_state) {
+        if (AlarmItemsRepository.adtypeToName[AlarmDataTypeRepository.getEventIdx()]?.has(data.alarm_item)) {
+          // 사용자 event 알람일 경우 노티를 진행하지 않음
+          return;
+        }
+
+        try {
+          await processFCMNotification(conn, device, body, cntRn ?? body.rn);
+        }
+        catch (err) { console.error('processFCMNotification fail', err); }
+        try {
+          await processAlarmCounting(conn, device.srn, cntRn ?? body.rn, onem2m.parseDateTime(body.lt));
+        }
+        catch (err) { console.error('processAlarmCounting fail', err); }
+      }
+
+      try {
+        const subParts = sub.split('/');
+        const createdDt = new Date(subParts[subParts.length - 1]);
+        await AlarmService.create(device, createdDt, body.con);
+      }
+      catch (err) { console.error('AlarmService.create fail', err); }
     }
   }
   else if (sub.startsWith('Info/')) {
