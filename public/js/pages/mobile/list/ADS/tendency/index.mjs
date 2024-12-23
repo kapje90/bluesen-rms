@@ -317,25 +317,33 @@ socket.on("error", (data) => {
   console.error("socket response error", data.code);
 });
 
-const formatTimeWithDayBoundary = (date) => {
+const formatTimeWithContext = (date) => {
   const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const targetDate = new Date(date);
 
   const hours = targetDate.getHours();
   const minutes = targetDate.getMinutes();
   const seconds = targetDate.getSeconds();
+  const timeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 
+  // 같은 날짜면 시간만
   if (targetDate.toDateString() === now.toDateString()) {
-    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    return timeStr;
   }
 
-  const timeDiff = today - targetDate;
-  const hoursDiff = Math.floor(timeDiff / (1000 * 60 * 60));
-  const minutesDiff = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
-  const secondsDiff = Math.floor((timeDiff % (1000 * 60)) / 1000);
+  // 같은 달이면 일자-시간
+  if (targetDate.getFullYear() === now.getFullYear() && 
+      targetDate.getMonth() === now.getMonth()) {
+    return `${targetDate.getDate()}일 ${timeStr}`;
+  }
 
-  return `-${String(Math.abs(hoursDiff)).padStart(2, '0')}:${String(Math.abs(minutesDiff)).padStart(2, '0')}:${String(Math.abs(secondsDiff)).padStart(2, '0')}`;
+  // 같은 해면 월-일-시간
+  if (targetDate.getFullYear() === now.getFullYear()) {
+    return `${targetDate.getMonth() + 1}월 ${targetDate.getDate()}일 ${timeStr}`;
+  }
+
+  // 다른 해면 전체 표시
+  return `${targetDate.getFullYear()}년 ${targetDate.getMonth() + 1}월 ${targetDate.getDate()}일 ${timeStr}`;
 };
 
 /**
@@ -389,13 +397,13 @@ const updateAnalogAdsData = (data, dt) => {
   myChart.update();
 
   // 데이터 포인트가 MAX_DATA_POINTS를 초과하면 가장 오래된 데이터 제거
-  const MAX_POINTS = 2000;
-  if (timeSet.size > MAX_POINTS) {
-    const oldestTime = myChart.data.labels[0];
-    timeSet.delete(oldestTime);
-    myChart.data.labels.shift();
-    myChart.data.datasets.forEach(dataset => dataset.data.shift());
-  }
+  // const MAX_POINTS = 2000;
+  // if (timeSet.size > MAX_POINTS) {
+  //   const oldestTime = myChart.data.labels[0];
+  //   timeSet.delete(oldestTime);
+  //   myChart.data.labels.shift();
+  //   myChart.data.datasets.forEach(dataset => dataset.data.shift());
+  // }
 };
 
 // 구독된 장치에서 새로운 데이터 수신
@@ -415,7 +423,7 @@ document.querySelectorAll('#contents .info_area button.box').forEach(ele => {
 });
 
 for (const data of dataList) {
-  const timeLabel = formatTimeWithDayBoundary(new Date(data.lt));
+  const timeLabel = formatTimeWithContext(new Date(data.lt));
 
   if (timeSet.has(data.lt)) {
     console.log('Duplicate time data received:', data.lt);
