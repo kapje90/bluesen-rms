@@ -23,7 +23,7 @@ const tdType = [
   TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
 ];
 
-let currentLoadingTarget = {};
+const loadingState = {};
 
 // 장치 구독
 socket.on("connect", () => {
@@ -118,17 +118,15 @@ const updateDigitalData = (data, dt) => {
   const updateCleaner = (element, key, value) => {
     const targetElement = element.querySelector(`[key="${key}"].state`);
     const button = targetElement.querySelector('button');
-    if (value) {
-      if (targetElement) {
-        targetElement.classList.add('ing');
-        button.disabled = true;
-        button.textContent = '세정 중';
+    if (targetElement && button && button.disabled) {
+      targetElement.classList.remove('ing');
+      button.disabled = false;
+      if (value) {
+        button.nextCleaning = 'stop';
+        button.textContent = '세정중지';
       }
-    }
-    else {
-      if (targetElement) {
-        targetElement.classList.remove('ing');
-        button.disabled = false;
+      else {
+        button.nextCleaning = 'start';
         button.textContent = '세정시작';
       }
     }
@@ -159,7 +157,7 @@ const updateDigitalData = (data, dt) => {
  * 세정시작 버튼
  * @param {"i5_tu_cleaning_open_ctrl"|"i5_cl_cleaning_open_ctrl"} key 
  */
-const requestCleaning = (key) => {
+const requestCleaning = (key, okAction, restoreAction) => {
   const deviceSrn = getMobileDeviceSrnByUrl();
   const url = `/api/devices/ADS/${deviceSrn}/DO`;
   const method = 'POST';
@@ -180,7 +178,7 @@ const requestCleaning = (key) => {
     })
     .then(data => {
       if (data.data) {
-        currentLoadingTarget.request_time = data.data.request_time;
+        loadingState[data.data.request_time] = { okAction, restoreAction };
         socket.emit("subToDevice", {
           srn,
           tdType: TargetDataType.ADS.INFO_REQUEST,
@@ -188,7 +186,7 @@ const requestCleaning = (key) => {
         });
       }
       else {
-        closeLoading();
+        restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
         else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
       }
@@ -196,19 +194,15 @@ const requestCleaning = (key) => {
     })
     .catch(err => {
       console.error(err);
-      closeLoading();
+      restoreAction && restoreAction();
       openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
-const requestDatRefresh = (img) => {
-  if (!img.style.animation) return;
-
+const requestDatRefresh = (img, okAction, restoreAction) => {
   const deviceSrn = getMobileDeviceSrnByUrl();
   const url = `/api/devices/ADS/${deviceSrn}/refresh`;
   const method = 'POST';
-
-  img.style.animation = ``;
 
   authenticatedFetch(url, {
     method,
@@ -222,8 +216,7 @@ const requestDatRefresh = (img) => {
     .then(data => {
       if (data.data) {
         // openFailPop('새 데이터 요청을 성공적으로 전송하였습니다.');
-        currentLoadingTarget.img = img;
-        currentLoadingTarget.request_time = data.data.request_time;
+        loadingState[data.data.request_time] = { okAction, restoreAction };
         socket.emit("subToDevice", {
           srn,
           tdType: TargetDataType.ADS.INFO_REQUEST,
@@ -231,31 +224,82 @@ const requestDatRefresh = (img) => {
         });
       }
       else {
+        restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
         else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
+      console.error(err);
+      restoreAction && restoreAction();
       openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
-contents.querySelector('[key="i5_tu_cleaning_stts"].state')
-  .addEventListener('click', () => {
-    console.log('세정 시작!', 'i5_tu_cleaning_open_ctrl');
-    openLoading('요청을 전송 중 입니다.', '닫기');
-    requestCleaning('i5_tu_cleaning_open_ctrl');
-  });
-contents.querySelector('[key="i5_cl_cleaning_stts"].state')
-  .addEventListener('click', () => {
-    console.log('세정 시작!', 'i5_cl_cleaning_open_ctrl');
-    openLoading('요청을 전송 중 입니다.', '닫기');
-    requestCleaning('i5_cl_cleaning_open_ctrl');
-  });
+const _createCleaningAction = (element, startKey, stopKey) => {
+  const parent = element.closest('div.state');
+  parent.classList.add('ing');
+  element.disabled = true;
+  if (element.nextCleaning === 'start') {
+    console.log('세정 시작!', startKey);
+    requestCleaning(
+      startKey,
+      () => {
+        parent.classList.remove('ing');
+        element.disabled = false;
+        element.nextCleaning = 'stop';
+        element.textContent = '세정종료';
+      },
+      () => {
+        parent.classList.remove('ing');
+        element.disabled = false;
+      }
+    );
+  }
+  else if (element.nextCleaning === 'stop') {
+    console.log('세정 종료!', stopKey);
+    requestCleaning(
+      stopKey,
+      () => {
+        parent.classList.remove('ing');
+        element.disabled = false;
+        element.nextCleaning = 'start';
+        element.textContent = '세정시작';
+      },
+      () => {
+        parent.classList.remove('ing');
+        element.disabled = false;
+      }
+    );
+  }
+};
+
+contents.querySelector('[key="i5_tu_cleaning_stts"].state button')
+  .addEventListener(
+    'click',
+    (e) => _createCleaningAction(e.currentTarget, 'i5_tu_cleaning_open_ctrl', 'i5_tu_cleaning_close_ctrl')
+  );
+contents.querySelector('[key="i5_cl_cleaning_stts"].state button')
+  .addEventListener(
+    'click',
+    (e) => _createCleaningAction(e.currentTarget, 'i5_cl_cleaning_open_ctrl', 'i5_cl_cleaning_close_ctrl')
+  );
 document.getElementById('data-refresh-btn').addEventListener('click', (e) => {
-  console.log('신규 장치 데이터 요청');
-  const img = e.currentTarget.querySelector('img');
-  requestDatRefresh(img);
+  const element = e.currentTarget;
+  const img = element.querySelector('img');
+  element.disabled = true;
+  img.style.animation = '';
+  requestDatRefresh(
+    img,
+    () => {
+      element.disabled = false;
+      img.style.animation = 'none';
+    },
+    () => {
+      element.disabled = false;
+      img.style.animation = 'none';
+    }
+  );
 });
 
 // 구독된 장치에서 새로운 데이터 수신
@@ -270,13 +314,11 @@ socket.on("deviceData", (data) => {
     if (!data.event.endsWith('/result')) return;
 
     const requestTime = data.event.split('/')[2];
-    if (currentLoadingTarget.request_time === requestTime) {
-      if (currentLoadingTarget.img) {
-        currentLoadingTarget.img.style.animation = 'none';
-        currentLoadingTarget.img = undefined;
-      }
-      closeLoading();
-      if (data.data !== 'success') {
+    const actions = loadingState[requestTime];
+    if (actions) {
+      if (data.data === 'success') actions.okAction();
+      else {
+        actions.restoreAction();
         openFailPop('요청 처리가 실패하였습니다. 잠시 후 다시 시도해 주세요.');
       }
     }
