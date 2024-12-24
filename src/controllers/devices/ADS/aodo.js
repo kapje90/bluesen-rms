@@ -37,7 +37,7 @@ const _createRequest = (deviceSrn, requestType, user, cinRn) => {
   const rn = new Date().toISOString();
   const con = {
     requester: `bluesen-rms:${user.email}`,
-    request_time: new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14),
+    request_time: rn.replace(/[-:T.Z]/g, '').slice(0, 14),
     request_type: requestType === 'DO' ? 0 : 1,
     request_body: cinRn
   };
