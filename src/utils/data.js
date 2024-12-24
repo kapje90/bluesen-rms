@@ -168,6 +168,13 @@ function parseCity(address) {
   return null;
 }
 
+const isEmail = (string) => {
+  const Joi = require('joi');
+  const schema = Joi.string().email();
+  const { error } = schema.validate(string);
+  return !error;
+};
+
 module.exports = {
   chunk,
   delay,
@@ -176,4 +183,5 @@ module.exports = {
   toTitleCase,
   dateUtil,
   parseCity,
+  isEmail,
 };

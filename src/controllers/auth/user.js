@@ -9,6 +9,8 @@ const RmsRegistrationTokenRepository = require('../../core/repository/registrati
 
 const { RmsUserCredential } = require('../../core/model/schema/userCredential');
 
+const { isEmail } = require('../../utils/data');
+
 const errors = require('../../utils/response/errors');
 
 const SUCCESS_CODES = {
@@ -35,6 +37,10 @@ const ERROR_CODES = {
   NOT_EXISTED_PW: new errors.BadRequestError(
     'ERR_CTR_AUTH_USER_004',
     'Password does not exist'
+  ),
+  INVALID_ID: new errors.BadRequestError(
+    'ERR_CTR_AUTH_USER_005',
+    'Invalid ID'
   ),
 };
 
@@ -164,6 +170,10 @@ const createPassword = wrapAsyncDBController(async (req, res) => {
 
     const { id, password } = req.body;
 
+    if (isEmail(id)) {
+      if (email !== id) throw ERROR_CODES.INVALID_ID;
+    }
+
     const isSuccess = await userCredentialRep.create({
       u_idx: user.idx,
       id,
@@ -171,9 +181,9 @@ const createPassword = wrapAsyncDBController(async (req, res) => {
     });
 
     const rep = new RmsRegistrationTokenRepository(req.dbConn);
-    await rep.markAsUsedByUIdx(user.idx)
+    await rep.markAsUsedByUIdx(user.idx);
 
-    new TokenService(req.headers, req.cookies, res).clearSimpleToken('registration')
+    new TokenService(req.headers, req.cookies, res).clearSimpleToken('registration');
     res.success(SUCCESS_CODES.CREATE_PW, isSuccess);
   }
   catch (error) {

@@ -65,19 +65,26 @@ const registAPI = (id, pw) => {
     body: JSON.stringify(data)
   })
     .then(response => {
-      if (response.ok)
-        return response.json();
-      throw new Error('register failed');
+      return response.json();
     })
     .then(data => {
-      if (data) {
+      if (data.data) {
         confirm('계정 생성이 완료되었습니다.');
         window.location.href = '/login';
+      }
+      else {
+        if (data.code === 'ERR_CTR_AUTH_USER_001') alert('서버에서 에러가 발생하였습니다. 관리자에게 문의해 주십시오.');
+        else if (data.code === 'ERR_CTR_AUTH_USER_003') {
+          alert('이미 등록된 패스워드가 존재합니다.');
+          window.location.href = '/login';
+        }
+        else if (data.code === 'ERR_CTR_AUTH_USER_005') alert('ID를 이메일로 설정할 경우 본인의 이메일과 동일해야 합니다.');
+        else alert('잘못된 형식의 아이디 또는 패스워드 입니다. 수정 후 다시 시도해 주세요.');
       }
     })
     .catch(error => {
       console.error('Login failed:', error);
-      alert('잘못된 형식의 아이디 또는 패스워드 입니다. 수정 후 다시 시도해 주세요.');
+      alert('예상치 못한 이유로 실패하였습니다. 잠시 후 다시 시도해 주세요.');
     });
 };
 
