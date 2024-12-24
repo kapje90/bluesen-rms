@@ -23,6 +23,7 @@ const tdType = [
   TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
 ];
 
+const isLoadedData = { ai: false, di: false };
 const loadingState = {};
 
 // 장치 구독
@@ -118,7 +119,7 @@ const updateDigitalData = (data, dt) => {
   const updateCleaner = (element, key, value) => {
     const targetElement = element.querySelector(`[key="${key}"].state`);
     const button = targetElement.querySelector('button');
-    if (targetElement && button && button.disabled) {
+    if (targetElement && button && !isLoadedData.di) {
       targetElement.classList.remove('ing');
       button.disabled = false;
       if (value) {
@@ -306,9 +307,11 @@ document.getElementById('data-refresh-btn').addEventListener('click', (e) => {
 socket.on("deviceData", (data) => {
   if (data.event === TargetDataType.ADS.AI) {
     updateAnalogData(data.data, data.dt);
+    isLoadedData.ai = true;
   }
   else if (data.event === TargetDataType.ADS.DI) {
     updateDigitalData(data.data, data.dt);
+    isLoadedData.di = true;
   }
   else if (data.event && data.event.startsWith(TargetDataType.ADS.INFO_REQUEST)) {
     if (!data.event.endsWith('/result')) return;
