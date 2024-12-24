@@ -23,6 +23,8 @@ const tdType = [
   TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
 ];
 
+let currentLoadingTarget = {};
+
 // 장치 구독
 socket.on("connect", () => {
   socket.emit("subToDevice", { srn, tdType });
@@ -31,7 +33,10 @@ socket.on("connect", () => {
 // 요청에 대한 응답: 성공
 socket.on("success", (data) => {
   if (data.event === 'subToDevice') {
-    socket.emit("requestData", { srn, tdType });
+    if (data.request.tdType === TargetDataType.ADS.INFO_REQUEST)
+      socket.emit("requestData", { srn, tdType: data.request.tdType, detail: data.request.detail });
+    else
+      socket.emit("requestData", { srn, tdType });
 
   }
   console.log('socket response succes', data);
@@ -63,12 +68,12 @@ const updateAnalogData = (data, dt) => {
   if (parsedDt <= getAiDt(contents)) return false;
   setAiDt(contents, parsedDt.getTime());
 
-  if(data === null) {
-    openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.')
+  if (data === null) {
+    openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
   }
 
-  const updateValue = (element, key, value, fixed=2) => {
+  const updateValue = (element, key, value, fixed = 2) => {
     const targetElement = element.querySelector(`[key="${key}"].num`);
     if (targetElement) {
       targetElement.textContent = isValid(value) && value.toFixed(fixed) || '--';
@@ -105,8 +110,8 @@ const updateDigitalData = (data, dt) => {
   if (parsedDt <= getDiDt(contents)) return false;
   setDiDt(contents, parsedDt.getTime());
 
-  if(data === null) {
-    openFailPop('장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.')
+  if (data === null) {
+    openFailPop('장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
   }
 
@@ -171,14 +176,19 @@ const requestCleaning = (key) => {
     body: JSON.stringify(body),
   })
     .then(response => {
-      closeLoading();
       return response.json();
     })
     .then(data => {
       if (data.data) {
-
+        currentLoadingTarget.request_time = data.data.request_time;
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
       }
       else {
+        closeLoading();
         if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
         else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
       }
@@ -186,6 +196,7 @@ const requestCleaning = (key) => {
     })
     .catch(err => {
       console.error(err);
+      closeLoading();
       openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
     });
 };
@@ -210,7 +221,14 @@ const requestDatRefresh = (img) => {
     })
     .then(data => {
       if (data.data) {
-        openFailPop('새 데이터 요청을 성공적으로 전송하였습니다.');
+        // openFailPop('새 데이터 요청을 성공적으로 전송하였습니다.');
+        currentLoadingTarget.img = img;
+        currentLoadingTarget.request_time = data.data.request_time;
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
       }
       else {
         if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
@@ -247,6 +265,21 @@ socket.on("deviceData", (data) => {
   }
   else if (data.event === TargetDataType.ADS.DI) {
     updateDigitalData(data.data, data.dt);
+  }
+  else if (data.event && data.event.startsWith(TargetDataType.ADS.INFO_REQUEST)) {
+    if (!data.event.endsWith('/result')) return;
+
+    const requestTime = data.event.split('/')[2];
+    if (currentLoadingTarget.request_time === requestTime) {
+      if (currentLoadingTarget.img) {
+        currentLoadingTarget.img.style.animation = 'none';
+        currentLoadingTarget.img = undefined;
+      }
+      closeLoading();
+      if (data.data !== 'success') {
+        openFailPop('요청 처리가 실패하였습니다. 잠시 후 다시 시도해 주세요.');
+      }
+    }
   }
   else {
     if (!data.localEvent)

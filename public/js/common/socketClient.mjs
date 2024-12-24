@@ -95,6 +95,7 @@ export const TargetDataType = {
     AO: "AO",
     // ALARM_SETTING: "Alarm/Setting",
     ALARM_MONITOR: "Alarm/Monitor",
+    INFO_REQUEST: "Info/Request",
   },
   ALARM_COUNT: "alarmCount",
   ALARM_MONITORING: "alarmMonitoring",
