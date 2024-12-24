@@ -79,7 +79,11 @@ class AuthService {
    * @throws {errors.NotFoundError} 사용자를 찾을 수 없을 때 에러
    */
   async login(id, password, info, usage = "browser") {
-    const dbCredential = await this.#credential.findById(id);
+    let dbCredential;
+    if (data.isEmail(id))
+      dbCredential = await this.#credential.findByEmail(id);
+    else
+      dbCredential = await this.#credential.findById(id);
     if (!dbCredential) {
       throw ERROR_CODES.INVALID_CREDENTIALS;
     }
@@ -807,7 +811,7 @@ class AuthService {
         .createHash('sha256')
         .update(code)
         .digest('hex');
-      
+
       if (providedCodeHash !== decoded.code_hash) {
         throw ERROR_CODES.INVALID_SIMPLE_CODE;
       }
@@ -826,7 +830,7 @@ class AuthService {
         else if (error.message === 'jwt expired')
           throw ERROR_CODES.EXPIRES_TOKEN;
       }
-      console.error(error)
+      console.error(error);
       throw ERROR_CODES.INVALID_SIMPLE_TOKEN;
     }
   }

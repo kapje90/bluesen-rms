@@ -43,6 +43,17 @@ class RmsUserCredentialRepository extends BaseRepository {
     return test;
   }
 
+  async findByEmail(email) {
+    this.validateRequiredString(email, 'email');
+    const query = `SELECT c.*
+      FROM rms_user_credential c
+      JOIN rms_user u ON u.idx = c.u_idx
+      WHERE u.email = ? AND u.is_deleted = 0;`;
+
+    const [rows] = await this._getConn().execute(query, [email]);
+    return rows[0] ? new RmsUserCredential(rows[0]) : null;
+  }
+
   /**
    * 
    * @param {RmsUserCredential} credential 
