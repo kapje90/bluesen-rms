@@ -70,7 +70,7 @@ const createDO = wrapAsyncDBController(async (req, res) => {
 
     const cin = recive['m2m:cin'] || {};
 
-    const requestRecive = await _createRequest(deviceSrn, "DO", req.user, cin.rn);
+    const requestRecive = await _createRequest(deviceSrn, "DO", await req.user.data, cin.rn);
     if (requestRecive.err)
       throw ERROR_CODES.CREATE_FAIL;
 
@@ -81,9 +81,7 @@ const createDO = wrapAsyncDBController(async (req, res) => {
       additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @디지털출력`
     });
     return res.status(201).success(SUCCESS_CODE, {
-      lt: cin.lt,
-      rn: cin.rn,
-      con: cin.con
+      request_time: requestRecive.cnt.rn
     });
   }
   catch (err) {
@@ -117,7 +115,7 @@ const createAO = wrapAsyncDBController(async (req, res) => {
 
     const cin = recive['m2m:cin'] || {};
 
-    const requestRecive = await _createRequest(deviceSrn, "AO", req.user, cin.rn);
+    const requestRecive = await _createRequest(deviceSrn, "AO", await req.user.data, cin.rn);
     if (requestRecive.err)
       throw ERROR_CODES.CREATE_FAIL;
 
@@ -128,9 +126,7 @@ const createAO = wrapAsyncDBController(async (req, res) => {
       additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @아날로그출력`
     });
     return res.status(201).success(SUCCESS_CODE, {
-      lt: cin.lt,
-      rn: cin.rn,
-      con: cin.con
+      request_time: requestRecive.cnt.rn
     });
   }
   catch (err) {

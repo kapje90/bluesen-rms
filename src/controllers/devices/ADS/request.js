@@ -60,8 +60,6 @@ const requestNewData = wrapAsyncDBController(async (req, res) => {
     if (recive.err)
       throw ERROR_CODES.REQUEST_FAIL;
 
-    const cin = recive.cin['m2m:cin'] || {};
-
     AlarmService.userAlarmGenerate({
       deviceType: device.type_name,
       deviceSrn: device.srn,
@@ -69,9 +67,7 @@ const requestNewData = wrapAsyncDBController(async (req, res) => {
       additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @리프래시요청`
     });
     return res.success(SUCCESS_CODES.NEW_DATA, {
-      lt: cin.lt,
-      rn: cin.rn,
-      con: cin.con
+      request_time: nowIsoString,
     });
   }
   catch (err) {
@@ -111,8 +107,6 @@ const requestRemoteBoot = wrapAsyncDBController(async (req, res) => {
     if (recive.err)
       throw ERROR_CODES.REQUEST_FAIL;
 
-    const cin = recive.cin['m2m:cin'] || {};
-
     AlarmService.userAlarmGenerate({
       deviceType: device.type_name,
       deviceSrn: device.srn,
@@ -120,9 +114,7 @@ const requestRemoteBoot = wrapAsyncDBController(async (req, res) => {
       additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치재부팅`
     });
     return res.success(SUCCESS_CODES.REMOTE_BOOT, {
-      lt: cin.lt,
-      rn: cin.rn,
-      con: cin.con
+      request_time: nowIsoString,
     });
   }
   catch (err) {
