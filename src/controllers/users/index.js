@@ -140,6 +140,7 @@ const createUser = wrapAsyncDBController(async (req, res) => {
 
     if (permissions.length) {
       const userPermissionsRep = new RmsUserPermissionsRepository(req.dbConn);
+      await userPermissionsRep.delete(user.idx);
       if (!(await userPermissionsRep.create(user.idx, user.r_idx, permissions)))
         throw ERROR_CODES.CREATE_USER_FAILED;
     }
@@ -266,7 +267,7 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
     const user = await req.user.data;
     const userRep = new RmsUserRepository(req.dbConn);
     const targetUser = await userRep.findWithPermissionsByIdx(targetUserIdx);
-    if(user.r_idx !== SUPERADMIN_ROLE_IDX) {
+    if (user.r_idx !== SUPERADMIN_ROLE_IDX) {
       if (targetUser.permissions) {
         for (const permission of JSON.parse(targetUser.permissions) || []) {
           if (permission.name === 'USER_MANAGEMENT') throw ERROR_CODES.FORBIDDEN_USER;
