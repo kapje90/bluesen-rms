@@ -133,11 +133,11 @@ const AO_FIELDS = {
 // 아래는 기존 코드 바꿔야함
 
 /**
- * @typedef {"DI/Ads"|"DI/Valve"|"DI/I5"|"AI/Ads"|"AI/Valve"|"AI/I5"|"Alarm/Monitor"} RequiredSubscriptionType
+ * @typedef {"DI/Ads"|"DI/Valve"|"DI/I5"|"AI/Ads"|"AI/Valve"|"AI/I5"|"Alarm/Monitor"|"Info/Request"} RequiredSubscriptionType
  */
 
 const REQUIRED_SUBSCRIPTION_LIST = [
-  "DI", "AI", "DO", "AO", "Alarm/Monitor"
+  "DI", "AI", "DO", "AO", "Alarm/Monitor", "Info/Request"
 ];
 
 const ValidateSchema = {
