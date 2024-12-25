@@ -374,7 +374,7 @@ const updateAnalogAdsData = (data, dt) => {
   const now = new Date();
   if (parsedDt < now.setDate(now.getDate() - 1)) return;
 
-  const timeLabel = formatTimeWithDayBoundary(parsedDt);
+  const timeLabel = formatTimeWithContext(parsedDt);
 
   if (timeSet.has(timeISOString)) {
     console.log('Duplicate time data received:', timeISOString);
