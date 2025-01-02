@@ -3,6 +3,7 @@ const express = require('express');
 const TokenService = require('../core/service/token');
 const AuthService = require('../core/service/auth');
 const PermissionsRepository = require('../core/repository/permissions');
+const RolesRepository = require('../core/repository/roles');
 const UserRepository = require('../core/repository/user');
 const errors = require('../utils/response/errors');
 const { withTransaction } = require('../../config/db');
@@ -19,6 +20,10 @@ const ERROR_CODES = {
     true
   )
 };
+
+const SUPERADMIN_ROLE_IDX = RolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
+const ADMIN_ROLE_IDX = RolesRepository.nameToIdx['ADMIN'] ?? 2;
+const USER_ROLE_IDX = RolesRepository.nameToIdx['USER'] ?? 3;
 
 /**
  * 액세스 토큰 요구 미들웨어
@@ -76,6 +81,9 @@ const requireAccessToken = (options = {}) => {
               return target.then(data => data?.[prop] ?? null);
             }
           }),
+          isSuperAdmin : SUPERADMIN_ROLE_IDX === decodedToken.sub,
+          isAdmin : ADMIN_ROLE_IDX === decodedToken.sub,
+          isUser : USER_ROLE_IDX   === decodedToken.sub,
         };
 
         next();
@@ -172,7 +180,10 @@ const requireRefreshToken = (options = {}) => {
         req.user = {
           id: decodedToken.sub,
           role: decodedToken.role,
-          founder: decodedToken.founder
+          founder: decodedToken.founder,
+          isSuperAdmin : SUPERADMIN_ROLE_IDX === decodedToken.sub,
+          isAdmin : ADMIN_ROLE_IDX === decodedToken.sub,
+          isUser : USER_ROLE_IDX   === decodedToken.sub,
         };
 
         next();
