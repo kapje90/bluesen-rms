@@ -406,18 +406,6 @@ const updateDigitalData = (data, dt) => {
   updateValue1(contents, 'ph_driving_stts', data.ph_driving_stts);
   updateValue1(contents, 'ec_driving_stts', data.ec_driving_stts);
 
-  // 운전 사용시간
-  const updateValue2 = (ele, key, value) => {
-    const targetElement = ele.querySelector(`span[key="${key}"]`);
-    if (targetElement) {
-      targetElement.textContent = value;
-    }
-  };
-
-  updateValue2(contents, 'time_driving_hh_set', data.time_driving_hh_set);
-  updateValue2(contents, 'time_driving_mm_set', data.time_driving_mm_set);
-  updateValue2(contents, 'time_driving_duration_set', data.time_driving_duration_set);
-
   return true;
 };
 
@@ -452,6 +440,20 @@ const updateAnanlogOutData = (data, dt) => {
   if (manual_openrate_set) {
     manual_openrate_set.value = data.manual_openrate_set;
   }
+
+  // 운전 사용시간
+  const updateValue = (ele, key, value) => {
+    console.log(key, value)
+    const targetElement = ele.querySelector(`span[key="${key}"]`);
+    if (targetElement) {
+      targetElement.textContent = value;
+    }
+  };
+
+  updateValue(contents, 'time_driving_hh_set', String(data.time_driving_hh_set).padStart(2, '0'));
+  updateValue(contents, 'time_driving_mm_set', String(data.time_driving_mm_set).padStart(2, '0'));
+  updateValue(contents, 'time_driving_duration_set', data.time_driving_duration_set);
+
   return true;
 };
 
