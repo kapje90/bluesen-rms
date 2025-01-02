@@ -75,7 +75,7 @@ const ADSAlarmUpdateRequestDTO = {
   ...CsrfAccessTokenDTO,
   params: Joi.object({
     deviceSrn: DeviceSrnDTO,
-    rn: Joi.string().required().pattern(/^[a-zA-Z\_]+:[0-8]$/)
+    rn: Joi.string().required().pattern(/^[a-zA-Z1-5\_]+:[0-8]$/)
       .description('경보 항목과 경보 종류가 클론으로 구분된 경보 설정 리소스 명')
   }).required(),
   body: AdsSchemas['Alarm/Setting']
@@ -88,7 +88,7 @@ const ADSAlarmDeleteRequestDTO = {
   ...CsrfAccessTokenDTO,
   params: Joi.object({
     deviceSrn: DeviceSrnDTO,
-    rn: Joi.string().required().pattern(/^[a-zA-Z\_]+:[0-8]$/)
+    rn: Joi.string().required().pattern(/^[a-zA-Z1-5\_]+:[0-8]$/)
       .description('경보 항목과 경보 종류가 클론으로 구분된 경보 설정 리소스 명')
   }).required(),
 };
