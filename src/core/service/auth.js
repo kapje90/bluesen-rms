@@ -534,6 +534,7 @@ class AuthService {
    * @returns {Promise<{
    *   items: Array<{
    *     idx: number,
+   *     user_id: string,
    *     name: string,
    *     organization: string,
    *     email: string,
@@ -602,6 +603,7 @@ class AuthService {
     let baseQuery = `
      FROM rms_user u
      JOIN rms_roles r ON u.r_idx = r.idx
+     LEFT JOIN rms_user_credential uc ON u.idx = uc.u_idx
    `;
 
     // 주소 검색 조건이 있는 경우에만 device 관련 테이블 JOIN
@@ -637,6 +639,7 @@ class AuthService {
     const query = `
      SELECT 
        DISTINCT u.idx,
+       uc.id as user_id,
        u.name,
        u.organization,
        u.email,
@@ -704,6 +707,7 @@ class AuthService {
 
     const items = rows[0].map(value => ({
       idx: value.idx,
+      user_id: value.user_id,
       name: value.name,
       organization: value.organization,
       email: value.email,

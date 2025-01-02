@@ -188,11 +188,11 @@
 				<table class="table_st01" sortable>
 					<colgroup>
 						<col style="width: 4%;">
-						<col style="width: 8%;">
-						<col style="width: 8%;">
-						<col style="width: 8%;">
 						<col>
-						<col style="width: 15%;">
+						<col style="width: 8%;">
+						<col style="width: 8%;">
+						<col style="width: 6%">
+						<col>
 						<col style="width: 13%;">
 						<col style="width: 15%;">
 						<col style="width: 4%;">
@@ -207,7 +207,7 @@
 									<div class="box"></div>
 								</label>
 							</th>
-							<th sort-target>NO</th>
+							<th sort-target>사용자 ID</th>
 							<th sort-target>사용자명</th>
 							<th sort-target>기관명</th>
 							<th>사용자 등급</th>
@@ -227,19 +227,19 @@
                     <div class="box"></div>
                   </label>
                 </td>
-                <td key="idx" value="<%=user.idx%>">
-									<%=String(user.idx).padStart(3, '0')%>
+                <td key="idx" value="<%=user.idx%>" class="textAL">
+									<%=user.user_id%>
 								</td>
                 <td key="name" value="<%=user.name%>">
 									<%=user.name%>
 								</td>
-                <td key="organization" value="<%=user.organization%>">
+                <td key="organization" value="<%=user.organization%>" class="textAL">
 									<%=user.organization%>
 								</td>
-                <td key="r_idx" value="<%=user.r_idx%>" class="textAL">
+                <td key="r_idx" value="<%=user.r_idx%>">
 									<%=userRoles[user.r_idx]%>
 								</td>
-                <td key="email" value="<%=user.email%>">
+                <td key="email" value="<%=user.email%>" class="textAL">
 									<%=user.email%>
 								</td>
                 <td key="phone" value="<%=user.phone%>">
