@@ -2,7 +2,7 @@ const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 
 const onem2m = require('../../../utils/onem2m');
 const DeviceRepository = require('../../../core/repository/device');
-const UserRepository = require('../../../core/repository/user');
+const AlarmItemTypeRepository = require('../../../core/repository/alarmItemType');
 const AlarmItemsRepository = require('../../../core/repository/alarmItems');
 const AlarmLevelRepository = require('../../../core/repository/alarmLevel');
 const AlarmTypeRepository = require('../../../core/repository/alarmType');
@@ -64,9 +64,14 @@ const ERROR_CODES = {
     'ERR_CTR_DVCS_ALRM_011',
     'Inconsistent data types'
   ),
+  MISS_MATCHED_ALARM_LEVEL: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_012',
+    'Inconsistent alarm level'
+  ),
 };
 
 const _validateSetting = (data) => {
+  const eventAlarmItemType = AlarmItemTypeRepository.nameToIdx['Event'];
   const alarmDataType = AlarmItemsRepository.nameToData[data.alarm_item];
   const alarmType = AlarmTypeRepository.nameToData[data.alarm_type];
 
@@ -76,6 +81,8 @@ const _validateSetting = (data) => {
     throw ERROR_CODES.UNKNOWN_ALARM_TYPE;
   if (!AlarmLevelRepository.levelToData.hasOwnProperty(data.alarm_level))
     throw ERROR_CODES.UNKNOWN_ALARM_LEVEL;
+  if ((alarmDataType.type === eventAlarmItemType || alarmType.ai_type === eventAlarmItemType) && data.alarm_level !== 0)
+    throw ERROR_CODES.MISS_MATCHED_ALARM_LEVEL;
 
   if (alarmDataType.ad_type !== alarmType.ad_type)
     throw ERROR_CODES.MISS_MATCHED_DATA_TYPE;

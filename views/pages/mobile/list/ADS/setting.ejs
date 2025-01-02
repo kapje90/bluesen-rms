@@ -113,7 +113,7 @@
 			<div class="in">
 				<div class="top_zone">
 					<button type="button" class="close_btn"><img src="/images/mobile/icon_side_plate_close_btn.svg" alt="레이어 팝업 닫기 버튼"></button>
-					<div class="tit">경보 정보</div>
+					<div key="title" class="tit">경보 정보</div>
 				</div>
 				<div class="blue_line"></div>
 				<div class="item_wrap">
@@ -132,6 +132,37 @@
 								<% } %>
 							</select>
 							<div class="arrow"></div>
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">경보 레벨</div>
+						<div class="right_c">
+							<select name="alarm_level">
+								<% for(const item of alarmLevel) { %>
+									<% if (item.ai_type !== 2) { %>
+										<option type="<%=item.ai_type%>" value="<%=item.level%>"><%=item.level%></option>
+									<% } %>
+								<% } %>
+							</select>
+							<div class="arrow"></div>
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">경보 문자열</div>
+						<div class="right_c">
+							<input key="alarm_occ_string" type="text">
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">해제 문자열</div>
+						<div class="right_c">
+							<input key="alarm_free_string" type="text">
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">경보 지연(초)</div>
+						<div class="right_c">
+							<input key="alarm_delay" type="number" value="0">
 						</div>
 					</div>
 					<div class="item">
@@ -162,56 +193,27 @@
 						</div>
 					</div>
 					<div class="item">
-						<div class="left_t">경보 레벨</div>
-						<div class="right_c">
-							<select name="alarm_level">
-								<% for(const item of alarmLevel) { %>
-									<option type="<%=item.ai_type%>" value="<%=item.level%>"><%=item.level%></option>
-								<% } %>
-							</select>
-							<div class="arrow"></div>
-						</div>
-					</div>
-					<div class="item">
-						<div class="left_t">경보 문자열</div>
-						<div class="right_c">
-							<input key="alarm_occ_string" type="text">
-						</div>
-					</div>
-					<div class="item">
-						<div class="left_t">해제 문자열</div>
-						<div class="right_c">
-							<input key="alarm_free_string" type="text">
-						</div>
-					</div>
-					<div class="item">
-						<div class="left_t">경보 지연</div>
-						<div class="right_c">
-							<input key="alarm_delay" type="number" value="0">
-						</div>
-					</div>
-					<div class="item">
 						<div class="left_t">HiHi</div>
 						<div class="right_c">
-							<input key="hihi_value" type="number" value="0">
+							<input key="hihi_value" type="number" dtype="2" atypes="0,4" value="0">
 						</div>
 					</div>
 					<div class="item">
 						<div class="left_t">High</div>
 						<div class="right_c">
-							<input key="high_value" type="number" value="0">
+							<input key="high_value" type="number" dtype="2" atypes="1,5" value="0">
 						</div>
 					</div>
 					<div class="item">
 						<div class="left_t">Low</div>
 						<div class="right_c">
-							<input key="low_value" type="number" value="0">
+							<input key="low_value" type="number" dtype="2" atypes="2,5" value="0">
 						</div>
 					</div>
 					<div class="item">
 						<div class="left_t">LoLo</div>
 						<div class="right_c">
-							<input key="lolo_value" type="number" value="0">
+							<input key="lolo_value" type="number" dtype="2" atypes="3,4" value="0">
 						</div>
 					</div>
 				</div>

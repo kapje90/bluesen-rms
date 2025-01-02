@@ -33,6 +33,7 @@ const parseModalData = (modal) => {
   const lolo_value_ele = modal.querySelector(`input[key=lolo_value]`);
 
   const data = {};
+  const err = null;
   data.alarm_item = alarm_item_ele.value;
   data.alarm_enable = alarm_enable_ele.value === 'Y' ? true : false;
   data.alarm_type = alarm_type_ele.value;
@@ -45,11 +46,28 @@ const parseModalData = (modal) => {
   data.low_value = low_value_ele.value;
   data.lolo_value = lolo_value_ele.value;
 
-  return data;
+  // TODO : DB에서 필터하는 것 고려
+  if (alarm_level_ele.disabled || !data.alarm_item.includes('_')) data.alarm_level = 0;
+
+  if (data.alarm_item === '$none') return { data, err: '경보 항목을 선택해 주세요.' };
+  if (!data.alarm_occ_string) return { data, err: '경보 문자열을 입력해 주세요.' };
+  if (!data.alarm_free_string) return { data, err: '해제 문자열을 입력해 주세요.' };
+  if (data.alarm_delay < 0) return { data, err: '경보 지연(초)은 0보다 크거나 같아야 합니다.' };
+  if (data.alarm_type === '$none') return { data, err: '경보 종류를 선택해 주세요.' };
+  if (data.hihi_value < 0) return { data, err: 'HiHi는 0보다 크거나 같아야 합니다.' };
+  if (data.high_value < 0) return { data, err: 'High는 0보다 크거나 같아야 합니다.' };
+  if (data.low_value < 0) return { data, err: 'Low는 0보다 크거나 같아야 합니다.' };
+  if (data.lolo_value < 0) return { data, err: 'LoLo는 0보다 크거나 같아야 합니다.' };
+
+  return { data, err };
 };
 
 const createAlarmSetting = (modal, close) => {
-  const data = parseModalData(modal);
+  const { data, err } = parseModalData(modal);
+  if (err) {
+    openFailPop(err);
+    return;
+  }
   const deviceSrn = getDeviceSrn();
   const url = `/api/devices/ADS/${deviceSrn}/Alarm/Setting`;
   const method = 'POST';
@@ -80,8 +98,9 @@ const createAlarmSetting = (modal, close) => {
         else if (data.code === 'ERR_CTR_DVCS_ALRM_007') openFailPop('알수없는 경보 종류.');
         else if (data.code === 'ERR_CTR_DVCS_ALRM_008') openFailPop('알수없는 경보 레벨');
         else if (data.code === 'ERR_CTR_DVCS_ALRM_011') openFailPop('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다.');
+        else if (data.code === 'ERR_CTR_DVCS_ALRM_012') openFailPop('선택한 경보 종류는 무조건 경보 레밸이 0이어야 합니다.');
         else if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
-        else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값 입니다.');
+        else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 0보다 크거나 같아야 합니다.');
         else
           openFailPop('실패하였습니다');
       }
@@ -92,7 +111,11 @@ const createAlarmSetting = (modal, close) => {
 };
 
 const updateAlarmSetting = (modal, close) => {
-  const data = parseModalData(modal);
+  const { data, err } = parseModalData(modal);
+  if (err) {
+    openFailPop(err);
+    return;
+  }
   const deviceSrn = getDeviceSrn();
   const rn = modal.getAttribute('rn');
   const url = `/api/devices/ADS/${deviceSrn}/Alarm/Setting/${rn}`;
@@ -124,8 +147,9 @@ const updateAlarmSetting = (modal, close) => {
         else if (data.code === 'ERR_CTR_DVCS_ALRM_007') openFailPop('알수없는 경보 종류.');
         else if (data.code === 'ERR_CTR_DVCS_ALRM_008') openFailPop('알수없는 경보 레벨');
         else if (data.code === 'ERR_CTR_DVCS_ALRM_011') openFailPop('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다.');
+        else if (data.code === 'ERR_CTR_DVCS_ALRM_012') openFailPop('선택한 경보 종류는 무조건 경보 레밸이 0이어야 합니다.');
         else if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
-        else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값 입니다.');
+        else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 0보다 크거나 같아야 합니다.');
         else
           openFailPop('실패하였습니다');
       }
@@ -184,6 +208,7 @@ const openModal = (usage, data) => {
   /**
    * @type {HTMLSelectElement}
    */
+  const title = modal.querySelector(`div[key="title"]`);
   const alarm_item_ele = modal.querySelector(`select[name=alarm_item]`);
   const alarm_enable_ele = modal.querySelector(`select[name=alarm_enable]`);
   const alarm_type_ele = modal.querySelector(`select[name=alarm_type]`);
@@ -211,6 +236,50 @@ const openModal = (usage, data) => {
     });
   };
 
+  const alarmLevelFilter = () => {
+    let optionType = null;
+    if (alarm_item_ele.value) {
+      const option = alarm_item_ele.querySelector(`[value="${alarm_item_ele.value}"]`);
+      optionType = option.getAttribute('type');
+    }
+
+    if (optionType === '2') alarm_level_ele.disabled = true;
+    else alarm_level_ele.disabled = false;
+
+    alarm_type_ele.querySelectorAll('option').forEach(optionEle => {
+      if (!optionType || optionEle.value === '$none' || optionEle.getAttribute('dtype') === optionType)
+        optionEle.disabled = false;
+      else
+        optionEle.disabled = true;
+    });
+  };
+
+  const alaryTypeDefaultMsg = () => {
+    if (alarm_item_ele.value) {
+      const option = alarm_item_ele.querySelector(`[value="${alarm_item_ele.value}"]`);
+      alarm_occ_string_ele.value = `${option.textContent} 이상`;
+      alarm_free_string_ele.value = `${option.textContent} 해제`;
+    }
+  };
+
+  const inputValueFilter = () => {
+    let optionInfo = {};
+    if (alarm_type_ele.value !== '$none') {
+      const option = alarm_type_ele.querySelector(`[value="${alarm_type_ele.value}"]`);
+      optionInfo.dtype = option.getAttribute('dtype');
+      optionInfo.atype = option.value;
+    }
+
+    modal.querySelectorAll('input[dtype]').forEach(optionEle => {
+      const dtype = optionEle.getAttribute('dtype');
+      const atypes = optionEle.getAttribute('atypes');
+      if (!dtype || optionEle.value === '$none' || (dtype === optionInfo.dtype) && atypes.includes(optionInfo.atype))
+        optionEle.disabled = false;
+      else
+        optionEle.disabled = true;
+    });
+  };
+
   if (usage === 'alert_information') {
     modal.setAttribute('rn', data.rn);
     modal.setAttribute('lt', data.lt);
@@ -228,15 +297,28 @@ const openModal = (usage, data) => {
     lolo_value_ele.value = data.lolo_value;
 
     alarmTypeFilter();
+    inputValueFilter();
   }
   else {
+    title.textContent = '경보 추가';
     const saveWrap = modal.querySelector('.save_wrap .inner');
     saveWrap.lastChild.remove();
   }
 
   alarm_item_ele.addEventListener('change', () => {
     alarm_type_ele.value = '$none';
+    alarmLevelFilter();
     alarmTypeFilter();
+    alaryTypeDefaultMsg();
+    inputValueFilter();
+  });
+
+  alarm_type_ele.addEventListener('change', () => {
+    hihi_value_ele.value = 0;
+    high_value_ele.value = 0;
+    low_value_ele.value = 0;
+    lolo_value_ele.value = 0;
+    inputValueFilter();
   });
 
   const close = (e) => {
@@ -275,6 +357,7 @@ const openModal = (usage, data) => {
   });
 
 
+  inputValueFilter();
   document.body.appendChild(modal);
   setTimeout(() => {
     modal.classList.add('ani');
