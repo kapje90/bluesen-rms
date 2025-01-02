@@ -461,22 +461,22 @@ const updateAnanlogOutData = (data, dt) => {
   * @param {number} data.evalve_openrate_val
   * @param {string} dt
   */
-const updateAnanlogData = (data, dt) => {
-  const parsedDt = parseDt(dt);
-  if (parsedDt <= getAiDt(contents)) return false;
-  setAiDt(contents, parsedDt.getTime());
+// const updateAnanlogData = (data, dt) => {
+//   const parsedDt = parseDt(dt);
+//   if (parsedDt <= getAiDt(contents)) return false;
+//   setAiDt(contents, parsedDt.getTime());
 
-  if (data === null) {
-    openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
-    return false;
-  }
+//   if (data === null) {
+//     openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
+//     return false;
+//   }
 
-  const manual_openrate_set = contents.querySelector('input[key="manual_openrate_set"]');
-  if (manual_openrate_set) {
-    manual_openrate_set.value = data.evalve_openrate_val;
-  }
-  return true;
-};
+//   const manual_openrate_set = contents.querySelector('input[key="manual_openrate_set"]');
+//   if (manual_openrate_set) {
+//     manual_openrate_set.value = data.evalve_openrate_val;
+//   }
+//   return true;
+// };
 
 // 구독된 장치에서 새로운 데이터 수신
 socket.on("deviceData", (data) => {
@@ -488,10 +488,10 @@ socket.on("deviceData", (data) => {
     updateAnanlogOutData(data.data, data.dt);
     isLoadedData.ao = true;
   }
-  else if (data.event === TargetDataType.ADS.AI) {
-    updateAnanlogData(data.data, data.dt);
-    isLoadedData.ai = true;
-  }
+  // else if (data.event === TargetDataType.ADS.AI) {
+  //   updateAnanlogData(data.data, data.dt);
+  //   isLoadedData.ai = true;
+  // }
   else if (data.event && data.event.startsWith(TargetDataType.ADS.INFO_REQUEST)) {
     if (!data.event.endsWith('/result')) return;
 
