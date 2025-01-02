@@ -15,6 +15,8 @@ const getDeviceSrn = () => {
   return deviceSrn;
 };
 
+const isInt = (n) => n % 1 === 0
+
 /**
  * 
  * @param {Element} modal 
@@ -58,6 +60,10 @@ const parseModalData = (modal) => {
   if (data.high_value < 0) return { data, err: 'High는 0보다 크거나 같아야 합니다.' };
   if (data.low_value < 0) return { data, err: 'Low는 0보다 크거나 같아야 합니다.' };
   if (data.lolo_value < 0) return { data, err: 'LoLo는 0보다 크거나 같아야 합니다.' };
+  if (!isInt(data.hihi_value)) return { data, err: 'HiHi는 정수값이어야 합니다.' };
+  if (!isInt(data.high_value)) return { data, err: 'High는 정수값이어야 합니다.' };
+  if (!isInt(data.low_value)) return { data, err: 'Low는 정수값이어야 합니다.' };
+  if (!isInt(data.lolo_value)) return { data, err: 'LoLo는 정수값이어야 합니다.' };
 
   return { data, err };
 };
