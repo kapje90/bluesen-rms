@@ -346,6 +346,10 @@ const requestDeviceReboot = (okAction, restoreAction) => {
   * @param {boolean} data.evalve_stop_stts
   * @param {boolean} data.evalve_closing_stts
   * @param {boolean} data.evalve_opening_stts
+  * @param {boolean} data.cl_select_stts
+  * @param {boolean} data.tu_select_stts
+  * @param {boolean} data.ph_select_stts
+  * @param {boolean} data.ec_select_stts
   * @param {boolean} data.cl_driving_stts
   * @param {boolean} data.tu_driving_stts
   * @param {boolean} data.ph_driving_stts
@@ -393,18 +397,22 @@ const updateDigitalData = (data, dt) => {
 
 
   // 측정상태 항목
-  const updateValue1 = (ele, key, value) => {
+  const updateValue = (ele, key, value, state) => {
     const targetElement = ele.querySelector(`li[key="${key}"]`);
     if (targetElement) {
-      if (value) targetElement.classList.add('active');
-      else targetElement.classList.remove('active');
+      if (value) targetElement.classList.add(state);
+      else targetElement.classList.remove(state);
     }
   };
 
-  updateValue1(contents, 'cl_driving_stts', data.cl_driving_stts);
-  updateValue1(contents, 'tu_driving_stts', data.tu_driving_stts);
-  updateValue1(contents, 'ph_driving_stts', data.ph_driving_stts);
-  updateValue1(contents, 'ec_driving_stts', data.ec_driving_stts);
+  updateValue(contents, 'cl_driving_stts', data.cl_driving_stts, 'active');
+  updateValue(contents, 'tu_driving_stts', data.tu_driving_stts, 'active');
+  updateValue(contents, 'ph_driving_stts', data.ph_driving_stts, 'active');
+  updateValue(contents, 'ec_driving_stts', data.ec_driving_stts, 'active');
+  updateValue(contents, 'cl_driving_stts', data.cl_select_stts, 'on');
+  updateValue(contents, 'tu_driving_stts', data.tu_select_stts, 'on');
+  updateValue(contents, 'ph_driving_stts', data.ph_select_stts, 'on');
+  updateValue(contents, 'ec_driving_stts', data.ec_select_stts, 'on');
 
   return true;
 };
