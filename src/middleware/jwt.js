@@ -70,7 +70,6 @@ const requireAccessToken = (options = {}) => {
         const dataPromise = new UserRepository(conn).findByIdx(decodedToken.sub).catch(err => null);
         req.user = {
           id: decodedToken.sub,
-          role: decodedToken.role,
           founder: decodedToken.founder,
           data: new Proxy(dataPromise, {
             get: (target, prop) => {
@@ -80,10 +79,7 @@ const requireAccessToken = (options = {}) => {
 
               return target.then(data => data?.[prop] ?? null);
             }
-          }),
-          isSuperAdmin : SUPERADMIN_ROLE_IDX === decodedToken.role,
-          isAdmin : ADMIN_ROLE_IDX === decodedToken.role,
-          isUser : USER_ROLE_IDX   === decodedToken.role,
+          })
         };
 
         next();
