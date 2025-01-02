@@ -16,6 +16,7 @@ const contents = document.getElementById('contents');
 
 const FAN_HTML = `<img src="/images/mobile/icon_orange_up.svg" alt="">`;
 const HEATER_HTML = `<img src="/images/mobile/icon_blue_down.svg" alt="">`;
+const NONE_HTML = `<img src="/images/mobile/icon_gray_mid.svg" alt="">`;
 
 const srn = getMobileDeviceSrnByUrl();
 
@@ -64,12 +65,12 @@ const updateAnalogData = (data, dt) => {
   if (parsedDt <= getAiDt(contents)) return false;
   setAiDt(contents, parsedDt.getTime());
 
-  if(data === null) {
-    openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.')
+  if (data === null) {
+    openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
   }
 
-  const updateValue = (element, key, value, fixed=3) => {
+  const updateValue = (element, key, value, fixed = 3) => {
     const targetElement = element.querySelector(`[key="${key}"].num`);
     if (targetElement) {
       targetElement.textContent = isValid(value) && value.toFixed(fixed) || '--';
@@ -105,8 +106,8 @@ const updateDigitalData = (data, dt) => {
   if (parsedDt <= getDiDt(contents)) return false;
   setDiDt(contents, parsedDt.getTime());
 
-  if(data === null) {
-    openFailPop('장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.')
+  if (data === null) {
+    openFailPop('장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
   }
 
@@ -116,6 +117,7 @@ const updateDigitalData = (data, dt) => {
       targetElement.innerHTML = FAN_HTML;
     else if (data.heater_driving_stts)
       targetElement.innerHTML = HEATER_HTML;
+    else targetElement.innerHTML = NONE_HTML;
   }
   return true;
 };
