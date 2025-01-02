@@ -251,6 +251,7 @@ class AlarmService {
 
       const idx = RmsAlarmDataTypeRepository.nameToIdx['event'] || 0;
       const isUserAlarm = RmsAlarmItemsRepository.adtypeToName[idx]?.has(alarmItem) ?? false;
+
       if (isUserAlarm) {
         const alarmType = RmsAlarmTypeRepository.adtypeToName[idx].values().next().value;
         const alarmSettingRn = `${deviceSrn}/Alarm/Setting/${alarmItem}:${alarmType}/la`;
@@ -378,23 +379,11 @@ class AlarmService {
           else {
             let occ_time = null;
             if (alarm.cin.con.alarm_occ_time) {
-              occ_time = alarm.cin.con.alarm_occ_time;
-              occ_time = new Date(
-                occ_time.replace(
-                  /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/,
-                  '$1-$2-$3T$4:$5:$6Z'
-                )
-              );
+              occ_time = bluesen.dateTimeStrToDateObj(alarm.cin.con.alarm_occ_time);
             }
             let free_time = null;
             if (alarm.cin.con.alarm_free_time) {
-              free_time = alarm.cin.con.alarm_free_time;
-              free_time = new Date(
-                free_time.replace(
-                  /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/,
-                  '$1-$2-$3T$4:$5:$6Z'
-                )
-              );
+              free_time = bluesen.dateTimeStrToDateObj(alarm.cin.con.alarm_free_time);
             }
             let duration_time = null;
             if (alarm.cin.con.alarm_duration_time) {
@@ -440,23 +429,11 @@ class AlarmService {
       const alarmHistoryRep = new RmsAlarmHistoryRepository(conn);
       let occ_time = null;
       if (alarm.alarm_occ_time) {
-        occ_time = alarm.alarm_occ_time;
-        occ_time = new Date(
-          occ_time.replace(
-            /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/,
-            '$1-$2-$3T$4:$5:$6Z'
-          )
-        );
+        occ_time = bluesen.dateTimeStrToDateObj(alarm.alarm_occ_time);
       }
       let free_time = null;
       if (alarm.alarm_free_time) {
-        free_time = alarm.alarm_free_time;
-        free_time = new Date(
-          free_time.replace(
-            /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/,
-            '$1-$2-$3T$4:$5:$6Z'
-          )
-        );
+        free_time = bluesen.dateTimeStrToDateObj(alarm.alarm_free_time);
       }
       let duration_time = null;
       if (alarm.alarm_duration_time) {

@@ -49,9 +49,9 @@ const parseDigitalHexString = (hexString, FIELD_ORDER) => {
  * @returns {string} - 1바이트(2자리 헥사값)로 표현된 문자열
  */
 const serializeDigitalHexString = (object, FIELD_ORDER) => {
-  return FIELD_ORDER.map(field => 
-    object[field] === undefined || object[field] === null ? '**' : 
-    object[field] ? '01' : '00'
+  return FIELD_ORDER.map(field =>
+    object[field] === undefined || object[field] === null ? '**' :
+      object[field] ? '01' : '00'
   ).join('');
 };
 
@@ -153,7 +153,7 @@ const serializeAnalogHexString = (object, FIELD_ORDER) => {
         buffer.writeInt16BE(scaledValue, offset);
         break;
     }
-    
+
     result += buffer.toString('hex', offset, offset + field.bytes);
     offset += field.bytes;
   }
@@ -168,7 +168,10 @@ const serializeAnalogHexString = (object, FIELD_ORDER) => {
  * @returns 
  */
 const dateObjToDateStr = (date) => {
-  return `${date.getUTCFullYear()}${String(date.getUTCMonth() + 1).padStart(2, '0')}${String(date.getUTCDate()).padStart(2, '0')}`;
+  const year = String(date.getFullYear()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}${month}${day}`;
 };
 
 /**
@@ -176,7 +179,22 @@ const dateObjToDateStr = (date) => {
  * @param {Date} date - 변환할 Date 객체
  * @returns {string} YYYYMMDDHHMMSS 형식의 문자열
  */
-const dateObjToDateTimeStr = (date) => date.toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
+const dateObjToDateTimeStr = (date) => {
+  const dateStr = dateObjToDateStr(date);
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  const ss = String(date.getSeconds()).padStart(2, '0');
+  return `${dateStr}${hh}${mm}${ss}`;
+};
+
+const dateTimeStrToDateObj = (str) => {
+  return new Date(
+    str.replace(
+      /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/,
+      '$1-$2-$3T$4:$5:$6'
+    )
+  );
+};
 
 
 /**
@@ -228,6 +246,7 @@ module.exports = {
   parseHexString,
   dateObjToDateStr,
   dateObjToDateTimeStr,
+  dateTimeStrToDateObj,
   alarmMonitor: require('./alarm'),
   ae: require('./ae'),
 };
