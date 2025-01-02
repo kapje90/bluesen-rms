@@ -95,12 +95,15 @@ const validateSchema = (options = {}) => {
 
     for (const [key, schema] of Object.entries(schemaMap)) {
       if (schema) {
-        const { error } = schema.validate(req[key], { abortEarly: false });
+        const { error, value } = schema.validate(req[key], { abortEarly: false });
         if (error) {
           validationResults[key] = error.details.map(detail => ({
             message: detail.message,
             path: detail.path,
           }));
+        }
+        else {
+          req[key] = value;
         }
       }
     }

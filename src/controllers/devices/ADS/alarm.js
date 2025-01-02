@@ -136,7 +136,7 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
 
     let cinRecive = null;
 
-    if (alarmItem !== req.body.alarm_item || alarmType !== req.body.alarm_type) {
+    if (alarmItem !== req.body.alarm_item || Number(alarmType) !== req.body.alarm_type) {
       const baseRn = `${deviceSrn}/Alarm/Setting`;
       const newRn = `${req.body.alarm_item}:${req.body.alarm_type}`;
 
