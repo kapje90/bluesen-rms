@@ -1419,7 +1419,7 @@ body.ios-padding .page_name.home_index{
 	color: #fff;
 	box-shadow: 0 3px 1.944vw rgba(0,0,0,0.2);
 }
-.page_name.data_control .contents .in_control .state_box ul li.active::before{
+.page_name.data_control .contents .in_control .state_box ul li.on::before{
 	background-color: #9CF339;
 
 }
@@ -1689,7 +1689,7 @@ body.ios-padding .page_name.home_index{
 	letter-spacing: -0.3px;
 }
 .page_name.data_tendency .info_area .box .right .type{
-	font-size: 2.444vw;
+	font-size: 3.444vw;
 }
 .page_name.data_tendency .info_area .box.type01.active{background-color: #D22C01; border: 1px solid #B52601;}
 .page_name.data_tendency .info_area .box.type02.active{background-color: #4ED402; border: 1px solid #43B702;}
