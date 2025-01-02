@@ -185,7 +185,7 @@ remoteControlGaedoApplyBtn.addEventListener("click", (e) => {
   }
   requestValveSetting(remoteControlGaedoApplyValue.value, okAction, () => customCloseLoading(loadingId));
 });
-deviceRemoteRebootBtn.addEventListener('click', (e) => {
+deviceRemoteRebootBtn && deviceRemoteRebootBtn.addEventListener('click', (e) => {
   e.preventDefault();
   const animation = `refresh 2s linear infinite`;
   const img = deviceRemoteRebootBtn.querySelector('img');

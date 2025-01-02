@@ -1,5 +1,6 @@
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const RmsDeviceRepository = require('../../../core/repository/device');
+const RmsRolesRepository = require('../../../core/repository/roles');
 const RmsAlarmLevelRepository = require('../../../core/repository/alarmLevel');
 const RmsAlarmItemsRepository = require('../../../core/repository/alarmItems');
 const RmsAlarmTypeRepository = require('../../../core/repository/alarmType');
@@ -10,6 +11,8 @@ const onem2m = require('../../../utils/onem2m');
 const bluesen = require('../../../utils/bluesen');
 const { dateUtil } = require('../../../utils/data');
 
+const SUPERADMIN_ROLE_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
+
 const _createADSController = (pageName) => {
   return wrapAsyncDBController(async (req, res, next) => {
     const { deviceSrn } = req.params;
@@ -17,7 +20,7 @@ const _createADSController = (pageName) => {
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
 
     if (device?.type_name !== 'ADS') return next();
-    
+
     const other = {};
     if (pageName === 'tendency') {
       const oneDayAgoISOString = onem2m.stringfyDateTime(dateUtil.getTodayDate());
@@ -62,7 +65,7 @@ const _createADSController = (pageName) => {
     else if (pageName === 'history') {
       const monitors = await new AlarmService(req.dbConn).findMonitorsByOptions2(
         [deviceSrn],
-        { startMonth: `2000-01-01T00:00:00Z`}
+        { startMonth: `2000-01-01T00:00:00Z` }
       );
       other.pageNavigation = {
         start: monitors.start,
@@ -70,9 +73,12 @@ const _createADSController = (pageName) => {
         page: monitors.page,
         pageSize: monitors.pageSize,
         totalPages: monitors.totalPages,
-      }
+      };
       other.monitors = monitors.data;
       other.alarmLevelToData = RmsAlarmLevelRepository.levelToData;
+    }
+    else if (pageName === 'control') {
+      other.isSuperAdmin = SUPERADMIN_ROLE_IDX === (await req.user.data).r_idx;
     }
 
     return res.render(`pages/mobile/list/ADS/${pageName}`, {

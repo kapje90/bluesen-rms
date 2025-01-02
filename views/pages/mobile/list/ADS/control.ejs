@@ -98,12 +98,15 @@
 						</div>
 					</div>
 				</div>
-				<div class="btn_booting_box">
-					<button id="device-remote-reboot-btn" type="button" class="btn_booting" title="장치 원격 재부팅">
-						<img src="/images/mobile/icon_booting.svg" alt="">
-						재부팅
-					</button>
-				</div>
+				<% if (isSuperAdmin) { %>
+					<div class="btn_booting_box">
+						<button id="device-remote-reboot-btn" type="button" class="btn_booting" title="장치 원격 재부팅">
+							<img src="/images/mobile/icon_booting.svg" alt="">
+							재부팅
+						</button>
+					</div>
+				<% } %>
+				
 			</div>
 		</div>
 		<!-- 컨텐츠 end -->
