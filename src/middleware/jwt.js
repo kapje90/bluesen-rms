@@ -81,9 +81,9 @@ const requireAccessToken = (options = {}) => {
               return target.then(data => data?.[prop] ?? null);
             }
           }),
-          isSuperAdmin : SUPERADMIN_ROLE_IDX === decodedToken.sub,
-          isAdmin : ADMIN_ROLE_IDX === decodedToken.sub,
-          isUser : USER_ROLE_IDX   === decodedToken.sub,
+          isSuperAdmin : SUPERADMIN_ROLE_IDX === decodedToken.role,
+          isAdmin : ADMIN_ROLE_IDX === decodedToken.role,
+          isUser : USER_ROLE_IDX   === decodedToken.role,
         };
 
         next();
@@ -181,9 +181,9 @@ const requireRefreshToken = (options = {}) => {
           id: decodedToken.sub,
           role: decodedToken.role,
           founder: decodedToken.founder,
-          isSuperAdmin : SUPERADMIN_ROLE_IDX === decodedToken.sub,
-          isAdmin : ADMIN_ROLE_IDX === decodedToken.sub,
-          isUser : USER_ROLE_IDX   === decodedToken.sub,
+          isSuperAdmin : SUPERADMIN_ROLE_IDX === decodedToken.role,
+          isAdmin : ADMIN_ROLE_IDX === decodedToken.role,
+          isUser : USER_ROLE_IDX   === decodedToken.role,
         };
 
         next();
