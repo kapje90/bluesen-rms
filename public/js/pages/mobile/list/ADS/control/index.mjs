@@ -17,12 +17,17 @@ import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 
 const contents = document.getElementById('contents');
 const srn = getMobileDeviceSrnByUrl();
+let currentLoading = 0;
+const customCloseLoading = (id) => id === currentLoading ? closeLoading() : undefined
 
 const tdType = [
   TargetDataType.ADS.DI, // 시간 운전 선택 상태, 자동, 수동, 개도, 열림, 닫힘, 정지, 탁도, 염소, 이온, 전기전도 운전 상태
   TargetDataType.ADS.AO, // 시간운전 HHmm 및 지속시간 설정값
   TargetDataType.ADS.AI, // 전동밸브 개도율
 ];
+
+const isLoadedData = { ai: false, di: false, ao: false };
+const loadingState = {};
 
 // 장치 구독
 socket.on("connect", () => {
@@ -104,48 +109,81 @@ const onGaedoRemoteController = () => {
 remoteControlAutomaticBtn.addEventListener("click", (e) => {
   e.preventDefault();
   if (remoteControlAutomaticBtn.classList.contains('active')) return;
-  requestValve('evalve_auto_ctrl', onAutomaticRemoteController);
+  const loadingId = ++currentLoading;
+  openLoading('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
+    onAutomaticRemoteController();
+    customCloseLoading(loadingId);
+  }
+  requestValve('evalve_auto_ctrl', okAction, () => customCloseLoading(loadingId));
 });
 remoteControlManualBtn.addEventListener("click", (e) => {
   e.preventDefault();
   if (remoteControlManualBtn.classList.contains('active')) return;
-  requestValve('evalve_manual_ctrl', onManualRemoteController);
+  const loadingId = ++currentLoading;
+  openLoading('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
+    onManualRemoteController();
+    customCloseLoading(loadingId);
+  }
+  requestValve('evalve_manual_ctrl', okAction, () => customCloseLoading(loadingId));
 });
 remoteControlManualStop.addEventListener('click', (e) => {
   if (remoteControlManualStop.classList.contains('active')) return;
-
-  requestValve('evalve_stop_ctrl', () => {
+  const loadingId = ++currentLoading;
+  openLoading('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
     resetManualRemoteController();
     remoteControlManualStop.classList.add('active');
-  });
+    customCloseLoading(loadingId);
+  }
+  requestValve('evalve_stop_ctrl', okAction, () => customCloseLoading(loadingId));
 });
 remoteControlManualClose.addEventListener('click', (e) => {
   if (remoteControlManualClose.classList.contains('active')) return;
-
-  requestValve('evalve_close_ctrl', () => {
+  const loadingId = ++currentLoading;
+  openLoading('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
     resetManualRemoteController();
     remoteControlManualClose.classList.add('active');
-  });
+    customCloseLoading(loadingId);
+  }
+  requestValve('evalve_close_ctrl', okAction, () => customCloseLoading(loadingId));
 });
 remoteControlManualOpen.addEventListener('click', (e) => {
   if (remoteControlManualOpen.classList.contains('active')) return;
-
-  requestValve('evalve_open_ctrl', () => {
+  const loadingId = ++currentLoading;
+  openLoading('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
     resetManualRemoteController();
     remoteControlManualOpen.classList.add('active');
-  });
+    customCloseLoading(loadingId);
+  }
+  requestValve('evalve_open_ctrl', okAction, () => customCloseLoading(loadingId));
 });
 remoteControlGaedoBtn.addEventListener("click", (e) => {
   e.preventDefault();
   if (remoteControlGaedoBtn.classList.contains('active')) return;
-  requestValve('evalve_step_manual_ctrl', onGaedoRemoteController);
+  const loadingId = ++currentLoading;
+  openLoading('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
+    onGaedoRemoteController();
+    customCloseLoading(loadingId);
+  }
+  requestValve('evalve_step_manual_ctrl', okAction, () => customCloseLoading(loadingId));
 });
 remoteControlGaedoApplyBtn.addEventListener("click", (e) => {
   e.preventDefault();
-
-  requestValveSetting(remoteControlGaedoApplyValue.value, () => {
-    requestValve('evalve_step_apply_ctrl');
-  });
+  const loadingId = ++currentLoading;
+  openLoading('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
+    const okAction = () => {
+      openFailPop('성공적으로 설정 되었습니다.')
+      customCloseLoading(loadingId);
+    }
+    requestValve('evalve_step_apply_ctrl', okAction, () => customCloseLoading(loadingId));
+  }
+  requestValveSetting(remoteControlGaedoApplyValue.value, okAction, () => customCloseLoading(loadingId));
 });
 deviceRemoteRebootBtn.addEventListener('click', (e) => {
   e.preventDefault();
@@ -154,13 +192,20 @@ deviceRemoteRebootBtn.addEventListener('click', (e) => {
   if (img.style.animation) return;
 
   img.style.animation = animation;
-  requestDeviceReboot(() => { img.style.animation = ''; });
+  const restoreAction = () => { img.style.animation = ''; };
+  const okAction = () => {
+    restoreAction();
+    openFailPop('리부팅 요청을 성공적으로 전송하였습니다.');
+  }
+  requestDeviceReboot(
+    okAction, 
+    restoreAction
+  );
 });
 
 /**
  * 세정시작 버튼
- * @param {
- *  "evalve_auto_ctrl"|
+ * @param {"evalve_auto_ctrl"|
  *  "evalve_manual_ctrl"|
  *  "evalve_step_manual_ctrl"|
  *  "evalve_open_ctrl"|
@@ -169,8 +214,7 @@ deviceRemoteRebootBtn.addEventListener('click', (e) => {
  *  "evalve_step_apply_ctrl"
  * } key 
  */
-const requestValve = (key, onResult) => {
-  openLoading('요청을 전송 중 입니다.', '닫기');
+const requestValve = (key, okAction, restoreAction) => {
   const deviceSrn = getMobileDeviceSrnByUrl();
   const url = `/api/devices/ADS/${deviceSrn}/DO`;
   const method = 'POST';
@@ -186,27 +230,33 @@ const requestValve = (key, onResult) => {
     body: JSON.stringify(body),
   })
     .then(response => {
-      closeLoading();
       return response.json();
     })
     .then(data => {
       if (data.data) {
-        onResult && onResult();
+        // okAction && okAction();
+        loadingState[data.data.request_time] = { okAction, restoreAction };
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
       }
       else {
+        restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
         else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
+      restoreAction && restoreAction();
       openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
 
-const requestValveSetting = (value, onResult) => {
-  openLoading('요청을 전송 중 입니다.', '닫기');
+const requestValveSetting = (value, okAction, restoreAction) => {
   const deviceSrn = getMobileDeviceSrnByUrl();
   const url = `/api/devices/ADS/${deviceSrn}/AO`;
   const method = 'POST';
@@ -223,25 +273,32 @@ const requestValveSetting = (value, onResult) => {
     body: JSON.stringify(body),
   })
     .then(response => {
-      closeLoading();
       return response.json();
     })
     .then(data => {
       if (data.data) {
-        onResult && onResult();
+        // okAction && okAction();
+        loadingState[data.data.request_time] = { okAction, restoreAction };
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
       }
       else {
+        restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
         else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
+      restoreAction && restoreAction();
       openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
-const requestDeviceReboot = (onEnd) => {
+const requestDeviceReboot = (okAction, restoreAction) => {
   const deviceSrn = getMobileDeviceSrnByUrl();
   const url = `/api/devices/ADS/${deviceSrn}/rebooting`;
   const method = 'POST';
@@ -253,12 +310,19 @@ const requestDeviceReboot = (onEnd) => {
     }
   })
     .then(response => {
-      onEnd && onEnd();
+      // okAction && okAction();
       return response.json();
     })
     .then(data => {
-      if (data.data)
-        openFailPop('리부팅 요청을 성공적으로 전송하였습니다.');
+      if (data.data) {
+        loadingState[data.data.request_time] = { okAction, restoreAction };
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
+      }
+      // openFailPop('리부팅 요청을 성공적으로 전송하였습니다.');
       else {
         if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
         else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
@@ -296,11 +360,10 @@ const updateDigitalData = (data, dt) => {
   if (parsedDt <= getDiDt(contents)) return false;
   setDiDt(contents, parsedDt.getTime());
 
-  if(data === null) {
-    openFailPop('장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.')
+  if (data === null) {
+    openFailPop('장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
   }
-
   // 운전제어
   const time_driving_sel_stts = contents.querySelector('[key="time_driving_sel_stts"]');
   if (time_driving_sel_stts) {
@@ -313,18 +376,21 @@ const updateDigitalData = (data, dt) => {
       time_driving_sel_stts.textContent = '사용안함';
     }
   }
-  if (data.evalve_auto_stts) {
-    onAutomaticRemoteController();
+  if (!isLoadedData.di) {
+    if (data.evalve_auto_stts) {
+      onAutomaticRemoteController();
+    }
+    else if (data.evalve_manual_stts) {
+      const isClose = data.evalve_fclose_stts || data.evalve_closing_stts;
+      const isOpen = data.evalve_fopen_stts || data.evalve_opening_stts;
+      const isStop = data.evalve_stop_stts;
+      onManualRemoteController(isStop, isClose, isOpen);
+    }
+    else if (data.evalve_step_manual_stts) {
+      onGaedoRemoteController();
+    }
   }
-  else if (data.evalve_manual_stts) {
-    const isClose = data.evalve_fclose_stts || data.evalve_closing_stts;
-    const isOpen = data.evalve_fopen_stts || data.evalve_opening_stts;
-    const isStop = data.evalve_stop_stts;
-    onManualRemoteController(isStop, isClose, isOpen);
-  }
-  else if (data.evalve_step_manual_stts) {
-    onGaedoRemoteController();
-  }
+
 
   // 측정상태 항목
   const updateValue1 = (ele, key, value) => {
@@ -377,8 +443,8 @@ const updateAnanlogOutData = (data, dt) => {
   if (parsedDt <= getAoDt(contents)) return false;
   setAoDt(contents, parsedDt.getTime());
 
-  if(data === null) {
-    openFailPop('장치로부터 잘못된 형식의 아날로그 출력을 수신 받아 표시할 수 없는 데이터가 존재합니다.')
+  if (data === null) {
+    openFailPop('장치로부터 잘못된 형식의 아날로그 출력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
   }
 
@@ -400,8 +466,8 @@ const updateAnanlogData = (data, dt) => {
   if (parsedDt <= getAiDt(contents)) return false;
   setAiDt(contents, parsedDt.getTime());
 
-  if(data === null) {
-    openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.')
+  if (data === null) {
+    openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
   }
 
@@ -416,12 +482,28 @@ const updateAnanlogData = (data, dt) => {
 socket.on("deviceData", (data) => {
   if (data.event === TargetDataType.ADS.DI) {
     updateDigitalData(data.data, data.dt);
+    isLoadedData.di = true;
   }
   else if (data.event === TargetDataType.ADS.AO) {
     updateAnanlogOutData(data.data, data.dt);
+    isLoadedData.ao = true;
   }
   else if (data.event === TargetDataType.ADS.AI) {
     updateAnanlogData(data.data, data.dt);
+    isLoadedData.ai = true;
+  }
+  else if (data.event && data.event.startsWith(TargetDataType.ADS.INFO_REQUEST)) {
+    if (!data.event.endsWith('/result')) return;
+
+    const requestTime = data.event.split('/')[2];
+    const actions = loadingState[requestTime];
+    if (actions) {
+      if (data.data === 'success') actions.okAction && actions.okAction();
+      else {
+        actions.restoreAction && actions.restoreAction();
+        openFailPop('요청 처리가 실패하였습니다. 잠시 후 다시 시도해 주세요.');
+      }
+    }
   }
   else {
     if (!data.localEvent)
