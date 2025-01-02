@@ -23,10 +23,10 @@ const customCloseLoading = (id) => id === currentLoading ? closeLoading() : unde
 const tdType = [
   TargetDataType.ADS.DI, // 시간 운전 선택 상태, 자동, 수동, 개도, 열림, 닫힘, 정지, 탁도, 염소, 이온, 전기전도 운전 상태
   TargetDataType.ADS.AO, // 시간운전 HHmm 및 지속시간 설정값
-  TargetDataType.ADS.AI, // 전동밸브 개도율
+  // TargetDataType.ADS.AI, // 전동밸브 개도율
 ];
 
-const isLoadedData = { ai: false, di: false, ao: false };
+const isLoadedData = { di: false, ao: false };
 const loadingState = {};
 
 // 장치 구독
