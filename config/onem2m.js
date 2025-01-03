@@ -12,7 +12,7 @@ const mqtt = {
   host: process.env.ONEM2M_MQTT_HOST,
   port: process.env.ONEM2M_MQTT_PORT,
   clean: true,
-  qos: 1
+  qos: 2
 };
 
 if (!mqtt.host) throw new Error('Please set "ONEM2M_MQTT_PROTOCOL" in your environment variables.');

@@ -88,11 +88,16 @@ class CacheServer {
         deviceStore.destroy(),
         timeRangeStore.destroy()
       ]);
-      this.client.end();
-      console.log('Cache server cleanup completed');
     } catch (error) {
       console.error('Cleanup error:', error);
+    };
+    try {
+      this.client.end();
     }
+    catch (error) {
+      console.error('Cleanup error:', error);
+    }
+    console.log('Cache server cleanup completed');
     process.exit(0);
   }
 }

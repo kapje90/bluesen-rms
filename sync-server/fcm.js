@@ -6,7 +6,7 @@ const AlarmCountRepository = require('../src/core/repository/alarmCount');
 const AlarmLevelRepository = require('../src/core/repository/alarmLevel');
 const AlarmDataTypeRepository = require('../src/core/repository/alarmDataType');
 const AlarmItemsRepository = require('../src/core/repository/alarmItems');
-const { aeRn } = require('../config/onem2m');
+const { aeRn, mqtt } = require('../config/onem2m');
 const { withTransaction } = require('../config/db');
 const { devConsoleLog } = require('../config');
 const {
@@ -35,7 +35,7 @@ module.exports = {
    * @param {import('mqtt').MqttClient} client
    */
   subscribe: (client) => {
-    client.subscribe(OMEN2M_TOPIC, (err) => {
+    client.subscribe(OMEN2M_TOPIC, { qos: mqtt.qos }, (err) => {
       if (err) {
         console.error(`MQTT bluesen ${OMEN2M_TOPIC} subscript fail :`, err);
       }
@@ -53,8 +53,10 @@ module.exports = {
    */
   message: async (deviceStore, topic, message) => {
     if (!isOmem2mTopic(topic)) return;
+    console.log(topic);
     try {
-      const noti = parseNotification(topic, JSON.parse(message.toString()));
+      const msgJSON = JSON.parse(message.toString());
+      const noti = parseNotification(topic, msgJSON);
       await withTransaction(async (conn) => {
         try {
           const deviceRep = new DeviceRepository(conn);
@@ -167,6 +169,7 @@ const processFindDataAfterContainerSubscription = async (conn, cache, noti, devi
     resourceType: 'cin',
   };
 
+  devConsoleLog('cin2', newNoti);
   const data = await processContentDataSend(conn, device, newNoti.cnt, newNoti, cntRn);
   if (data)
     cache.update(newNoti.aeId, newNoti.cnt, data);
