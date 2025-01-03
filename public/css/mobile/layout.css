@@ -448,7 +448,7 @@ body.ios-padding .page_name.home_index{
 	height: calc(100% - 13.889vw);
 	overflow: auto;
 }
-.page_name.home_list .con_list.text::after {
+.page_name.home_list:not(.map) .con_list.text::after {
 	position: fixed;
 	content: '';
 	bottom: 0;
