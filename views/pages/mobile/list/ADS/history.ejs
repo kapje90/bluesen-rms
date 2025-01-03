@@ -46,7 +46,7 @@
 							key="<%=monitor.created_dt.toISOString()%>"
 						>
 							<% 
-								const alarm_occ_string = monitor.occ_string;
+								const alarm_occ_string = monitor.alarm_state === 1 ? monitor.occ_string : monitor.free_string;
 								const alarm_occ_time = monitor.occ_time;
 								const alarm_free_string = monitor.free_string;
 								const alarm_free_time = monitor.free_time;

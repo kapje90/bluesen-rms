@@ -291,7 +291,7 @@ itemWrapEle.querySelectorAll('.item').forEach(alarmItemFilter);
 //   .replace(/(?<=\d{4}\.\d{2}\.\d{2}\.)/, ' ');
 
 // const createAlarmItemHtml = (item) => {
-//   const alarm_occ_string = item.occ_string;
+//   const alarm_occ_string = item.alarm_state === 1 ? item.occ_string : item.free_string;
 //   const alarm_occ_time = item.occ_time;
 //   const alarm_free_string = item.free_string;
 //   const alarm_free_time = item.free_time;

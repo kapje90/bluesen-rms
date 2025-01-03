@@ -62,7 +62,7 @@
 						alarm_state="<%=alarm.alarm_state%>"
 					>
 						<% 
-							const alarm_occ_string = alarm.occ_string;
+							const alarm_occ_string = alarm.alarm_state === 1 ? alarm.occ_string : alarm.free_string;
 							const alarm_occ_time = alarm.occ_time;
 							const alarm_free_string = alarm.free_string;
 							const alarm_free_time = alarm.free_time;

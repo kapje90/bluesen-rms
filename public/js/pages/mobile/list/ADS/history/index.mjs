@@ -49,7 +49,7 @@ itemWrapEle.querySelectorAll('.item').forEach(item => alarmLevelColorApply(item)
 
 // const createAlarmItemHtml = (item) => {
 //   console.log(item)
-//   const alarm_occ_string = item.occ_string;
+//   const alarm_occ_string = item.alarm_state === 1 ? item.occ_string : item.free_string;
 //   const alarm_occ_time = item.occ_time;
 //   const alarm_free_string = item.free_string;
 //   const alarm_free_time = item.free_time;
