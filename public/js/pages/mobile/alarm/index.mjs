@@ -105,6 +105,32 @@ socket.on("error", (data) => {
   console.error("socket response error", data);
 });
 
+const urlManager = {
+  getUrlParams() {
+    const searchParams = new URLSearchParams(window.location.search);
+    return {
+      keysFilter: searchParams.getAll('keys') || null,
+    };
+  },
+
+  updateUrlParams() {
+    const searchParams = new URLSearchParams(window.location.search);
+    const params = {
+      keys: currentStatus.keysFilter,
+    };
+
+    searchParams.delete('keys');
+    params.keys && params.keys.forEach((v) => {
+      searchParams.append('keys', v);
+    });
+
+    const newUrl = `${window.location.pathname}${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+    window.history.replaceState({}, '', newUrl);
+  }
+};
+
+const currentStatus = urlManager.getUrlParams();
+
 class Alarm {
   /**
    * 
@@ -419,6 +445,29 @@ const currentFilterOption = {
   items: new Set(),
 };
 
+const currentFilterOptionInit = () => {
+  const checkedAlarmLevels = document.querySelectorAll('.side_plate.alarm .item_wrap .item01 input[name=type01]:checked');
+  const alarmLevels = [];
+  for (const checkAlarmLevel of checkedAlarmLevels) {
+    alarmLevels.push(checkAlarmLevel.getAttribute('key'));
+  }
+
+  const alarmItems = [];
+  const checkedAlarmEvents = document.querySelectorAll('.side_plate.alarm .item_wrap .item02 input[name=type02]:checked');
+  for (const checkedAlarmEvent of checkedAlarmEvents) {
+    alarmItems.push(checkedAlarmEvent.getAttribute('key'));
+  }
+
+  const checkedAlarmSystems = document.querySelectorAll('.side_plate.alarm .item_wrap .item03 input[name=type03]:checked');
+  for (const checkedAlarmSystem of checkedAlarmSystems) {
+    alarmItems.push(checkedAlarmSystem.getAttribute('key'));
+  }
+
+  currentFilterOption.levels = new Set(alarmLevels);
+  currentFilterOption.items = new Set(alarmItems);
+};
+
+
 const alarmFilter = () => {
   document.querySelectorAll('.contents .item_wrap .item').forEach(item => {
     const alarm = new Alarm(item);
@@ -477,28 +526,29 @@ filterRefreshbtn.addEventListener('click', () => {
 filterSaveBtn.addEventListener('click', (e) => {
   e.preventDefault();
 
-  const checkedAlarmLevels = document.querySelectorAll('.side_plate.alarm .item_wrap .item01 input[name=type01]:checked');
-  const alarmLevels = [];
-  for (const checkAlarmLevel of checkedAlarmLevels) {
-    alarmLevels.push(checkAlarmLevel.getAttribute('key'));
-  }
-
-  const alarmItems = [];
-  const checkedAlarmEvents = document.querySelectorAll('.side_plate.alarm .item_wrap .item02 input[name=type02]:checked');
-  for (const checkedAlarmEvent of checkedAlarmEvents) {
-    alarmItems.push(checkedAlarmEvent.getAttribute('key'));
-  }
-
-  const checkedAlarmSystems = document.querySelectorAll('.side_plate.alarm .item_wrap .item03 input[name=type03]:checked');
-  for (const checkedAlarmSystem of checkedAlarmSystems) {
-    alarmItems.push(checkedAlarmSystem.getAttribute('key'));
-  }
-
-
-  currentFilterOption.levels = new Set(alarmLevels);
-  currentFilterOption.items = new Set(alarmItems);
+  currentFilterOptionInit();
+  currentStatus.keysFilter = Array.from(currentFilterOption.levels.union(currentFilterOption.items));
+  urlManager.updateUrlParams();
   alarmFilter();
   filterClose();
+
+  document.querySelector('div.full_menu_wrap > div > div.icon_area > div > a:nth-child(2)')
+    .href = window.location.pathname + window.location.search;
+
+  const method = 'POST';
+  const url = '/api/settings/filter';
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    },
+    body: JSON.stringify({
+      env: 'mobile',
+      page: '/m/alarm',
+      json: currentStatus.keysFilter,
+    })
+  });
 });
 
 const alarmItemClick = (e) => {
@@ -602,6 +652,7 @@ socket.on(TargetDataType.ALARM_MONITORING, (recive) => {
     for (const item of recive.data) {
       createAlarm(item);
     }
+    alarmFilter();
 
     const method = 'DELETE';
     const url = '/api/devices/history/alarm/count';
@@ -613,3 +664,10 @@ socket.on(TargetDataType.ALARM_MONITORING, (recive) => {
     });
   }
 });
+
+currentStatus.keysFilter.forEach(key => {
+  const ele = document.querySelector(`.side_plate.alarm input[key="${key}"]`);
+  if (ele) ele.checked = true;
+});
+currentFilterOptionInit();
+alarmFilter();

@@ -1,4 +1,20 @@
 <script defer type="module" src="/js/include/mobile/full-menu-wrap.mjs"></script>
+<% 
+	const toQueryString = (value) => {
+		const params = new URLSearchParams();
+		
+		const addValue = (v) => {
+				if (v === null || v === undefined || Number.isNaN(v)) return;
+				if (v instanceof Date) v = v.toISOString();
+				if (Array.isArray(v)) v.forEach(item => addValue(item));
+				else params.append('keys', v.toString());
+		};
+		
+		addValue(value);
+		const query = params.toString();
+		return query ? `?${query}` : '';
+	};
+%>
 <div class="full_menu_wrap">
 	<div class="in">
 		<div class="top_area">
@@ -46,7 +62,7 @@
 					</div>
 					<div class="text">지도</div>
 				</a>
-				<a href="/m/alarm" class="box">
+				<a <%-`href="/m/alarm${toQueryString(locals.alarmQuery)}"`%> class="box">
 					<div class="image">
 						<img src="/images/mobile/icon_full_menu_type02.svg" alt="">
 						<div key="new-alarm-count-text" class="num">0</div>

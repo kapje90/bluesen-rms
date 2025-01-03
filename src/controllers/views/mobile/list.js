@@ -6,6 +6,7 @@ const RmsAlarmItemsRepository = require('../../../core/repository/alarmItems');
 const RmsAlarmTypeRepository = require('../../../core/repository/alarmType');
 const AlarmService = require('../../../core/service/alarm');
 const DeviceService = require('../../../core/service/device');
+const FilterSettingRepository = require('../../../core/repository/filterSetting');
 
 const onem2m = require('../../../utils/onem2m');
 const bluesen = require('../../../utils/bluesen');
@@ -81,12 +82,17 @@ const _createADSController = (pageName) => {
       other.isSuperAdmin = SUPERADMIN_ROLE_IDX === (await req.user.data).r_idx;
     }
 
+
+    const filterSettingRep = new FilterSettingRepository(req.dbConn);
+    const alarmQuery = await filterSettingRep.findJsonByPrimaryKey(req.user.founder, 'mobile', '/m/alarm');
+    other.alarmQuery = alarmQuery;
+
     return res.render(`pages/mobile/list/ADS/${pageName}`, {
       title: device.address,
       // backUrl: `/m/list/ADS`,
       device,
       menuActive: pageName,
-      ...other
+      ...other,
     });
   });
 };

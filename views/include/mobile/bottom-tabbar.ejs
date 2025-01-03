@@ -1,4 +1,20 @@
 <%- include('./full-menu-wrap') %>
+<% 
+  const toQueryString = (value) => {
+    const params = new URLSearchParams();
+    
+    const addValue = (v) => {
+        if (v === null || v === undefined || Number.isNaN(v)) return;
+        if (v instanceof Date) v = v.toISOString();
+        if (Array.isArray(v)) v.forEach(item => addValue(item));
+        else params.append('keys', v.toString());
+    };
+    
+    addValue(value);
+    const query = params.toString();
+		return query ? `?${query}` : '';
+  };
+%>
 <div class="bt_tabbar">
   <div class="in">
     <ul>
@@ -19,7 +35,7 @@
         </a>
       </li>
       <li <%=locals.bottomTabbarTargetOn === 'alarm' ? 'class=on' : '' %>>
-        <a class="list" <%-locals.bottomTabbarTargetOn !== 'alarm' && 'href="/m/alarm"'%>>
+        <a class="list" <%-locals.bottomTabbarTargetOn !== 'alarm' && `href="/m/alarm${toQueryString(locals.alarmQuery)}"`%>>
           <div class="image">
             <img src="/images/mobile/icon_tabbar_3<%=locals.bottomTabbarTargetOn === 'alarm' ? '_on' : '' %>.svg" alt="">
             <div key="new-alarm-count-text" class="num"><%=locals.alarmCount || 0%></div>
