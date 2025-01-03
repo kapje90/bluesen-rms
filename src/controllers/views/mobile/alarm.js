@@ -6,6 +6,7 @@ const RmsAlarmItemsRepository = require('../../../core/repository/alarmItems');
 const RmsALarmDataTypeRepository = require('../../../core/repository/alarmDataType');
 const AlarmService = require('../../../core/service/alarm');
 const DeviceService = require('../../../core/service/device');
+const FilterSettingRepository = require('../../../core/repository/filterSetting');
 
 module.exports = wrapAsyncDBController(async (req, res) => {
   const alarmService = new AlarmService(req.dbConn);
@@ -28,6 +29,9 @@ module.exports = wrapAsyncDBController(async (req, res) => {
 
   const alarmList = alarmHistory.data;
   // const alarmRecogs = alarmHistory.alarmRecogs;
+  
+  const filterSettingRep = new FilterSettingRepository(req.dbConn);
+  const alarmQuery = await filterSettingRep.findJsonByPrimaryKey(req.user.founder, 'mobile', '/m/alarm');
 
   res.render('pages/mobile/alarm', {
     title: '경보',
@@ -42,5 +46,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     srnToTypeObj,
     cityList,
     alarmCount,
+    alarmCount,
+    alarmQuery,
   });
 });
