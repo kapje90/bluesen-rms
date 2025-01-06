@@ -94,8 +94,8 @@ const ADSDeviceDIListRequestDTO = {
 };
 
 const ADSDeviceDILastRequestDTO = {
-  summary: 'ADS 타입 장치 ㅇI 마지막 값',
-  description: 'ADS 타입의 장치에서 ㅇI 데이터의 마지막 값을 가져옵니다.',
+  summary: 'ADS 타입 장치 DI 마지막 값',
+  description: 'ADS 타입의 장치에서 DI 데이터의 마지막 값을 가져옵니다.',
   tags: ['장치관리'],
   ...AccessTokenDTO,
   params: Joi.object({
