@@ -99,19 +99,22 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
     const { start, end } = req.query;
-    
+
     const ms = start ? onem2m.stringfyDateTime(start) : undefined;
     const us = end ? onem2m.stringfyDateTime(end) : undefined;
 
-    const recive = await onem2m.core.get(
-      `${deviceSrn}/AI`,
-      {
-        rcn: 4,
-        ty: 4,
-        ms, us
-      }
-    );
-    if (recive.err) throw ERROR_CODES.GET_LIST_AI_FAIL;
+    const [recive, firstRecive] = await Promise.all([
+      onem2m.core.get(
+        `${deviceSrn}/AI`,
+        {
+          rcn: 4,
+          ty: 4,
+          ms, us
+        }
+      ),
+      onem2m.core.get(`${deviceSrn}/AI/ol`)
+    ]);
+    if (recive.err || firstRecive.err) throw ERROR_CODES.GET_LIST_AI_FAIL;
     const parsedList = [];
     const cinList = recive['m2m:rsp']?.['m2m:cin'] ?? [];
 
@@ -123,7 +126,10 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
       });
     });
 
-    return res.success(SUCCESS_CODE.LIST_AI, parsedList);
+    return res.success(
+      SUCCESS_CODE.LIST_AI,
+      { data: parsedList, limitDt: onem2m.parseDateTime(firstRecive['m2m:cin'].lt) }
+    );
   }
   catch (err) {
     if (err instanceof errors.BaseCustomError) {
@@ -148,15 +154,18 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
     const ms = start ? onem2m.stringfyDateTime(start) : undefined;
     const us = end ? onem2m.stringfyDateTime(end) : undefined;
 
-    const recive = await onem2m.core.get(
-      `${deviceSrn}/DI`,
-      {
-        rcn: 4,
-        ty: 4,
-        ms, us
-      }
-    );
-    if (recive.err) throw ERROR_CODES.GET_LIST_DI_FAIL;
+    const [recive, firstRecive] = await Promise.all([
+      onem2m.core.get(
+        `${deviceSrn}/DI`,
+        {
+          rcn: 4,
+          ty: 4,
+          ms, us
+        }
+      ),
+      onem2m.core.get(`${deviceSrn}/AI/ol`),
+    ]);
+    if (recive.err || firstRecive.err) throw ERROR_CODES.GET_LIST_DI_FAIL;
     const parsedList = [];
     const cinList = recive['m2m:rsp']?.['m2m:cin'] ?? [];
 
@@ -168,7 +177,10 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
       });
     });
 
-    return res.success(SUCCESS_CODE.LIST_DI, parsedList);
+    return res.success(
+      SUCCESS_CODE.LIST_DI,
+      { data: parsedList, limitDt: onem2m.parseDateTime(firstRecive['m2m:cin'].lt) }
+    );
   }
   catch (err) {
     if (err instanceof errors.BaseCustomError) {
