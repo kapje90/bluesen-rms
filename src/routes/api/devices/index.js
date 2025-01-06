@@ -122,6 +122,32 @@ router.route('/ADS/:deviceSrn/AO')
     DevicesControllers.ADS.aodo.createAO
   );
 
+router.get(
+  '/ADS/:deviceSrn/AI',
+  requireAccessToken(),
+  validateSchema(DeviceDTO.manage.ADS.ADSDeviceAIListRequestDTO),
+  DevicesControllers.ADS.aidi.getAI
+);
+router.get(
+  '/ADS/:deviceSrn/AI/last',
+  requireAccessToken(),
+  validateSchema(DeviceDTO.manage.ADS.ADSDeviceAILastRequestDTO),
+  DevicesControllers.ADS.aidi.getLastAI
+);
+router.get(
+  '/ADS/:deviceSrn/DI',
+  requireAccessToken(),
+  validateSchema(DeviceDTO.manage.ADS.ADSDeviceDIListRequestDTO),
+  DevicesControllers.ADS.aidi.getDI
+);
+router.get(
+  '/ADS/:deviceSrn/DI/last',
+  requireAccessToken(),
+  validateSchema(DeviceDTO.manage.ADS.ADSDeviceDILastRequestDTO),
+  DevicesControllers.ADS.aidi.getLastDI
+);
+
+
 
 router.route('/history/alarm')
   .get(

@@ -55,6 +55,54 @@ const ADSDeviceDeleteRequestDTO = {
   }).required()
 };
 
+const ADSDeviceAIListRequestDTO = {
+  summary: 'ADS 타입 장치 AI 기록 목록',
+  description: 'ADS 타입의 장치에서 AI 데이터의 기록들을 가져옵니다.',
+  tags: ['장치관리'],
+  ...AccessTokenDTO,
+  params: Joi.object({
+    deviceSrn: DeviceSrnDTO,
+  }).required(),
+  query: Joi.object({
+    start: Joi.date(),
+    end: Joi.date(),
+  }).required(),
+};
+
+const ADSDeviceAILastRequestDTO = {
+  summary: 'ADS 타입 장치 AI 마지막 값',
+  description: 'ADS 타입의 장치에서 AI 데이터의 마지막 값을 가져옵니다.',
+  tags: ['장치관리'],
+  ...AccessTokenDTO,
+  params: Joi.object({
+    deviceSrn: DeviceSrnDTO,
+  }).required(),
+};
+
+const ADSDeviceDIListRequestDTO = {
+  summary: 'ADS 타입 장치 DI 기록 목록',
+  description: 'ADS 타입의 장치에서 DI 데이터의 기록들을 가져옵니다.',
+  tags: ['장치관리'],
+  ...AccessTokenDTO,
+  params: Joi.object({
+    deviceSrn: DeviceSrnDTO,
+  }).required(),
+  query: Joi.object({
+    start: Joi.date(),
+    end: Joi.date(),
+  }).required(),
+};
+
+const ADSDeviceDILastRequestDTO = {
+  summary: 'ADS 타입 장치 ㅇI 마지막 값',
+  description: 'ADS 타입의 장치에서 ㅇI 데이터의 마지막 값을 가져옵니다.',
+  tags: ['장치관리'],
+  ...AccessTokenDTO,
+  params: Joi.object({
+    deviceSrn: DeviceSrnDTO,
+  }).required(),
+};
+
 
 // alarm
 const ADSAlarmCreateRequestDTO = {
@@ -196,6 +244,10 @@ module.exports = {
       ADSDeviceCreateRequestDTO,
       ADSDeviceUpdateRequestDTO,
       ADSDeviceDeleteRequestDTO,
+      ADSDeviceAIListRequestDTO,
+      ADSDeviceAILastRequestDTO,
+      ADSDeviceDIListRequestDTO,
+      ADSDeviceDILastRequestDTO,
     }
   },
   alarm: {
