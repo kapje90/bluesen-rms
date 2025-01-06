@@ -149,11 +149,13 @@ class Device {
   checkLongtimeAgo() {
     const aiDt = this.getAiDt();
     const diDt = this.getDiDt();
-
+    
     const before2Hour = getDateBefore2Hour();
-
+    
     let isConnected = true;
     if (aiDt < before2Hour && diDt < before2Hour) isConnected = false;
+    // TODO: 가끔 장치 연결 표시가 이상하게 뜰 때가 있음 그때를 위한 로그, 버그 수정후 삭제해야함
+    console.log(`srn: ${this.getSrn()}, ai: ${new Date(aiDt).toISOString()}, di: ${new Date(diDt).toISOString()}, isConnected: ${isConnected}`)
 
     for (const element of this.elements) {
       const stateDiv = element.querySelector('.state');
