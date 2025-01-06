@@ -30,7 +30,7 @@ const csrfDeviceControlMiddleware = requireAccessToken({
 });
 
 
-router.get('', () => { }); // 모든 장치 목록
+router.get('', (req, res, next) => { next() }); // 모든 장치 목록
 
 router.route('/ADS')
   .post(
@@ -41,7 +41,7 @@ router.route('/ADS')
   .get(() => { }); // ADS 장치 목록
 
 router.route('/ADS/:deviceSrn')
-  .get(() => { }) // 장치 정보(여기에 가능한 커맨드도 보내야함)
+  .get((req, res, next) => { next() }) // 장치 정보(여기에 가능한 커맨드도 보내야함)
   .put(
     csrfDeviceControlMiddleware,
     validateSchema(DeviceDTO.manage.ADS.ADSDeviceUpdateRequestDTO),
