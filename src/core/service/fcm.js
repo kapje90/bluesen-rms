@@ -97,8 +97,8 @@ class FCMService {
     if (token && !tokenInfo.fcm_token)
       throw ERROR_CODES.HASTY_UPDATE;
 
-    const updateToken = token ? token : tokenInfo.fcm_token;
-    const updateOnoff = onoff ? onoff : tokenInfo.fcm_activation;
+    const updateToken = token !== undefined ? token : tokenInfo.fcm_token;
+    const updateOnoff = onoff !== undefined ? onoff : tokenInfo.fcm_activation;
 
     const success = await this.#session.updateFCM(id, updateToken, updateOnoff, JSON.stringify(info));
     return success;
