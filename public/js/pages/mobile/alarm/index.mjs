@@ -271,7 +271,7 @@ class Alarm {
   update(data) {
     const currentState = this.getAlarmState();
     if (data.alarm_item) {
-      this.setAlarmItem(data.alarm_state === 1 ? data.occ_string : data.free_string);
+      this.setAlarmItem(data.alarm_state === 1 ? data.alarm_occ_string : data.alarm_free_string);
       this.setAlarmLevel(data.alarm_level);
       if (data.alarm_state === 0)
         this.setAlarmState(0);
