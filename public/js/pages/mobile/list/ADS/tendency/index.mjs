@@ -41,16 +41,15 @@ async function fetchChartData(start, end) {
     const response = await authenticatedFetch(url);
     const result = await response.json();
 
-    if(result.data) {
+    if (result.data) {
       chartState.currentRange.limitRange.start = new Date(result.data.limitRange.start);
       chartState.currentRange.limitRange.end = new Date(result.data.limitRange.end);
       if (result.data.data?.length) {
         // 데이터 조회 가능한 가장 과거 날짜 업데이트
-        console.log(result.data.limitRange)
         return result.data.data;
       }
     }
-    
+
     return [];
   } catch (error) {
     console.error('데이터 조회 실패:', error);
@@ -342,7 +341,7 @@ const myChart = new Chart(ctx, {
           font: {
             size: 13,
           },
-          callback: (value, index, values) => formatTimeWithContext(myChart.data.labels[value]),
+          callback: (value, index, values) => myChart.data.labels.length ? formatTimeWithContext(myChart.data.labels[value]) : '',
         },
       },
       y: {
@@ -625,7 +624,7 @@ try {
     chartState.currentRange.start,
     chartState.currentRange.end
   );
-  console.log(chartState)
+
   // 데이터가 없고 API 응답에 limitRange가 있는 경우
   if (!initialData.length && chartState.currentRange.limitRange.end) {
     try {
@@ -634,7 +633,7 @@ try {
       startDate.setDate(endDate.getDate() - 2); // 이전 2일간의 데이터
 
       initialData = await fetchChartData(startDate, endDate);
-      
+
       // 마지막 데이터 범위로 조회 성공시 차트 상태 업데이트
       if (initialData.length) {
         chartState.currentRange.start = startDate;
