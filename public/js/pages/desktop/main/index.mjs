@@ -70,6 +70,21 @@ const getAllDeviceSrns = () => {
   return srnList;
 };
 
+const currentAlarmListEle = document.getElementById('current-alarm-list');
+const currentAlarmObj = JSON.parse(currentAlarmListEle.getAttribute('value'));
+Object.entries(currentAlarmObj).forEach(([key, value]) => {
+  currentAlarmObj[key] = new Set(value);
+});
+const currentAlarmRecogObj = {};
+
+const countAllAlarm = () => {
+  const all = Object.values(currentAlarmObj).map(value => value.size).reduce((a, v) => a + v, 0);
+  const recog = Object.values(currentAlarmRecogObj).map(value => value.size).reduce((a, v) => a + v, 0);
+
+  document.querySelector('.tab_control div:nth-child(2) .con.type01').textContent = all;
+  document.querySelector('.tab_control div:nth-child(2) .con.type02').textContent = recog;
+};
+
 const srnList = getAllDeviceSrns();
 const tdType = [
   TargetDataType.ADS.DI, // pc 통신 상태, 유량 상태
@@ -356,7 +371,7 @@ class PolygonManager {
     });
 
     // 마커 개수 계산
-   this.updateCustomOverlay(area);
+    this.updateCustomOverlay(area);
 
     const areaSpecial = document.querySelector('.area_special');
     if (areaSpecial) {
@@ -388,7 +403,7 @@ class PolygonManager {
       return markerData.name === area.name;
     });
     const markers = areaMarkerData.markers.filter(marker => {
-      const device = getDeviceBySrn(marker.srn)
+      const device = getDeviceBySrn(marker.srn);
 
       let isShow = true;
       if (currentStatus.faultFilter && !device.getFault()) isShow = false;
@@ -677,7 +692,7 @@ const createMap = () => {
     });
 
     PolygonManager.areas.forEach(a => {
-      polygonManager.updateCustomOverlay(a)
+      polygonManager.updateCustomOverlay(a);
       if (PolygonManager.areaMarkers[a.name]) {
         PolygonManager.areaMarkers[a.name].forEach(marker => {
           const device = getDeviceBySrn(marker.srn);
@@ -767,6 +782,25 @@ socket.on("deviceData", (data) => {
   else if (data.event === TargetDataType.ADS.AI) {
     isUpdate = device.updateAnalogData(data.data, data.dt);
   }
+  else if (data.event.startsWith('Alarm/Monitor/')) {
+    const rn = data.event.replace('Alarm/Monitor/', '').replace('/recog', '');
+    if (data.event.endsWith('/recog')) {
+      const srn = data.srn;
+      if (!currentAlarmRecogObj[srn]) currentAlarmRecogObj[srn] = new Set();
+
+      currentAlarmRecogObj[srn].add(rn);
+      countAllAlarm();
+    }
+    else if (data.data && data.data.alarm_state === 0) {
+      if (currentAlarmObj[data.srn]) {
+        currentAlarmObj[data.srn].delete(rn);
+      }
+      if (currentAlarmRecogObj[data.srn]) {
+        currentAlarmRecogObj[data.srn].delete(rn);
+      }
+      countAllAlarm();
+    }
+  }
   else {
     if (!data.localEvent)
       console.error('Receipt of device data in an unexpected format :', data);
@@ -788,3 +822,46 @@ socket.on("deviceData", (data) => {
 });
 
 map.update();
+
+const findLatestDate = () => {
+  let latestDate = new Date(0);
+
+  Object.values(currentAlarmObj).forEach(dateStr => {
+    const date = new Date(dateStr);
+
+    if (!isNaN(date) && date > latestDate) {
+      latestDate = date;
+    }
+  });
+
+  return latestDate;
+};
+
+socket.on(TargetDataType.ALARM_MONITORING, (recive) => {
+  if (recive.type === 'sub') {
+    const date = findLatestDate();
+    socket.emit(
+      TargetDataType.ALARM_MONITORING,
+      {
+        type: 'newAlarm',
+        date: new Date(Number(date) + 1)
+      }
+    );
+  }
+  else if (recive.type === 'newAlarm') {
+    for (const item of recive.data) {
+      socket.emit("subToDevice", {
+        srn: item.srn,
+        tdType: TargetDataType.ADS.ALARM_MONITOR,
+        detail: `${item.key}/recog`
+      });
+
+      if (!currentAlarmObj[item.srn]) {
+        currentAlarmObj[item.srn] = new Set();
+      }
+      currentAlarmObj[item.srn].add(item.key);
+    }
+
+    countAllAlarm();
+  }
+});

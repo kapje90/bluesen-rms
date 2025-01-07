@@ -1,12 +1,15 @@
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const { errors } = require('../../../utils/response');
 
+const config = require('../../../../config')
+
 const RmsUserRepository = require('../../../core/repository/user');
 const RmsPermissionsRepository = require('../../../core/repository/permissions');
 const RmsRolesRepository = require('../../../core/repository/roles');
 const RmsDeviceRepository = require('../../../core/repository/device');
 const RmsDeviceTypeRepository = require('../../../core/repository/deviceType');
 const DeviceService = require('../../../core/service/device');
+const AlarmService = require('../../../core/service/alarm');
 
 module.exports = wrapAsyncDBController(async (req, res) => {
   const user = await req.user.data;
@@ -36,6 +39,28 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     checkedDeviceTypeTitle.push('전체');
   }
 
+  const alarmService = new AlarmService(req.dbConn);
+  const now = new Date();
+  const start = new Date(now);
+  start.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
+  const result = await alarmService.findMonitorsByOptions2(
+    deviceList.map(value => value.srn),
+    {
+      startMonth: start,
+      endMonth: now,
+      ignoreEvent: true,
+      alarmStatus: 1,
+    }
+  );
+  const alarmList = {};
+  let recogCount = 0;
+  for (const item of result.data) {
+    if(item.recog) recogCount++;
+    if(!alarmList[item.device_srn]) alarmList[item.device_srn] = []
+
+    alarmList[item.device_srn].push(item.created_dt.toISOString())
+  }
+
   res.render(
     'pages/desktop/main',
     {
@@ -46,6 +71,8 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       checkedDeviceType,
       area: area ?? '전체',
       checkedDeviceTypeTitle: checkedDeviceTypeTitle.join(', ') || '없음',
+      alarmList,
+      recogCount,
     }
   );
 });

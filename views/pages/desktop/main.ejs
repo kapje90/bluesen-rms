@@ -15,6 +15,7 @@
 <%- include('../../include/desktop/header') %>
 
 <div class="page_name dashboard">
+  <div id="current-alarm-list" value="<%=JSON.stringify(alarmList)%>"></div>
   <div class="left_area">
     <div class="con_list map active">
       <div id="map" style="width: 100%; height: 100%;"></div>
@@ -96,11 +97,11 @@
           <ul class="info">
             <li>
               <div class="tit">전체</div>
-              <div class="con type02">--</div>
+              <div class="con type01"><%=Object.values(alarmList).map(value => value.length).reduce((a, v) => a + v, 0);%></div>
             </li>
             <li>
               <div class="tit">장애</div>
-              <div class="con type01">--</div>
+              <div class="con type02"><%=recogCount%></div>
             </li>
           </ul>
         </div>
