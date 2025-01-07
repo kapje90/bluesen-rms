@@ -12,9 +12,6 @@ const srn = getMobileDeviceSrnByUrl();
 
 // 시간값 저장을 위한 Set 추가
 const timeSet = new Set();
-const dataContainer = document.getElementById('data-container');
-const dataList = JSON.parse(dataContainer.getAttribute('data'));
-dataList.sort((a, b) => new Date(a.lt) - new Date(b.lt));
 
 const now = new Date();
 const chartState = {

@@ -24,24 +24,7 @@ const _createADSController = (pageName) => {
 
     const other = {};
     if (pageName === 'tendency') {
-      const oneDayAgoISOString = onem2m.stringfyDateTime(dateUtil.getTodayDate());
-      const query = `${device.srn}/AI`;
-      const result = await onem2m.core.get(query, { rcn: 4, ty: 4, ms: oneDayAgoISOString });
-      const cinList = result?.["m2m:rsp"]?.["m2m:cin"] || [];
-      const conList = cinList.map(value => {
-        const lt = onem2m.parseDateTime(value.lt);
-        try {
-          return {
-            lt,
-            data: bluesen.parseAnalogHexString(value.con, bluesen.ADS.define.ValidateSchema.AI.rawSchema)
-          };
-        }
-        catch (err) {
-          console.error([value.con, err]);
-          return { lt, data: {} };
-        }
-      });
-      other.conList = conList;
+
     }
     else if (pageName === 'setting') {
       let { page = 1, pageSize = 10 } = req.query;
