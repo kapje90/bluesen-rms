@@ -56,14 +56,14 @@ const parseModalData = (modal) => {
   if (!data.alarm_free_string) return { data, err: '해제 문자열을 입력해 주세요.' };
   if (data.alarm_delay < 0) return { data, err: '경보 지연(초)은 0보다 크거나 같아야 합니다.' };
   if (data.alarm_type === '$none') return { data, err: '경보 종류를 선택해 주세요.' };
-  if (data.hihi_value < 0) return { data, err: 'HiHi는 0보다 크거나 같아야 합니다.' };
-  if (data.high_value < 0) return { data, err: 'High는 0보다 크거나 같아야 합니다.' };
-  if (data.low_value < 0) return { data, err: 'Low는 0보다 크거나 같아야 합니다.' };
-  if (data.lolo_value < 0) return { data, err: 'LoLo는 0보다 크거나 같아야 합니다.' };
-  if (!isInt(data.hihi_value)) return { data, err: 'HiHi는 정수값이어야 합니다.' };
-  if (!isInt(data.high_value)) return { data, err: 'High는 정수값이어야 합니다.' };
-  if (!isInt(data.low_value)) return { data, err: 'Low는 정수값이어야 합니다.' };
-  if (!isInt(data.lolo_value)) return { data, err: 'LoLo는 정수값이어야 합니다.' };
+  // if (data.hihi_value < 0) return { data, err: 'HiHi는 0보다 크거나 같아야 합니다.' };
+  // if (data.high_value < 0) return { data, err: 'High는 0보다 크거나 같아야 합니다.' };
+  // if (data.low_value < 0) return { data, err: 'Low는 0보다 크거나 같아야 합니다.' };
+  // if (data.lolo_value < 0) return { data, err: 'LoLo는 0보다 크거나 같아야 합니다.' };
+  // if (!isInt(data.hihi_value)) return { data, err: 'HiHi는 정수값이어야 합니다.' };
+  // if (!isInt(data.high_value)) return { data, err: 'High는 정수값이어야 합니다.' };
+  // if (!isInt(data.low_value)) return { data, err: 'Low는 정수값이어야 합니다.' };
+  // if (!isInt(data.lolo_value)) return { data, err: 'LoLo는 정수값이어야 합니다.' };
 
   return { data, err };
 };
@@ -106,7 +106,7 @@ const createAlarmSetting = (modal, close) => {
         else if (data.code === 'ERR_CTR_DVCS_ALRM_011') openFailPop('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다.');
         else if (data.code === 'ERR_CTR_DVCS_ALRM_012') openFailPop('선택한 경보 종류는 무조건 경보 레밸이 0이어야 합니다.');
         else if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
-        else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 0보다 크거나 같아야 합니다.');
+        else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
         else
           openFailPop('실패하였습니다');
       }
@@ -155,7 +155,7 @@ const updateAlarmSetting = (modal, close) => {
         else if (data.code === 'ERR_CTR_DVCS_ALRM_011') openFailPop('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다.');
         else if (data.code === 'ERR_CTR_DVCS_ALRM_012') openFailPop('선택한 경보 종류는 무조건 경보 레밸이 0이어야 합니다.');
         else if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
-        else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 0보다 크거나 같아야 합니다.');
+        else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
         else
           openFailPop('실패하였습니다');
       }

@@ -295,10 +295,10 @@ const ValidateSchema = {
     alarm_delay: Joi.number().integer().min(0).max(65535),
     alarm_occ_string: Joi.string()/*.allow('')*/,
     alarm_free_string: Joi.string()/*.allow('')*/,
-    hihi_value: Joi.number().integer().min(0).max(65535),
-    high_value: Joi.number().integer().min(0).max(65535),
-    low_value: Joi.number().integer().min(0).max(65535),
-    lolo_value: Joi.number().integer().min(0).max(65535),
+    hihi_value: Joi.number(),
+    high_value: Joi.number(),
+    low_value: Joi.number(),
+    lolo_value: Joi.number(),
   }).required(),
 };
 
