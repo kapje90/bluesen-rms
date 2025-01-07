@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <%
+  const versionYear = version.getFullYear();
+  const versionMonth = String(version.getMonth() + 1).padStart(2, '0');
+  const versionDate = String(version.getDate()).padStart(2, '0');
+
+  const versionStr = `${versionYear}-${versionMonth}-${versionDate}`;
+  %>
+  <title>블루센 - 개인정보처리방침 v<%=versionStr%></title>
+  <link rel="stylesheet" href="/css/desktop/common.css">
+  <link rel="stylesheet" href="/css/desktop/layout.css">
+</head>
+
+<body>
+  <%- html %>
+
+  <select onchange="window.location.assign(`/privacy-policy/${event.target.value}`)">
+    <% for(const v of versions ) { %>
+      <%
+        const year = v.getFullYear();
+        const month = String(v.getMonth() + 1).padStart(2, '0');
+        const date = String(v.getDate()).padStart(2, '0');
+
+        const str = `${year}-${month}-${date}`;
+      %>
+      <option value="<%=str%>" <%=str === versionStr && 'selected'%>>
+        <%=str%>
+      </option>
+    <% } %>
+  </select>
+</body>
+</html>

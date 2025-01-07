@@ -6,4 +6,5 @@ module.exports = {
   user: require('./user'),
   list: require('./list'),
   auth: require('./auth'),
+  privacyPolicy: require('./privacyPolicy'),
 };

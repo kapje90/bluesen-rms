@@ -1,6 +1,6 @@
 const url = require('url');
 
-const passRegex = /^(\/docs|\/api\/|\/plugins\/|\/actions\/|\/m\/|\/css\/|\/fonts\/|\/images\/|\/js\/|\/favicon.ico|\/firebase-messaging-sw.js)|\/json\//
+const passRegex = /^(\/docs|\/api\/|\/plugins\/|\/actions\/|\/m\/|\/css\/|\/fonts\/|\/images\/|\/js\/|\/favicon.ico|\/firebase-messaging-sw.js)|\/json\/|\/privacy-policy\//
 
 /**
  * 

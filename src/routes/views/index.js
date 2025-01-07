@@ -93,4 +93,9 @@ router.get(
   DesktopViewController.auth.certified
 );
 
+router.get(
+  '/privacy-policy/:version',
+  DesktopViewController.privacyPolicy
+);
+
 module.exports = router;
