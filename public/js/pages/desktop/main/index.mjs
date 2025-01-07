@@ -64,9 +64,17 @@ const getDateBefore2Hour = () => {
 const getAllDeviceSrns = () => {
   const deviceElements = document.querySelectorAll('.table_wrap tr[srn]');
   const srnList = Array.from(deviceElements)
-    .map(element => element.getAttribute('srn'))
-    .filter(srn => srn);
+    .map(element => element.getAttribute('srn'));
 
+  return srnList;
+};
+
+const getFillterdDeviceSrns = () => {
+  const deviceElements = document.querySelectorAll('.table_wrap tr[srn]');
+  const srnList = Array.from(deviceElements)
+    .filter(element => element.style.display !== 'none')
+    .map(element => element.getAttribute('srn'));
+  console.log(srnList)
   return srnList;
 };
 
@@ -77,9 +85,17 @@ Object.entries(currentAlarmObj).forEach(([key, value]) => {
 });
 const currentAlarmRecogObj = {};
 
+
 const countAllAlarm = () => {
-  const all = Object.values(currentAlarmObj).map(value => value.size).reduce((a, v) => a + v, 0);
-  const recog = Object.values(currentAlarmRecogObj).map(value => value.size).reduce((a, v) => a + v, 0);
+  const srns = getFillterdDeviceSrns();
+  const all = Object.entries(currentAlarmObj)
+    .filter(([key, _]) => srns.includes(key))
+    .map(([_, value]) => value.size)
+    .reduce((a, v) => a + v, 0);
+  const recog = Object.entries(currentAlarmRecogObj)
+    .filter(([key, _]) => srns.includes(key))
+    .map(([_, value]) => value.size)
+    .reduce((a, v) => a + v, 0);
 
   document.querySelector('.tab_control div:nth-child(2) .con.type01').textContent = all;
   document.querySelector('.tab_control div:nth-child(2) .con.type02').textContent = recog;
@@ -704,6 +720,8 @@ const createMap = () => {
         });
       }
     });
+
+    countAllAlarm();
   };
 
   return { map, polygonManager };
