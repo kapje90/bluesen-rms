@@ -284,7 +284,7 @@
 									<%=device.users.map(value => value.name).join(', ')%>
 								</td>
 								<td key="install_dt" value="<%=device.install_dt.toLocaleDateString()%>">
-									<%=device.install_dt.toLocaleDateString()%>
+									<%=device.install_dt.toLocaleDateString('ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit'}).replace(/ /g, '')%>
 								</td>
 								<td>
 									<button type="button" class="edit_btn">
