@@ -77,13 +77,18 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
 
     let deviceAE = await onem2m.core.get(serial_number);
     if (deviceAE.err) {
-      deviceAE = await onem2m.createAE(serial_number, {
-        api: 'www.bluesen.com',
-        rr: true,
-        poa: [
-          `${config.onem2m.mqtt.protocol}://${config.onem2m.mqtt.host}:${config.onem2m.mqtt.port}/${serial_number}?ct=json`
-        ]
-      });
+      const aeID = `C${serial_number}`;
+      deviceAE = await onem2m.createAE(
+        serial_number,
+        {
+          api: 'www.bluesen.com',
+          rr: true,
+          poa: [
+            `${config.onem2m.mqtt.protocol}://${config.onem2m.mqtt.host}:${config.onem2m.mqtt.port}/${aeID}?ct=json`
+          ]
+        },
+        aeID
+      );
     }
     if (deviceAE.err) throw ERROR_CODES.CREATE_FAILED;
 

@@ -9,16 +9,17 @@ const { dateUtil } = require('../data');
  * @param {string} [option.api] 
  * @param {boolean} [option.rr] 
  * @param {Array<string>} [option.poa] 
+ * @param {string} [origin] 
  * @returns 
  */
-const createAE = async (newResourceName, option = {}) => {
+const createAE = async (newResourceName, option = {}, origin = undefined) => {
   const aeRecive = await onem2m.create(
     2,
     '',
     '',
     { rn: newResourceName, ...option },
     null,
-    'C'
+    origin ? origin : 'C'
   );
 
   return aeRecive;
@@ -169,7 +170,7 @@ const createContentOrLastContainer = async (aeResource, cntResource, con) => {
   if (cinRecive.err && cinRecive.err.status === 404) {
     const list = cntResource.split('/');
 
-    const baseResource = `${aeResource}${list.length > 1 ? '/': ''}${list.slice(0, list.length - 1).join('/')}`;
+    const baseResource = `${aeResource}${list.length > 1 ? '/' : ''}${list.slice(0, list.length - 1).join('/')}`;
     const contanierName = list[list.length - 1];
 
     const recive = await createContainerAndContent(baseResource, contanierName, con);
