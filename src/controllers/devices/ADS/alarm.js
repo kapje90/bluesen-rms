@@ -1,11 +1,15 @@
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 
+const Joi = require('joi');
+
 const onem2m = require('../../../utils/onem2m');
+const bluesen = require('../../../utils/bluesen');
 const DeviceRepository = require('../../../core/repository/device');
 const AlarmItemTypeRepository = require('../../../core/repository/alarmItemType');
 const AlarmItemsRepository = require('../../../core/repository/alarmItems');
 const AlarmLevelRepository = require('../../../core/repository/alarmLevel');
 const AlarmTypeRepository = require('../../../core/repository/alarmType');
+const AlarmDataTypeRepository = require('../../../core/repository/alarmDataType');
 const AlarmService = require('../../../core/service/alarm');
 
 const errors = require('../../../utils/response/errors');
@@ -68,10 +72,15 @@ const ERROR_CODES = {
     'ERR_CTR_DVCS_ALRM_012',
     'Inconsistent alarm level'
   ),
+  INVALID_BOUNDARY_VALUE: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_013',
+    'Invalid boundary value for this alarm item'
+  ),
 };
 
 const _validateSetting = (data) => {
-  const eventAlarmItemType = AlarmItemTypeRepository.nameToIdx['Event'];
+  const EVENT_ALARM_ITEM_TYPE = AlarmItemTypeRepository.nameToIdx['Event'];
+  const ANALOG_ALARM_DATA_TYPE = AlarmDataTypeRepository.nameToIdx['analog'];
   const alarmDataType = AlarmItemsRepository.nameToData[data.alarm_item];
   const alarmType = AlarmTypeRepository.nameToData[data.alarm_type];
 
@@ -81,11 +90,25 @@ const _validateSetting = (data) => {
     throw ERROR_CODES.UNKNOWN_ALARM_TYPE;
   if (!AlarmLevelRepository.levelToData.hasOwnProperty(data.alarm_level))
     throw ERROR_CODES.UNKNOWN_ALARM_LEVEL;
-  if ((alarmDataType.type === eventAlarmItemType || alarmType.ai_type === eventAlarmItemType) && data.alarm_level !== 0)
+  if ((alarmDataType.type === EVENT_ALARM_ITEM_TYPE || alarmType.ai_type === EVENT_ALARM_ITEM_TYPE) && data.alarm_level !== 0)
     throw ERROR_CODES.MISS_MATCHED_ALARM_LEVEL;
 
   if (alarmDataType.ad_type !== alarmType.ad_type)
     throw ERROR_CODES.MISS_MATCHED_DATA_TYPE;
+
+  // 만약 경보의 데이터 타입이 analog라면 데이터 범주를 검증
+  if (alarmDataType.ad_type === ANALOG_ALARM_DATA_TYPE) {
+    const schema = bluesen.ADS.define.ValidateSchema.AI.humanSchema.extract(data.alarm_item);
+    try {
+      if (data.hihi_value != undefined) Joi.assert(data.hihi_value, schema);
+      if (data.high_value != undefined) Joi.assert(data.high_value, schema);
+      if (data.low_value != undefined) Joi.assert(data.low_value, schema);
+      if (data.lolo_value != undefined) Joi.assert(data.lolo_value, schema);
+    }
+    catch (error) {
+      throw ERROR_CODES.INVALID_BOUNDARY_VALUE;
+    }
+  }
 };
 
 const createSetting = wrapAsyncDBController(async (req, res) => {

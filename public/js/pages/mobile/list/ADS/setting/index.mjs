@@ -15,7 +15,7 @@ const getDeviceSrn = () => {
   return deviceSrn;
 };
 
-const isInt = (n) => n % 1 === 0
+const isInt = (n) => n % 1 === 0;
 
 /**
  * 
@@ -35,7 +35,7 @@ const parseModalData = (modal) => {
   const lolo_value_ele = modal.querySelector(`input[key=lolo_value]`);
 
   const data = {};
-  const err = null;
+  let err = null;
   data.alarm_item = alarm_item_ele.value;
   data.alarm_enable = alarm_enable_ele.value === 'Y' ? true : false;
   data.alarm_type = alarm_type_ele.value;
@@ -43,10 +43,10 @@ const parseModalData = (modal) => {
   data.alarm_occ_string = alarm_occ_string_ele.value;
   data.alarm_delay = alarm_delay_ele.value;
   data.alarm_free_string = alarm_free_string_ele.value;
-  data.hihi_value = hihi_value_ele.value;
-  data.high_value = high_value_ele.value;
-  data.low_value = low_value_ele.value;
-  data.lolo_value = lolo_value_ele.value;
+  data.hihi_value = hihi_value_ele.disabled ? undefined : hihi_value_ele.value;
+  data.high_value = high_value_ele.disabled ? undefined : high_value_ele.value;
+  data.low_value = low_value_ele.disabled ? undefined : low_value_ele.value;
+  data.lolo_value = lolo_value_ele.disabled ? undefined : lolo_value_ele.value;
 
   // TODO : DB에서 필터하는 것 고려
   if (alarm_level_ele.disabled || !data.alarm_item.includes('_')) data.alarm_level = 0;
@@ -56,14 +56,68 @@ const parseModalData = (modal) => {
   if (!data.alarm_free_string) return { data, err: '해제 문자열을 입력해 주세요.' };
   if (data.alarm_delay < 0) return { data, err: '경보 지연(초)은 0보다 크거나 같아야 합니다.' };
   if (data.alarm_type === '$none') return { data, err: '경보 종류를 선택해 주세요.' };
-  // if (data.hihi_value < 0) return { data, err: 'HiHi는 0보다 크거나 같아야 합니다.' };
-  // if (data.high_value < 0) return { data, err: 'High는 0보다 크거나 같아야 합니다.' };
-  // if (data.low_value < 0) return { data, err: 'Low는 0보다 크거나 같아야 합니다.' };
-  // if (data.lolo_value < 0) return { data, err: 'LoLo는 0보다 크거나 같아야 합니다.' };
-  // if (!isInt(data.hihi_value)) return { data, err: 'HiHi는 정수값이어야 합니다.' };
-  // if (!isInt(data.high_value)) return { data, err: 'High는 정수값이어야 합니다.' };
-  // if (!isInt(data.low_value)) return { data, err: 'Low는 정수값이어야 합니다.' };
-  // if (!isInt(data.lolo_value)) return { data, err: 'LoLo는 정수값이어야 합니다.' };
+
+  if (
+    [
+      'i5_ph_val', 'i5_cl_val', 'i5_tu_val', 'i5_ec_val', 'i5_water_temp_val',
+      'flowmeter_inst_val', 'flowmeter_accum_val', 'evalve_openrate_val',
+      'pipe_pressure_val', 'ctrlbox_temp_val', 'driving_emission_val',
+    ].includes(data.alarm_item)
+  ) {
+    let min = null;
+    let max = null;
+    let typeChecker = null;
+
+    if (data.alarm_item === 'i5_ph_val') {
+      min = 0; max = 14;
+    }
+    if (data.alarm_item === 'i5_cl_val') {
+      min = 0; max = 10;
+    }
+    if (data.alarm_item === 'i5_tu_val') {
+      min = 0; max = 200;
+    }
+    if (data.alarm_item === 'i5_ec_val') {
+      min = 0; max = 500;
+    }
+    if (data.alarm_item === 'i5_water_temp_val') {
+      min = 0; max = 100;
+    }
+    if (data.alarm_item === 'flowmeter_inst_val') {
+      min = 0; max = 4294967295;
+    }
+    if (data.alarm_item === 'flowmeter_accum_val') {
+      min = 0; max = 4294967295; typeChecker = isInt;
+    }
+    if (data.alarm_item === 'evalve_openrate_val') {
+      min = 0; max = 100;
+    }
+    if (data.alarm_item === 'pipe_pressure_val') {
+      min = 0; max = 10;
+    }
+    if (data.alarm_item === 'ctrlbox_temp_val') {
+      min = -30; max = 80;
+    }
+    if (data.alarm_item === 'driving_emission_val') {
+      min = 0; max = 4294967295;
+    }
+
+    const validator = (v) => {
+      const alarm_item_name = alarm_item_ele.options[alarm_item_ele.selectedIndex].text
+      if (min !== null && v < min)
+        return `${alarm_item_name}의 값은 ${min}보다 크거나 같아야 합니다.`;
+      if (max !== null && v > max)
+        return `${alarm_item_name}의 값은 ${max}보다 작거나 같아야 합니다.`;
+      if (typeChecker !== null && !typeChecker(v))
+        return `${alarm_item_name}은 정수형이어야 합니다.`;
+      return null;
+    };
+
+    if (data.hihi_value !== undefined) err = validator(data.hihi_value)
+    if (data.high_value !== undefined) err = validator(data.high_value)
+    if (data.low_value !== undefined) err = validator(data.low_value)
+    if (data.lolo_value !== undefined) err = validator(data.lolo_value)
+  }
 
   return { data, err };
 };
