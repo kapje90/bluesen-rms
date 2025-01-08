@@ -173,6 +173,7 @@ header .info_wrap .log img{
 	align-items: safe center;
 	justify-content: center;
 	transition: 0.3s;
+	position: relative;
 }
 .page_common.login .right_area .in{
 	max-width: 18.229vw;
@@ -296,12 +297,26 @@ input:-webkit-autofill:active {
 }
 .page_common.login .right_area .inquiry_info{
 	display: flex;
-	align-items: center;
-	justify-content: center;
+	flex-direction: column;
+	align-items: flex-end;
+	justify-content: space-between;
 	position: absolute;
 	bottom: 1.406vw;
-    right: 1.719vw;
+    left:0;
+	width: 100%;
+	padding-left: 40px;
+	padding-right: 40px;
 }
+.page_common.login .right_area .inquiry_info .right{
+	width: 100%;
+	margin-top: 10px;
+}
+.page_common.login .right_area .inquiry_info .left{
+	width: 280px;
+    display: flex;
+    justify-content: flex-end;
+}
+
 .page_common.login .right_area .inquiry_info i{
 	display: inline-block;
 	width: 1.042vw;
@@ -324,6 +339,19 @@ input:-webkit-autofill:active {
 	font-size: 0.938vw;
 	font-weight: 500;
 	color: #6674A8;
+}
+.page_common.login .right_area .copyright {
+    overflow: auto; /* 스크롤 기능 유지 */
+    scrollbar-width: none; /* Firefox에서 스크롤바 숨기기 */
+    -ms-overflow-style: none; /* Internet Explorer/Edge에서 스크롤바 숨기기 */
+	line-height: 1.4;
+	font-size: 14px;
+	color: #939CBE;
+	text-align: right;
+}
+
+.page_common.login .right_area .copyright::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Edge에서 스크롤바 숨기기 */
 }
 .page_common.login .top_right_wrap{
 	display: flex;
@@ -399,7 +427,9 @@ input:-webkit-autofill:active {
 
 	.page_common.login .right_area .inquiry_info {
 		bottom: 27px;
-		right: 33px;
+		left: 0;
+		padding-left: 10px;
+		padding-right: 10px;
 	}
 
 	.page_common.login .right_area .inquiry_info i {
@@ -450,6 +480,9 @@ input:-webkit-autofill:active {
 	.page_common.login .right_area .in .small_text{
 		font-size: 15px;
 	}
+	.page_common.login .right_area .copyright{
+		font-size: 14px;
+	}
 }
 
 @media screen and (max-width: 1300px) {
@@ -465,6 +498,9 @@ input:-webkit-autofill:active {
 	.page_common.login .right_area {
         width: calc(100% - 500px);
     }
+	.page_common.login .right_area .copyright{
+		padding-left: 15px;
+	}
 }
 
 @media screen and (max-width: 1100px) {
@@ -517,7 +553,7 @@ input:-webkit-autofill:active {
 	}
 
 	.page_common.login .right_area > .in {
-        min-height: 500px;
+        min-height: auto;
     }
 
 	.page_common.login .right_area .input_wrap {
@@ -530,7 +566,21 @@ input:-webkit-autofill:active {
         right: auto;
         left: auto;
         position: relative;
+		margin-top: 70px;
+		flex-direction: column;
     }
+	.page_common.login .right_area .inquiry_info .right{
+		margin-top: 20px;
+	}
+	.page_common.login .right_area .inquiry_info .left{
+		width: 100%;
+		justify-content: center;
+	}
+	.page_common.login .right_area .copyright{
+		padding-left: 0;
+		white-space: wrap;
+		text-align: center;
+	}
 
 	/* .page_common.login .right_area .in{
 		max-width: 310px;

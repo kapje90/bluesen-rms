@@ -361,7 +361,7 @@ body.ios-padding .page_name.home_index{
 	background-color: #FF6600;
 }
 .page_name.home_list .top_control .right_a > button.type01.active i img{
-	content: url(/images/mobile/icon_chk_white.svg);
+	content: url(/images/desktop/icon_chk_white.svg);
 }
 .page_name.home_list .top_control .right_a > button.type02{
 	background-color: #374371;
@@ -447,6 +447,7 @@ body.ios-padding .page_name.home_index{
 	display: none;
 	height: calc(100% - 13.889vw);
 	overflow: auto;
+	padding-bottom: 22vw;
 }
 .page_name.home_list:not(.map) .con_list.text::after {
 	position: fixed;
@@ -523,7 +524,7 @@ body.ios-padding .page_name.home_index{
 	letter-spacing: -0.083vw;
 }
 .page_name.home_list .con_list.text .box:hover .tit .text::after{
-	background:#344A9A url(/images/mobile/icon_white_arrow_right.svg) center center no-repeat;
+	background:#344A9A url(/images/desktop/icon_white_arrow_right.svg) center center no-repeat;
 	background-size: 1.389vw;
 	opacity: 1;
 }
@@ -533,7 +534,7 @@ body.ios-padding .page_name.home_index{
 	width: 4.167vw;
 	min-width: 4.167vw;
 	height: 4.167vw;
-	background:#AEC5E7 url(/images/mobile/icon_white_arrow_right.svg) center center no-repeat;
+	background:#AEC5E7 url(/images/desktop/icon_white_arrow_right.svg) center center no-repeat;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -617,7 +618,7 @@ body.ios-padding .page_name.home_index{
 	align-items: center;
 }
 .page_name.home_list .con_list.text .box:hover .info .btn a i img{
-	content: url("/images/mobile/icon_white_arrow_right.svg");
+	content: url("/images/desktop/icon_white_arrow_right.svg");
 }
 .page_name.home_list .con_list.map{
 	display: none;
@@ -709,7 +710,7 @@ body.ios-padding .page_name.home_index{
 	width: 4.167vw;
     min-width: 4.167vw;
     height: 4.167vw;
-    background: #344A9A url(/images/mobile/icon_white_arrow_right.svg) center center no-repeat;
+    background: #344A9A url(/images/desktop/icon_white_arrow_right.svg) center center no-repeat;
 	background-size: 1.389vw;
     display: flex; 
     align-items: center;
@@ -897,7 +898,7 @@ body.ios-padding .page_name.home_index{
 	justify-content: center;
 	width: 5vw;
     height: 4.444vw;
-	background: url(/images/mobile/icon_problem_orange.svg) center center no-repeat;
+	background: url(/images/desktop/icon_problem_orange.svg) center center no-repeat;
 	background-size: 8.333vw;
 }
 .fixed_bottom_state .line .line_bg{
@@ -1665,7 +1666,7 @@ body.ios-padding .page_name.home_index{
 .page_name.data_tendency .info_area .box .left .tit::before{
 	content: "";
 	position: relative;
-	background: url(/images/mobile/icon_chk_mark_sky.svg) center center no-repeat;
+	background: url(/images/desktop/icon_chk_mark_sky.svg) center center no-repeat;
 	background-size: contain;
 	display: inline-flex;
 	width: 3.056vw;
@@ -1673,7 +1674,7 @@ body.ios-padding .page_name.home_index{
     margin-right: 1.389vw;
 }
 .page_name.data_tendency .info_area .box.active .tit::before{
-	background: url(/images/mobile/icon_chk_mark_white.svg) center center no-repeat;
+	background: url(/images/desktop/icon_chk_mark_white.svg) center center no-repeat;
 	background-size: contain;
 }
 .page_name.data_tendency .info_area .box .right {
@@ -1766,7 +1767,7 @@ body.ios-padding .page_name.home_index{
     width: 4.167vw;
     min-width: 4.167vw;
     height: 4.167vw;
-    background: #AEC5E7 url(/images/mobile/icon_white_arrow_right.svg) center center no-repeat;
+    background: #AEC5E7 url(/images/desktop/icon_white_arrow_right.svg) center center no-repeat;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1775,7 +1776,7 @@ body.ios-padding .page_name.home_index{
     opacity: 0;
 }
 .page_name.data_history .contents .item_wrap.arrow .item:hover .top_tit .left::after {
-    background: #344A9A url(/images/mobile/icon_white_arrow_right.svg) center center no-repeat;
+    background: #344A9A url(/images/desktop/icon_white_arrow_right.svg) center center no-repeat;
     background-size: 1.389vw;
     opacity: 1;
 }
@@ -1793,7 +1794,7 @@ body.ios-padding .page_name.home_index{
 .page_name.history .contents .item_wrap .item .top_tit .right::before{
 	content: "";
 	position: relative;
-	background: url(/images/mobile/icon_spot_sky.svg) no-repeat;
+	background: url(/images/desktop/icon_spot_sky.svg) no-repeat;
 	background-size: 3.333vw 4.167vw;
 	display: inline-block;
 	width: 3.333vw;
@@ -2196,7 +2197,7 @@ body.ios-padding .page_name.home_index{
     display: inline-block;
 	width: 3.056vw;
     height: 1.667vw;
-    background: url(/images/mobile/icon_arrow_blue.svg) center center no-repeat;
+    background: url(/images/desktop/icon_arrow_blue.svg) center center no-repeat;
 	background-size: contain;
 }
 .side_plate .in .item_wrap .item .right_c .input_wrap{
@@ -2299,7 +2300,7 @@ body.ios-padding .page_name.home_index{
 	pointer-events: none;
 }
 .pagination_st01 ul.one > li:not(.num).disable a img{
-	content: url(/images/mobile/icon_pagination_arrow_blue.svg);
+	content: url(/images/desktop/icon_pagination_arrow_blue.svg);
 }
 .pagination_st01 ul.one > li.pagingPrev{
 	margin-right: 2.778vw;
@@ -2707,7 +2708,7 @@ body.ios-padding .page_name.home_index{
 	width: 7.778vw;
 	height: 7.778vw;
 	border-radius: 50%;
-	background: url(/images/mobile/icon_arrow_blue.svg) center center no-repeat;
+	background: url(/images/desktop/icon_arrow_blue.svg) center center no-repeat;
 	background-size: 2.5vw;
 	background-color: #EFF4FC;
 	position: absolute;
@@ -2937,6 +2938,8 @@ body.login-bg::after{
 	width: 100%;
     padding-top: 23.611vw;
     padding-bottom: 23.611vw;
+	padding-top: 13.611vw;
+    padding-bottom: 8.611vw;
 	/* padding-left: 15px;
 	padding-right: 15px; */
 }
@@ -2959,6 +2962,7 @@ body.login-bg::after{
     align-items: center;
 	gap: 4.167vw;
 	margin-top: 22.222vw;
+	margin-top: 15.5vw;
 }
 .login-container .input-group{
     box-shadow: -5px 8px 3.889vw 0px #738fc53d;
@@ -3017,9 +3021,9 @@ body.login-bg::after{
 .login-bottom_area .text_wrap{
 	display: flex;
 	justify-content: center;
-	height: 60px;
+	height: auto;
 	background-color: #18214B;
-	padding: 2.778vw 0 11.111vw;
+	padding: 2.778vw 0 12.5vw;
 	margin-top: -1px;
 	align-items: center;
 }
@@ -3084,6 +3088,33 @@ body.login-bg::after{
 	color: #fff;
 	padding: 3.889vw 0;
 	margin-top: 6.944vw;
+}
+.login-bottom_area .copyright{
+	font-size: 20px;
+	background-color: #18214B;
+	font-size: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding-left: 5%;
+	padding-right: 5%;
+	padding-bottom: 15%;
+	width: 100%;
+	color: #ffffffaf;
+	line-height: 1.3;
+}
+.login-bottom_area .copyright div{
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.login-bottom_area .copyright div.info dl{
+	display: flex;
+	line-height: 1.3;
+}
+.login-bottom_area .copyright div.info dl dt{
+	width: 33px;
 }
 /* 로그인 end */
 
