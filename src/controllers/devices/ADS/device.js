@@ -263,13 +263,17 @@ const deleteDevice = wrapAsyncDBController(async (req, res) => {
     if (!device)
       return res.success(SUCCESS_CODES.ALREADY_DELETE_DEVICE, true);
 
-    const deleteSub = await bluesen.ADS.sub.deleteSub(device.srn);
-    if (!deleteSub)
-      throw ERROR_CODES.DELETE_FAILED;
+    // const deleteSub = await bluesen.ADS.sub.deleteSub(device.srn);
+    // if (!deleteSub)
+    //   throw ERROR_CODES.DELETE_FAILED;
 
     const deviceSuccess = await deviceRep.deleteDevice(device.idx);
 
     if (!deviceSuccess)
+      throw ERROR_CODES.DELETE_FAILED;
+
+    const deleteAE = await onem2m.deleteResource(deviceSrn);
+    if (!deleteAE)
       throw ERROR_CODES.DELETE_FAILED;
 
     return res.success(SUCCESS_CODES.DELETE_DEVICE, true);
