@@ -190,7 +190,7 @@ const getCreator = async (resourceName) => {
   if (resourceRecive.err) return null;
 
   const cr = (
-    resourceRecive["m2m:ae"]?.cr ||
+    resourceRecive["m2m:ae"]?.aei ||
     resourceRecive["m2m:cnt"]?.cr ||
     resourceRecive["m2m:cin"]?.cr ||
     resourceRecive["m2m:sub"]?.cr ||

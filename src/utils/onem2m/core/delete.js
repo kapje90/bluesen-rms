@@ -7,7 +7,7 @@ const request = require('./request');
  * @param {string|Object} param 
  * @param {string|null} requestId
  * @param {string|null} origin
- * @returns {Promise<boolean>}
+ * @returns {Promise<{err: {status: number, data: any}}|{}>}
  */
 const remove = (ae, param = {}, requestId = null, origin = null) => {
   let defaultParam = {};
