@@ -216,13 +216,13 @@
 				<table class="table_st01" sortable>
 					<colgroup>
 						<col style="width: 5%;">
-						<col style="width: 8%;">
+						<!-- <col style="width: 8%;"> -->
 						<col style="width: 12%;">
 						<col style="width: 8%;">
 						<col>
 						<col style="width: 8%;">
 						<col style="width: 8%;">
-						<col style="width: 14%;">
+						<col style="width: 18%;">
 						<col style="width: 9%;">
 						<col style="width: 5%;">
 						<col style="width: 5%;">
@@ -236,7 +236,7 @@
 									<div class="box"></div>
 								</label>
 							</th>
-							<th sort-target>NO</th>
+							<th sort-target style="display: none;">NO</th>
 							<th sort-target>장치 S/N</th>
 							<th sort-target>장치타입</th>
 							<th sort-target>설치 위치</th>
@@ -257,7 +257,7 @@
 										<div class="box"></div>
 									</label>
 								</td>
-								<td key="idx" value="<%=device.idx%>">
+								<td key="idx" value="<%=device.idx%>" style="display: none;">
 									<%=String(device.idx).padStart(3, '0')%>
 								</td>
 								<td key="srn" value="<%=device.srn%>">
