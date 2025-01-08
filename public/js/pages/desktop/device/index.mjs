@@ -233,7 +233,7 @@ class DeviceModal {
   }
 
   static delete(deviceType, srn) {
-    if (!confirm('정말로 삭제 하시겠습니까?')) return;
+    if (!confirm('장치 삭제시에 장치의 모든 데이터가 삭제됩니다. 계속 진행하시겠습니까?')) return;
 
     const url = `/api/devices/${deviceType}/${srn}`;
     const method = 'DELETE';
