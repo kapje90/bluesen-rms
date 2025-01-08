@@ -54,6 +54,8 @@ const parseModalData = (modal) => {
   if (data.alarm_item === '$none') return { data, err: '경보 항목을 선택해 주세요.' };
   if (!data.alarm_occ_string) return { data, err: '경보 문자열을 입력해 주세요.' };
   if (!data.alarm_free_string) return { data, err: '해제 문자열을 입력해 주세요.' };
+  if (!isInt(data.alarm_delay)) return { data, err: '경보 지연(초)은 정수이여야 합니다.' };
+  if (data.alarm_delay > 65535) return { data, err: '경보 지연(초)은 65535보다 작거나 같아야 합니다.' };
   if (data.alarm_delay < 0) return { data, err: '경보 지연(초)은 0보다 크거나 같아야 합니다.' };
   if (data.alarm_type === '$none') return { data, err: '경보 종류를 선택해 주세요.' };
 
@@ -109,7 +111,7 @@ const parseModalData = (modal) => {
       if (max !== null && v > max)
         return `${alarm_item_name}의 값은 ${max}보다 작거나 같아야 합니다.`;
       if (typeChecker !== null && !typeChecker(v))
-        return `${alarm_item_name}은 정수형이어야 합니다.`;
+        return `${alarm_item_name}은 정수형이여야 합니다.`;
       return null;
     };
 
