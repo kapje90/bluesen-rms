@@ -208,46 +208,65 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr>
-							<td class="borderLN">계측기</td>
-							<td class="textAL">대구시 달성군 구지면 내리</td>
-							<td>수온높음</td>
-							<td>10/11 09:14</td>
-							<td>00:19:52</td>
-							<td>발생</td>
-							<td>1</td>
-							<td>
-								<button type="button" class="event_btn">
-									Event <i><img src="/images/desktop/icon_arrow_right_small_white.svg" alt=""></i>
-								</button>
-							</td>
-							<td>35.9</td>
-							<td>System</td>
-							<td class="borderRN">
-								<a href="/pages/dashboard/view.php" class="in_text device_view_move">
-									<img src="/images/desktop/icon_arrow_right_small_sky.svg" alt="장치 보기 버튼">
-								</a>
-							</td>
-						</tr>
-						<tr>
-							<td class="borderLN">계측기</td>
-							<td class="textAL">대구시 달성군 구지면 내리</td>
-							<td>수온높음</td>
-							<td>10/11 09:14</td>
-							<td>00:19:52</td>
-							<td>발생</td>
-							<td>1</td>
-							<td>
-								HiHi
-							</td>
-							<td>35.9</td>
-							<td>System</td>
-							<td class="borderRN">
-								<a href="/pages/dashboard/view.php" class="in_text device_view_move">
-									<img src="/images/desktop/icon_arrow_right_small_sky.svg" alt="장치 보기 버튼">
-								</a>
-							</td>
-						</tr>
+						<% 
+							const formatDate = d => d.toLocaleString('ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false})
+								.replace(/[\s,]/g, '')
+								.replace(/(?<=\d{4}\.\d{2}\.\d{2}\.)/, ' ');
+						%>
+						<% for(const alarm of alarmList) { %>
+							<% 
+								const alarm_occ_string = alarm.alarm_state === 1 ? alarm.occ_string : alarm.free_string;
+								const alarm_occ_time = alarm.occ_time;
+								const alarm_free_string = alarm.free_string;
+								const alarm_free_time = alarm.free_time;
+								const alarm_state = alarm.alarm_state;
+								const alarm_level = alarm.alarm_level;
+								const alarm_value = parseFloat(alarm.alarm_value)
+								const isRecog = alarm.recog ? true : false;
+								let tag = 'occurrence_0';
+								let tagText = '발생';
+								if(alarm_state === 0) {
+									tag = 'clear';
+									tagText = '해제';
+								}
+								else if(isRecog) {
+									tag = 'recognition';
+									tagText = '인식';
+								}
+								else if(alarm_level !== 0) {
+									tag = 'occurrence_1';
+									tagText = '발생';
+								}
+							%>
+							<tr>
+								<td class="borderLN">
+									<%=srnToTypeObj[alarm.device_srn].type%>
+								</td>
+								<td class="textAL">
+									<%=srnToTypeObj[alarm.device_srn].address%>
+								</td>
+								<td><%=alarm_occ_string%></td>
+								<td><%=formatDate(alarm_occ_time)%></td>
+								<td><%=alarm.duration_time ? alarm.duration_time : ''%></td>
+								<td><%=tagText%></td>
+								<td><%=alarm_level%></td>
+								<td>
+									<button type="button" class="event_btn">
+										<%=alarmTypeNameToData[alarm.alarm_type].description%> 
+										<i>
+											<img src="/images/desktop/icon_arrow_right_small_white.svg" alt="">
+										</i>
+									</button>
+								</td>
+								<td><%=alarm_value%></td>
+								<td><%=alarm.alarm_origin%></td>
+								<td class="borderRN">
+									<a href="/pages/dashboard/view.php" class="in_text device_view_move">
+										<img src="/images/desktop/icon_arrow_right_small_sky.svg" alt="장치 보기 버튼">
+									</a>
+								</td>
+							</tr>
+						<% } %>
 					</tbody>
 				</table>
 			</div>

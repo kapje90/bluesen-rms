@@ -279,7 +279,7 @@ const ValidateSchema = {
     alarm_item: Joi.string(),
     alarm_type: Joi.number().integer().min(0).max(255),
     alarm_level: Joi.number().integer().min(0).max(255),
-    alarm_value: Joi.number().integer().min(0).max(65535),
+    alarm_value: Joi.number(),
     alarm_state: Joi.number().integer().min(0).max(255),
     alarm_occ_time: Joi.string(),
     alarm_occ_string: Joi.string(),
