@@ -129,9 +129,6 @@ document.addEventListener('DOMContentLoaded', (e) => {
       this.offsetY = clientY - rect.top;
       this.element.style.cursor = 'grabbing';
       this.element.style.transition = '';
-
-      const topMenuHeight = document.querySelector('header')?.offsetHeight || 0;
-      this.topBoundary = topMenuHeight;
     },
 
     stopDragging() {
