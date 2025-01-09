@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', (e) => {
   headerLogoutBtn.addEventListener('click', (e) => {
     e.preventDefault();
 
-    if(!confirm('로그아웃 하시겠습니꺄?')) return;
+    if (!confirm('로그아웃 하시겠습니꺄?')) return;
 
     const url = '/api/auth/logout';
 
@@ -24,4 +24,166 @@ document.addEventListener('DOMContentLoaded', (e) => {
         console.error('Login failed:', error);
       });
   });
+
+  const DraggableElement = {
+    element: null,
+    isDragging: false,
+    offsetX: 0,
+    offsetY: 0,
+    topBoundary: 0,
+
+    init(selector) {
+      // 초기 요소들에 대한 드래그 기능 적용
+      document.querySelectorAll(selector).forEach(element => {
+        this.attachDragEvents(element);
+      });
+
+      // MutationObserver 설정
+      const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          mutation.addedNodes.forEach((node) => {
+            if (node.nodeType === 1) { // Element 노드인 경우만
+              // 새로 추가된 요소가 팝업이거나 팝업을 포함하고 있는지 확인
+              const popups = node.matches(selector) ? [node] : node.querySelectorAll(selector);
+              popups.forEach(popup => {
+                this.attachDragEvents(popup);
+              });
+            }
+          });
+        });
+      });
+
+      // document.body를 관찰 대상으로 설정
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true
+      });
+
+      // 윈도우 밖으로 마우스가 나갈 때의 이벤트 추가
+      window.addEventListener('mouseleave', this.onMouseLeave.bind(this));
+      // 브라우저에서 drag가 취소될 때의 이벤트 추가
+      window.addEventListener('dragend', this.onDragEnd.bind(this));
+    },
+
+    attachDragEvents(element) {
+      // 이미 드래그 이벤트가 적용된 요소는 건너뛰기
+      if (element.dataset.draggable) return;
+
+      element.dataset.draggable = 'true';
+      element.style.cursor = 'grab';
+
+      element.addEventListener('mousedown', (e) => {
+        this.element = element;
+        this.onMouseDown(e);
+      });
+
+      element.addEventListener('touchstart', (e) => {
+        this.element = element;
+        this.onTouchStart(e);
+      }, { passive: false });
+    },
+
+    onMouseDown(e) {
+      this.startDragging(e.clientX, e.clientY);
+      document.addEventListener('mousemove', this.onMouseMove);
+      document.addEventListener('mouseup', this.onMouseUp);
+    },
+
+    onMouseMove: (e) => {
+      DraggableElement.updatePosition(e.clientX, e.clientY);
+    },
+
+    onMouseUp() {
+      DraggableElement.stopDragging();
+      document.removeEventListener('mousemove', DraggableElement.onMouseMove);
+      document.removeEventListener('mouseup', DraggableElement.onMouseUp);
+    },
+
+    onTouchStart(e) {
+      if (e.touches.length > 1) return;
+      this.startDragging(e.touches[0].clientX, e.touches[0].clientY);
+      document.addEventListener('touchmove', this.onTouchMove, { passive: false });
+      document.addEventListener('touchend', this.onTouchEnd);
+    },
+
+    onTouchMove(e) {
+      if (e.touches.length > 1) return;
+      DraggableElement.updatePosition(e.touches[0].clientX, e.touches[0].clientY);
+    },
+
+    onTouchEnd() {
+      DraggableElement.stopDragging();
+      document.removeEventListener('touchmove', DraggableElement.onTouchMove);
+      document.removeEventListener('touchend', DraggableElement.onTouchEnd);
+    },
+
+    startDragging(clientX, clientY) {
+      if (!this.element) return;
+
+      // 혹시 모를 이전 상태 정리
+      this.forceStopDragging();
+
+      this.isDragging = true;
+      const rect = this.element.getBoundingClientRect();
+      this.offsetX = clientX - rect.left;
+      this.offsetY = clientY - rect.top;
+      this.element.style.cursor = 'grabbing';
+      this.element.style.transition = '';
+
+      const topMenuHeight = document.querySelector('header')?.offsetHeight || 0;
+      this.topBoundary = topMenuHeight;
+    },
+
+    stopDragging() {
+      this.forceStopDragging();
+    },
+
+    updatePosition(clientX, clientY) {
+      if (!this.isDragging || !this.element) return;
+
+      const { innerWidth: parentWidth, innerHeight: parentHeight } = window;
+      const elementWidth = this.element.offsetWidth;
+      const elementHeight = this.element.offsetHeight;
+
+      let x = clientX - this.offsetX;
+      let y = clientY - this.offsetY;
+
+      // 화면 경계 제한
+      x = Math.max(0, Math.min(x, parentWidth - elementWidth));
+      y = Math.max(this.topBoundary, Math.min(y, parentHeight - elementHeight));
+
+      this.element.style.left = `${x}px`;
+      this.element.style.top = `${y}px`;
+      this.element.style.transform = 'none';
+    },
+
+    onMouseLeave() {
+      if (this.isDragging) {
+        this.forceStopDragging();
+      }
+    },
+
+    onDragEnd() {
+      if (this.isDragging) {
+        this.forceStopDragging();
+      }
+    },
+
+    forceStopDragging() {
+      this.isDragging = false;
+      if (this.element) {
+        this.element.style.cursor = 'grab';
+        this.element.style.transition = 'top 0.3s ease, left 0.3s ease';
+      }
+
+      // 모든 관련 이벤트 리스너 제거
+      document.removeEventListener('mousemove', this.onMouseMove);
+      document.removeEventListener('mouseup', this.onMouseUp);
+      document.removeEventListener('touchmove', this.onTouchMove);
+      document.removeEventListener('touchend', this.onTouchEnd);
+    },
+  };
+
+  // header.js에서 한 번만 초기화
+  DraggableElement.init('.layer_popup > .in');
 });
