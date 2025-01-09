@@ -6,7 +6,7 @@ import {
 import "/js/common/firebase.mjs";
 import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 
-const NO_DATA = `<div class="no_data_layout no_padding"><div class="icon"><img src="/images/mobile/icon_file.svg" alt=""></div><p>등록 된 정보가 없습니다.</p></div>`;
+const NO_DATA = `<div class="no_data_layout no_padding"><div class="icon"><img src="/images/mobile/icon_file.svg" alt=""></div><p>등록된 정보가 없습니다.</p></div>`;
 
 const urlManager = {
   getUrlParams() {
@@ -545,9 +545,9 @@ const createMap = () => {
     document.querySelector('.con.type01').textContent = countAllRenderedDevices();
     document.querySelector('.con.type02').textContent = countAllRenderedFaultDevices();
 
+    const noDataLayout = document.querySelector('.no_data_layout');
+    noDataLayout && noDataLayout.remove();
     if (markerManager.markers.size && !markerManager.clusterer.getMarkers().length) {
-      const noDataLayout = document.querySelector('.no_data_layout');
-      noDataLayout && noDataLayout.remove();
       document.querySelector('.con_list.text').insertAdjacentHTML('beforeend', NO_DATA);
     }
   };
