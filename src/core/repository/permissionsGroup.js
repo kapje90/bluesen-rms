@@ -6,7 +6,8 @@ const Joi = require('joi');
  * @extends {BaseRepository<import("../model/schema/permissionsGroup").RmsPermissionsGroup>}
  */
 class RmsPermissionsGroupRepository extends BaseRepository {
-  /** @type {Map<number, {
+  /** 
+   * @type {Map<number, {
    *   idx: number,
    *   name: string,
    *   description: string,
@@ -27,9 +28,8 @@ class RmsPermissionsGroupRepository extends BaseRepository {
    * @returns {Promise<void>}
    */
   static async init() {
-    try {
-      const repository = new RmsPermissionsGroupRepository(global.connectionPool);
-      
+    const { withTransaction } = require('../../../config/db');
+    await withTransaction(async (conn) => {
       const query = `
         SELECT 
           g.idx AS group_idx,
@@ -44,7 +44,7 @@ class RmsPermissionsGroupRepository extends BaseRepository {
         ORDER BY g.name ASC, p.name ASC;
       `;
 
-      const [rows] = await repository._getConn().execute(query);
+      const [rows] = await conn.execute(query);
       const groupMap = new Map();
 
       // 그룹별로 데이터 구조화
@@ -68,12 +68,8 @@ class RmsPermissionsGroupRepository extends BaseRepository {
         }
       });
 
-      this.permissionsByGroup = groupMap;
-      console.log(`Permissions cache initialized with ${this.permissionsByGroup.size} groups`);
-    } catch (error) {
-      console.error('Failed to initialize permissions cache:', error);
-      throw error;
-    }
+      RmsPermissionsGroupRepository.permissionsByGroup = groupMap;
+    });
   }
 }
 
