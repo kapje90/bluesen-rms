@@ -14,8 +14,8 @@ import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 
 const contents = document.getElementById('contents');
 
-const FAN_HTML = `<img src="/images/mobile/icon_orange_up.svg" alt="">`;
-const HEATER_HTML = `<img src="/images/mobile/icon_blue_down.svg" alt="">`;
+const HEATER_HTML = `<img src="/images/mobile/icon_orange_up.svg" alt="">`;
+const FAN_HTML = `<img src="/images/mobile/icon_blue_down.svg" alt="">`;
 const NONE_HTML = `<img src="/images/mobile/icon_gray_mid.svg" alt="">`;
 
 const srn = getMobileDeviceSrnByUrl();
