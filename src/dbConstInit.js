@@ -6,6 +6,7 @@ const AlarmTypeRepository = require('./core/repository/alarmType');
 const AlarmDataTypeRepository = require('./core/repository/alarmDataType');
 const DeviceTypeRepository = require('./core/repository/deviceType');
 const RolesRepository = require('./core/repository/roles');
+const GroupRepository = require('./core/repository/group');
 const RoleHierarchyRepository = require('./core/repository/roleHierarchy');
 
 module.exports = async () => {
@@ -18,6 +19,7 @@ module.exports = async () => {
     AlarmDataTypeRepository.init(),
     DeviceTypeRepository.init(),
     RolesRepository.init(),
+    GroupRepository.init(),
     RoleHierarchyRepository.init(),
   ]);
   console.log('server db constant value loaded successfully');
