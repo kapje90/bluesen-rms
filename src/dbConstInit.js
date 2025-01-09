@@ -8,6 +8,7 @@ const DeviceTypeRepository = require('./core/repository/deviceType');
 const RolesRepository = require('./core/repository/roles');
 const GroupRepository = require('./core/repository/group');
 const RoleHierarchyRepository = require('./core/repository/roleHierarchy');
+const RmsPermissionsGroupRepository = require('./core/repository/permissionsGroup');
 
 module.exports = async () => {
   await Promise.all([
@@ -21,6 +22,7 @@ module.exports = async () => {
     RolesRepository.init(),
     GroupRepository.init(),
     RoleHierarchyRepository.init(),
+    RmsPermissionsGroupRepository.init(),
   ]);
   console.log('server db constant value loaded successfully');
 }
