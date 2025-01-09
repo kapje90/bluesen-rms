@@ -263,12 +263,12 @@ const makeRecog = wrapAsyncDBController(async (req, res) => {
     if (recive.err && recive.err.status !== 409) throw ERROR_CODES.RECOG_FAIL;
 
     res.success(SUCCESS_CODES.MAKE_RECOG, true);
-    AlarmService.userAlarmGenerate({
-      deviceType: device.type_name,
-      deviceSrn: device.srn,
-      alarmItem: "RECOGNITION",
-      additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @경보인식`
-    });
+    // AlarmService.userAlarmGenerate({
+    //   deviceType: device.type_name,
+    //   deviceSrn: device.srn,
+    //   alarmItem: "RECOGNITION",
+    //   additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @경보인식`
+    // });
   }
   catch (err) {
     if (err instanceof errors.BaseCustomError) {

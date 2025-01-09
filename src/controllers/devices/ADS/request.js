@@ -64,7 +64,7 @@ const requestNewData = wrapAsyncDBController(async (req, res) => {
       deviceType: device.type_name,
       deviceSrn: device.srn,
       alarmItem: "CONTROL",
-      additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @리프래시요청`
+      // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @리프래시요청`
     });
     return res.success(SUCCESS_CODES.NEW_DATA, {
       request_time: nowIsoString,
@@ -111,7 +111,7 @@ const requestRemoteBoot = wrapAsyncDBController(async (req, res) => {
       deviceType: device.type_name,
       deviceSrn: device.srn,
       alarmItem: "CONTROL",
-      additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치재부팅`
+      // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치재부팅`
     });
     return res.success(SUCCESS_CODES.REMOTE_BOOT, {
       request_time: nowIsoString,

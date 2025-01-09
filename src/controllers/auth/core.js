@@ -176,11 +176,11 @@ const login = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.LOGIN.UNEXPECTED_LOGIN_ERROR;
     }
 
-    AlarmService.userAlarmGenerateByUIdx({
-      uIdx: result.user.idx,
-      alarmItem: "LOGIN",
-      additionalMessage: `• ${result.user.name}(#${result.user.idx}) • @로그인(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
-    });
+    // AlarmService.userAlarmGenerateByUIdx({
+    //   uIdx: result.user.idx,
+    //   alarmItem: "LOGIN",
+    //   additionalMessage: `• ${result.user.name}(#${result.user.idx}) • @로그인(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
+    // });
   }
   catch (error) {
     if (error instanceof errors.BaseCustomError) {
@@ -223,14 +223,14 @@ const logout = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.LOGOUT.UNEXPECTED_TKNFR_ERROR;
     }
 
-    try {
-      const user = await new RmsUserRepository(req.dbConn).findByIdx(rClaims.sub);
-      AlarmService.userAlarmGenerateByUIdx({
-        uIdx: rClaims.sub,
-        alarmItem: "LOGOUT",
-        additionalMessage: `• ${user?.name}(#${rClaims.sub}) • @로그아웃(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
-      });
-    } catch (err) { console.error(err); }
+    // try {
+    //   const user = await new RmsUserRepository(req.dbConn).findByIdx(rClaims.sub);
+    //   AlarmService.userAlarmGenerateByUIdx({
+    //     uIdx: rClaims.sub,
+    //     alarmItem: "LOGOUT",
+    //     additionalMessage: `• ${user?.name}(#${rClaims.sub}) • @로그아웃(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
+    //   });
+    // } catch (err) { console.error(err); }
   }
   catch (error) {
     if (error instanceof errors.BaseCustomError) {
@@ -306,11 +306,11 @@ const tokenRefresh = wrapAsyncDBController(async (req, res, next) => {
           }
           next(error);
 
-          AlarmService.userAlarmGenerateByUIdx({
-            uIdx: req.user.id,
-            alarmItem: "LOGOUT",
-            additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @비정상접속차단(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
-          });
+          // AlarmService.userAlarmGenerateByUIdx({
+          //   uIdx: req.user.id,
+          //   alarmItem: "LOGOUT",
+          //   additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @비정상접속차단(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
+          // });
         }
         catch { }
       }
@@ -391,11 +391,11 @@ const freshTokenRefresh = wrapAsyncDBController(async (req, res, next) => {
           }
           next(error);
 
-          AlarmService.userAlarmGenerateByUIdx({
-            uIdx: req.user.id,
-            alarmItem: "LOGOUT",
-            additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @비정상접속차단(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
-          });
+          // AlarmService.userAlarmGenerateByUIdx({
+          //   uIdx: req.user.id,
+          //   alarmItem: "LOGOUT",
+          //   additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @비정상접속차단(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
+          // });
         }
         catch { }
       }

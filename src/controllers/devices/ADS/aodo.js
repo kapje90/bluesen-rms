@@ -78,7 +78,7 @@ const createDO = wrapAsyncDBController(async (req, res) => {
       deviceType: device.type_name,
       deviceSrn: device.srn,
       alarmItem: "CONTROL",
-      additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @디지털출력`
+      // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @디지털출력`
     });
     return res.status(201).success(SUCCESS_CODE, {
       request_time: requestRecive.cnt.rn
@@ -123,7 +123,7 @@ const createAO = wrapAsyncDBController(async (req, res) => {
       deviceType: device.type_name,
       deviceSrn: device.srn,
       alarmItem: "CONTROL",
-      additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @아날로그출력`
+      // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @아날로그출력`
     });
     return res.status(201).success(SUCCESS_CODE, {
       request_time: requestRecive.cnt.rn

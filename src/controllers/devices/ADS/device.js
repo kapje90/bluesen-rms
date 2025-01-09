@@ -227,7 +227,7 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
           deviceType: device.type_name,
           deviceSrn: device.srn,
           alarmItem: "SETTING",
-          additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치설정`
+          // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치설정`
         });
         return res.status(200).success(SUCCESS_CODES.CREATE_DEVICE, true);
       }
@@ -237,7 +237,7 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
         deviceType: device.type_name,
         deviceSrn: device.srn,
         alarmItem: "SETTING",
-        additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치설정`
+        // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치설정`
       });
       return res.status(200).success(SUCCESS_CODES.CREATE_DEVICE, true);
     }
