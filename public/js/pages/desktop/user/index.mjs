@@ -125,6 +125,7 @@ class UserModal {
           if (data.code === 'ERR_CTR_USRS_006') alert('사용자 관리 권한을 지는 관리자는 수정할 수 없습니다. 최고 관리자 권한으로 시도해 주세요.');
           else if (data.code === 'ERR_CTR_USRS_002') alert('사용자 등급을 찾을 수 없어 실패하였습니다.');
           else if (data.code === 'ERR_CTR_USRS_007') alert('서버의 오류로 실패하였습니다. 다시 시도해 주세요.');
+          else if (data.code === 'ERR_CTR_USRS_009') alert('사용자 등급에 맞지 않는 권한 설정 또는 서버와의 오류로 실패했습니다. 다시 시도해 주세요.');
           else if (data.code === 'ERR_CTR_USRS_001') alert('예상치 못한 이유로 실패하였습니다. 관리자에게 문의해 주세요.');
           else alert('실패하였습니다');
         }
@@ -165,8 +166,13 @@ class UserModal {
         if (data.data) {
           location.reload();
         }
-        else
-          alert('실패하였습니다');
+        else {
+          if (data.code === 'ERR_CTR_USRS_002') alert('사용자 등급을 찾을 수 없어 실패하였습니다.');
+          else if (data.code === 'ERR_CTR_USRS_007') alert('서버의 오류로 실패하였습니다. 다시 시도해 주세요.');
+          else if (data.code === 'ERR_CTR_USRS_009') alert('사용자 등급에 맞지 않는 권한 설정 또는 서버와의 오류로 실패했습니다. 다시 시도해 주세요.');
+          else if (data.code === 'ERR_CTR_USRS_001') alert('예상치 못한 이유로 실패하였습니다. 관리자에게 문의해 주세요.');
+          else alert('실패하였습니다');
+        }
       })
       .catch(err => {
         alert('실패하였습니다. 잠시 후 다시 시도해주세요.');

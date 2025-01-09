@@ -57,6 +57,10 @@ const ERROR_CODES = {
     'ERR_CTR_USRS_008',
     'Delete a Failed User'
   ),
+  INVALID_PERMISSIONS: new errors.BadRequestError(
+    'ERR_CTR_USRS_009',
+    'Permissions that do not qualify for user ratings'
+  ),
 };
 
 const getUsers = wrapAsyncDBController(async (req, res) => {
@@ -142,7 +146,7 @@ const createUser = wrapAsyncDBController(async (req, res) => {
       const userPermissionsRep = new RmsUserPermissionsRepository(req.dbConn);
       await userPermissionsRep.delete(user.idx);
       if (!(await userPermissionsRep.create(user.idx, user.r_idx, permissions)))
-        throw ERROR_CODES.CREATE_USER_FAILED;
+        throw ERROR_CODES.INVALID_PERMISSIONS;
     }
 
     try {
@@ -298,7 +302,7 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
     await userPermissionsRep.delete(targetUser.idx);
     if (permissions.length) {
       if (!(await userPermissionsRep.create(targetUser.idx, targetUser.r_idx, permissions)))
-        throw ERROR_CODES.UPDATE_USER_FAILED;
+        throw ERROR_CODES.INVALID_PERMISSIONS;
     }
 
     return res.success(SUCCESS_CODES.UPDATE_USER, true);
