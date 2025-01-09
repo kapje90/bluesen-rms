@@ -78,14 +78,21 @@
 				<li>
 					<div class="left_zone">사용자 권한</div>
 					<div class="right_zone">
-						<div key="permissionList" class="chk_wrap">
-							<% for(const permission of permissions) { %>
-								<div class="item">
-									<label>
-										<input key="<%=permission.idx%>" type="checkbox">
-										<div class="box"></div>
-										<div class="text"><%=permission.description%></div>
-									</label>
+						<div key="permissionList" class="chk_wrap floor_ver">
+							<% for(const group of permissionsByGroup) { %>
+								<div class="floor">
+									<div class="g_tit"><%=group.description%></div>
+									<div class="g_con">
+										<% for(const permission of group.permissions) { %>
+											<div class="item">
+												<label>
+													<input key="<%=permission.idx%>" type="checkbox">
+													<div class="box"></div>
+													<div class="text"><%=permission.description%></div>
+												</label>
+											</div>
+										<% } %>
+									</div>
 								</div>
 							<% } %>
 						</div>

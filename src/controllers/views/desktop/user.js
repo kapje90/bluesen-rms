@@ -4,6 +4,7 @@ const { errors } = require('../../../utils/response');
 const AuthService = require('../../../core/service/auth')
 const RmsUserRepository = require('../../../core/repository/user');
 const RmsPermissionsRepository = require('../../../core/repository/permissions');
+const RmsPermissionsGroupRepository = require('../../../core/repository/permissionsGroup');
 const RmsRolesRepository = require('../../../core/repository/roles');
 const RmsDeviceRepository = require('../../../core/repository/device');
 const RmsDeviceTypeRepository = require('../../../core/repository/deviceType');
@@ -56,6 +57,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       userRole: RmsRolesRepository.idxToDescription[user.r_idx],
       userRoles: RmsRolesRepository.idxToDescription,
       permissions: RmsPermissionsRepository.list,
+      permissionsByGroup: RmsPermissionsGroupRepository.permissionsByGroup.values(),
       users,
       organizations,
       role,
