@@ -70,17 +70,45 @@ document.addEventListener('DOMContentLoaded', (e) => {
       if (element.dataset.draggable) return;
 
       element.dataset.draggable = 'true';
-      element.style.cursor = 'grab';
 
+      // mousedown 이벤트 핸들러 수정
       element.addEventListener('mousedown', (e) => {
+        // 클릭된 요소나 그 부모 요소 중 입력 요소인지 확인
+        if (this.isInputElement(e.target)) {
+          return;
+        }
+
         this.element = element;
         this.onMouseDown(e);
       });
 
+      // touchstart 이벤트 핸들러 수정
       element.addEventListener('touchstart', (e) => {
+        if (this.isInputElement(e.target)) {
+          return;
+        }
+
         this.element = element;
         this.onTouchStart(e);
       }, { passive: false });
+    },
+
+    // 입력 요소인지 확인하는 헬퍼 메서드 추가
+    isInputElement(element) {
+      // 입력 요소 태그 목록
+      const inputTags = ['INPUT', 'TEXTAREA', 'SELECT'];
+
+      // 현재 요소가 입력 요소인지 확인
+      if (inputTags.includes(element.tagName)) {
+        return true;
+      }
+
+      // contenteditable 속성을 가진 요소 확인
+      if (element.getAttribute('contenteditable') === 'true') {
+        return true;
+      }
+
+      return false;
     },
 
     onMouseDown(e) {
