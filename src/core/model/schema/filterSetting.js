@@ -5,8 +5,7 @@ const { RmsSession } = require('./session');
 /**
  * @typedef {Object} RmsFilterSettingObject
  * @property {string} ss_id 
- * @property {('mobile'|'desktop')} env
- * @property {string} page
+ * @property {string} key
  * @property {string} json
  */
 
@@ -18,10 +17,7 @@ class RmsFilterSetting extends AbstractBaseModel {
     this.ss_id = validatedData.ss_id;
 
     /** @type {string} */
-    this.env = validatedData.env;
-
-    /** @type {string} */
-    this.page = validatedData.page;
+    this.key = validatedData.key;
 
     /** @type {string} */
     this.json = validatedData.json;
@@ -31,8 +27,7 @@ class RmsFilterSetting extends AbstractBaseModel {
     ss_id: Joi.string().pattern(RmsSession.uuidPattern).required().messages({
       'string.pattern.base': 'must be a valid UUID'
     }),
-    env: Joi.string().valid('mobile', 'desktop').default('desktop').required(),
-    page: Joi.string().max(50).required(),
+    key: Joi.string().max(50).required(),
     json: Joi.string().max(255).default('').required()
   });
 
@@ -56,8 +51,7 @@ class RmsFilterSetting extends AbstractBaseModel {
   toJSON() {
     return {
       ss_id: this.ss_id,
-      env: this.env,
-      page: this.page,
+      key: this.key,
       json: this.json
     };
   }

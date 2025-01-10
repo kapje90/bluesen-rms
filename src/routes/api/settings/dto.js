@@ -15,8 +15,8 @@ const FilterSettingCreateRequestDTO = {
   tags: ['설정관리'],
   ...CsrfAccessTokenDTO,
   body: Joi.object({
-    env: Joi.string().valid('mobile', 'desktop').required(),
-    page: Joi.string().required(),
+    // env: Joi.string().valid('mobile', 'desktop').required(),
+    key: Joi.string().required(),
     json: Joi.any().required(),
   }).required()
 };
@@ -27,8 +27,8 @@ const FilterSettingRequestDTO = {
   tags: ['설정관리'],
   ...AccessTokenDTO,
   query: Joi.object({
-    env: Joi.string().valid('mobile', 'desktop').required(),
-    page: Joi.string().required(),
+    // env: Joi.string().valid('mobile', 'desktop').required(),
+    key: Joi.string().required(),
   }).required()
 };
 

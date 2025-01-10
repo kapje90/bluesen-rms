@@ -17,14 +17,14 @@ const ERROR_CODES = {
 };
 
 const createFilter = wrapAsyncDBController(async (req, res, next) => {
-  const { env, page, json: settingJson } = req.body;
+  const { key, json: settingJson } = req.body;
 
   const ss_id = req.user.founder;
   
   try {
     const filterSettingRep = new RmsFilterSettingRepository(req.dbConn);
     const result = await filterSettingRep.create({
-      ss_id, env, page, json: JSON.stringify(settingJson)
+      ss_id, key, json: JSON.stringify(settingJson)
     });
 
     return res.success(SUCCESS_CODES.CREATE, result);

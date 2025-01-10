@@ -7,7 +7,7 @@ const { RmsFilterSetting, RmsFilterSettingObject } = require('../model/schema/fi
  * @extends {BaseRepository<import("../model/schema/filterSetting").RmsFilterSetting>}
  */
 class RmsFilterSettingRepository extends BaseRepository {
-  allowedSortColumns = ['ss_id', 'env', 'page', 'json'];
+  allowedSortColumns = ['ss_id', 'page', 'json'];
 
   constructor(conn) {
     super(conn, RmsFilterSetting);
@@ -27,15 +27,14 @@ class RmsFilterSettingRepository extends BaseRepository {
     const validatedData = RmsFilterSetting.validate(settingData);
     const query = `
     INSERT INTO rms_filter_setting 
-    (ss_id, env, page, json) 
-    VALUES (?, ?, ?, ?)
+    (ss_id, \`key\`, json) 
+    VALUES (?, ?, ?)
     ON DUPLICATE KEY UPDATE
     json = VALUES(json)
   `;
     const params = [
       validatedData.ss_id,
-      validatedData.env,
-      validatedData.page,
+      validatedData.key,
       validatedData.json
     ];
 
@@ -44,40 +43,36 @@ class RmsFilterSettingRepository extends BaseRepository {
 
   /**
    * @param {string} ss_id 
-   * @param {('mobile'|'desktop')} env 
-   * @param {string} page 
+   * @param {string} key 
    * @returns {Promise<import("../model/schema/filterSetting").RmsFilterSetting|null>}
    */
-  async findByPrimaryKey(ss_id, env, page) {
+  async findByPrimaryKey(ss_id, key) {
     this.validateUUID(ss_id);
-    this.validateRequiredString(env, "env");
-    this.validateRequiredString(page, "page");
+    this.validateRequiredString(key, "key");
 
     const query = `
       SELECT * FROM rms_filter_setting 
-      WHERE ss_id = ? AND env = ? AND page = ?
+      WHERE ss_id = ? AND \`key\` = ?
       LIMIT 1
     `;
-    return await this.findOne(query, [ss_id, env, page]);
+    return await this.findOne(query, [ss_id, key]);
   }
 
   /**
    * @param {string} ss_id 
-   * @param {('mobile'|'desktop')} env 
-   * @param {string} page 
+   * @param {string} key 
    * @returns {Promise<any>}
    */
-  async findJsonByPrimaryKey(ss_id, env, page) {
+  async findJsonByPrimaryKey(ss_id, key) {
     this.validateUUID(ss_id);
-    this.validateRequiredString(env, "env");
-    this.validateRequiredString(page, "page");
+    this.validateRequiredString(key, "key");
 
     const query = `
       SELECT json FROM rms_filter_setting 
-      WHERE ss_id = ? AND env = ? AND page = ?
+      WHERE ss_id = ? AND \`key\` = ?
       LIMIT 1
     `;
-    const [rows] = await this._getConn().execute(query, [ss_id, env, page]);
+    const [rows] = await this._getConn().execute(query, [ss_id, key]);
     return JSON.parse(rows[0]?.json ?? '""');
   }
 
@@ -94,23 +89,21 @@ class RmsFilterSettingRepository extends BaseRepository {
 
   /**
    * @param {string} ss_id 
-   * @param {('mobile'|'desktop')} env 
-   * @param {string} page 
+   * @param {string} key 
    * @param {RmsFilterSettingObject} settingData 
    * @returns {Promise<boolean>}
    */
-  async update(ss_id, env, page, settingData) {
-    const validatedData = RmsFilterSetting.validate({ ss_id, env, page, ...settingData });
+  async update(ss_id, key, settingData) {
+    const validatedData = RmsFilterSetting.validate({ ss_id, key, ...settingData });
     const query = `
       UPDATE rms_filter_setting 
       SET json = ?
-      WHERE ss_id = ? AND env = ? AND page = ?
+      WHERE ss_id = ? AND \`key\` = ?
     `;
     const params = [
       validatedData.json,
       ss_id,
-      env,
-      page
+      key
     ];
 
     return this.executeUpdate(query, params);
@@ -118,18 +111,16 @@ class RmsFilterSettingRepository extends BaseRepository {
 
   /**
    * @param {string} ss_id 
-   * @param {('mobile'|'desktop')} env 
-   * @param {string} page 
+   * @param {string} key 
    * @returns {Promise<boolean>}
    */
-  async delete(ss_id, env, page) {
+  async delete(ss_id, key) {
     this.validateUUID(ss_id);
-    this.validateRequiredString(env, "env");
-    this.validateRequiredString(page, "page");
+    this.validateRequiredString(key, "page");
 
     return this.executeUpdate(
-      'DELETE FROM rms_filter_setting WHERE ss_id = ? AND env = ? AND page = ?',
-      [ss_id, env, page]
+      'DELETE FROM rms_filter_setting WHERE ss_id = ? AND \`key\` = ?',
+      [ss_id, key]
     );
   }
 

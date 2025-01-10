@@ -544,8 +544,7 @@ filterSaveBtn.addEventListener('click', (e) => {
       'X-Csrf-Token': getCsrfToken('csrf_access_token'),
     },
     body: JSON.stringify({
-      env: 'mobile',
-      page: '/m/alarm',
+      key: 'alarm',
       json: currentStatus.keysFilter,
     })
   });

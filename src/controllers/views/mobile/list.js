@@ -67,7 +67,7 @@ const _createADSController = (pageName) => {
 
 
     const filterSettingRep = new FilterSettingRepository(req.dbConn);
-    const alarmQuery = await filterSettingRep.findJsonByPrimaryKey(req.user.founder, 'mobile', '/m/alarm');
+    const alarmQuery = await filterSettingRep.findJsonByPrimaryKey(req.user.founder, 'alarm');
     other.alarmQuery = alarmQuery;
 
     return res.render(`pages/mobile/list/ADS/${pageName}`, {

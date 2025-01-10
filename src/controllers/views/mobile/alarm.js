@@ -31,7 +31,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   // const alarmRecogs = alarmHistory.alarmRecogs;
   
   const filterSettingRep = new FilterSettingRepository(req.dbConn);
-  const alarmQuery = await filterSettingRep.findJsonByPrimaryKey(req.user.founder, 'mobile', '/m/alarm');
+  const alarmQuery = await filterSettingRep.findJsonByPrimaryKey(req.user.founder, 'alarm');
 
   res.render('pages/mobile/alarm', {
     title: '경보',
