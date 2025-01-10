@@ -87,6 +87,9 @@ const updateAnalogData = (data, dt) => {
   updateValue(contents, 'i5_ec_val', data.i5_ec_val); // 전기전도도
   updateValue(contents, 'i5_water_temp_val', data.i5_water_temp_val); // 수온
 
+  document.getElementById('data-refresh-date').textContent =
+    parsedDt.toLocaleString('sv').replace(/[-]/g, '.').replace(/[,]/g, '');
+
   return true;
 };
 
