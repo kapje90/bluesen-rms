@@ -536,17 +536,14 @@ filterSaveBtn.addEventListener('click', (e) => {
     .href = window.location.pathname + window.location.search;
 
   const method = 'POST';
-  const url = '/api/settings/filter';
+  const url = '/api/auth/settings/alarm';
   authenticatedFetch(url, {
     method,
     headers: {
       'Content-Type': 'application/json',
       'X-Csrf-Token': getCsrfToken('csrf_access_token'),
     },
-    body: JSON.stringify({
-      key: 'alarm',
-      json: currentStatus.keysFilter,
-    })
+    body: JSON.stringify(currentStatus.keysFilter)
   });
 });
 

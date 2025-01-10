@@ -261,6 +261,21 @@ const PasswordCreateRequestDTO = {
   })
 };
 
+const UserAlarmSettingCreateRequestDTO = {
+  summary: '사용자 계정의 경보 설정 생성',
+  description: '사용자 계정에 경보 설정을 등록합니다. 이 설정은 이후 FCM 푸시를 보낼때 사용됩니다.',
+  tags: ['내정보관리'],
+  ...CsrfAccessTokenDTO,
+  body: Joi.any().required(),
+};
+
+const UserAlarmSettingRequestDTO = {
+  summary: '사용자 계정의 경보 설정 가져오기',
+  description: '용자 계정에 경보 설정을 가져오니다.',
+  tags: ['내정보관리'],
+  ...AccessTokenDTO,
+};
+
 module.exports = {
   core: {
     SessionInfoRequestDTO,
@@ -282,5 +297,9 @@ module.exports = {
     UserWithDrawalRequestDTO,
     UserPasswordUpdateRequestDTO,
     PasswordCreateRequestDTO,
+  },
+  setting: {
+    UserAlarmSettingCreateRequestDTO,
+    UserAlarmSettingRequestDTO,
   }
 };

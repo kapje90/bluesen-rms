@@ -10,7 +10,7 @@ const RmsAlarmTypeRepository = require('../../../core/repository/alarmType');
 const RmsDeviceTypeRepository = require('../../../core/repository/deviceType');
 const AlarmService = require('../../../core/service/alarm');
 const DeviceService = require('../../../core/service/device');
-const FilterSettingRepository = require('../../../core/repository/filterSetting');
+const UserSettingRepository = require('../../../core/repository/userSetting');
 
 module.exports = wrapAsyncDBController(async (req, res) => {
   let {
@@ -57,8 +57,8 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const alarmList = alarmHistory.data;
   // const alarmRecogs = alarmHistory.alarmRecogs;
   
-  const filterSettingRep = new FilterSettingRepository(req.dbConn);
-  const alarmQuery = await filterSettingRep.findJsonByPrimaryKey(req.user.founder, 'alarm');
+  const userSettingRep = new UserSettingRepository(req.dbConn);
+  const alarmQuery = await userSettingRep.findJsonByPrimaryKey(req.user.id, 'alarm');
 
   res.render('pages/mobile/history', {
     title: '이력',

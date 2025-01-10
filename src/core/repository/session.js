@@ -198,19 +198,26 @@ class RmsSessionRepository extends BaseRepository {
   /**
    * 
    * @param {string} srn 
+   * @param {string|number} alarmLevel 
+   * @param {string} alarmItem 
    * @returns {Promise<Array<{fcm_token: string, u_idx: number}>>}
    */
-  async findFCMTokensAsActiveSessionByDeviceSrn(srn) {
+  async findFCMTokensByDeviceSrnAndAlarmConfig(srn, alarmLevel, alarmItem) {
     this.validateRequiredString(srn, "srn");
-    const query = `SELECT DISTINCT s.fcm_token, s.u_idx FROM rms_device d
+    const query = `SELECT DISTINCT s.fcm_token, s.u_idx 
+    FROM rms_device d
     JOIN rms_device_user du ON d.idx = du.d_idx
     JOIN rms_session s ON du.u_idx = s.u_idx
+    JOIN rms_filter_setting fs ON s.id = fs.ss_id AND fs.key = 'alarm'
     WHERE d.srn = ?
       AND s.fcm_token IS NOT NULL
       AND s.fcm_activation = 1
       AND s.logout = 0
-      AND s.expires_at > NOW();`;
-    const param = [srn];
+      AND s.expires_at > NOW()
+      AND JSON_VALID(fs.json) = 1
+      AND JSON_CONTAINS(fs.json, '?')
+      AND JSON_CONTAINS(fs.json, '?')`;
+    const param = [srn, String(alarmLevel), alarmItem];
 
     const [rows] = await this._getConn().execute(query, param);
     return rows;

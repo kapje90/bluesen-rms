@@ -6,6 +6,7 @@ const TokenService = require('../../core/service/token');
 const RmsUserRepository = require('../../core/repository/user');
 const RmsUserCredentialRepository = require('../../core/repository/userCredential');
 const RmsRegistrationTokenRepository = require('../../core/repository/registrationToken');
+const RmsUserSettingRepository = require('../../core/repository/userSetting');
 
 const { RmsUserCredential } = require('../../core/model/schema/userCredential');
 
@@ -19,6 +20,8 @@ const SUCCESS_CODES = {
   WITHDRAWAL: 'CTR_AUTH_USER_003',
   CREATE_PW: 'CTR_AUTH_USER_004',
   UPDATE_PW: 'CTR_AUTH_USER_005',
+  GET_ALARM_SETTING: 'CTR_AUTH_USER_005',
+  CREATE_ALARM_SETTING: 'CTR_AUTH_USER_006',
 };
 
 const ERROR_CODES = {
@@ -232,10 +235,48 @@ const updatePassword = wrapAsyncDBController(async (req, res) => {
   }
 });
 
+const createAlarmSetting = wrapAsyncDBController(async (req, res, next) => {
+  const u_idx = req.user.id;
+
+  try {
+    const userSettingRep = new RmsUserSettingRepository(req.dbConn);
+    const result = await userSettingRep.create({
+      u_idx, key: 'alarm', json: JSON.stringify(req.body)
+    });
+
+    return res.success(SUCCESS_CODES.CREATE_ALARM_SETTING, result);
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const getAlarmSetting = wrapAsyncDBController(async (req, res, next) => {
+  try {
+    const userSettingRep = new RmsUserSettingRepository(req.dbConn);
+    const result = await userSettingRep.findJsonByPrimaryKey(req.user.id, 'alarm');
+
+    return res.success(SUCCESS_CODES.GET_ALARM_SETTING, result);
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    console.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
 module.exports = {
   getUserInfo,
   updateUserInfo,
   withdrawalUserInfo,
   createPassword,
   updatePassword,
+  createAlarmSetting,
+  getAlarmSetting,
 };

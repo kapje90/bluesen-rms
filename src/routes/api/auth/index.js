@@ -79,13 +79,13 @@ router.put(
 router.post(
   '/password/:email',
   requireSimpleToken({
-    name: 'registration', 
+    name: 'registration',
     code: AuthControllers.createPassword.registrationTokenValidator,
     csrf: true
   }),
   validateSchema(AuthDTO.user.PasswordCreateRequestDTO),
   AuthControllers.createPassword
-)
+);
 
 // FCM
 router.route('/fcm')
@@ -109,5 +109,19 @@ router.route('/fcm')
     validateSchema(AuthDTO.fcm.FCMRequestDTO),
     AuthControllers.patchFCM,
   );
+
+// settings
+router.route('/settings/alarm')
+  .get(
+    getAuthMiddleware,
+    validateSchema(AuthDTO.setting.UserAlarmSettingRequestDTO),
+    AuthControllers.getAlarmSetting,
+  )
+  .post(
+    csrfAuthMiddleware,
+    validateSchema(AuthDTO.setting.UserAlarmSettingCreateRequestDTO),
+    AuthControllers.createAlarmSetting,
+  );
+
 
 module.exports = router;

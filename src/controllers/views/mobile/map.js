@@ -3,7 +3,7 @@ const config = require('../../../../config');
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const RmsDeviceRepository = require('../../../core/repository/device');
 const AlarmService = require('../../../core/service/alarm');
-const FilterSettingRepository = require('../../../core/repository/filterSetting');
+const UserSettingRepository = require('../../../core/repository/userSetting');
 
 const bluesen = require('../../../utils/bluesen');
 
@@ -37,8 +37,8 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     alarmList[item.device_srn].push(item.created_dt.toISOString())
   }
   
-  const filterSettingRep = new FilterSettingRepository(req.dbConn);
-  const alarmQuery = await filterSettingRep.findJsonByPrimaryKey(req.user.founder, 'alarm');
+  const userSettingRep = new UserSettingRepository(req.dbConn);
+  const alarmQuery = await userSettingRep.findJsonByPrimaryKey(req.user.id, 'alarm');
 
   res.render('pages/mobile/map', {
     deviceTypeList,

@@ -1,20 +1,19 @@
 const AbstractBaseModel = require('../base/schema');
 const Joi = require('joi');
-const { RmsSession } = require('./session');
 
 /**
- * @typedef {Object} RmsFilterSettingObject
- * @property {string} ss_id 
+ * @typedef {Object} RmsUserSettingObject
+ * @property {string} u_idx 
  * @property {string} key
  * @property {string} json
  */
 
-class RmsFilterSetting extends AbstractBaseModel {
+class RmsUserSetting extends AbstractBaseModel {
   setData(data) {
     const validatedData = this.constructor.validate(data);
 
     /** @type {string} */
-    this.ss_id = validatedData.ss_id;
+    this.u_idx = validatedData.u_idx;
 
     /** @type {string} */
     this.key = validatedData.key;
@@ -24,16 +23,14 @@ class RmsFilterSetting extends AbstractBaseModel {
   }
 
   static schema = Joi.object({
-    ss_id: Joi.string().pattern(RmsSession.uuidPattern).required().messages({
-      'string.pattern.base': 'must be a valid UUID'
-    }),
+    u_idx: Joi.number().positive().required(),
     key: Joi.string().max(50).required(),
-    json: Joi.string().max(255).default('').required()
+    json: Joi.string().max(255).default('""').required()
   });
 
   /**
-   * @param {RmsFilterSettingObject} data 
-   * @returns {RmsFilterSettingObject}
+   * @param {RmsUserSettingObject} data 
+   * @returns {RmsUserSettingObject}
    */
   static validate(data) {
     const { error, value } = this.schema.validate(data, { abortEarly: false });
@@ -50,7 +47,7 @@ class RmsFilterSetting extends AbstractBaseModel {
 
   toJSON() {
     return {
-      ss_id: this.ss_id,
+      ss_id: this.u_idx,
       key: this.key,
       json: this.json
     };
@@ -59,8 +56,8 @@ class RmsFilterSetting extends AbstractBaseModel {
 
 module.exports = {
   /**
-   * @type {RmsFilterSettingObject}
+   * @type {RmsUserSettingObject}
    */
-  RmsFilterSettingObject: null,
-  RmsFilterSetting,
+  RmsUserSettingObject: null,
+  RmsUserSetting,
 };
