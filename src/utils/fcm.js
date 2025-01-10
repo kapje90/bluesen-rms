@@ -45,9 +45,9 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
     for (const batch of batches) {
       try {
         const result = await messaging.sendEachForMulticast({
-          notification: cleanObj({ title, body, imageUrl }),
+          notification: cleanObj({ title, body }),
           android: {
-            notification: cleanObj({ color, sound: sound?.android, imageUrl })
+            notification: cleanObj({ color, sound: sound?.android })
           },
           apns: {
             payload: {
@@ -57,7 +57,6 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
                 'content-available': 1
               })
             },
-            fcmOptions: cleanObj({ imageUrl })
           },
           webpush: {
             notification: cleanObj({
@@ -67,7 +66,7 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
               vibrate: [100, 50, 100]
             }),
           },
-          data: cleanObj({ imageUrl, sound: sound?.url, color }),
+          data: cleanObj({ sound: sound?.url, color }),
           tokens: batch.map(t => t.token)
         });
         results.push({ ...result, tokens: batch });
