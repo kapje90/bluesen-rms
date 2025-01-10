@@ -64,6 +64,11 @@
         | ONEM2M_MQTT_HOST | **필수** | - | MQTT 브로커 호스트 주소 |
         | ONEM2M_MQTT_PORT | **필수** | - | MQTT 브로커 포트 |
 
+        ## 기타 설정
+        | 변수명 | 필수여부 | 기본값 | 설명 |
+        |--------|----------|---------|------|
+        | FAVICON_URL | **필수** | - | FCM 푸시 알림 전송시 포함될 아이콘 경로(웹에서만 필요) |
+
 2. Firebase sdk config 설정
     1. admin adk config 설정
         1. `firebase.admin.sdk.json.example` 파일을 복사 및 `firebase.admin.sdk.json` 라는 파일 명으로 붙여 넣으세요.

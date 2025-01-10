@@ -8,7 +8,7 @@ const AlarmDataTypeRepository = require('../src/core/repository/alarmDataType');
 const AlarmItemsRepository = require('../src/core/repository/alarmItems');
 const { aeRn, mqtt } = require('../config/onem2m');
 const { withTransaction } = require('../config/db');
-const { devConsoleLog } = require('../config');
+const { faviconUrl, devConsoleLog } = require('../config');
 const {
   getDeviceRoomId,
   getAlarmCountRoomId,
@@ -197,7 +197,7 @@ const processFCMNotification = async (conn, device, body, cntRn) => {
     {
       title: `경보발생: ${body.con.alarm_occ_string}`,
       body: `지역: ${device.address}\n장치타입: ${device.type_name}\n레벨: ${body.con.alarm_level}`,
-      imageUrl: `http://210.90.113.84:9449/favicon.ico`,
+      imageUrl: faviconUrl,
       color: AlarmLevelRepository.levelToData[body.con.alarm_level]?.color ?? AlarmLevelRepository.DEFAULT_COLOR
     },
     tokens
