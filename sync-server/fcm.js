@@ -57,7 +57,7 @@ module.exports = {
     try {
       const msgJSON = JSON.parse(message.toString());
       const noti = parseNotification(topic, msgJSON);
-      devConsoleLog(noti)
+      devConsoleLog(noti);
       await withTransaction(async (conn) => {
         try {
           const deviceRep = new DeviceRepository(conn);
@@ -85,7 +85,7 @@ module.exports = {
                   console.log('subscript failed : ', sub.err);
                 }
 
-                if (!sub.err) {
+                if (!(sub.err && sub.err.status === 409)) {
                   // await dataUtils.delay(50);
                   await processFindDataAfterContainerSubscription(conn, deviceStore, noti, device, noti.rn);
                 }
