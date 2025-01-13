@@ -25,7 +25,7 @@ class RmsUserSetting extends AbstractBaseModel {
   static schema = Joi.object({
     u_idx: Joi.number().positive().required(),
     key: Joi.string().max(50).required(),
-    json: Joi.string().max(255).default('""').required()
+    json: Joi.string().default('""').required()
   });
 
   /**

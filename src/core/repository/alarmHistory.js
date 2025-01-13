@@ -220,6 +220,32 @@ class RmsAlarmHistoryRepository extends BaseRepository {
   }
 
   /**
+   * 
+   * @param {Array<number>} levels 
+   * @param {Array<string>} items 
+   * @param {Date} start 
+   * @returns {Promise<Array<import('../model/schema/alarmHistory').RmsAlarmHistoryObject>>}
+   */
+  async findAlarmsByLevelsAndItems(levels, items, start) {
+    if(!levels.length || !items.length) return [];
+    const query = `
+      SELECT 
+          *
+      FROM 
+          rms_alarm_history
+      WHERE 
+          alarm_level IN (${levels.map(_ => '?').join(', ')})
+          AND alarm_item IN (${items.map(_ => '?').join(', ')})
+          AND occ_time >= ?
+      ORDER BY 
+          occ_time DESC`;
+
+    const params = [...levels, ...items, start];
+    const [rows] = await this._getConn().execute(query, params);
+    return rows;
+  }
+
+  /**
    * 특정 장치의 현재 활성화된 알람 조회
    * @param {string} device_srn 
    * @returns {Promise<Array<import('../model/schema/alarmHistory').RmsAlarmHistoryObject>>}

@@ -23,6 +23,7 @@ const { parseNotification } = require('../src/utils/bluesen');
 const bluesen = require('../src/utils/bluesen');
 const onem2m = require('../src/utils/onem2m');
 const fcm = require('../src/utils/fcm');
+const dataUtils = require('../src/utils/data');
 
 const { OMEN2M_TOPIC, isOmem2mTopic } = require('../src/utils/bluesen');
 
@@ -53,7 +54,6 @@ module.exports = {
    */
   message: async (deviceStore, topic, message) => {
     if (!isOmem2mTopic(topic)) return;
-    console.log(topic);
     try {
       const msgJSON = JSON.parse(message.toString());
       const noti = parseNotification(topic, msgJSON);
@@ -86,6 +86,7 @@ module.exports = {
                 }
 
                 if (!sub.err) {
+                  await dataUtils.delay(50);
                   await processFindDataAfterContainerSubscription(conn, deviceStore, noti, device, noti.rn);
                 }
               }
@@ -184,7 +185,12 @@ const processFindDataAfterContainerSubscription = async (conn, cache, noti, devi
  */
 const processFCMNotification = async (conn, device, body, cntRn) => {
   const sessionRep = new SessionRepository(conn);
-  const tokenObjectList = await sessionRep.findFCMTokensAsActiveSessionByDeviceSrn(device.srn);
+  const tokenObjectList = await sessionRep.findFCMTokensByDeviceSrnAndAlarmConfig(
+    device.srn,
+    body.con.alarm_level,
+    body.con.alarm_item
+  );
+  console.log('processFCMNotification', tokenObjectList);
   const uIdxList = new Set();
   const tokens = tokenObjectList.reduce((filtered, option) => {
     if (option.fcm_token) {
@@ -236,9 +242,15 @@ const processFCMNotification = async (conn, device, body, cntRn) => {
  * 
  * @param {import("mysql2/promise").PoolConnection} conn 
  */
-const processAlarmCounting = async (conn, deviceSrn, rn, dt) => {
+const processAlarmCounting = async (conn, deviceSrn, body, rn, dt) => {
   const alarmCountRep = new AlarmCountRepository(conn);
-  await alarmCountRep.createByDeviceSrn(deviceSrn, rn, dt);
+  await alarmCountRep.createByDeviceSrn(
+    deviceSrn,
+    rn,
+    dt,
+    body.con.alarm_level,
+    body.con.alarm_item
+  );
   const alarmCountList = await alarmCountRep.getAllCountByDeviceSrn(deviceSrn);
   alarmCountList.forEach(value => {
     const roomId = getAlarmCountRoomId(value.idx);
@@ -273,16 +285,16 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
     else {
       if (data.alarm_state) {
         // 사용자 event 알람이 아닐 경우에만 노티를 진행
-        if (!AlarmItemsRepository.adtypeToName[AlarmDataTypeRepository.getEventIdx()]?.has(data.alarm_item)) {
-          try {
-            await processFCMNotification(conn, device, body, cntRn ?? body.rn);
-          }
-          catch (err) { console.error('processFCMNotification fail', err); }
-          try {
-            await processAlarmCounting(conn, device.srn, cntRn ?? body.rn, onem2m.parseDateTime(body.lt));
-          }
-          catch (err) { console.error('processAlarmCounting fail', err); }
+        // if (!AlarmItemsRepository.adtypeToName[AlarmDataTypeRepository.getEventIdx()]?.has(data.alarm_item)) {
+        try {
+          await processFCMNotification(conn, device, body, cntRn ?? body.rn);
         }
+        catch (err) { console.error('processFCMNotification fail', err); }
+        try {
+          await processAlarmCounting(conn, device.srn, body, cntRn ?? body.rn, onem2m.parseDateTime(body.lt));
+        }
+        catch (err) { console.error('processAlarmCounting fail', err); }
+        // }
       }
 
       try {

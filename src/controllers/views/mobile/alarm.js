@@ -1,12 +1,10 @@
-const config = require('../../../../config')
+const config = require('../../../../config');
 
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const RmsAlarmLevelRepository = require('../../../core/repository/alarmLevel');
 const RmsAlarmItemsRepository = require('../../../core/repository/alarmItems');
-const RmsALarmDataTypeRepository = require('../../../core/repository/alarmDataType');
 const AlarmService = require('../../../core/service/alarm');
 const DeviceService = require('../../../core/service/device');
-const UserSettingRepository = require('../../../core/repository/userSetting');
 
 module.exports = wrapAsyncDBController(async (req, res) => {
   const alarmService = new AlarmService(req.dbConn);
@@ -18,20 +16,16 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const now = new Date();
   const start = new Date(now);
   start.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
-  const alarmHistory = await new AlarmService(req.dbConn).findMonitorsByOptions2(
-    Object.keys(srnToTypeObj),
-    {
-      startMonth: start,
-      endMonth: now,
-      ignoreEvent: true,
-    }
-  );
 
-  const alarmList = alarmHistory.data;
-  // const alarmRecogs = alarmHistory.alarmRecogs;
-  
-  const userSettingRep = new UserSettingRepository(req.dbConn);
-  const alarmQuery = await userSettingRep.findJsonByPrimaryKey(req.user.id, 'alarm');
+  const { alarmQuery, alarmList } = await alarmService.findAlarms(req.user.id);
+
+  try {
+    const query = alarmQuery.map(v => `keys=${v}`).join('&');
+    const url = req.originalUrl + (alarmQuery.length ? `?${query}` : '');
+    if (req.query.keys?.length !== alarmQuery.length) return res.redirect(url);
+    if (!alarmQuery.every((e, i) => e === req.query.keys[i])) return res.redirect(url);
+  } catch { }
+
 
   res.render('pages/mobile/alarm', {
     title: '경보',

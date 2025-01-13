@@ -2,6 +2,7 @@ const config = require('../../../config');
 const { getAlarmCountRoomId, SEND_ALARM_COUND_NAME } = require('../../messaging/socket/event/device');
 const bluesen = require('../../utils/bluesen');
 const onem2m = require('../../utils/onem2m');
+const data = require('../../utils/data');
 
 const DeviceService = require('./device');
 const RmsDeviceRepository = require('../repository/device');
@@ -10,11 +11,14 @@ const RmsAlarmItemsRepository = require('../repository/alarmItems');
 const RmsAlarmDataTypeRepository = require('../repository/alarmDataType');
 const RmsAlarmTypeRepository = require('../repository/alarmType');
 const RmsAlarmHistoryRepository = require('../repository/alarmHistory');
+const RmsUserSettingRepository = require('../repository/userSetting');
 
 class AlarmService {
   #conn;
 
   #alarmCountRep;
+  #alarmHistoryRep;
+  #userSettingRep;
 
   static SETTING_GROUP_NAME = `bluesen-rms-alarm-setting-group`;
 
@@ -26,6 +30,8 @@ class AlarmService {
     this.#conn = conn;
 
     this.#alarmCountRep = new RmsAlarmCountRepository(this.#conn);
+    this.#alarmHistoryRep = new RmsAlarmHistoryRepository(this.#conn);
+    this.#userSettingRep = new RmsUserSettingRepository(this.#conn);
   }
 
   static async findSettings(deviceSrn) {
@@ -179,11 +185,9 @@ class AlarmService {
       pageSize = pageSize > 0 ? Number(pageSize) : 10;
     }
 
-    const alarmHistoryRep = new RmsAlarmHistoryRepository(this.#conn);
-
-    const alarm_state = alarmStatus === 0 || alarmStatus === 1? alarmStatus : undefined;
+    const alarm_state = alarmStatus === 0 || alarmStatus === 1 ? alarmStatus : undefined;
     const hasRecog = alarmStatus === 2;
-    const result = await alarmHistoryRep.search({
+    const result = await this.#alarmHistoryRep.search({
       startCreatedTime: startMonth,
       endCreatedTime: endMonth,
       device_srn: deviceSrns,
@@ -203,6 +207,30 @@ class AlarmService {
     const mode = (startMonth || endMonth) ? 'range' : 'month';
 
     return { mode, month, start, end, page, pageSize, totalPages, data: result.data };
+  }
+
+  async findAlarms(uIdx) {
+    const now = new Date();
+    const start = new Date(now);
+    start.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
+
+    const alarmQuery = await this.#userSettingRep.findJsonByPrimaryKey(uIdx, 'alarm') || [];
+    const { alarmLevels, alarmItems } = alarmQuery.reduce((acc, curr) => {
+      const integerRegex = /^-?\d+$/;
+      const isInt = integerRegex.test(curr);
+      if (isInt)
+        acc.alarmLevels.push(parseInt(curr, 10));
+      else
+        acc.alarmItems.push(curr);
+
+      return acc;
+    }, { alarmLevels: [], alarmItems: [] });
+
+    const alarmList = await this.#alarmHistoryRep.findAlarmsByLevelsAndItems(
+      alarmLevels, alarmItems, start
+    );
+
+    return { alarmQuery, alarmList };
   }
 
   /**
@@ -265,10 +293,9 @@ class AlarmService {
 
         const getCin = getRecive["m2m:cin"];
         const getCon = getCin.con;
-
         if (!getCon.alarm_enable) return; // 경보 사용 X
 
-        const alarmLevel = Number(getCon.alarm_level) || 0;
+        const alarmLevel = Number(getCon.alarm_level) || 9;
         const userAlarmOccString = getCon.alarm_occ_string ? `[${getCon.alarm_occ_string}] ` : '';
         const alarmOccString = additionalMessage ? `${userAlarmOccString}${additionalMessage}` : getCon.alarm_occ_string;
 
@@ -284,6 +311,7 @@ class AlarmService {
           alarm_occ_time: bluesen.dateObjToDateTimeStr(now),
           alarm_occ_string: alarmOccString,
         };
+
         const createRecive = await onem2m.createContainerWithLblAndContent(baseRn, rn, lbl, con);
         if (createRecive.err) {
           console.error('userAlarmGenerate2 fail', deviceSrn, createRecive);

@@ -468,31 +468,31 @@ const currentFilterOptionInit = () => {
 };
 
 
-const alarmFilter = () => {
-  document.querySelectorAll('.contents .item_wrap .item').forEach(item => {
-    const alarm = new Alarm(item);
+// const alarmFilter = () => {
+//   document.querySelectorAll('.contents .item_wrap .item').forEach(item => {
+//     const alarm = new Alarm(item);
 
-    item.style.display = '';
-    if (currentFilterOption.city) {
-      if (currentFilterOption.city !== alarm.getCity())
-        item.style.display = 'none';
-    }
+//     item.style.display = '';
+//     if (currentFilterOption.city) {
+//       if (currentFilterOption.city !== alarm.getCity())
+//         item.style.display = 'none';
+//     }
 
-    if (currentFilterOption.levels.size) {
-      const alarmLevel = alarm._getAttribute('alarm_level');
+//     if (currentFilterOption.levels.size) {
+//       const alarmLevel = alarm._getAttribute('alarm_level');
 
-      if (!currentFilterOption.levels.has(alarmLevel))
-        item.style.display = 'none';
-    }
+//       if (!currentFilterOption.levels.has(alarmLevel))
+//         item.style.display = 'none';
+//     }
 
-    if (currentFilterOption.items.size) {
-      const alarmItem = alarm._getAttribute('alarm_item');
+//     if (currentFilterOption.items.size) {
+//       const alarmItem = alarm._getAttribute('alarm_item');
 
-      if (!currentFilterOption.items.has(alarmItem))
-        item.style.display = 'none';
-    }
-  });
-};
+//       if (!currentFilterOption.items.has(alarmItem))
+//         item.style.display = 'none';
+//     }
+//   });
+// };
 
 const filterClose = (e) => {
   filterPlate.classList.remove('ani');
@@ -526,14 +526,15 @@ filterRefreshbtn.addEventListener('click', () => {
 filterSaveBtn.addEventListener('click', (e) => {
   e.preventDefault();
 
+  openLoading('경보 필터 정보를 저장하는 중입니다.')
+
   currentFilterOptionInit();
   currentStatus.keysFilter = Array.from(currentFilterOption.levels.union(currentFilterOption.items));
   urlManager.updateUrlParams();
-  alarmFilter();
-  filterClose();
+  // alarmFilter();
 
-  document.querySelector('div.full_menu_wrap > div > div.icon_area > div > a:nth-child(2)')
-    .href = window.location.pathname + window.location.search;
+  // document.querySelector('div.full_menu_wrap > div > div.icon_area > div > a:nth-child(2)')
+  //   .href = window.location.pathname + window.location.search;
 
   const method = 'POST';
   const url = '/api/auth/settings/alarm';
@@ -544,6 +545,11 @@ filterSaveBtn.addEventListener('click', (e) => {
       'X-Csrf-Token': getCsrfToken('csrf_access_token'),
     },
     body: JSON.stringify(currentStatus.keysFilter)
+  })
+  .then(() => {
+    closeLoading();
+    filterClose();
+    location.reload();
   });
 });
 
@@ -591,7 +597,7 @@ cityFilter.addEventListener('change', () => {
   const checked = document.querySelector("select[name=city-filter] option:checked").value;
   currentFilterOption.city = checked;
 
-  alarmFilter();
+  // alarmFilter();
 });
 
 const findLatestDate = () => {
@@ -648,7 +654,7 @@ socket.on(TargetDataType.ALARM_MONITORING, (recive) => {
     for (const item of recive.data) {
       createAlarm(item);
     }
-    alarmFilter();
+    // alarmFilter();
 
     const method = 'DELETE';
     const url = '/api/devices/history/alarm/count';
@@ -666,4 +672,4 @@ currentStatus.keysFilter.forEach(key => {
   if (ele) ele.checked = true;
 });
 currentFilterOptionInit();
-alarmFilter();
+// alarmFilter();

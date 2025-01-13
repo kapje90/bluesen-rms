@@ -208,16 +208,16 @@ class RmsSessionRepository extends BaseRepository {
     FROM rms_device d
     JOIN rms_device_user du ON d.idx = du.d_idx
     JOIN rms_session s ON du.u_idx = s.u_idx
-    JOIN rms_filter_setting fs ON s.id = fs.ss_id AND fs.key = 'alarm'
+    JOIN rms_user_setting us ON s.u_idx = us.u_idx AND us.key = 'alarm'
     WHERE d.srn = ?
       AND s.fcm_token IS NOT NULL
       AND s.fcm_activation = 1
       AND s.logout = 0
       AND s.expires_at > NOW()
-      AND JSON_VALID(fs.json) = 1
-      AND JSON_CONTAINS(fs.json, '?')
-      AND JSON_CONTAINS(fs.json, '?')`;
-    const param = [srn, String(alarmLevel), alarmItem];
+      AND JSON_VALID(us.json) = 1
+      AND JSON_CONTAINS(us.json, ?)
+      AND JSON_CONTAINS(us.json, ?)`;
+    const param = [srn, JSON.stringify(String(alarmLevel)), JSON.stringify(alarmItem)];
 
     const [rows] = await this._getConn().execute(query, param);
     return rows;

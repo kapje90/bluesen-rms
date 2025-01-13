@@ -56,17 +56,17 @@ class DeviceService {
         const sub = bluesen[device.type_name]?.sub;
         // const result = await sub.resetSub(device.srn);
         // console.log(`${device.type_name} ${device.srn} reset subscriptions result :`, result);
-        const hasSub = await sub?.hasSub(device.srn);
-        if (hasSub === true) {
-          console.log(`${device.type_name} ${device.srn} already subscribed`);
-        }
-        else if (hasSub === false) {
+        // const hasSub = await sub?.hasSub(device.srn);
+        // if (hasSub === true) {
+        //   console.log(`${device.type_name} ${device.srn} already subscribed`);
+        // }
+        // else if (hasSub === false) {
           const result = await sub.resetSub(device.srn);
           console.log(`${device.type_name} ${device.srn} reset subscriptions result :`, result);
-        }
-        else {
-          console.log(`${device.type_name} ${device.srn} unsubscribed`);
-        }
+        // }
+        // else {
+        //   console.log(`${device.type_name} ${device.srn} unsubscribed`);
+        // }
       }
     });
   };

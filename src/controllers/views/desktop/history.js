@@ -11,7 +11,6 @@ const RmsAlarmItemTypeRepository = require('../../../core/repository/alarmItemTy
 const RmsAlarmTypeRepository = require('../../../core/repository/alarmType');
 const AlarmService = require('../../../core/service/alarm');
 const DeviceService = require('../../../core/service/device');
-const UserSettingRepository = require('../../../core/repository/userSetting');
 
 const RmsUserRepository = require('../../../core/repository/user');
 const RmsPermissionsRepository = require('../../../core/repository/permissions');
@@ -73,9 +72,6 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   );
   const alarmList = alarmHistory.data;
   // const alarmRecogs = alarmHistory.alarmRecogs;
-
-  const userSettingRep = new UserSettingRepository(req.dbConn);
-  const alarmQuery = await userSettingRep.findJsonByPrimaryKey(req.user.id, 'alarm');
   
   res.render(
     'pages/desktop/history',
@@ -104,7 +100,6 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       selected: { dt, al, at, as, ait, ia, am },
       DEFAULT_ALARM_HISTORY_PEROID: config.const.DEFAULT_ALARM_HISTORY_PEROID,
       alarmCount,
-      alarmQuery,
     }
   );
 });

@@ -35,18 +35,31 @@ class RmsAlarmCountRepository extends BaseRepository {
   }
 
   /**
-   * 
-   * @param {string} deviceSrn 
-   * @param {string} rn 
-   * @param {string} dt 
-   */
-  createByDeviceSrn(deviceSrn, rn, dt) {
-    const query = `INSERT INTO rms_alarm_count (u_idx, d_idx, dt, rn)
-      SELECT du.u_idx, d.idx, ?, ?
-      FROM rms_device d
-      INNER JOIN rms_device_user du ON d.idx = du.d_idx
-      WHERE d.srn = ?`;
-    const params = [dt, rn, deviceSrn];
+ * @param {string} deviceSrn 디바이스 시리얼 번호
+ * @param {string} rn 원본 onem2m 경보 리소스명
+ * @param {string} dt 경보 발생 일시
+ * @param {string} alarmLevel 경보 레벨
+ * @param {string} alarmItem 경보 항목
+ */
+  async createByDeviceSrn(deviceSrn, rn, dt, alarmLevel, alarmItem) {
+    const query = `
+    INSERT INTO rms_alarm_count (u_idx, d_idx, dt, rn)
+      SELECT DISTINCT du.u_idx, d.idx, ?, ?
+        FROM rms_device d
+        INNER JOIN rms_device_user du ON d.idx = du.d_idx
+        INNER JOIN rms_user_setting us ON du.u_idx = us.u_idx
+          WHERE d.srn = ?
+            AND us.key = 'alarm'
+            AND JSON_CONTAINS(us.json, ?)
+            AND JSON_CONTAINS(us.json, ?)`;
+
+    const params = [
+      dt,
+      rn,
+      deviceSrn,
+      JSON.stringify(alarmLevel),
+      JSON.stringify(alarmItem)
+    ];
     return this.executeUpdate(query, params);
   }
 
