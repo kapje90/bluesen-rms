@@ -182,7 +182,15 @@ const requestCleaning = (key, okAction, restoreAction) => {
     })
     .then(data => {
       if (data.data) {
-        loadingState[data.data.request_time] = { okAction, restoreAction };
+        loadingState[data.data.request_time] = {
+          okAction, restoreAction, timeoutId: setTimeout(() => {
+            if (loadingState[data.data.request_time]) {
+              const name = restoreAction ? restoreAction() + ' ' : '';
+              openFailPop(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+              loadingState[data.data.request_time];
+            }
+          }, 60000)
+        };
         socket.emit("subToDevice", {
           srn,
           tdType: TargetDataType.ADS.INFO_REQUEST,
@@ -220,7 +228,15 @@ const requestDatRefresh = (img, okAction, restoreAction) => {
     .then(data => {
       if (data.data) {
         // openFailPop('새 데이터 요청을 성공적으로 전송하였습니다.');
-        loadingState[data.data.request_time] = { okAction, restoreAction };
+        loadingState[data.data.request_time] = {
+          okAction, restoreAction, timeoutId: setTimeout(() => {
+            if (loadingState[data.data.request_time]) {
+              const name = restoreAction ? restoreAction() + ' ' : '';
+              openFailPop(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+              loadingState[data.data.request_time];
+            }
+          }, 60000)
+        };
         socket.emit("subToDevice", {
           srn,
           tdType: TargetDataType.ADS.INFO_REQUEST,
@@ -241,7 +257,11 @@ const requestDatRefresh = (img, okAction, restoreAction) => {
 };
 
 const _createCleaningAction = (element, startKey, stopKey) => {
+  /**
+   * @type {Element}
+   */
   const parent = element.closest('div.state');
+  const titleEle = parent.previousElementSibling;
   parent.classList.add('ing');
   element.disabled = true;
   if (element.nextCleaning === 'start') {
@@ -253,10 +273,12 @@ const _createCleaningAction = (element, startKey, stopKey) => {
         element.disabled = false;
         element.nextCleaning = 'stop';
         element.textContent = '세정종료';
+        return `"${titleEle.textContent}-세정종료"`;
       },
       () => {
         parent.classList.remove('ing');
         element.disabled = false;
+        return `"${titleEle.textContent}-세정종료"`;
       }
     );
   }
@@ -269,10 +291,12 @@ const _createCleaningAction = (element, startKey, stopKey) => {
         element.disabled = false;
         element.nextCleaning = 'start';
         element.textContent = '세정시작';
+        return `"${element.textContent}-세정시작"`;
       },
       () => {
         parent.classList.remove('ing');
         element.disabled = false;
+        return `"${element.textContent}-세정시작"`;
       }
     );
   }
@@ -298,10 +322,12 @@ document.getElementById('data-refresh-btn').addEventListener('click', (e) => {
     () => {
       element.disabled = false;
       img.style.animation = 'none';
+      return '"새로고침"';
     },
     () => {
       element.disabled = false;
       img.style.animation = 'none';
+      return '"새로고침"';
     }
   );
 });
@@ -322,10 +348,11 @@ socket.on("deviceData", (data) => {
     const requestTime = data.event.split('/')[2];
     const actions = loadingState[requestTime];
     if (actions) {
+      if (actions.timeoutId) clearTimeout(actions.timeoutId);
       if (data.data === 'success') actions.okAction();
       else {
-        actions.restoreAction();
-        openFailPop('요청 처리가 실패하였습니다. 잠시 후 다시 시도해 주세요.');
+        const actionName = actions.restoreAction();
+        openFailPop(actionName + ' 요청 처리가 실패하였습니다. 잠시 후 다시 시도해 주세요.');
       }
     }
   }
