@@ -27,11 +27,11 @@ class RmsAlarmLevelRepository extends BaseRepository {
         `SELECT al.*, ait.name AS type_name 
         FROM rms_alarm_level al 
         JOIN rms_alarm_item_type ait 
-          ON al.ai_type = ait.idx
-        WHERE activation = 1`
+          ON al.ai_type = ait.idx`
       );
       rows.forEach(value => {
-        RmsAlarmLevelRepository.list.push(value);
+        if (value.activation)
+          RmsAlarmLevelRepository.list.push(value);
         RmsAlarmLevelRepository.levelToData[value.level] = {
           color: value.color,
           sound: value.cound
