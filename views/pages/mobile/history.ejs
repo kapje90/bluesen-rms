@@ -62,8 +62,11 @@
 				page="<%=range.page%>" 
 				totalPages="<%=range.totalPages%>">
 			</div>
+			<% let count = 0; %>
 			<div class="item_wrap arrow">
 				<% for(const alarm of alarmList) { %>
+					<% if (!srnToTypeObj[alarm.device_srn]) continue; %>
+					<% count++; %>
 					<div 
 						class="item" 
 						key="<%=alarm.created_dt.toISOString()%>"
@@ -123,7 +126,7 @@
 					</div>
 				<% } %>
 			</div>
-			<% if (!alarmList.length) { %>
+			<% if (!count) { %>
 				<div class="no_data_layout">
 					<div class="icon"><img src="/images/mobile/icon_file.svg" alt=""></div>
 					<p>등록 된 정보가 없습니다.</p>

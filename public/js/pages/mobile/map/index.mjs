@@ -547,7 +547,7 @@ const createMap = () => {
 
     const noDataLayout = document.querySelector('.no_data_layout');
     noDataLayout && noDataLayout.remove();
-    if (markerManager.markers.size && !markerManager.clusterer.getMarkers().length) {
+    if (markerManager.markers.size !== undefined && !markerManager.clusterer.getMarkers().length) {
       document.querySelector('.con_list.text').insertAdjacentHTML('beforeend', NO_DATA);
     }
   };
