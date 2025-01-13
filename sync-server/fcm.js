@@ -72,14 +72,12 @@ module.exports = {
             else if (noti.net === bluesen.NET.CREATE_CHILD) {
               // ContentInstance 생성일 경우
               if (noti.resourceType === 'cin') {
-                devConsoleLog('cin', noti);
                 const data = await processContentDataSend(conn, device, noti.cnt, noti);
                 if (data)
                   deviceStore.update(noti.aeId, noti.cnt, data);
               }
               // Container 생성일 경우
               else if (noti.resourceType === 'cnt') {
-                devConsoleLog('cnt', noti);
                 const sub = await processContainerSubscription(noti.aeId, noti.cnt, noti.rn);
                 if (sub.err && sub.err.status !== 409) {
                   console.log('subscript failed : ', sub.err);
@@ -170,7 +168,6 @@ const processFindDataAfterContainerSubscription = async (conn, cache, noti, devi
     resourceType: 'cin',
   };
 
-  devConsoleLog('cin2', newNoti);
   const data = await processContentDataSend(conn, device, newNoti.cnt, newNoti, cntRn);
   if (data)
     cache.update(newNoti.aeId, newNoti.cnt, data);
@@ -190,7 +187,6 @@ const processFCMNotification = async (conn, device, body, cntRn) => {
     body.con.alarm_level,
     body.con.alarm_item
   );
-  console.log('processFCMNotification', tokenObjectList);
   const uIdxList = new Set();
   const tokens = tokenObjectList.reduce((filtered, option) => {
     if (option.fcm_token) {
