@@ -22,13 +22,14 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   try {
     const query = alarmQuery.map(v => `keys=${v}`).join('&');
     const url = req.originalUrl + (alarmQuery.length ? `?${query}` : '');
-    if (req.query.keys?.length !== alarmQuery.length) return res.redirect(url);
+    if ((req.query.keys?.length ?? 0) !== alarmQuery.length) return res.redirect(url);
     if (!alarmQuery.every((e, i) => e === req.query.keys[i])) return res.redirect(url);
   } catch { }
 
 
   res.render('pages/mobile/alarm', {
     title: '경보',
+    showTopHeaderLeft: false,
     showTopHeaderRight: false,
     bottomTabbarTargetOn: 'alarm',
     backUrl: '/m/main',

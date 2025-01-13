@@ -41,6 +41,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     deviceList,
     cityList,
     title: '지도',
+    showTopHeaderLeft: false,
     showTopHeaderRight: false,
     bottomTabbarTargetOn: 'map',
     backUrl: '/m/main',

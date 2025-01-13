@@ -58,6 +58,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
 
   res.render('pages/mobile/history', {
     title: '이력',
+    showTopHeaderLeft: false,
     showTopHeaderRight: false,
     bottomTabbarTargetOn: 'history',
     backUrl: '/m/main',
