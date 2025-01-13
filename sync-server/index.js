@@ -7,6 +7,8 @@ const dbConstInit = require('../src/dbConstInit');
 const bluesen = require('../src/utils/bluesen');
 const DeviceService = require('../src/core/service/device');
 const AlarmService = require('../src/core/service/alarm');
+const axios = require('axios');
+const axiosRetry = require('axios-retry').default;
 
 const SERVER_ID = `cache-server-${process.pid}:${process.env.pm_id}`;
 const CACHE_TOPIC = `${config.onem2m.aeRn}/cache`;
@@ -104,6 +106,8 @@ class CacheServer {
 
 dbConstInit()
   .then(async () => {
+    axiosRetry(axios);
+    console.log('server axios retry setting success');
     await DeviceService.init();
     await bluesen.ae.resetBluesenAE();
     await bluesen.ae.resetBluesenCNT();
