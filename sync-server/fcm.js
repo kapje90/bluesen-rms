@@ -57,6 +57,7 @@ module.exports = {
     try {
       const msgJSON = JSON.parse(message.toString());
       const noti = parseNotification(topic, msgJSON);
+      devConsoleLog(noti)
       await withTransaction(async (conn) => {
         try {
           const deviceRep = new DeviceRepository(conn);
@@ -78,13 +79,14 @@ module.exports = {
               }
               // Container 생성일 경우
               else if (noti.resourceType === 'cnt') {
+                await dataUtils.delay(200);
                 const sub = await processContainerSubscription(noti.aeId, noti.cnt, noti.rn);
                 if (sub.err && sub.err.status !== 409) {
                   console.log('subscript failed : ', sub.err);
                 }
 
                 if (!sub.err) {
-                  await dataUtils.delay(50);
+                  // await dataUtils.delay(50);
                   await processFindDataAfterContainerSubscription(conn, deviceStore, noti, device, noti.rn);
                 }
               }
