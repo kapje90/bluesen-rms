@@ -21,7 +21,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
 
   try {
     const query = alarmQuery.map(v => `keys=${v}`).join('&');
-    const url = req.originalUrl + (alarmQuery.length ? `?${query}` : '');
+    const url = '/m/alarm' + (alarmQuery.length ? `?${query}` : '');
     if ((req.query.keys?.length ?? 0) !== alarmQuery.length) return res.redirect(url);
     if (!alarmQuery.every((e, i) => e === req.query.keys[i])) return res.redirect(url);
   } catch { }
