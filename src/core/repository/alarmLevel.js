@@ -24,7 +24,11 @@ class RmsAlarmLevelRepository extends BaseRepository {
     const { withTransaction } = require('../../../config/db');
     await withTransaction(async (conn) => {
       const [rows] = await conn.execute(
-        `SELECT al.*, ait.name AS type_name FROM rms_alarm_level al JOIN rms_alarm_item_type ait ON al.ai_type = ait.idx`
+        `SELECT al.*, ait.name AS type_name 
+        FROM rms_alarm_level al 
+        JOIN rms_alarm_item_type ait 
+          ON al.ai_type = ait.idx
+        WHERE activation = 1`
       );
       rows.forEach(value => {
         RmsAlarmLevelRepository.list.push(value);

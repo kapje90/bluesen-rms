@@ -32,6 +32,7 @@ class RmsAlarmItemsRepository extends BaseRepository {
         FROM rms_alarm_items ai 
         JOIN rms_alarm_item_type ait 
           ON ai.type = ait.idx
+        WHERE activation = 1
         ORDER BY ai.description ASC`
       );
       rows.forEach(value => {

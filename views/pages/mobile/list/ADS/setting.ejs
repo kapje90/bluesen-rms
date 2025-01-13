@@ -139,9 +139,7 @@
 						<div class="right_c">
 							<select name="alarm_level">
 								<% for(const item of alarmLevel) { %>
-									<% if (item.ai_type !== 2) { %>
-										<option type="<%=item.ai_type%>" value="<%=item.level%>"><%=item.level%></option>
-									<% } %>
+									<option type="<%=item.ai_type%>" value="<%=item.level%>"><%=item.level%></option>
 								<% } %>
 							</select>
 							<div class="arrow"></div>
