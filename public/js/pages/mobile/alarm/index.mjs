@@ -699,3 +699,5 @@ currentStatus.keysFilter.forEach(key => {
 });
 currentFilterOptionInit();
 // alarmFilter();
+
+if (history.state && history.state.alarmFilterPlate) history.back();

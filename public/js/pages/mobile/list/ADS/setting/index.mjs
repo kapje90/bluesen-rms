@@ -503,3 +503,5 @@ const alarmAddBtn = document.querySelector('.add_btn');
 alarmAddBtn.addEventListener('click', () => {
   openModal('alert_add');
 });
+
+if (history.state && history.state.modal) history.back();

@@ -44,6 +44,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }, 100);
   };
 
+  if (history.state && history.state.fullMenu) {
+    history.back();
+  }
+
   const openFailPop = (innerHTML) => {
     const target = fullMenuWrapFailPop.querySelector('.in p');
     target.innerHTML = innerHTML;

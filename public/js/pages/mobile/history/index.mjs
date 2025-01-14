@@ -438,3 +438,6 @@ itemWrapEle.querySelectorAll('.item').forEach(alarmItemFilter);
 // });
 
 // loadMoreItems();
+
+
+if (history.state && history.state.historyFilterPlate) history.back();
