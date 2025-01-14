@@ -71,7 +71,7 @@ class DeviceStore extends EventEmitter {
     const entry = this.cache.get(key);
     const now = Date.now();
 
-    if (entry && (now - entry.lastAccessed > this.config.itemTTL)) {
+    if (entry && (now - entry.lastAccessed < this.config.itemTTL)) {
       entry.lastAccessed = now;
       this.emit('cacheHit', { key, data: entry.data });
       return entry.data;
@@ -110,7 +110,7 @@ class DeviceStore extends EventEmitter {
     const isCacheHit = this.cache.get(key);
     const now = Date.now();
 
-    if (isCacheHit && (now - isCacheHit.lastAccessed > this.config.itemTTL)) {
+    if (isCacheHit && (now - isCacheHit.lastAccessed < this.config.itemTTL)) {
       const entry = {
         key,
         data,
