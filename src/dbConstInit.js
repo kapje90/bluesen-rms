@@ -7,6 +7,7 @@ const AlarmDataTypeRepository = require('./core/repository/alarmDataType');
 const DeviceTypeRepository = require('./core/repository/deviceType');
 const RolesRepository = require('./core/repository/roles');
 const GroupRepository = require('./core/repository/group');
+const UserDefaultSetting = require('./core/repository/userDefaultSetting');
 const RoleHierarchyRepository = require('./core/repository/roleHierarchy');
 const RmsPermissionsGroupRepository = require('./core/repository/permissionsGroup');
 
@@ -21,6 +22,7 @@ module.exports = async () => {
     DeviceTypeRepository.init(),
     RolesRepository.init(),
     GroupRepository.init(),
+    UserDefaultSetting.init(),
     RoleHierarchyRepository.init(),
     RmsPermissionsGroupRepository.init(),
   ]);
