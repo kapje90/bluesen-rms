@@ -3,6 +3,7 @@ const config = require('../../../../config');
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const RmsAlarmLevelRepository = require('../../../core/repository/alarmLevel');
 const RmsAlarmItemsRepository = require('../../../core/repository/alarmItems');
+const RmsUserDefaultSetting = require('../../../core/repository/userDefaultSetting');
 const AlarmService = require('../../../core/service/alarm');
 const DeviceService = require('../../../core/service/device');
 
@@ -26,7 +27,6 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     if (!alarmQuery.every((e, i) => e === req.query.keys[i])) return res.redirect(url);
   } catch { }
 
-
   res.render('pages/mobile/alarm', {
     title: '경보',
     showTopHeaderLeft: false,
@@ -36,6 +36,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     alarmLevels: RmsAlarmLevelRepository.list,
     alarmLevelToData: RmsAlarmLevelRepository.levelToData,
     alarmItems: RmsAlarmItemsRepository.list,
+    alarmDefaultFilter: RmsUserDefaultSetting.keyToJson.alarm,
     alarmList,
     // alarmRecogs,
     srnToTypeObj,

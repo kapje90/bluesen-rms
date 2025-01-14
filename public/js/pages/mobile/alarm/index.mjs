@@ -1,6 +1,7 @@
 // TODO : 노티 받으면 알람 추가하는거 구현해야함
 
 import "/js/common/firebase.mjs";
+import "/js/common/customSelect.mjs";
 import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
 import { openLoading, closeLoading } from '/js/include/mobile/loading-wrap.mjs';
 import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
@@ -21,6 +22,17 @@ document.getElementById('alarm-level-info').querySelectorAll('div').forEach(valu
     color: value.getAttribute('color'),
   };
 });
+
+let alarmDefaultFilter = [];
+const alarmDefaultFilterEle = document.getElementById('alarm-default-filter');
+if (alarmDefaultFilterEle) {
+  const raw = alarmDefaultFilterEle.getAttribute('value');
+  if (raw) {
+    try {
+      alarmDefaultFilter = JSON.parse(raw);
+    } catch (err) { console.error(err); }
+  }
+}
 
 const observers = new Set();
 
@@ -521,14 +533,28 @@ filterRefreshbtn.addEventListener('click', () => {
   checkedAlarmLevels.forEach(value => (value.checked = false));
   checkedAlarmEvents.forEach(value => (value.checked = false));
   checkedAlarmSystems.forEach(value => (value.checked = false));
+  alarmDefaultFilter.forEach(filter => {
+    const ele = document.querySelector(`.side_plate.alarm .item_wrap input[key="${filter}"]`);
+    if (ele) ele.checked = true;
+  });
 });
 
 filterSaveBtn.addEventListener('click', (e) => {
   e.preventDefault();
 
-  openLoading('경보 필터 정보를 저장하는 중입니다.')
-
   currentFilterOptionInit();
+  if (currentFilterOption.items.size === 0 && currentFilterOption.levels.size === 0) {
+    // TODO 여기에 사용자 메시지 추가, 경보 레벨과 경보 항목 둘 다 없으면 경보가 안날라온다는 확인 필요
+  }
+  else if (currentFilterOption.items.size === 0) {
+
+  }
+  else if (currentFilterOption.levels.size === 0) {
+
+  }
+
+  openLoading('경보 필터 정보를 저장하는 중입니다.');
+
   currentStatus.keysFilter = Array.from(currentFilterOption.levels.union(currentFilterOption.items));
   urlManager.updateUrlParams();
   // alarmFilter();
@@ -546,11 +572,11 @@ filterSaveBtn.addEventListener('click', (e) => {
     },
     body: JSON.stringify(currentStatus.keysFilter)
   })
-  .then(() => {
-    closeLoading();
-    filterClose();
-    location.reload();
-  });
+    .then(() => {
+      closeLoading();
+      filterClose();
+      location.reload();
+    });
 });
 
 const alarmItemClick = (e) => {

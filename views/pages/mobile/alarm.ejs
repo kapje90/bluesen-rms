@@ -38,6 +38,7 @@
 		</div>
 
 		<div class="contents">
+			<div id="alarm-default-filter" value="<%=alarmDefaultFilter%>"></div>
 			<div id="alarm-level-info">
 				<% for(const [key, value] of Object.entries(alarmLevelToData)) { %>
 					<div level="<%=key%>" color="<%=value.color%>"></div>
