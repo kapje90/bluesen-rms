@@ -33,6 +33,7 @@ class CacheServer {
       console.log('Connected to MQTT broker');
       this.client.subscribe(`${CACHE_TOPIC}/request/#`, (err) => {
         if (err) console.error('Subscription error:', err);
+        else console.log(`Subscription success: ${CACHE_TOPIC}/request/#`)
       });
 
       fcmHandlers.subscribe(this.client);
@@ -63,14 +64,14 @@ class CacheServer {
           this.client.publish(responseTopic, JSON.stringify({
             success: true,
             result
-          }));
+          }), { qos: 2 });
 
           // config.devConsoleLog('success', responseTopic);
         } catch (error) {
           this.client.publish(responseTopic, JSON.stringify({
             success: false,
             error: error.message
-          }));
+          }), { qos: 2 });
 
           console.log('error', responseTopic, error);
         }
