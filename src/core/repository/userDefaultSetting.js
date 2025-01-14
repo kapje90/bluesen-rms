@@ -22,7 +22,7 @@ class RmsUserDefaultSettingRepository extends BaseRepository {
       const query = `SELECT * FROM rms_user_default_setting;`;
       const [rows] = await conn.execute(query);
       for(const row of rows) {
-        RmsUserDefaultSettingRepository.keyToJson[row.key] = rows.json
+        RmsUserDefaultSettingRepository.keyToJson[row.key] = row.json
       }
     });
   }
