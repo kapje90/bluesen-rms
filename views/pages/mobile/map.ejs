@@ -21,12 +21,21 @@
 		<div class="top_control">
 			<div class="left_a">
 				<div class="select_wrap_st01">
-					<select name="region-filter">
-						<option value="$all">지역 선택</option>
-						<% for(const city of cityList) { %>
-							<option value="<%=city%>"><%=city%></option>
-						<% } %>
-					</select>
+					<div class="custom-select">
+						<div class="selected-option" data-value="$all">지역 선택</div>
+						<div class="options-container" hidden>
+								<div class="option" data-value="$all">지역 선택</div>
+								<% for(const city of cityList) { %>
+										<div class="option" data-value="<%=city%>"><%=city%></div>
+								<% } %>
+						</div>
+						<select name="region-filter" hidden>
+								<option value="$all">지역 선택</option>
+								<% for(const city of cityList) { %>
+										<option value="<%=city%>"><%=city%></option>
+								<% } %>
+						</select>
+					</div>
 					<div class="arrow"></div>
 				</div>
 			</div>

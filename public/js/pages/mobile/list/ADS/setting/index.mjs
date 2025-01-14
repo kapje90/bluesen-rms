@@ -3,6 +3,7 @@ import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.
 import { openLoading, closeLoading } from '/js/include/mobile/loading-wrap.mjs';
 import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 import "/js/common/firebase.mjs";
+import { CustomSelect } from "/js/common/customSelect.mjs";
 
 const MODAL_TEMPLATE = document.getElementById('base-setting-alarm-template-modal').cloneNode(true);
 
@@ -49,7 +50,7 @@ const parseModalData = (modal) => {
   data.lolo_value = lolo_value_ele.disabled ? undefined : lolo_value_ele.value;
 
   // TODO : DB에서 필터하는 것 고려
-  if (alarm_level_ele.disabled || !data.alarm_item.includes('_')) data.alarm_level = 0;
+  if (alarm_level_ele.disabled || !data.alarm_item.includes('_')) data.alarm_level = 9;
 
   if (data.alarm_item === '$none') return { data, err: '경보 항목을 선택해 주세요.' };
   if (!data.alarm_occ_string) return { data, err: '경보 문자열을 입력해 주세요.' };
@@ -105,7 +106,7 @@ const parseModalData = (modal) => {
     }
 
     const validator = (v) => {
-      const alarm_item_name = alarm_item_ele.options[alarm_item_ele.selectedIndex].text
+      const alarm_item_name = alarm_item_ele.options[alarm_item_ele.selectedIndex].text;
       if (min !== null && v < min)
         return `${alarm_item_name}의 값은 ${min}보다 크거나 같아야 합니다.`;
       if (max !== null && v > max)
@@ -115,10 +116,10 @@ const parseModalData = (modal) => {
       return null;
     };
 
-    if (data.hihi_value !== undefined) err = validator(data.hihi_value)
-    if (data.high_value !== undefined) err = validator(data.high_value)
-    if (data.low_value !== undefined) err = validator(data.low_value)
-    if (data.lolo_value !== undefined) err = validator(data.lolo_value)
+    if (data.hihi_value !== undefined) err = validator(data.hihi_value);
+    if (data.high_value !== undefined) err = validator(data.high_value);
+    if (data.low_value !== undefined) err = validator(data.low_value);
+    if (data.lolo_value !== undefined) err = validator(data.lolo_value);
   }
 
   return { data, err };
@@ -160,7 +161,7 @@ const createAlarmSetting = (modal, close) => {
         else if (data.code === 'ERR_CTR_DVCS_ALRM_007') openFailPop('알수없는 경보 종류.');
         else if (data.code === 'ERR_CTR_DVCS_ALRM_008') openFailPop('알수없는 경보 레벨');
         else if (data.code === 'ERR_CTR_DVCS_ALRM_011') openFailPop('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다.');
-        else if (data.code === 'ERR_CTR_DVCS_ALRM_012') openFailPop('선택한 경보 종류는 무조건 경보 레밸이 0이어야 합니다.');
+        else if (data.code === 'ERR_CTR_DVCS_ALRM_012') openFailPop('선택한 경보 종류는 무조건 경보 레밸이 9이어야 합니다.');
         else if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
         else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
         else
@@ -209,7 +210,7 @@ const updateAlarmSetting = (modal, close) => {
         else if (data.code === 'ERR_CTR_DVCS_ALRM_007') openFailPop('알수없는 경보 종류.');
         else if (data.code === 'ERR_CTR_DVCS_ALRM_008') openFailPop('알수없는 경보 레벨');
         else if (data.code === 'ERR_CTR_DVCS_ALRM_011') openFailPop('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다.');
-        else if (data.code === 'ERR_CTR_DVCS_ALRM_012') openFailPop('선택한 경보 종류는 무조건 경보 레밸이 0이어야 합니다.');
+        else if (data.code === 'ERR_CTR_DVCS_ALRM_012') openFailPop('선택한 경보 종류는 무조건 경보 레밸이 9이어야 합니다.');
         else if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
         else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
         else
@@ -266,6 +267,9 @@ const openModal = (usage, data) => {
   modal.removeAttribute('id');
   modal.classList.add(usage);
   modal.classList.add('active');
+  modal.querySelectorAll('.custom-select').forEach(select => {
+    new CustomSelect(select);
+  });
 
   /**
    * @type {HTMLSelectElement}

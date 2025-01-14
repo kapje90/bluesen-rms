@@ -11,6 +11,7 @@ import {
   setAiDt,
 } from "/js/common/socketClient.mjs";
 import "/js/common/firebase.mjs";
+import "/js/common/customSelect.mjs";
 import { openLoading, closeLoading } from "/js/include/mobile/loading-wrap.mjs";
 import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
 import { openFailPop } from '/js/include/mobile/fail-pop.mjs';

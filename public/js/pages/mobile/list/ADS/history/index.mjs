@@ -1,4 +1,5 @@
 import "/js/common/firebase.mjs";
+import "/js/common/customSelect.mjs";
 import { authenticatedFetch } from '/js/common/authenticatedFetch.mjs';
 import { openLoading, closeLoading } from '/js/include/mobile/loading-wrap.mjs';
 

@@ -1,4 +1,5 @@
 import "/js/common/firebase.mjs";
+import "/js/common/customSelect.mjs";
 import {
   socket,
   TargetDataType,

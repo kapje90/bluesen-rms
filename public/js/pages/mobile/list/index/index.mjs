@@ -4,6 +4,7 @@ import {
   isValid,
 } from "/js/common/socketClient.mjs";
 import "/js/common/firebase.mjs";
+import "/js/common/customSelect.mjs";
 import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 
 const NO_DATA = `<div class="no_data_layout no_padding"><div class="icon"><img src="/images/mobile/icon_file.svg" alt=""></div><p>등록 된 정보가 없습니다.</p></div>`;

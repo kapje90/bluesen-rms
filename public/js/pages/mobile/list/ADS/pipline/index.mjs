@@ -10,6 +10,7 @@ import {
   isValid,
 } from "/js/common/socketClient.mjs";
 import "/js/common/firebase.mjs";
+import "/js/common/customSelect.mjs";
 import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 
 const contents = document.getElementById('contents');

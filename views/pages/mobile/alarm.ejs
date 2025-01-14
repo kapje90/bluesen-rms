@@ -22,16 +22,25 @@
 		<div class="top_menu">
 			<div class="filter_wrap">
 				<div class="select_wrap_st01">
-					<select name="city-filter">
-						<option value="">지역 선택</option>
-						<% for(const city of cityList) { %>
-							<option value="<%=city%>"><%=city%></option>
-						<% } %>
-					</select>
+					<div class="custom-select">
+						<div class="selected-option" data-value="">지역 선택</div>
+						<div class="options-container" hidden>
+								<div class="option" data-value="">지역 선택</div>
+								<% for(const city of cityList) { %>
+										<div class="option" data-value="<%=city%>"><%=city%></div>
+								<% } %>
+						</div>
+						<select name="city-filter" hidden>
+								<option value="">지역 선택</option>
+								<% for(const city of cityList) { %>
+										<option value="<%=city%>"><%=city%></option>
+								<% } %>
+						</select>
+					</div>
 					<div class="arrow"></div>
 				</div>
 				<button type="button" class="filter_open_btn">
-					<i><img src="/images/mobile/icon_filter_blue.svg" alt=""></i>
+					<i><img src="/images/mobile/icon_filter_white.svg" alt=""></i>
 					경보필터
 				</button>
 			</div>

@@ -1,4 +1,5 @@
 import "/js/common/firebase.mjs";
+import "/js/common/customSelect.mjs";
 import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 
 const form = document.getElementById('login-form');

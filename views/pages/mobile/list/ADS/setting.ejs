@@ -120,28 +120,54 @@
 					<div class="item">
 						<div class="left_t">경보 항목</div>
 						<div class="right_c">
-							<select name="alarm_item">
-								<option value="$none">항목 선택</option>
-								<% for(const item of alarmItems) { %>
-									<option 
-										type="<%=item.type%>" 
-										dtype="<%=item.ad_type%>" 
-										value="<%=item.name%>">
-											<%=item.description%>
-									</option>
-								<% } %>
-							</select>
+							<div class="custom-select">
+								<div class="selected-option" data-value="$none">항목 선택</div>
+								<div class="options-container" hidden>
+										<div class="option" data-value="$none">항목 선택</div>
+										<% for(const item of alarmItems) { %>
+												<div class="option" 
+														data-value="<%=item.name%>"
+														data-type="<%=item.type%>"
+														data-dtype="<%=item.ad_type%>">
+																<%=item.description%>
+												</div>
+										<% } %>
+								</div>
+								<select name="alarm_item" hidden>
+										<option value="$none">항목 선택</option>
+										<% for(const item of alarmItems) { %>
+												<option 
+														type="<%=item.type%>" 
+														dtype="<%=item.ad_type%>" 
+														value="<%=item.name%>">
+																<%=item.description%>
+												</option>
+										<% } %>
+								</select>
+							</div>
 							<div class="arrow"></div>
 						</div>
 					</div>
 					<div class="item">
 						<div class="left_t">경보 레벨</div>
 						<div class="right_c">
-							<select name="alarm_level">
-								<% for(const item of alarmLevel) { %>
-									<option type="<%=item.ai_type%>" value="<%=item.level%>"><%=item.level%></option>
-								<% } %>
-							</select>
+							<div class="custom-select">
+								<div class="selected-option" data-value="">Level</div>
+								<div class="options-container" hidden>
+										<% for(const item of alarmLevel) { %>
+												<div class="option" 
+														data-value="<%=item.level%>"
+														data-type="<%=item.ai_type%>">
+																<%=item.level%>
+												</div>
+										<% } %>
+								</div>
+								<select name="alarm_level" hidden>
+										<% for(const item of alarmLevel) { %>
+												<option type="<%=item.ai_type%>" value="<%=item.level%>"><%=item.level%></option>
+										<% } %>
+								</select>
+							</div>
 							<div class="arrow"></div>
 						</div>
 					</div>
@@ -166,27 +192,48 @@
 					<div class="item">
 						<div class="left_t">경보 여부</div>
 						<div class="right_c">
-							<select name="alarm_enable">
-								<option value="Y">Y</option>
-								<option value="N">N</option>
-							</select>
+							<div class="custom-select">
+								<div class="selected-option" data-value="Y">Y</div>
+								<div class="options-container" hidden>
+										<div class="option" data-value="Y">Y</div>
+										<div class="option" data-value="N">N</div>
+								</div>
+								<select name="alarm_enable" hidden>
+										<option value="Y">Y</option>
+										<option value="N">N</option>
+								</select>
+							</div>
 							<div class="arrow"></div>
 						</div>
 					</div>
 					<div class="item">
 						<div class="left_t">경보 종류</div>
 						<div class="right_c">
-							<select name="alarm_type">
-								<option value="$none">종류 선택</option>
-								<% for(const item of alarmType) { %>
-									<option 
-										type="<%=item.ai_type%>" 
-										dtype="<%=item.ad_type%>" 
-										value="<%=item.name%>">
-											<%=item.description%>
-									</option>
-								<% } %>
-							</select>
+							<div class="custom-select">
+								<div class="selected-option" data-value="$none">종류 선택</div>
+								<div class="options-container" hidden>
+										<div class="option" data-value="$none">종류 선택</div>
+										<% for(const item of alarmType) { %>
+												<div class="option" 
+														data-value="<%=item.name%>"
+														data-type="<%=item.ai_type%>"
+														data-dtype="<%=item.ad_type%>">
+																<%=item.description%>
+												</div>
+										<% } %>
+								</div>
+								<select name="alarm_type" hidden>
+										<option value="$none">종류 선택</option>
+										<% for(const item of alarmType) { %>
+												<option 
+														type="<%=item.ai_type%>" 
+														dtype="<%=item.ad_type%>" 
+														value="<%=item.name%>">
+																<%=item.description%>
+												</option>
+										<% } %>
+								</select>
+							</div>
 							<div class="arrow"></div>
 						</div>
 					</div>

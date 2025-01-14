@@ -90,7 +90,7 @@ const _validateSetting = (data) => {
     throw ERROR_CODES.UNKNOWN_ALARM_TYPE;
   if (!AlarmLevelRepository.levelToData.hasOwnProperty(data.alarm_level))
     throw ERROR_CODES.UNKNOWN_ALARM_LEVEL;
-  if ((alarmDataType.type === EVENT_ALARM_ITEM_TYPE || alarmType.ai_type === EVENT_ALARM_ITEM_TYPE) && data.alarm_level !== 0)
+  if ((alarmDataType.type === EVENT_ALARM_ITEM_TYPE || alarmType.ai_type === EVENT_ALARM_ITEM_TYPE) && data.alarm_level !== 9)
     throw ERROR_CODES.MISS_MATCHED_ALARM_LEVEL;
 
   if (alarmDataType.ad_type !== alarmType.ad_type)

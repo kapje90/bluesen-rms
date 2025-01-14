@@ -192,68 +192,131 @@
 				<div class="item">
 					<div class="left_t">장비 타입</div>
 					<div class="right_c">
-						<select name="device-type">
-							<option value="">전체</option>
-							<% for(const deviceType of deviceTypes) { %>
-								<option value="<%=deviceType.name%>" <%=selected.dt === deviceType.name && 'selected'%>>
-									<%=deviceType.description%>
-								</option>
-							<% } %>
-						</select>
+						<div class="custom-select">
+							<div class="selected-option" data-value="<%= selected.dt || '' %>">
+									<%= selected.dt ? deviceTypes.find(dt => dt.name === selected.dt)?.description : '전체' %>
+							</div>
+							<div class="options-container" hidden>
+									<div class="option" data-value="">전체</div>
+									<% for(const deviceType of deviceTypes) { %>
+											<div class="option" data-value="<%=deviceType.name%>">
+													<%=deviceType.description%>
+											</div>
+									<% } %>
+							</div>
+							<select name="device-type" hidden>
+									<option value="">전체</option>
+									<% for(const deviceType of deviceTypes) { %>
+											<option value="<%=deviceType.name%>" <%=selected.dt === deviceType.name && 'selected'%>>
+													<%=deviceType.description%>
+											</option>
+									<% } %>
+							</select>
+						</div>
 						<div class="arrow"></div>
 					</div>
 				</div>
 				<div class="item">
 					<div class="left_t">경보 레벨</div>
 					<div class="right_c">
-						<select name="alarm-level">
-							<option value="">전체</option>
-							<% for(const alarmLevel of alarmLevels ) { %>
-								<option value="<%=alarmLevel.level%>" <%=selected.al === alarmLevel.level && 'selected'%>>
-									<%=alarmLevel.level%>
-								</option>
-							<% } %>
-						</select>
+						<div class="custom-select">
+							<div class="selected-option" data-value="<%= selected.al || '' %>">
+									<%= selected.al ? selected.al : '전체' %>
+							</div>
+							<div class="options-container" hidden>
+									<div class="option" data-value="">전체</div>
+									<% for(const alarmLevel of alarmLevels) { %>
+											<div class="option" data-value="<%=alarmLevel.level%>">
+													<%=alarmLevel.level%>
+											</div>
+									<% } %>
+							</div>
+							<select name="alarm-level" hidden>
+									<option value="">전체</option>
+									<% for(const alarmLevel of alarmLevels) { %>
+											<option value="<%=alarmLevel.level%>" <%=selected.al === alarmLevel.level && 'selected'%>>
+													<%=alarmLevel.level%>
+											</option>
+									<% } %>
+							</select>
+						</div>
 						<div class="arrow"></div>
 					</div>
 				</div>
 				<div class="item">
 					<div class="left_t">경보 종류</div>
 					<div class="right_c">
-						<select name="alarm-type">
-							<option value="">전체</option>
-							<% for(const alarmType of alarmTypes) { %>
-								<option value="<%=alarmType.name%>" <%=selected.at === alarmType.name && 'selected'%>>
-									<%=alarmType.description%>
-								</option>
-							<% } %>
-						</select>
+						<div class="custom-select">
+							<div class="selected-option" data-value="<%= selected.at || '' %>">
+									<%= selected.at ? alarmTypes.find(at => at.name === selected.at)?.description : '전체' %>
+							</div>
+							<div class="options-container" hidden>
+									<div class="option" data-value="">전체</div>
+									<% for(const alarmType of alarmTypes) { %>
+											<div class="option" data-value="<%=alarmType.name%>">
+													<%=alarmType.description%>
+											</div>
+									<% } %>
+							</div>
+							<select name="alarm-type" hidden>
+									<option value="">전체</option>
+									<% for(const alarmType of alarmTypes) { %>
+											<option value="<%=alarmType.name%>" <%=selected.at === alarmType.name && 'selected'%>>
+													<%=alarmType.description%>
+											</option>
+									<% } %>
+							</select>
+						</div>
 						<div class="arrow"></div>
 					</div>
 				</div>
 				<div class="item">
 					<div class="left_t">경보 상태</div>
 					<div class="right_c">
-						<select name="alarm-state">
-							<option value="">전체</option>
-							<option value="0" <%=selected.as === 0 && 'selected'%>>해제</option>
-							<option value="1" <%=selected.as === 1 && 'selected'%>>발생</option>
-							<option value="2" <%=selected.as === 2 && 'selected'%>>인식</option>
-						</select>
+						<div class="custom-select">
+							<div class="selected-option" data-value="<%= selected.as || '' %>">
+									<%= selected.as === 0 ? '해제' : selected.as === 1 ? '발생' : selected.as === 2 ? '인식' : '전체' %>
+							</div>
+							<div class="options-container" hidden>
+									<div class="option" data-value="">전체</div>
+									<div class="option" data-value="0">해제</div>
+									<div class="option" data-value="1">발생</div>
+									<div class="option" data-value="2">인식</div>
+							</div>
+							<select name="alarm-state" hidden>
+									<option value="">전체</option>
+									<option value="0" <%=selected.as === 0 && 'selected'%>>해제</option>
+									<option value="1" <%=selected.as === 1 && 'selected'%>>발생</option>
+									<option value="2" <%=selected.as === 2 && 'selected'%>>인식</option>
+							</select>
+						</div>
 						<div class="arrow"></div>
 					</div>
 				</div>
 				<div class="item">
 					<div class="left_t">경보원</div>
 					<div class="right_c">
-						<select name="alarm-item-type">
-							<option value="">전체</option>
-							<% for(const alarmItemType of alarmItemTypes) { %>
-								<option value="<%=alarmItemType.name%>" <%=selected.ait === alarmItemType.name && 'selected'%>>
-									<%=alarmItemType.description%>
-								</option>
-							<% } %>
-						</select>
+						<div class="custom-select">
+							<div class="selected-option" data-value="<%= selected.ait || '' %>">
+									<%= selected.ait ? alarmItemTypes.find(ait => ait.name === selected.ait)?.description : '전체' %>
+							</div>
+							<div class="options-container" hidden>
+									<div class="option" data-value="">전체</div>
+									<% for(const alarmItemType of alarmItemTypes) { %>
+											<div class="option" data-value="<%=alarmItemType.name%>">
+													<%=alarmItemType.description%>
+											</div>
+									<% } %>
+							</div>
+							<select name="alarm-item-type" hidden>
+									<option value="">전체</option>
+									<% for(const alarmItemType of alarmItemTypes) { %>
+											<option value="<%=alarmItemType.name%>" <%=selected.ait === alarmItemType.name && 'selected'%>>
+													<%=alarmItemType.description%>
+											</option>
+									<% } %>
+							</select>
+						</div>
 						<div class="arrow"></div>
 					</div>
 				</div>

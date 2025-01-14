@@ -1,4 +1,5 @@
 import "/js/common/firebase.mjs";
+import "/js/common/customSelect.mjs";
 
 // 상수 정의
 const CONSTANTS = {
