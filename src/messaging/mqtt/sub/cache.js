@@ -72,25 +72,29 @@ class CacheClient {
         args
       };
 
-      this.client.publish(`${BASE_TOPIC}/request`, JSON.stringify(request), { qos: 1 });
+      this.client.publish(`${BASE_TOPIC}/request`, JSON.stringify(request), { qos: 2 });
     });
   }
 
   // Device store methods
   getDevice(deviceSrn, tdType) {
+    return null;
     return this.request('device', 'get', deviceSrn, tdType);
   }
 
   setDevice(deviceSrn, tdType, data) {
+    return null;
     return this.request('device', 'set', deviceSrn, tdType, data);
   }
 
   updateDevice(deviceSrn, tdType, data) {
+    return null;
     return this.request('device', 'update', deviceSrn, tdType, data);
   }
 
   // TimeRange store methods
   getTimeRangeData(range, options) {
+    return null;
     return this.request('timeRange', 'getData', range, options);
   }
 }
