@@ -189,7 +189,7 @@ const requestCleaning = (key, okAction, restoreAction) => {
               openFailPop(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
               loadingState[data.data.request_time];
             }
-          }, 60000)
+          }, 10000)
         };
         socket.emit("subToDevice", {
           srn,
@@ -235,7 +235,7 @@ const requestDatRefresh = (img, okAction, restoreAction) => {
               openFailPop(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
               loadingState[data.data.request_time];
             }
-          }, 60000)
+          }, 10000)
         };
         socket.emit("subToDevice", {
           srn,

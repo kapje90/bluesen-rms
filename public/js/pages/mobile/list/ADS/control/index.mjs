@@ -251,7 +251,7 @@ const requestValve = (key, okAction, restoreAction) => {
               openFailPop(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
               loadingState[data.data.request_time];
             }
-          }, 60000)
+          }, 10000)
         };
         socket.emit("subToDevice", {
           srn,
@@ -302,7 +302,7 @@ const requestValveSetting = (value, okAction, restoreAction) => {
               openFailPop(`"개도운전설정값" 작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
               loadingState[data.data.request_time];
             }
-          }, 60000)
+          }, 10000)
         };
         socket.emit("subToDevice", {
           srn,
@@ -347,7 +347,7 @@ const requestDeviceReboot = (okAction, restoreAction) => {
               openFailPop(`"장치재부팅" 작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
               loadingState[data.data.request_time];
             }
-          }, 60000)
+          }, 10000)
         };
         socket.emit("subToDevice", {
           srn,
