@@ -30,13 +30,28 @@ socket.on("error", (data) => {
   console.error("socket response error", data.code);
 });
 
-
 const fixedBottomState = document.querySelector('.fixed_bottom_state');
 const i5ToPlc = fixedBottomState.querySelector('.line.line01');
 const plcToApp = fixedBottomState.querySelector('.line.line02');
 
 let lastData = {};
 
+const getDateBefore2Hour = () => {
+  const now = new Date();
+  const twoPreviousHours = new Date(now.getTime() - (2 * 60 * 60 * 1000));
+  return twoPreviousHours;
+};
+
+const checkLongtimeAgo = () => {
+  const diDt = getDiDt(fixedBottomState);
+  
+  const before2Hour = getDateBefore2Hour();
+  
+  if (diDt < before2Hour) {
+    i5ToPlc.classList.add('problem');
+    plcToApp.classList.add('problem');
+  }
+};
 /**
    * 
    * @param {Object} data 
@@ -65,7 +80,18 @@ const updateDigitalData = (data, dt) => {
 
   lastData.plc_comm_stts = data.plc_comm_stts;
   lastData.i5_comm_stts = data.i5_comm_stts;
+
+  checkLongtimeAgo();
 };
+
+const checkTimer = setInterval(
+  () => {
+    checkLongtimeAgo();
+    console.log('장치 통신상태 확인 완료');
+  },
+  10 * 60 * 1000 // 10분
+);
+
 
 socket.io.on("reconnect", (attempt) => {
   if (lastData.i5_comm_stts === true)
