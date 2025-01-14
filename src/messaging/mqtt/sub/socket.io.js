@@ -117,7 +117,7 @@ class SocketBroadcastClient {
     this.mqtt.publish(
       `${this.BASE_TOPIC}/${type}`, 
       JSON.stringify(broadcast),
-      { qos: 1 }
+      { qos: 2 }
     );
   }
 }
