@@ -3,9 +3,9 @@
  */ 
 
 /**
- * 기본 경보 이력 기간
+ * 기본 경보 이력 기간(단위 일)
  */
-const DEFAULT_ALARM_HISTORY_PEROID = 12;
+const DEFAULT_ALARM_HISTORY_PEROID = 7;
 /**
  * 기본 경보 모니터링 범위
  */

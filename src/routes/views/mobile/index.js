@@ -44,7 +44,13 @@ router.get('/history',
   requireAccessTokenWithRefresh({
     permissions: ['ALARM_HISTORY']
   }),
-  MobileViewController.history
+  MobileViewController.history.filter
+);
+router.get('/history/result',
+  requireAccessTokenWithRefresh({
+    permissions: ['ALARM_HISTORY']
+  }),
+  MobileViewController.history.result
 );
 
 router.get('/logout',

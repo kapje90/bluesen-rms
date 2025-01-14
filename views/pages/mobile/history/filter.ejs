@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센 - 이력</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+
+	<!-- flatpickr start-->
+	<%- include('../../../include/script/flatpickr') %>
+	<!-- flatpickr end-->
+	<script defer type="module" src="/js/pages/mobile/history/filter.mjs"></script>
+
+</head>
+<body>
+	<div class="side_plate history active ani page_ver">
+		<div id="DEFAULT_ALARM_HISTORY_PEROID" value="<%=DEFAULT_ALARM_HISTORY_PEROID%>"></div>
+		<div class="in">
+			<div class="top_zone">
+				<button type="button" class="close_btn"><img src="/images/mobile/icon_side_plate_close_btn.svg" alt="레이어 팝업 닫기 버튼"></button>
+				<div class="tit">이력 조회</div>
+				<div class="refresh_btn">초기화</div>
+			</div>
+			<div class="blue_line"></div>
+			<div class="item_wrap">
+				<div class="item period">
+					<div class="left_t">기간</div>
+					<div class="right_c">
+						<div class="floor floor01">
+							<% 
+								const rangeList = [
+									{class:"type01", mode:'date', date:7, text:"7일"},
+									{class:"type02", mode:'date', date:15, text:"15일"},
+									{class:"type03", mode:'month', month:1, text:"1개월"},
+									{class:"type04", mode:'range', text:"기간설정"},
+								]
+							%>
+							<% for(const item of rangeList) { %>
+								<% 
+									let active = '';
+									if(item.mode === range.mode) {
+										if(item.mode === 'date') {
+											if(item.date === range.date) active = 'active';
+										}
+										else if(item.mode === 'month') {
+											if(item.month === range.month) active = 'active';
+										}
+										else if(item.mode === 'range') active = 'active'
+									}
+								%>
+								<button type="button" class="box <%=item.class%> <%=active%>">
+									<%=item.text%>
+								</button type="button">
+							<% } %>
+						</div>
+						<div class="floor floor02">
+							<div id="default-start-date" class="input_wrap" value="<%=range.start.toISOString()%>">
+								<input type="text" class="date_custm01 date_custom01_start">
+							</div>
+							<i>~</i>
+							<div id="default-end-date" class="input_wrap" value="<%=range.end.toISOString()%>">
+								<input type="text" class="date_custm01 date_custom01_end">
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">장비 타입</div>
+					<div class="right_c">
+						<select name="device-type">
+							<option value="">전체</option>
+							<% for(const deviceType of deviceTypes) { %>
+								<option value="<%=deviceType.name%>" <%=selected.dt === deviceType.name && 'selected'%>>
+									<%=deviceType.description%>
+								</option>
+							<% } %>
+						</select>
+						<div class="arrow"></div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">경보 레벨</div>
+					<div class="right_c">
+						<select name="alarm-level">
+							<option value="">전체</option>
+							<% for(const alarmLevel of alarmLevels ) { %>
+								<option value="<%=alarmLevel.level%>" <%=selected.al === alarmLevel.level && 'selected'%>>
+									<%=alarmLevel.level%>
+								</option>
+							<% } %>
+						</select>
+						<div class="arrow"></div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">경보 종류</div>
+					<div class="right_c">
+						<select name="alarm-type">
+							<option value="">전체</option>
+							<% for(const alarmType of alarmTypes) { %>
+								<option value="<%=alarmType.name%>" <%=selected.at === alarmType.name && 'selected'%>>
+									<%=alarmType.description%>
+								</option>
+							<% } %>
+						</select>
+						<div class="arrow"></div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">경보 상태</div>
+					<div class="right_c">
+						<select name="alarm-state">
+							<option value="">전체</option>
+							<option value="0" <%=selected.as === 0 && 'selected'%>>해제</option>
+							<option value="1" <%=selected.as === 1 && 'selected'%>>발생</option>
+							<option value="2" <%=selected.as === 2 && 'selected'%>>인식</option>
+						</select>
+						<div class="arrow"></div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">경보원</div>
+					<div class="right_c">
+						<select name="alarm-item-type">
+							<option value="">전체</option>
+							<% for(const alarmItemType of alarmItemTypes) { %>
+								<option value="<%=alarmItemType.name%>" <%=selected.ait === alarmItemType.name && 'selected'%>>
+									<%=alarmItemType.description%>
+								</option>
+							<% } %>
+						</select>
+						<div class="arrow"></div>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">설치지역</div>
+					<div class="right_c">
+						<input key="installation-area" type="text" <%-selected.ia && `value="${selected.ia}"` %>>
+					</div>
+				</div>
+				<div class="item">
+					<div class="left_t">경보메세지</div>
+					<div class="right_c">
+						<input key="alarm-message" type="text" <%-selected.am && `value="${selected.am}"` %>>
+					</div>
+				</div>
+			</div>
+			<div class="save_wrap">
+				<div class="inner">
+					<button type="submit" class="save">조회</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- 하단 탭바 start -->
+	<%- include('../../../include/mobile/bottom-tabbar') %>
+	<!-- 하단 탭바 end -->
+
+	<!-- 로딩 랩 start -->
+	<%- include('../../../include/mobile/loading-wrap') %>
+	<!-- 로딩 랩 end -->
+</body>
+</html>

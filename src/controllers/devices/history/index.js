@@ -24,7 +24,7 @@ const ERROR_CODES = {
 
 const findHistory = wrapAsyncDBController(async (req, res) => {
   try {
-    const { ds, m, dt, al, at, as, sm, em, p, ps } = req.query;
+    const { ds, d, m, dt, al, at, as, sm, em, p, ps } = req.query;
     const deviceRep = new DeviceRepository(req.dbConn);
     const deviceList = await deviceRep.findListWithTypeNameByUIdx(req.user.id) || [];
     const srnToTypeObj = Object.fromEntries(
@@ -42,6 +42,7 @@ const findHistory = wrapAsyncDBController(async (req, res) => {
     const response = await new AlarmService(req.dbConn).findMonitorsByOptions2(
       Object.keys(srnToTypeObj),
       {
+        date: d,
         month: m,
         deviceType: dt,
         alarmLevel: al,

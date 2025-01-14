@@ -2030,6 +2030,7 @@ body.ios-padding .page_name.home_index{
 	z-index: 101;
 	transition: 0.3s;
 }
+
 .side_plate.active{
 	display: flex;
 }
@@ -2231,7 +2232,7 @@ body.ios-padding .page_name.home_index{
 	position: absolute;
 	bottom: 0px;
 	left: 0px;
-	padding: 0 5.556vw 8.333vw;
+	padding: 0 5.556vw 3.333vw;
 	display: flex;
 	justify-content: center;
 	z-index: 2;
@@ -2262,6 +2263,20 @@ body.ios-padding .page_name.home_index{
 }
 .side_plate .in .save_wrap .inner button.remove img{
 	width: 4.722vw;
+}
+.side_plate.page_ver{
+	display: flex;
+	top: 0;
+	height: calc(100% - 16.667vw);
+}
+.side_plate.page_ver .in .top_zone .close_btn{
+	display: none;
+}
+.side_plate.page_ver .in .save_wrap{
+
+}
+.side_plate.page_ver .in .save_wrap .inner button{
+	height: 12.278vw;
 }
 /* 공통 side팝업 end */
 

@@ -135,6 +135,7 @@ class AlarmService {
   /**
    * @param {Array<string>} deviceSrns 
    * @param {{
+  *  date: number|undefined,
   *  month: number|undefined,
   *  deviceType:string|undefined,
   *  alarmLevel:number|undefined,
@@ -148,6 +149,7 @@ class AlarmService {
   * }} options 
   * @returns {Promise<{
   *  mode: string,
+  *  date: number,
   *  month: number,
   *  start: Date,
   *  end: Date,
@@ -161,7 +163,8 @@ class AlarmService {
   */
   async findMonitorsByOptions2(deviceSrns, options = {}) {
     let {
-      month = config.const.DEFAULT_ALARM_HISTORY_PEROID,
+      date = config.const.DEFAULT_ALARM_HISTORY_PEROID,
+      month = undefined,
       deviceType = undefined,
       alarmLevel = undefined,
       alarmType = undefined,
@@ -174,8 +177,12 @@ class AlarmService {
     } = options;
 
     const now = new Date();
-    let start = new Date(new Date(now).setMonth(now.getMonth() - month));
+    let start = new Date(new Date(now).setDate(now.getDate() - date));
     let end = now;
+    if (month) {
+      start = new Date(new Date(now).setMonth(now.getMonth() - month));
+      end = now;
+    }
     if (startMonth) start = new Date(startMonth);
     if (endMonth) end = new Date(endMonth);
 
@@ -188,8 +195,8 @@ class AlarmService {
     const alarm_state = alarmStatus === 0 || alarmStatus === 1 ? alarmStatus : undefined;
     const hasRecog = alarmStatus === 2;
     const result = await this.#alarmHistoryRep.search({
-      startCreatedTime: startMonth,
-      endCreatedTime: endMonth,
+      startCreatedTime: start,
+      endCreatedTime: end,
       device_srn: deviceSrns,
       device_type: deviceType,
       alarm_level: alarmLevel,
@@ -204,9 +211,9 @@ class AlarmService {
     if (page || pageSize)
       totalPages = parseInt((result.totalPages - 1) / pageSize) + 1;
 
-    const mode = (startMonth || endMonth) ? 'range' : 'month';
+    const mode = (startMonth || endMonth) ? 'range' : month ? 'month' : 'date';
 
-    return { mode, month, start, end, page, pageSize, totalPages, data: result.data };
+    return { mode, date, month, start, end, page, pageSize, totalPages, data: result.data };
   }
 
   async findAlarms(uIdx) {

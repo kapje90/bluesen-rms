@@ -219,6 +219,7 @@ const DevicesHistoryRequestDTO = {
   ...AccessTokenDTO,
   query: Joi.object({
     ds: Joi.array().items(Joi.string()).description('장치 일련본호'),
+    d: Joi.number().integer().min(0).description('가져올 범위(단위: 일)'),
     m: Joi.number().integer().min(0).description('가져올 범위(단위: 개월)'),
     dt: Joi.string().min(1).description('장치 타입'),
     al: Joi.number().integer().min(0).max(9).description('경보 레벨'),
