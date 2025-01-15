@@ -195,6 +195,31 @@ class RmsUserRepository extends BaseRepository {
   }
 
   /**
+   * 사용자 삭제
+   * @param {number|Array<number>} idx
+   * @returns {Promise}
+   */
+  delete(idx) {
+    if (Array.isArray(idx)) {
+      this.validatePositiveIntegerArray(idx, 'idx');
+
+      const query = `DELETE FROM rms_user 
+        WHERE idx IN (${idx.map(_ => '?').join(', ')})`;
+
+      return this.executeUpdate(query, idx);
+    }
+    else {
+      this.validatePositiveInteger(idx, 'idx');
+
+      const query = `DELETE FROM rms_user 
+        WHERE idx = ?`;
+      const params = [idx];
+
+      return this.executeUpdate(query, params);
+    }
+  }
+
+  /**
    * 
    * @param {number|string} idxOrEmail
    */

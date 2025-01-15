@@ -177,7 +177,6 @@ const deleteUsers = wrapAsyncDBController(async (req, res) => {
 
     const authService = new AuthService(req.dbConn);
     const userRep = new RmsUserRepository(req.dbConn);
-    const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
 
     const availableList = [];
     const failedList = [];
@@ -188,8 +187,7 @@ const deleteUsers = wrapAsyncDBController(async (req, res) => {
       else failedList.push(user.idx);
     }
 
-    const result = await userRep.withdrawal(availableList);
-    await userCredentialRep.delete(availableList);
+    const result = await userRep.delete(availableList);
     const response = {
       availableList,
       availableListWthdrawalSuccess: result,
@@ -333,10 +331,7 @@ const deleteUser = wrapAsyncDBController(async (req, res) => {
       }
     }
 
-    const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
-
-    await userRep.withdrawal(userIdx);
-    await userCredentialRep.delete(userIdx);
+    await userRep.delete(userIdx);
 
     return res.success(SUCCESS_CODES.DELETE_USER, true);
   }
