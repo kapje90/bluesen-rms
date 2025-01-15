@@ -38,7 +38,7 @@ class RmsAlarmCountRepository extends BaseRepository {
  * @param {string} deviceSrn 디바이스 시리얼 번호
  * @param {string} rn 원본 onem2m 경보 리소스명
  * @param {string} dt 경보 발생 일시
- * @param {string} alarmLevel 경보 레벨
+ * @param {string|number} alarmLevel 경보 레벨
  * @param {string} alarmItem 경보 항목
  */
   async createByDeviceSrn(deviceSrn, rn, dt, alarmLevel, alarmItem) {
@@ -57,7 +57,7 @@ class RmsAlarmCountRepository extends BaseRepository {
       dt,
       rn,
       deviceSrn,
-      JSON.stringify(alarmLevel),
+      JSON.stringify(String(alarmLevel)),
       JSON.stringify(alarmItem)
     ];
     return this.executeUpdate(query, params);
