@@ -274,7 +274,8 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
     if (user.r_idx !== SUPERADMIN_ROLE_IDX) {
       if (targetUser.permissions) {
         for (const permission of JSON.parse(targetUser.permissions) || []) {
-          if (permission.name === 'USER_MANAGEMENT') throw ERROR_CODES.FORBIDDEN_USER;
+          if (permission.name === 'USER_MANAGEMENT' && (await req.user.data).r_idx !== SUPERADMIN_ROLE_IDX)
+            throw ERROR_CODES.FORBIDDEN_USER;
         }
       }
     }
@@ -327,7 +328,8 @@ const deleteUser = wrapAsyncDBController(async (req, res) => {
     const user = await userRep.findWithPermissionsByIdx(userIdx);
     if (user.permissions) {
       for (const permission of JSON.parse(user.permissions) || []) {
-        if (permission.name === 'USER_MANAGEMENT') throw ERROR_CODES.FORBIDDEN_USER;
+        if (permission.name === 'USER_MANAGEMENT' && (await req.user.data).r_idx !== SUPERADMIN_ROLE_IDX)
+          throw ERROR_CODES.FORBIDDEN_USER;
       }
     }
 
