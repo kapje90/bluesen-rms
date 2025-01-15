@@ -293,7 +293,7 @@ const openModal = (usage, data) => {
       const option = alarm_item_ele.querySelector(`[value="${alarm_item_ele.value}"]`);
       optionDataType = option.getAttribute('dtype');
     }
-
+    
     alarm_type_ele.querySelectorAll('option').forEach(optionEle => {
       if (!optionDataType || optionEle.value === '$none' || optionEle.getAttribute('dtype') === optionDataType)
         optionEle.disabled = false;
@@ -311,13 +311,6 @@ const openModal = (usage, data) => {
 
     if (optionType === '2') alarm_level_ele.disabled = true;
     else alarm_level_ele.disabled = false;
-
-    alarm_type_ele.querySelectorAll('option').forEach(optionEle => {
-      if (!optionType || optionEle.value === '$none' || optionEle.getAttribute('dtype') === optionType)
-        optionEle.disabled = false;
-      else
-        optionEle.disabled = true;
-    });
   };
 
   const alaryTypeDefaultMsg = () => {
@@ -363,6 +356,7 @@ const openModal = (usage, data) => {
     lolo_value_ele.value = data.lolo_value;
 
     alarmTypeFilter();
+    alarmLevelFilter();
     inputValueFilter();
   }
   else {
@@ -373,8 +367,8 @@ const openModal = (usage, data) => {
 
   alarm_item_ele.addEventListener('change', () => {
     alarm_type_ele.value = '$none';
-    alarmLevelFilter();
     alarmTypeFilter();
+    alarmLevelFilter();
     alaryTypeDefaultMsg();
     inputValueFilter();
   });

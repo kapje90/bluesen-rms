@@ -6,6 +6,16 @@ export class CustomSelect {
     this.optionsContainer = this.container.querySelector('.options-container');
     this.options = this.container.querySelectorAll('.option');
 
+    // value 변경 감지를 위한 프록시 설정
+    const originalValueDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(this.select, 'value', {
+      get: originalValueDescriptor.get,
+      set: (value) => {
+        originalValueDescriptor.set.call(this.select, value);
+        this.syncSelectedValue();
+      }
+    });
+
     this.setupEventListeners();
     this.syncWithNativeSelect();
     this.setupMutationObserver();
@@ -22,6 +32,8 @@ export class CustomSelect {
         if (mutation.type === 'attributes') {
           if (mutation.attributeName === 'disabled') {
             this.syncDisabledState();
+          } else if (mutation.attributeName === 'value') {
+            this.syncSelectedValue();
           }
         }
       });
@@ -37,10 +49,21 @@ export class CustomSelect {
     });
 
     // 옵저버 시작
-    this.selectObserver.observe(this.select, { attributes: true });
+    this.selectObserver.observe(this.select, { 
+      attributes: true,
+      attributeFilter: ['disabled', 'value']
+    });
     Array.from(this.select.options).forEach(option => {
       this.optionsObserver.observe(option, { attributes: true });
     });
+  }
+
+  syncSelectedValue() {
+    const selectedOption = this.select.options[this.select.selectedIndex];
+    if (selectedOption) {
+      this.selectedOption.textContent = selectedOption.textContent;
+      this.selectedOption.dataset.value = selectedOption.value;
+    }
   }
 
   syncDisabledState() {
@@ -108,8 +131,17 @@ export class CustomSelect {
   }
 
   setValue(value) {
+    const prevValue = this.select.value;
+    
     // 히든 select의 값 변경
     this.select.value = value;
+
+    // 값이 실제로 변경되었을 때만 이벤트 발생
+    if (prevValue !== value) {
+      // change 이벤트 발생
+      const event = new Event('change', { bubbles: true });
+      this.select.dispatchEvent(event);
+    }
 
     // 선택된 옵션 텍스트 업데이트
     const selectedOption = Array.from(this.select.options)
