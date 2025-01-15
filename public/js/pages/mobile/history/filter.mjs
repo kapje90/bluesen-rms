@@ -1,7 +1,6 @@
 import "/js/common/firebase.mjs";
 import "/js/common/customSelect.mjs";
-import { authenticatedFetch } from '/js/common/authenticatedFetch.mjs';
-import { loadingWrapCloseBtn, openLoading, closeLoading } from '/js/include/mobile/loading-wrap.mjs';
+import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 const alarmHistoryQueryParmas = {};
 
 const filterPlate = document.querySelector('.side_plate.history');
@@ -12,7 +11,7 @@ const filterSaveBtn = document.querySelector('.side_plate.history .save_wrap .sa
 const deviceTypeSelect = document.querySelector('.side_plate.history .item_wrap select[name="device-type"]');
 const alarmLevelSelect = document.querySelector('.side_plate.history .item_wrap select[name="alarm-level"]');
 const alarmTypeSelect = document.querySelector('.side_plate.history .item_wrap select[name="alarm-type"]');
-const alarmStateSelect = document.querySelector('.side_plate.history .item_wrap select[name="alarm-state"]');
+const alarmStateSelect = document.querySelector('.side_plate.history .item_wrap div[key="alarm-state"]');
 const alarmItemTypeSelect = document.querySelector('.side_plate.history .item_wrap select[name="alarm-item-type"]');
 const installationAreaInput = document.querySelector('.side_plate.history .item_wrap input[key="installation-area"]');
 const alarmMessageInput = document.querySelector('.side_plate.history .item_wrap input[key="alarm-message"]');
@@ -56,17 +55,17 @@ const getDateByPeriod = (date, period) => {
   if (!date || !(date instanceof Date)) {
     throw new Error('Invalid date input');
   }
-  
+
   if (!period || typeof period !== 'object') {
     throw new Error('Period must be an object');
   }
 
   const dateCopy = new Date(date);
-  
+
   if ('months' in period) {
     dateCopy.setMonth(date.getMonth() - period.months);
   }
-  
+
   if ('days' in period) {
     dateCopy.setDate(date.getDate() - period.days);
   }
@@ -87,7 +86,7 @@ const fpend = flatpickr(".date_custom01_end", {
 const resetSelectedFilter = () => {
   const now = new Date();
 
-  fpstart.setDate(getDateByPeriod(now, { days: DEFAULT_ALARM_HISTORY_PEROID} ));
+  fpstart.setDate(getDateByPeriod(now, { days: DEFAULT_ALARM_HISTORY_PEROID }));
   fpend.setDate(now);
 
   document.querySelectorAll(PERIOD_BOX_SELECTOR).forEach(element => {
@@ -99,7 +98,7 @@ const resetSelectedFilter = () => {
   deviceTypeSelect.value = '';
   alarmLevelSelect.value = '';
   alarmTypeSelect.value = '';
-  alarmStateSelect.value = '';
+  alarmStateSelect.querySelectorAll('input').forEach(e => e.checked = true);
   alarmItemTypeSelect.value = '';
   installationAreaInput.value = '';
   alarmMessageInput.value = '';
@@ -124,10 +123,15 @@ filterRefreshbtn.addEventListener('click', () => {
 filterSaveBtn.addEventListener('click', (e) => {
   e.preventDefault();
 
+  const alarmStateList = Array.from(alarmStateSelect.querySelectorAll('input[key]:checked')).map(e => e.getAttribute('key'));
+  if(!alarmStateList.length) {
+    return openFailPop('경보 상태를 선택해 주십시오.');
+  }
+
   alarmHistoryQueryParmas.dt = deviceTypeSelect.value;
   alarmHistoryQueryParmas.al = alarmLevelSelect.value;
   alarmHistoryQueryParmas.at = alarmTypeSelect.value;
-  alarmHistoryQueryParmas.as = alarmStateSelect.value;
+  alarmHistoryQueryParmas.as = alarmStateList;
   alarmHistoryQueryParmas.ait = alarmItemTypeSelect.value;
   alarmHistoryQueryParmas.ia = installationAreaInput.value;
   alarmHistoryQueryParmas.am = alarmMessageInput.value;
@@ -155,8 +159,16 @@ filterSaveBtn.addEventListener('click', (e) => {
     .entries(alarmHistoryQueryParmas)
     .forEach(([key, value]) => {
       if (value !== undefined && value !== '') {
-        url.searchParams.append(key, value);
-        resultUrl.searchParams.append(key, value);
+        if (Array.isArray(value)) {
+          value.forEach(v => {
+            url.searchParams.append(key, v);
+            resultUrl.searchParams.append(key, v);
+          });
+        }
+        else {
+          url.searchParams.append(key, value);
+          resultUrl.searchParams.append(key, value);
+        }
       }
     });
   const stringUrl = url.toString();
@@ -167,8 +179,8 @@ filterSaveBtn.addEventListener('click', (e) => {
   else {
     location.replace(stringUrl);
   }
-  window.location.href = resultUrl.toString()
-  
+  window.location.href = resultUrl.toString();
+
 });
 
 // 기간 버튼 선택시

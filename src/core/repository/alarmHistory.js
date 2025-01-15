@@ -106,7 +106,7 @@ class RmsAlarmHistoryRepository extends BaseRepository {
    * @param {string} [params.alarm_origin] 경보원
    * @param {number} [params.alarm_type] 경보 종류
    * @param {number} [params.alarm_level] 경보 레벨
-   * @param {number} [params.alarm_state] 경보 상태
+   * @param {number|Array<number>} [params.alarm_state] 경보 상태
    * @param {boolean} [params.hasRecog] 인식 여부
    * @param {boolean} [params.ignoreEvent] Event origin 제외 여부
    * @param {string} [params.occ_string] 경보 메시지
@@ -154,13 +154,35 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       values.push(params.alarm_level);
     }
 
+    let alarmConditions = [];
+    let recogCondition = '';
     if (params.alarm_state !== undefined) {
-      conditions.push(' AND alarm_state = ?');
-      values.push(params.alarm_state);
+      if (Array.isArray(params.alarm_state) && params.alarm_state.length) {
+        alarmConditions.push(`alarm_state IN (${params.alarm_state.map(() => '?').join(', ')})`);
+        params.alarm_state.forEach(state => values.push(state));
+      } else if (!Array.isArray(params.alarm_state)) {
+        alarmConditions.push('alarm_state = ?');
+        values.push(params.alarm_state);
+      }
     }
 
     if (params.hasRecog === true) {
-      conditions.push(' AND recog IS NOT NULL');
+      recogCondition = 'recog IS NOT NULL';
+    }
+    else if (params.hasRecog === false) {
+      recogCondition = 'recog IS NULL';
+    }
+
+    if (alarmConditions.length && recogCondition) {
+      // 알람 상태와 인식 상태가 모두 있는 경우
+      const op = params.hasRecog === true ? 'OR' : 'AND'
+      conditions.push(` AND (${alarmConditions.join(' OR ')} ${op} ${recogCondition})`);
+    } else if (alarmConditions.length) {
+      // 알람 상태만 있는 경우
+      conditions.push(` AND (${alarmConditions.join(' OR ')})`);
+    } else if (recogCondition) {
+      // 인식 상태만 있는 경우
+      conditions.push(` AND ${recogCondition}`);
     }
 
     if (params.ignoreEvent) {
@@ -227,7 +249,7 @@ class RmsAlarmHistoryRepository extends BaseRepository {
    * @returns {Promise<Array<import('../model/schema/alarmHistory').RmsAlarmHistoryObject>>}
    */
   async findAlarmsByLevelsAndItems(levels, items, start) {
-    if(!levels.length || !items.length) return [];
+    if (!levels.length || !items.length) return [];
     const query = `
       SELECT 
           *

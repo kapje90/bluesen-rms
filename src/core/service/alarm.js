@@ -140,7 +140,7 @@ class AlarmService {
   *  deviceType:string|undefined,
   *  alarmLevel:number|undefined,
   *  alarmType:number|undefined,
-  *  alarmStatus:0|1|undefined,
+  *  alarmStatus:Array<0|1|2>|0|1|2|undefined,
   *  startMonth:Date|undefined,
   *  endMonth:Date|undefined,
   *  ignoreEvent:boolean|undefined,
@@ -192,8 +192,9 @@ class AlarmService {
       pageSize = pageSize > 0 ? Number(pageSize) : 10;
     }
 
-    const alarm_state = alarmStatus === 0 || alarmStatus === 1 ? alarmStatus : undefined;
-    const hasRecog = alarmStatus === 2;
+    const alarmStatusㅍalues = [].concat(alarmStatus); // 단일 값도 배열로 변환
+    const alarm_state = alarmStatusㅍalues.filter(a => a === 0 || a === 1);
+    const hasRecog = alarmStatusㅍalues.includes(2);
     const result = await this.#alarmHistoryRep.search({
       startCreatedTime: start,
       endCreatedTime: end,

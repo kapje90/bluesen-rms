@@ -152,14 +152,6 @@ router.get(
 router.route('/history/alarm')
   .get(
     requireAccessToken({ permissions: ['ALARM_HISTORY', 'ALARM_MONITORING'] }),
-    (req, res, next) => { // ds를 리스트로 변환하는 미들웨어
-      if (req.query.ds !== undefined) {
-        req.query.ds = Array.isArray(req.query.ds)
-          ? req.query.ds
-          : [req.query.ds];
-      }
-      next();
-    },
     validateSchema(DeviceDTO.history.DevicesHistoryRequestDTO),
     DevicesControllers.history.findHistory
   );

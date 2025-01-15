@@ -20,7 +20,7 @@
 		<div class="in">
 			<div class="top_zone">
 				<button type="button" class="close_btn"><img src="/images/mobile/icon_side_plate_close_btn.svg" alt="레이어 팝업 닫기 버튼"></button>
-				<div class="tit">이력 조회</div>
+				<div class="tit">이력</div>
 				<div class="refresh_btn">초기화</div>
 			</div>
 			<div class="blue_line"></div>
@@ -151,27 +151,26 @@
 				<div class="item">
 					<div class="left_t">경보 상태</div>
 					<div class="right_c">
-						<div class="custom-select">
-							<div class="selected-option" data-value="<%= selected.as?.toString() || '' %>">
-								<%= selected.as === 0 ? '해제' : selected.as === 1 ? '발생' : selected.as === 2 ? '인식' : '전체' %>
-							</div>
-							<div class="options-container" hidden>
-								<div class="option" data-value="">전체</div>
-								<div class="option" data-value="0">해제</div>
-								<div class="option" data-value="1">발생</div>
-								<div class="option" data-value="2">인식</div>
-							</div>
-							<select name="alarm-state" hidden>
-								<option value="">전체</option>
-								<option value="0" <%=selected.as === 0 && 'selected'%>>해제</option>
-								<option value="1" <%=selected.as === 1 && 'selected'%>>발생</option>
-								<option value="2" <%=selected.as === 2 && 'selected'%>>인식</option>
-							</select>
+						<div key="alarm-state" class="chk_wrap">
+							<label>
+								<input type="checkbox" key="1" <%=(selected.as?.includes(1) && 'checked') ?? 'checked'%>>
+								<div class="box"></div>
+								<div class="text">발생</div>
+							</label>
+							<label>
+								<input type="checkbox" key="2" <%=(selected.as?.includes(2) && 'checked') ?? 'checked'%>>
+								<div class="box"></div>
+								<div class="text">인식</div>
+							</label>
+							<label>
+								<input type="checkbox" key="0" <%=(selected.as?.includes(0) && 'checked') ?? 'checked'%>>
+								<div class="box"></div>
+								<div class="text">해제</div>
+							</label>
 						</div>
-						<div class="arrow"></div>
 					</div>
 				</div>
-				<div class="item">
+				<div class="item" style="display: none;">
 					<div class="left_t">경보원</div>
 					<div class="right_c">
 						<div class="custom-select">
@@ -224,7 +223,7 @@
 	<!-- 하단 탭바 end -->
 
 	<!-- 로딩 랩 start -->
-	<%- include('../../../include/mobile/loading-wrap') %>
+	<%- include('../../../include/mobile/fail-pop') %>
 	<!-- 로딩 랩 end -->
 </body>
 </html>

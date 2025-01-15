@@ -1,7 +1,5 @@
 import "/js/common/firebase.mjs";
 import "/js/common/customSelect.mjs";
-import { authenticatedFetch } from '/js/common/authenticatedFetch.mjs';
-import { loadingWrapCloseBtn, openLoading, closeLoading } from '/js/include/mobile/loading-wrap.mjs';
 const alarmHistoryQueryParmas = JSON.parse(document.getElementById('alarm-history-query-params').getAttribute('value'));
 
 const alarmLevelToData = {};

@@ -218,13 +218,19 @@ const DevicesHistoryRequestDTO = {
   tags: ['장치이력'],
   ...AccessTokenDTO,
   query: Joi.object({
-    ds: Joi.array().items(Joi.string()).description('장치 일련본호'),
+    ds: Joi.alternatives().try(
+      Joi.array().items(Joi.string()),
+      Joi.string().custom((value, helpers) => [value])
+    ).description('장치 일련번호'),
     d: Joi.number().integer().min(0).description('가져올 범위(단위: 일)'),
     m: Joi.number().integer().min(0).description('가져올 범위(단위: 개월)'),
     dt: Joi.string().min(1).description('장치 타입'),
     al: Joi.number().integer().min(0).max(9).description('경보 레벨'),
     at: Joi.number().integer().min(0).max(8).description('경보 종류'),
-    as: Joi.number().integer().min(0).max(1).description('경보 상태(해제: 0, 발생: 1)'),
+    as: Joi.alternatives().try(
+      Joi.array().items(Joi.number().integer().valid(0, 1, 2)),
+      Joi.number().integer().valid(0, 1, 2).custom((value, helpers) => [value])
+    ).description('경보 상태(해제: 0, 발생: 1, 인식: 2)'),
     sm: Joi.date().description('범위, 시작 일시, 사용시 `m` 쿼리는 무시됩니다.'),
     em: Joi.date().description('범위, 종료 일시, 사용시 `m` 쿼리는 무시됩니다.'),
     p: Joi.number().integer().min(0).description('페이지 번호'),

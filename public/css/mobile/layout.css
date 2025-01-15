@@ -2122,6 +2122,9 @@ body.ios-padding .page_name.home_index{
 	height: 12.778vw;
 	border-bottom: 1px solid #D7D7D7;
 }
+.side_plate.history .in .top_zone{
+	background-color: #344A9A;
+}
 .side_plate .in .top_zone .close_btn{
 	position: absolute;
 	top: 50%;
@@ -2148,6 +2151,14 @@ body.ios-padding .page_name.home_index{
 	align-items: center;
 	font-weight: 500;
 	font-size: 4.444vw;
+}
+.side_plate.history .in .top_zone .tit{
+	width: 100%;
+	justify-content: flex-start;
+	padding-left: 3vw;
+	color: #fff;
+	font-size: 4.444vw;
+    font-weight: 500;
 }
 .side_plate .in .blue_line{
 	width: 100%;
@@ -2465,7 +2476,7 @@ body.ios-padding .page_name.home_index{
     width: 100%;
     height: 100%;
     min-height: 100%;
-    z-index: 101;
+    z-index: 102;
     overflow: auto;
 	display: none;
 	transition: 0.3s;
@@ -2755,7 +2766,6 @@ body.ios-padding .page_name.home_index{
 
 /* select 스타일 01 start */
 .select_wrap_st01{
-	border: 1px solid #D9E3F3;
 	border-radius: 5vw;
 	display: flex;
 	justify-content: space-between;
@@ -3362,6 +3372,9 @@ body.login-bg::after{
 	border: 1px solid #D9E2F1;
     border-radius: 1.389vw;
 }
+.select_wrap_st01 .custom-select{
+	border-radius: 5vw;
+}
 .custom-select.disabled{
 	background-color: #fafafa;
 	border: 1px solid #e5e7eb;
@@ -3405,7 +3418,7 @@ body.login-bg::after{
 	color: #344A9A;
 }
 .option {
-	padding: 8px 12px;
+	padding: 1.389vw 2.778vw;
     font-size: 3.611vw;
 }
 .option.disabled{
@@ -3425,8 +3438,9 @@ body.login-bg::after{
 .right_c .chk_wrap label{
 	display: flex;
 	align-items: center;
+	flex-wrap: wrap;
 	cursor: pointer;
-	width: 50%;
+	width: 33.3333%;
 }
 .right_c .chk_wrap label input{
 	opacity: 0;

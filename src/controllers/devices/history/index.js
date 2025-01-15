@@ -51,14 +51,14 @@ const findHistory = wrapAsyncDBController(async (req, res) => {
         startMonth: sm,
         endMonth: em,
         page: p,
-        pageSize: ps
+        pageSize: ps,
       }
     );
 
     // if (response.err)
     //   throw ERROR_CODES.ALARM_FIND_FAIL;
 
-    response.data = response.data.map(value => {
+    response.data = response.data.filter(value => srnToTypeObj[value.device_srn]).map(value => {
       const device = srnToTypeObj[value.device_srn];
       return {
         address: device.address,

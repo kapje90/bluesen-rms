@@ -33,7 +33,9 @@ module.exports.filter = wrapAsyncDBController(async (req, res) => {
   dt = RmsDeviceTypeRepository.nameToIdx.hasOwnProperty(dt) ? dt : undefined;
   al = !isNaN(al) && RmsAlarmLevelRepository.levelToData.hasOwnProperty(parseInt(al)) ? parseInt(al) : undefined;
   at = !isNaN(at) && RmsAlarmTypeRepository.nameSet.has(parseInt(at)) ? parseInt(at) : undefined;
-  as = isNaN(as) || parseInt(as) > 2 || parseInt(as) < 0 ? undefined : parseInt(as);
+  as = Array.isArray(as) && as.length
+    ? as.filter(n => n >= 0 && n <= 2).map(n => parseInt(n))
+    : (as >= 0 && as <= 2 ? [parseInt(as)] : undefined);
   sm = isNaN(new Date(sm)) ? undefined : new Date(sm);
   em = isNaN(new Date(em)) ? undefined : new Date(em);
   ait = RmsAlarmItemTypeRepository.nameToIdx.hasOwnProperty(ait) ? ait : undefined;
@@ -42,15 +44,19 @@ module.exports.filter = wrapAsyncDBController(async (req, res) => {
   if (sm && em) mode = 'range';
   else if (m) mode = 'month';
 
-  if(mode === 'date') {
+  if (mode === 'date') {
     em = new Date();
-    sm = new Date(new Date(em).setDate(em.getDate() - d))
+    sm = new Date(new Date(em).setDate(em.getDate() - d));
+    sm.setHours(0, 0, 0, 0);
   }
-  else if(mode === 'month') {
+  else if (mode === 'month') {
     em = new Date();
-    sm = new Date(new Date(em).setMonth(em.getMonth() - m))
+    sm = new Date(new Date(em).setMonth(em.getMonth() - m));
+    sm.setHours(0, 0, 0, 0);
   }
+
   res.render('pages/mobile/history/filter', {
+    title: '이력',
     showTopHeaderLeft: false,
     showTopHeaderRight: false,
     bottomTabbarTargetOn: 'history',
@@ -94,7 +100,9 @@ module.exports.result = wrapAsyncDBController(async (req, res) => {
   dt = RmsDeviceTypeRepository.nameToIdx.hasOwnProperty(dt) ? dt : undefined;
   al = !isNaN(al) && RmsAlarmLevelRepository.levelToData.hasOwnProperty(parseInt(al)) ? parseInt(al) : undefined;
   at = !isNaN(at) && RmsAlarmTypeRepository.nameSet.has(parseInt(at)) ? parseInt(at) : undefined;
-  as = isNaN(as) || parseInt(as) > 2 || parseInt(as) < 0 ? undefined : parseInt(as);
+  as = Array.isArray(as) && as.length
+    ? as.filter(n => n >= 0 && n <= 2).map(n => parseInt(n))
+    : (as >= 0 && as <= 2 ? [parseInt(as)] : undefined);
   sm = isNaN(new Date(sm)) ? undefined : new Date(sm);
   em = isNaN(new Date(em)) ? undefined : new Date(em);
   ait = RmsAlarmItemTypeRepository.nameToIdx.hasOwnProperty(ait) ? ait : undefined;
@@ -118,7 +126,6 @@ module.exports.result = wrapAsyncDBController(async (req, res) => {
     }
   );
   const alarmList = alarmHistory.data;
-  // const alarmRecogs = alarmHistory.alarmRecogs;
 
   res.render('pages/mobile/history/result', {
     title: '조회결과',
@@ -133,7 +140,6 @@ module.exports.result = wrapAsyncDBController(async (req, res) => {
     alarmItemToData: RmsAlarmItemsRepository.nameToData,
     srnToTypeObj,
     alarmList,
-    // alarmRecogs,
     range: {
       date: alarmHistory.date,
       mode: alarmHistory.mode,
