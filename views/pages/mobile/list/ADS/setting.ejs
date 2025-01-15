@@ -49,7 +49,7 @@
 										 high_value="<%=data.cin.con.high_value%>" 
 										 low_value="<%=data.cin.con.low_value%>" 
 										 lolo_value="<%=data.cin.con.lolo_value%>">
-									<div class="div_td"><%=alarmItemToData[data.cin.con.alarm_item].description%></div>
+									<div class="div_td"><%=alarmItemToData[data.cin.con.alarm_item]?.description ?? ''%></div>
 									<div class="div_td textAC"><%=data.cin.con.alarm_enable ? 'Y' : 'N'%></div>
 									<div class="div_td textAC"><%=data.cin.con.alarm_level%></div>
 									<div class="div_td">
