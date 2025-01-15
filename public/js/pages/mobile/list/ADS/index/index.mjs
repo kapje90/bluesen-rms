@@ -258,9 +258,7 @@ const requestDatRefresh = (img, okAction, restoreAction) => {
 };
 
 const _createCleaningAction = (element, startKey, stopKey) => {
-  /**
-   * @type {Element}
-   */
+  if(!confirm('제어명령을 실행하시겠습니까?')) return;
   const parent = element.closest('div.state');
   const titleEle = parent.previousElementSibling;
   parent.classList.add('ing');

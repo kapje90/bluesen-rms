@@ -12,14 +12,19 @@ import {
 } from "/js/common/socketClient.mjs";
 import "/js/common/firebase.mjs";
 import "/js/common/customSelect.mjs";
-import { openLoading, closeLoading } from "/js/include/mobile/loading-wrap.mjs";
 import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
 import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 
 const contents = document.getElementById('contents');
 const srn = getMobileDeviceSrnByUrl();
-let currentLoading = 0;
-const customCloseLoading = (id) => id === currentLoading ? closeLoading() : undefined;
+let currentRemoteID = 0;
+const startRemoteBtnDisabled = () => {
+  document.querySelector('.in_control.type01').classList.add('disabled');
+};
+const endRemoteBtnDisabled = (id) => {
+  if (id === currentRemoteID)
+    document.querySelector('.in_control.type01').classList.remove('disabled');;
+};
 
 const tdType = [
   TargetDataType.ADS.DI, // 시간 운전 선택 상태, 자동, 수동, 개도, 열림, 닫힘, 정지, 탁도, 염소, 이온, 전기전도 운전 상태
@@ -28,6 +33,7 @@ const tdType = [
 ];
 
 const isLoadedData = { di: false, ao: false };
+const lastData = { di: null, ao: null };
 const loadingState = {};
 
 // 장치 구독
@@ -48,6 +54,15 @@ socket.on("success", (data) => {
 socket.on("error", (data) => {
   console.error("socket response error", data.code);
 });
+
+// 문서에 단일 이벤트 리스너 추가
+document.addEventListener('click', (e) => {
+  // disabled 클래스를 가진 div 내부의 클릭인지 확인
+  if (e.target.closest('div.disabled')) {
+      e.preventDefault();
+      e.stopPropagation();
+  }
+}, true);
 
 const remoteControlAutomaticBtn = document.getElementById('remote-control-automatic-btn');
 const remoteControlManualBtn = document.getElementById('remote-control-manual-btn');
@@ -105,92 +120,114 @@ const onGaedoRemoteController = () => {
   resetRemoteController();
   remoteControlGaedoBtn.classList.add('active');
   remoteControlGaedo.style.display = 'block';
+  const manual_openrate_set = contents.querySelector('input[key="manual_openrate_set"]');
+  if (manual_openrate_set) {
+    manual_openrate_set.value = lastData.ao.manual_openrate_set;
+  }
 };
 
 remoteControlAutomaticBtn.addEventListener("click", (e) => {
   e.preventDefault();
   if (remoteControlAutomaticBtn.classList.contains('active')) return;
-  const loadingId = ++currentLoading;
-  openLoading('요청을 전송 중 입니다.', '닫기');
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
   const okAction = () => {
     onAutomaticRemoteController();
-    customCloseLoading(loadingId);
+    endRemoteBtnDisabled(loadingId);
   };
-  requestValve('evalve_auto_ctrl', okAction, () => customCloseLoading(loadingId));
+  requestValve('evalve_auto_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
 remoteControlManualBtn.addEventListener("click", (e) => {
   e.preventDefault();
   if (remoteControlManualBtn.classList.contains('active')) return;
-  const loadingId = ++currentLoading;
-  openLoading('요청을 전송 중 입니다.', '닫기');
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
   const okAction = () => {
-    onManualRemoteController();
-    customCloseLoading(loadingId);
+    const isClose = lastData.di.evalve_fclose_stts || lastData.di.evalve_closing_stts;
+    const isOpen = lastData.di.evalve_fopen_stts || lastData.di.evalve_opening_stts;
+    const isStop = lastData.di.evalve_stop_stts;
+    onManualRemoteController(isStop, isClose, isOpen);
+    endRemoteBtnDisabled(loadingId);
   };
-  requestValve('evalve_manual_ctrl', okAction, () => customCloseLoading(loadingId));
+  requestValve('evalve_manual_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
 remoteControlManualStop.addEventListener('click', (e) => {
   if (remoteControlManualStop.classList.contains('active')) return;
-  const loadingId = ++currentLoading;
-  openLoading('요청을 전송 중 입니다.', '닫기');
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
   const okAction = () => {
     resetManualRemoteController();
     remoteControlManualStop.classList.add('active');
-    customCloseLoading(loadingId);
+    endRemoteBtnDisabled(loadingId);
   };
-  requestValve('evalve_stop_ctrl', okAction, () => customCloseLoading(loadingId));
+  requestValve('evalve_stop_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
 remoteControlManualClose.addEventListener('click', (e) => {
   if (remoteControlManualClose.classList.contains('active')) return;
-  const loadingId = ++currentLoading;
-  openLoading('요청을 전송 중 입니다.', '닫기');
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
   const okAction = () => {
     resetManualRemoteController();
     remoteControlManualClose.classList.add('active');
-    customCloseLoading(loadingId);
+    endRemoteBtnDisabled(loadingId);
   };
-  requestValve('evalve_close_ctrl', okAction, () => customCloseLoading(loadingId));
+  requestValve('evalve_close_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
 remoteControlManualOpen.addEventListener('click', (e) => {
   if (remoteControlManualOpen.classList.contains('active')) return;
-  const loadingId = ++currentLoading;
-  openLoading('요청을 전송 중 입니다.', '닫기');
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
   const okAction = () => {
     resetManualRemoteController();
     remoteControlManualOpen.classList.add('active');
-    customCloseLoading(loadingId);
+    endRemoteBtnDisabled(loadingId);
   };
-  requestValve('evalve_open_ctrl', okAction, () => customCloseLoading(loadingId));
+  requestValve('evalve_open_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
 remoteControlGaedoBtn.addEventListener("click", (e) => {
   e.preventDefault();
   if (remoteControlGaedoBtn.classList.contains('active')) return;
-  const loadingId = ++currentLoading;
-  openLoading('요청을 전송 중 입니다.', '닫기');
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
   const okAction = () => {
     onGaedoRemoteController();
-    customCloseLoading(loadingId);
+    endRemoteBtnDisabled(loadingId);
   };
-  requestValve('evalve_step_manual_ctrl', okAction, () => customCloseLoading(loadingId));
+  requestValve('evalve_step_manual_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
 remoteControlGaedoApplyBtn.addEventListener("click", (e) => {
   e.preventDefault();
-  const loadingId = ++currentLoading;
-  openLoading('요청을 전송 중 입니다.', '닫기');
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
   const okAction = () => {
     const okAction = () => {
       openFailPop('성공적으로 설정 되었습니다.');
-      customCloseLoading(loadingId);
+      endRemoteBtnDisabled(loadingId);
     };
-    requestValve('evalve_step_apply_ctrl', okAction, () => customCloseLoading(loadingId));
+    requestValve('evalve_step_apply_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
   };
-  requestValveSetting(remoteControlGaedoApplyValue.value, okAction, () => customCloseLoading(loadingId));
+  requestValveSetting(remoteControlGaedoApplyValue.value, okAction, () => endRemoteBtnDisabled(loadingId));
 });
 deviceRemoteRebootBtn && deviceRemoteRebootBtn.addEventListener('click', (e) => {
   e.preventDefault();
   const animation = `refresh 2s linear infinite`;
   const img = deviceRemoteRebootBtn.querySelector('img');
   if (img.style.animation) return;
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
 
   img.style.animation = animation;
   const restoreAction = () => { img.style.animation = ''; };
@@ -478,9 +515,11 @@ const updateAnanlogOutData = (data, dt) => {
     return false;
   }
 
-  const manual_openrate_set = contents.querySelector('input[key="manual_openrate_set"]');
-  if (manual_openrate_set) {
-    manual_openrate_set.value = data.manual_openrate_set;
+  if (!isLoadedData.ao) {
+    const manual_openrate_set = contents.querySelector('input[key="manual_openrate_set"]');
+    if (manual_openrate_set) {
+      manual_openrate_set.value = data.manual_openrate_set;
+    }
   }
 
   // 운전 사용시간
@@ -526,10 +565,12 @@ const updateAnanlogOutData = (data, dt) => {
 socket.on("deviceData", (data) => {
   if (data.event === TargetDataType.ADS.DI) {
     updateDigitalData(data.data, data.dt);
+    lastData.di = data.data;
     isLoadedData.di = true;
   }
   else if (data.event === TargetDataType.ADS.AO) {
     updateAnanlogOutData(data.data, data.dt);
+    lastData.ao = data.data;
     isLoadedData.ao = true;
   }
   // else if (data.event === TargetDataType.ADS.AI) {
