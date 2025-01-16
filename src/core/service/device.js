@@ -54,19 +54,8 @@ class DeviceService {
       const devices = await deviceRep.findAllDeviceSrn();
       for (const device of devices) {
         const sub = bluesen[device.type_name]?.sub;
-        // const result = await sub.resetSub(device.srn);
-        // console.log(`${device.type_name} ${device.srn} reset subscriptions result :`, result);
-        // const hasSub = await sub?.hasSub(device.srn);
-        // if (hasSub === true) {
-        //   console.log(`${device.type_name} ${device.srn} already subscribed`);
-        // }
-        // else if (hasSub === false) {
-          const result = await sub.createSub(device.srn);
-          console.log(`${device.type_name} ${device.srn} reset subscriptions result :`, result);
-        // }
-        // else {
-        //   console.log(`${device.type_name} ${device.srn} unsubscribed`);
-        // }
+        const result = await sub.syncSub(device.srn);
+        console.log(`${device.type_name} ${device.srn} sync subscriptions result :`, result);
       }
     });
   };
