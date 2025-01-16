@@ -29,6 +29,61 @@ const _getCntList = async (deviceSrn) => {
   }
 };
 
+const _getCntWithoutSubList = async (deviceSrn) => {
+  try {
+    const allUrl = await Promise.all(
+      REQUIRED_SUBSCRIPTION_LIST.map(async value => {
+        const baseUrl = `${deviceSrn}/${value}`;
+        const urls = [baseUrl];
+
+        const cntResult = await onem2m.get(baseUrl, {
+          fu: 1,
+          ty: 3,
+        });
+        if (cntResult.err) return [];
+        const cntsWithoutSub = await Promise.all(
+          cntResult["m2m:uril"].map(async cntUrl => {
+            try {
+              const subResult = await onem2m.get(cntUrl, {
+                fu: 1,
+                ty: 23,
+              });
+
+              if (subResult.err || !subResult["m2m:uril"] || subResult["m2m:uril"].length === 0) {
+                return cntUrl.replace(`${config.onem2m.csebase}/`, '');
+              }
+
+              const hasSubscription = await Promise.all(
+                subResult["m2m:uril"].map(async subUrl => {
+                  const subDetail = await onem2m.get(subUrl);
+                  return subDetail?.["m2m:sub"]?.rn === SUB_NAME;
+                })
+              );
+
+              if (!hasSubscription.includes(true)) {
+                return cntUrl.replace(`${config.onem2m.csebase}/`, '');
+              }
+
+              return null;
+            } catch (err) {
+              console.error(`Error checking subscription for ${cntUrl}:`, err);
+              return null;
+            }
+          })
+        );
+
+        return [baseUrl, ...cntsWithoutSub.filter(url => url !== null)];
+      })
+    );
+
+    return allUrl.flat();
+  }
+  catch (err) {
+    console.error('Error in _getCntList:', err);
+    return [];
+  }
+};
+
 const deleteSub = async (deviceSrn) => {
   try {
     const cntList = await _getCntList(deviceSrn);
@@ -95,10 +150,35 @@ const resetSub = async (deviceSrn) => {
   return await createSub(deviceSrn);
 };
 
+const syncSub = async (deviceSrn) => {
+  try {
+    const cntList = await _getCntWithoutSubList(deviceSrn);
+    const subes = cntList
+      .map(value => onem2m.create(
+        23,
+        deviceSrn,
+        value.replace(`${deviceSrn}/`, ''),
+        {
+          rn: SUB_NAME,
+          nu: createNotiUrl(),
+          net: NET.CREATE_CHILD,
+        }
+      ));
+
+    const responses = await Promise.allSettled(subes);
+    return responses.every((response) => response.status === "fulfilled" && response.value ? true : false);
+  }
+  catch (err) {
+    console.error(err);
+    return false;
+  }
+};
+
 module.exports = {
   createNotiUrl,
   deleteSub,
   resetSub,
   hasSub,
   createSub,
+  syncSub
 };
