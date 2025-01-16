@@ -77,6 +77,8 @@ bt_tabbar : 101
 	height: 16.667vw;
 	z-index: 101;
 	background: #FFF;
+	object-fit: contain;
+	z-index: 1;
 }
 body.ios-padding .bt_tabbar {
 	height: 21.389vw;
@@ -142,7 +144,9 @@ body.ios-padding .bt_tabbar {
 	font-size: 2.778vw;
 	box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.15);
 }
-
+.bt_tabbar .in ul li .list .image .num.hide{
+	display: none;
+}
 
 
 /* 콘텐츠영역 공통 start */
@@ -384,6 +388,8 @@ body.ios-padding .page_name.home_index{
 	max-width: 767px;
 	z-index: 2;
 	display: flex;
+	flex-wrap: wrap;
+	gap: 2vw 2vw;
 	overflow: auto;
 	padding: 0px 2.778vw;
 }
@@ -471,7 +477,7 @@ body.ios-padding .page_name.home_index{
 	z-index: 10;
 }
 .page_name.home_list.map .con_list.text{
-	padding-top: 60px;
+	padding-top:2.778vw;
 }
 .page_name.home_list .con_list.text .box{
 	background-color: #fff;
@@ -2607,6 +2613,9 @@ body.ios-padding .page_name.home_index{
 	color: #fff;
 	font-size: 3.333vw;
 }
+.full_menu_wrap .icon_area .box_wrap .box .image .num.hide{
+	display: none;
+}
 .full_menu_wrap .icon_area .box_wrap .box .image img{
 	height: 6.389vw;
     width: auto;
@@ -3412,11 +3421,12 @@ body.login-bg::after{
 	border: 1px solid #D9E2F1;
 	border-radius: 4px;
 	margin-top: 4px;
-	max-height: 200px;
+	max-height: 400px;
 	overflow-y: auto;
 	z-index: 1000;
 	color: #344A9A;
 }
+
 .option {
 	padding: 1.389vw 2.778vw;
     font-size: 3.611vw;
