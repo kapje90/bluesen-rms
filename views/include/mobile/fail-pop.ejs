@@ -1,10 +1,13 @@
 <script defer type="module" src="/js/include/mobile/fail-pop.mjs"></script>
-<div id="fail-pop" class="fail_pop" style="display: none;">
+<div id="fail-pop-template" class="fail_pop" style="display: none;">
   <div class="in">
     <div class="text">안내</div>
     <p>
 
     </p>
-    <button id="fail-pop-ok-btn" type="button" class="btn">확인</button>
+    <div class="button_wrap">
+      <button key="fail-pop-ok-btn" type="button" class="btn">확인</button>
+      <button key="fail-pop-fail-btn" type="button" class="btn white" style="display: none;">취소</button>
+    </div>
   </div>
 </div>
