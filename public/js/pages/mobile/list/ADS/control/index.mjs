@@ -59,8 +59,8 @@ socket.on("error", (data) => {
 document.addEventListener('click', (e) => {
   // disabled 클래스를 가진 div 내부의 클릭인지 확인
   if (e.target.closest('div.disabled')) {
-      e.preventDefault();
-      e.stopPropagation();
+    e.preventDefault();
+    e.stopPropagation();
   }
 }, true);
 
@@ -210,6 +210,14 @@ remoteControlGaedoBtn.addEventListener("click", (e) => {
 remoteControlGaedoApplyBtn.addEventListener("click", (e) => {
   e.preventDefault();
   if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  if (
+    !remoteControlGaedoApplyValue.value ||
+    remoteControlGaedoApplyValue.value < 0 ||
+    remoteControlGaedoApplyValue.value > 100
+  ) {
+    return openFailPop('개도운전 설정값은 0 이상 100 이하 이여야 합니다.');
+  }
 
   const loadingId = ++currentRemoteID;
   startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
