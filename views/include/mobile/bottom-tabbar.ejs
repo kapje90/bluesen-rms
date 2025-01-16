@@ -38,7 +38,9 @@
         <a class="list" <%-locals.bottomTabbarTargetOn !== 'alarm' && `href="/m/alarm${toQueryString(locals.alarmQuery)}"`%>>
           <div class="image">
             <img src="/images/mobile/icon_tabbar_3<%=locals.bottomTabbarTargetOn === 'alarm' ? '_on' : '' %>.svg" alt="">
-            <div key="new-alarm-count-text" class="num"><%=locals.alarmCount || 0%></div>
+            <div key="new-alarm-count-text" class="num <%=!locals.alarmCount && 'hide'%>">
+              <%=locals.alarmCount || 0%>
+            </div>
           </div>
           <div class="text">경보</div>
         </a>

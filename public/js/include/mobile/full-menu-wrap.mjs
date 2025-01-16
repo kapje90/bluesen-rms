@@ -9,9 +9,14 @@ socket.on('connect', () => {
 });
 
 socket.on("alarmCount", (data) => {
-  const newAlarmCountTextList = document.querySelectorAll('div[key="new-alarm-count-text"]')
-  for(const newAlarmCountText of newAlarmCountTextList) {
-    newAlarmCountText.textContent = data || 0;
+  const safeData = data || 0;
+  const newAlarmCountTextList = document.querySelectorAll('div[key="new-alarm-count-text"]');
+  for (const newAlarmCountText of newAlarmCountTextList) {
+    if (safeData)
+      newAlarmCountText.classList.remove('hide');
+    else
+      newAlarmCountText.classList.add('hide');
+    newAlarmCountText.textContent = safeData;
   }
 });
 
@@ -69,7 +74,7 @@ document.addEventListener('DOMContentLoaded', function () {
     menuWrapCloseBtn.addEventListener('click', closeMenu);
 
   // 메뉴창 오류 팝업 닫기
-  fullMenuWrapFailOpoOkBtn.addEventListener('click', closeFailPop)
+  fullMenuWrapFailOpoOkBtn.addEventListener('click', closeFailPop);
 
   // 로그아웃
   const logout = (e) => {
@@ -89,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       })
       .catch(error => {
-        openFailPop('로그아웃을 완료할 수 없습니다.<br>잠시 후 다시 시도해 주시기 바랍니다.')
+        openFailPop('로그아웃을 완료할 수 없습니다.<br>잠시 후 다시 시도해 주시기 바랍니다.');
         console.error('Login failed:', error);
       });
   };
@@ -124,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .then(data => {
         if (!data.data) {
           e.target.checked = !checked;
-          openFailPop('알림 설정을 변경하지 못했습니다.<br>잠시 후 다시 시도해 주시기 바랍니다.')
+          openFailPop('알림 설정을 변경하지 못했습니다.<br>잠시 후 다시 시도해 주시기 바랍니다.');
         }
       });
   };
