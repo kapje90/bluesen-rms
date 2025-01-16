@@ -4,7 +4,7 @@ const host = process.env.DB_HOST || 'localhost';
 const user = process.env.DB_USER || 'root';
 const password = process.env.DB_PASSWORD;
 const database = 'bluesen_rms';
-const connectionLimit = process.env.DB_CONNECTION_LIMIT || 100;
+const connectionLimit = process.env.DB_CONNECTION_LIMIT || 10;
 
 if (!password) {
   throw new Error('Database password is not set. Please set DB_PASSWORD in your environment variables.');
