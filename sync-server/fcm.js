@@ -79,7 +79,7 @@ module.exports = {
               }
               // Container 생성일 경우
               else if (noti.resourceType === 'cnt') {
-                await dataUtils.delay(1000);
+                // await dataUtils.delay(1000);
                 const sub = await processContainerSubscription(noti.aeId, noti.cnt, noti.rn);
                 if (sub.err && sub.err.status !== 409) {
                   console.log('subscript failed : ', sub.err);
@@ -88,6 +88,7 @@ module.exports = {
                 if (!(sub.err && sub.err.status === 409)) {
                   // await dataUtils.delay(50);
                   await processFindDataAfterContainerSubscription(conn, deviceStore, noti, device, noti.rn);
+                  await processContainerCreation(conn, deviceStore, device, noti);
                 }
               }
             }
@@ -136,6 +137,25 @@ const socketRoomEmit = (room, event, args) => {
   });
 };
 
+const processContainerCreation = async (conn, deviceStore, device, noti) => {
+  // CNT 목록을 한 번에 조회
+  const cntListResponse = await onem2m.core.get(noti.aeId, { rcn: 4, ty: 3 });
+  if (cntListResponse.err) return;
+
+  const m2mRsp = cntListResponse['m2m:rsp'] || {};
+  const containers = m2mRsp["m2m:cnt"] || [];
+
+  // 각 CNT에 대해 구독이 없다면 구독 생성
+  for (const container of containers) {
+    const cnt = `${noti.cnt}/${noti.rn}`;
+    const sub = await processContainerSubscription(noti.aeId, cnt, container.rn);
+    if (!(sub.err && sub.err.status === 409)) {
+      const newNoti = { ...noti, cnt, rn: container.rn };
+      await processFindDataAfterContainerSubscription(conn, deviceStore, newNoti, device, newNoti.rn);
+    }
+  }
+};
+
 const processContainerSubscription = async (srn, cnt, rn) => {
   const sub = await onem2m.core.create(
     23,
@@ -155,7 +175,7 @@ const processFindDataAfterContainerSubscription = async (conn, cache, noti, devi
   const recive = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
   if (recive.err) return;
   const cinContent = recive["m2m:cin"];
-  devConsoleLog(cinContent)
+  devConsoleLog(cinContent);
   const newNoti = {
     aeId: noti.aeId,
     sur: `${noti.sur.split('/')[0]}/${noti.aeId}/${noti.cnt}/${noti.rn}/${bluesen.SUB_NAME}`,
