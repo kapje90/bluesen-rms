@@ -240,8 +240,8 @@ class Device {
     if (parsedDt <= this.getAiDt()) return false;
     this.setAiDt(parsedDt.getTime());
 
-    if(data === null) {
-      openFailPop(`${this.getSrn()}장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.`)
+    if (data === null) {
+      openFailPop(`${this.getSrn()}장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.`);
       return false;
     }
 
@@ -275,8 +275,8 @@ class Device {
     if (parsedDt <= this.getDiDt()) return false;
     this.setDiDt(parsedDt.getTime());
 
-    if(data === null) {
-      openFailPop(`${this.getSrn()}장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.`)
+    if (data === null) {
+      openFailPop(`${this.getSrn()}장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.`);
       return false;
     }
 
@@ -559,9 +559,9 @@ const createMap = () => {
 const checkTimer = setInterval(
   () => {
     const srns = getAllDeviceSrns();
-    for(const srn of srns) {
+    for (const srn of srns) {
       const device = getDeviceBySrn(srn);
-      device.checkLongtimeAgo()
+      device.checkLongtimeAgo();
     }
     console.log('장치 통신상태 확인 완료');
   },
@@ -570,6 +570,7 @@ const checkTimer = setInterval(
 
 const { map, markerManager } = createMap();
 const type02Button = document.querySelector('.page_name.home_list .top_control .right_a > button.type02');
+const tabControl = document.querySelector('.page_name.home_list .tab_control');
 const contents_map = document.querySelector('.page_name.home_list .con_list.map');
 const contents_text = document.querySelector('.page_name.home_list .con_list.text');
 const buttonText = type02Button.querySelector('.text');
@@ -577,11 +578,13 @@ const buttonImage = type02Button.querySelector('i img');
 
 type02Button.addEventListener('click', () => {
   if (contents_map.classList.contains('active')) {
+    tabControl.style.display = 'none';
     contents_map.classList.remove('active');
     contents_text.classList.add('active'); // 텍스트 콘텐츠 활성화
     buttonText.textContent = '지도'; // 텍스트 변경
     buttonImage.src = '/images/mobile/icon_list.svg';
   } else {
+    tabControl.style.display = 'flex';
     contents_map.classList.add('active'); // 지도 콘텐츠 활성화
     contents_text.classList.remove('active'); // 텍스트 콘텐츠 비활성화
     buttonText.textContent = '목록'; // 원래 텍스트로 복구
@@ -660,7 +663,7 @@ socket.on("deviceData", (data) => {
     }
     else if (data.data && data.data.alarm_state === 0) {
       if (currentAlarmObj[data.srn]) {
-        currentAlarmObj[data.srn].delete(rn)
+        currentAlarmObj[data.srn].delete(rn);
       }
       if (currentAlarmRecogObj[data.srn]) {
         currentAlarmRecogObj[data.srn].delete(rn);
