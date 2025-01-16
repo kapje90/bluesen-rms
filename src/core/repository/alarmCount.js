@@ -43,7 +43,7 @@ class RmsAlarmCountRepository extends BaseRepository {
  */
   async createByDeviceSrn(deviceSrn, rn, dt, alarmLevel, alarmItem) {
     const query = `
-    INSERT INTO rms_alarm_count (u_idx, d_idx, dt, rn)
+    INSERT IGNORE INTO rms_alarm_count (u_idx, d_idx, dt, rn)
       SELECT DISTINCT du.u_idx, d.idx, ?, ?
         FROM rms_device d
         INNER JOIN rms_device_user du ON d.idx = du.d_idx
