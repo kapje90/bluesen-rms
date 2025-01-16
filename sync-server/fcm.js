@@ -154,8 +154,8 @@ const processContainerSubscription = async (srn, cnt, rn) => {
 const processFindDataAfterContainerSubscription = async (conn, cache, noti, device, cntRn) => {
   const recive = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
   if (recive.err) return;
-
   const cinContent = recive["m2m:cin"];
+  devConsoleLog(cinContent)
   const newNoti = {
     aeId: noti.aeId,
     sur: `${noti.sur.split('/')[0]}/${noti.aeId}/${noti.cnt}/${noti.rn}/${bluesen.SUB_NAME}`,
