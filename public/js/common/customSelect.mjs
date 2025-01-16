@@ -6,6 +6,21 @@ export class CustomSelect {
     this.optionsContainer = this.container.querySelector('.options-container');
     this.options = this.container.querySelectorAll('.option');
 
+    const selectedOptionHeight = this.selectedOption.offsetHeight;
+    this.scrollbar = document.createElement('div');
+    this.scrollbar.classList.add('scroll');
+    this.scrollbar.style.position = 'absolute';
+    this.scrollbar.style.top = '0';
+    this.scrollbar.style.right = '2px'; // 살짝 안쪽으로 위치
+    this.scrollbar.style.width = '3px'; // 스크롤바 너비
+    this.scrollbar.style.background = '#c0c0c0';
+    this.scrollbar.style.borderRadius = '3px';
+    this.scrollbar.style.zIndex = '1000'; // 다른 요소 위에 표시
+    this.scrollbar.style.transform = `translateY(${selectedOptionHeight + 4}px)`; // margin-top 고려
+
+    // 부모 컨테이너 설정
+    this.container.parentElement.appendChild(this.scrollbar);
+
     // value 변경 감지를 위한 프록시 설정
     const originalValueDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
     Object.defineProperty(this.select, 'value', {
@@ -19,10 +34,11 @@ export class CustomSelect {
     this.setupEventListeners();
     this.syncWithNativeSelect();
     this.setupMutationObserver();
-    
+
     // 초기 상태 동기화
     this.syncDisabledState();
     this.syncOptionsState();
+    this.updateScrollbar();
   }
 
   setupMutationObserver() {
@@ -49,7 +65,7 @@ export class CustomSelect {
     });
 
     // 옵저버 시작
-    this.selectObserver.observe(this.select, { 
+    this.selectObserver.observe(this.select, {
       attributes: true,
       attributeFilter: ['disabled', 'value']
     });
@@ -69,7 +85,7 @@ export class CustomSelect {
   syncDisabledState() {
     const isDisabled = this.select.disabled;
     this.container.classList.toggle('disabled', isDisabled);
-    
+
     // disabled 상태일 때는 클릭 이벤트 방지
     if (isDisabled) {
       this.closeOptions();
@@ -97,6 +113,12 @@ export class CustomSelect {
       }
     });
 
+    this.container.addEventListener('scroll', () => {
+      const contentHeight = this.container.scrollHeight - this.container.clientHeight;
+      const scrollRatio = this.container.scrollTop / contentHeight;
+      this.scrollbar.style.top = `${scrollRatio * (this.container.clientHeight - this.scrollbar.offsetHeight)}px`;
+    });
+
     // 옵션 선택 이벤트
     this.options.forEach(option => {
       option.addEventListener('click', (e) => {
@@ -119,6 +141,8 @@ export class CustomSelect {
         this.closeOptions();
       }
     });
+
+    window.addEventListener('resize', this.updateScrollbar);
   }
 
   syncWithNativeSelect() {
@@ -132,7 +156,7 @@ export class CustomSelect {
 
   setValue(value) {
     const prevValue = this.select.value;
-    
+
     // 히든 select의 값 변경
     this.select.value = value;
 
@@ -157,12 +181,42 @@ export class CustomSelect {
     const isExpanded = this.container.getAttribute('aria-expanded') === 'true';
     this.container.setAttribute('aria-expanded', !isExpanded);
     this.optionsContainer.hidden = isExpanded;
+    if (!isExpanded) {
+      this.updateScrollbar();
+      if ('scrollBehavior' in document.documentElement.style) {
+        this.container.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      } else {
+        window.scrollTo({
+          top: this.container.offsetTop - 20,
+          left: 0
+        });
+      }
+    }
   }
 
   closeOptions() {
     this.container.setAttribute('aria-expanded', 'false');
     this.optionsContainer.hidden = true;
   }
+
+  updateScrollbar() {
+    const contentHeight = this.container.scrollHeight; // 전체 콘텐츠 높이
+    const visibleHeight = this.container.clientHeight; // 보이는 영역의 높이
+
+    // 스크롤바 높이를 비율이 아닌 고정된 픽셀 값으로 계산
+    const scrollbarHeight = (visibleHeight / contentHeight) * visibleHeight;
+
+    // display가 block일 때만 스크롤바가 보이도록 설정
+    if (this.container.style.display === 'block' && contentHeight > visibleHeight) {
+      this.scrollbar.style.height = `${scrollbarHeight}px`; // 비율을 픽셀로 변환
+      this.scrollbar.style.display = 'block'; // display가 block일 때만 스크롤바 표시
+    } else {
+      this.scrollbar.style.display = 'none'; // display가 block이 아니면 숨김
+    }
+  };
 }
 
 // 초기화
