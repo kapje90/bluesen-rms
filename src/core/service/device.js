@@ -61,7 +61,7 @@ class DeviceService {
         //   console.log(`${device.type_name} ${device.srn} already subscribed`);
         // }
         // else if (hasSub === false) {
-          const result = await sub.resetSub(device.srn);
+          const result = await sub.createSub(device.srn);
           console.log(`${device.type_name} ${device.srn} reset subscriptions result :`, result);
         // }
         // else {
