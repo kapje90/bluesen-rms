@@ -254,9 +254,11 @@ const makeRecog = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.USER_NOT_FOUND;
 
     const baseRn = `${deviceSrn}/Alarm/Monitor/${rn}`;
-    const recive = await onem2m.createContainerAndContent(
+    const recive = await onem2m.createContainerAndContentAndSub(
       baseRn,
       'recog',
+      bluesen.SUB_NAME,
+      bluesen.createNotiUrl(),
       user.email
     );
 
