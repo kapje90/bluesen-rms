@@ -104,7 +104,7 @@ const requestRemoteBoot = wrapAsyncDBController(async (req, res) => {
       request_type: 3, // 원격부팅
     };
 
-    const recive = await onem2m.createContainerAndContentAndSub(baseRn, newRn, bluesen.SUB_NAME, bluesen.createNotiUrl(), con);;
+    const recive = await onem2m.createContainerAndContentAndSub(baseRn, newRn, bluesen.SUB_NAME, bluesen.createNotiUrl(), con);
     if (recive.err)
       throw ERROR_CODES.REQUEST_FAIL;
 
