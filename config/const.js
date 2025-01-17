@@ -9,7 +9,7 @@ const DEFAULT_ALARM_HISTORY_PEROID = 7;
 /**
  * 기본 경보 모니터링 범위
  */
-const DEFAULT_ALARM_DATE_RANGE = 2
+const DEFAULT_ALARM_DATE_RANGE = 1
 /**
  * 기본 사용자 인증정보 등록 토큰의 유지기간
  */

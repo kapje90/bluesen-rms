@@ -73,6 +73,7 @@ class RmsAlarmCountRepository extends BaseRepository {
 
     const now = new Date();
     now.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
+    now.setHours(0, 0, 0, 0);
     const query = `SELECT COUNT(*) AS count FROM rms_alarm_count WHERE u_idx = ? AND dt > ?`;
     const [rows] = await this._getConn().execute(query, [uIdx, now]);
 
@@ -89,6 +90,7 @@ class RmsAlarmCountRepository extends BaseRepository {
 
     const now = new Date();
     now.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
+    now.setHours(0, 0, 0, 0);
 
     const query = `SELECT 
       u.idx,

@@ -17,6 +17,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const now = new Date();
   const start = new Date(now);
   start.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
+  start.setHours(0, 0, 0, 0);
 
   const { alarmQuery, alarmList } = await alarmService.findAlarms(req.user.id);
 
