@@ -712,15 +712,15 @@ socket.on("deviceData", (data) => {
       currentAlarmRecogObj[srn].add(rn);
       countAllAlarm();
     }
-    else if (data.data && data.data.alarm_state === 0) {
-      if (currentAlarmObj[data.srn]) {
-        currentAlarmObj[data.srn].delete(rn);
-      }
-      if (currentAlarmRecogObj[data.srn]) {
-        currentAlarmRecogObj[data.srn].delete(rn);
-      }
-      countAllAlarm();
-    }
+    // else if (data.data && data.data.alarm_state === 0) {
+    //   if (currentAlarmObj[data.srn]) {
+    //     currentAlarmObj[data.srn].delete(rn);
+    //   }
+    //   if (currentAlarmRecogObj[data.srn]) {
+    //     currentAlarmRecogObj[data.srn].delete(rn);
+    //   }
+    //   countAllAlarm();
+    // }
   }
   else {
     if (!data.localEvent)
