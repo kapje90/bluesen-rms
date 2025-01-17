@@ -19,7 +19,7 @@ export class CustomSelect {
     this.scrollbar.style.transform = `translateY(${selectedOptionHeight + 4}px)`; // margin-top 고려
 
     // 부모 컨테이너 설정
-    this.container.parentElement.appendChild(this.scrollbar);
+    this.optionsContainer.parentElement.appendChild(this.scrollbar);
 
     // value 변경 감지를 위한 프록시 설정
     const originalValueDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
@@ -113,10 +113,10 @@ export class CustomSelect {
       }
     });
 
-    this.container.addEventListener('scroll', () => {
-      const contentHeight = this.container.scrollHeight - this.container.clientHeight;
-      const scrollRatio = this.container.scrollTop / contentHeight;
-      this.scrollbar.style.top = `${scrollRatio * (this.container.clientHeight - this.scrollbar.offsetHeight)}px`;
+    this.optionsContainer.addEventListener('scroll', () => {
+      const contentHeight = this.optionsContainer.scrollHeight - this.optionsContainer.clientHeight;
+      const scrollRatio = this.optionsContainer.scrollTop / contentHeight;
+      this.scrollbar.style.top = `${scrollRatio * (this.optionsContainer.clientHeight - this.scrollbar.offsetHeight)}px`;
     });
 
     // 옵션 선택 이벤트
@@ -181,16 +181,16 @@ export class CustomSelect {
     const isExpanded = this.container.getAttribute('aria-expanded') === 'true';
     this.container.setAttribute('aria-expanded', !isExpanded);
     this.optionsContainer.hidden = isExpanded;
+    this.updateScrollbar();
     if (!isExpanded) {
-      this.updateScrollbar();
       if ('scrollBehavior' in document.documentElement.style) {
-        this.container.scrollIntoView({
+        this.optionsContainer.scrollIntoView({
           behavior: 'smooth',
           block: 'start'
         });
       } else {
         window.scrollTo({
-          top: this.container.offsetTop - 20,
+          top: this.optionsContainer.offsetTop - 20,
           left: 0
         });
       }
@@ -203,14 +203,13 @@ export class CustomSelect {
   }
 
   updateScrollbar() {
-    const contentHeight = this.container.scrollHeight; // 전체 콘텐츠 높이
-    const visibleHeight = this.container.clientHeight; // 보이는 영역의 높이
+    const contentHeight = this.optionsContainer.scrollHeight; // 전체 콘텐츠 높이
+    const visibleHeight = this.optionsContainer.clientHeight; // 보이는 영역의 높이
 
     // 스크롤바 높이를 비율이 아닌 고정된 픽셀 값으로 계산
     const scrollbarHeight = (visibleHeight / contentHeight) * visibleHeight;
 
-    // display가 block일 때만 스크롤바가 보이도록 설정
-    if (this.container.style.display === 'block' && contentHeight > visibleHeight) {
+    if (!this.optionsContainer.hidden && contentHeight > visibleHeight) {
       this.scrollbar.style.height = `${scrollbarHeight}px`; // 비율을 픽셀로 변환
       this.scrollbar.style.display = 'block'; // display가 block일 때만 스크롤바 표시
     } else {
