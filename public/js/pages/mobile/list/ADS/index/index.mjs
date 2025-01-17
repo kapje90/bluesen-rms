@@ -260,6 +260,7 @@ const requestDatRefresh = (img, okAction, restoreAction) => {
 const _createCleaningAction = (element, startKey, stopKey) => {
   if(!confirm('제어명령을 실행하시겠습니까?')) return;
   const parent = element.closest('div.state');
+  console.log(parent)
   const titleEle = parent.previousElementSibling;
   parent.classList.add('ing');
   element.disabled = true;
@@ -290,12 +291,12 @@ const _createCleaningAction = (element, startKey, stopKey) => {
         element.disabled = false;
         element.nextCleaning = 'start';
         element.textContent = '세정시작';
-        return `"${element.textContent}-세정시작"`;
+        return `"${titleEle.textContent}-세정시작"`;
       },
       () => {
         parent.classList.remove('ing');
         element.disabled = false;
-        return `"${element.textContent}-세정시작"`;
+        return `"${titleEle.textContent}-세정시작"`;
       }
     );
   }
