@@ -54,7 +54,7 @@ class DeviceService {
       const devices = await deviceRep.findAllDeviceSrn();
       for (const device of devices) {
         const sub = bluesen[device.type_name]?.sub;
-        const result = await sub.syncSub(device.srn);
+        const result = await sub.createSub(device.srn);
         console.log(`${device.type_name} ${device.srn} sync subscriptions result :`, result);
       }
     });
