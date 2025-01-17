@@ -59,9 +59,9 @@
 					</div>
 				</div>
 				<div class="sub_tit_01">전체</div>
-				<div class="sub_con_01"><%= deviceList.length %></div>
+				<div class="sub_con_01 blue"><%= deviceList.length %></div>
 				<div class="sub_tit_02">장애</div>
-				<div class="sub_con_02">0</div>
+				<div class="sub_con_02 red">0</div>
 				<div class="two title">
 					<div class="icon">
 						<img src="/images/mobile/icon_map_top_icon02.svg" alt="">
@@ -69,11 +69,11 @@
 					</div>
 				</div>
 				<div class="two sub_tit_01">전체</div>
-				<div class="two sub_con_01">
+				<div class="two sub_con_01 red">
 					<%=Object.values(alarmList).map(value => value.length).reduce((a, v) => a + v, 0);%>
 				</div>
 				<div class="two sub_tit_02">인식</div>
-				<div class="two sub_con_02"><%=recogCount%></div>
+				<div class="two sub_con_02 blue"><%=recogCount%></div>
 			</div>
 			<div id="tab-icon-ADS" class="tab" role="tab" tabindex="0" style="display: none">
 				<div class="icon">

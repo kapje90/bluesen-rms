@@ -3575,6 +3575,13 @@ body.login-bg::after{
 	align-items: center;
 	font-size: 17px;
 	line-height: 28px;
+	color: #222222;
+}
+.grid_wrap > div.red{
+	color: #ff4e00;
+}
+.grid_wrap > div.blue{
+	color:#344A9A;
 }
 .grid_wrap .title{
 	font-weight: 500;
@@ -3594,15 +3601,14 @@ body.login-bg::after{
 
 }
 .grid_wrap .sub_tit_01{
-	color: #222222;
+	
 }
 .grid_wrap .sub_con_01{
-	color: #FF4E00;
 	margin-right: 10px;
+	font-weight: 500;
 }
 .grid_wrap .sub_tit_02{
-	color: #222222;
 }
 .grid_wrap .sub_con_02{
-	color: #FF4E00;
+	font-weight: 500;
 }
