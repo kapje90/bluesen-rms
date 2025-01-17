@@ -175,7 +175,7 @@ class RmsAlarmHistoryRepository extends BaseRepository {
 
     if (alarmConditions.length && recogCondition) {
       // 알람 상태와 인식 상태가 모두 있는 경우
-      const op = params.hasRecog === true ? 'OR' : 'AND'
+      const op = params.hasRecog === true ? 'OR' : 'AND';
       conditions.push(` AND (${alarmConditions.join(' OR ')} ${op} ${recogCondition})`);
     } else if (alarmConditions.length) {
       // 알람 상태만 있는 경우
@@ -242,27 +242,31 @@ class RmsAlarmHistoryRepository extends BaseRepository {
   }
 
   /**
-   * 
-   * @param {Array<number>} levels 
-   * @param {Array<string>} items 
-   * @param {Date} start 
-   * @returns {Promise<Array<import('../model/schema/alarmHistory').RmsAlarmHistoryObject>>}
-   */
-  async findAlarmsByLevelsAndItems(levels, items, start) {
-    if (!levels.length || !items.length) return [];
+ * 
+ * @param {number} uIdx - 사용자 인덱스
+ * @param {Array<number>} levels 
+ * @param {Array<string>} items 
+ * @param {Date} start 
+ * @returns {Promise<Array<import('../model/schema/alarmHistory').RmsAlarmHistoryObject>>}
+ */
+  async findAlarmsByLevelsAndItems(uIdx, levels, items, start) {
+    if (isNaN(uIdx) || !levels.length || !items.length) return [];
     const query = `
       SELECT 
-          *
+          ah.*
       FROM 
-          rms_alarm_history
+          rms_alarm_history ah
+          INNER JOIN rms_device d ON d.srn = ah.device_srn
+          INNER JOIN rms_device_user du ON du.d_idx = d.idx
       WHERE 
-          alarm_level IN (${levels.map(_ => '?').join(', ')})
-          AND alarm_item IN (${items.map(_ => '?').join(', ')})
-          AND occ_time >= ?
+          du.u_idx = ?
+          AND ah.alarm_level IN (${levels.map(_ => '?').join(', ')})
+          AND ah.alarm_item IN (${items.map(_ => '?').join(', ')})
+          AND ah.occ_time >= ?
       ORDER BY 
-          occ_time DESC`;
+          ah.occ_time DESC`;
 
-    const params = [...levels, ...items, start];
+    const params = [uIdx, ...levels, ...items, start];
     const [rows] = await this._getConn().execute(query, params);
     return rows;
   }

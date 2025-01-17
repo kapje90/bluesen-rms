@@ -236,7 +236,7 @@ class AlarmService {
     }, { alarmLevels: [], alarmItems: [] });
 
     const alarmList = await this.#alarmHistoryRep.findAlarmsByLevelsAndItems(
-      alarmLevels, alarmItems, start
+      uIdx, alarmLevels, alarmItems, start
     );
 
     return { alarmQuery, alarmList };
