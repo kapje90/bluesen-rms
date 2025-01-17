@@ -394,7 +394,6 @@ body.ios-padding .page_name.home_index{
 	padding: 0px 2.778vw;
 }
 .page_name.home_list .tab_control .tab{
-    margin-left: 5px;
     box-shadow: 0px 2px 5px #00000021;
     border: 1px solid #E6E6E6;
     border-radius: 4.167vw;
@@ -404,6 +403,7 @@ body.ios-padding .page_name.home_index{
 	display: flex;
 	align-items: center;
 	gap: 2.778vw;
+	margin-left: 5px;
 }
 .page_name.home_list .tab_control .tab[role="tab"]{
 	cursor: pointer;
@@ -649,6 +649,68 @@ body.ios-padding .page_name.home_index{
 .page_name.home_list .con_list.text.active{
 	display: flex;
 }
+
+
+
+
+/* 시연전 */
+.page_name.home_list .tab_control{
+	gap: 1.5vw;
+	flex-direction: column;
+	display: inline-flex;
+	width: auto;
+	box-shadow: 0px 2px 5px #00000021;
+	padding: 0;
+	margin-left: 2.778vw;;
+	border-radius: 2.389vw;
+	padding: 2vw 2vw;
+    padding-bottom: 1.7vw;
+	background-color: #fff;
+}
+.page_name.home_list .tab_control .tab{
+	height: auto;
+	margin-left: 0;
+	box-shadow: 0px 0px 0px #00000000;
+	border: 0;
+	border-radius: 0;
+}
+
+.page_name.home_list .tab_control .tab .icon .text{
+	font-size: 3vw;
+}
+.page_name.home_list .tab_control .tab .info{
+	gap: 2vw;
+}
+.page_name.home_list .tab_control .tab .info li{
+	gap: 0.7vw;
+}
+.page_name.home_list .tab_control .tab .info li .tit{
+	font-size: 3vw;
+}
+.page_name.home_list .tab_control .tab .info li .con{
+	font-size: 3vw;
+}
+.page_name.home_list .tab_control .tab .icon img{
+	width: 4.5vw;
+}
+.page_name.home_list .tab_control .tab:nth-of-type(1){
+	padding: 0;
+}
+.page_name.home_list .tab_control .tab:nth-of-type(2){
+	padding: 0;
+}
+/* 시연전 end */
+
+
+
+
+
+
+
+
+
+
+
 
 
 
