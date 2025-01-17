@@ -139,7 +139,7 @@ const socketRoomEmit = (room, event, args) => {
 
 const processContainerCreation = async (conn, deviceStore, device, noti) => {
   // CNT 목록을 한 번에 조회
-  const cntListResponse = await onem2m.core.get(noti.aeId, { rcn: 4, ty: 3 });
+  const cntListResponse = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}`, { rcn: 4, ty: 3 });
   if (cntListResponse.err) return;
 
   const m2mRsp = cntListResponse['m2m:rsp'] || {};
