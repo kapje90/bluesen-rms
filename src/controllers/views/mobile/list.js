@@ -46,9 +46,10 @@ const _createADSController = (pageName) => {
       };
     }
     else if (pageName === 'history') {
+      const now = new Date();
       const monitors = await new AlarmService(req.dbConn).findMonitorsByOptions2(
         [deviceSrn],
-        { startMonth: `2000-01-01T00:00:00Z` }
+        { startMonth: new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1) }
       );
       other.pageNavigation = {
         start: monitors.start,
