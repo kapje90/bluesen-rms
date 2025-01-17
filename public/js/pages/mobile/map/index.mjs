@@ -69,6 +69,15 @@ const getAllDeviceSrns = () => {
   return srnList;
 };
 
+const getAllFaultDeviceSrns = () => {
+  const deviceElements = document.querySelectorAll('.con_list.text a[srn]:not([style*="display: none"])');
+  const srnList = Array.from(deviceElements)
+    .map(element => element.getAttribute('srn'))
+    .filter(srn => srn);
+
+  return srnList;
+};
+
 const countAllRenderedDevices = () => document.querySelectorAll('.con_list.text a[srn]:not([style*="display: none"])').length;
 
 const countAllRenderedFaultDevices = () => {
@@ -89,10 +98,10 @@ const currentAlarmRecogObj = {};
 // 디바운스 유틸리티 함수
 const debounce = (fn, delay = 300) => {
   let timeoutId;
-  
+
   return (...args) => {
     clearTimeout(timeoutId);
-    
+
     timeoutId = setTimeout(() => {
       fn.apply(null, args);
     }, delay);
@@ -101,16 +110,33 @@ const debounce = (fn, delay = 300) => {
 
 // 실제 DOM 업데이트를 수행하는 함수
 const updateAlarmCount = () => {
-  const all = Object.values(currentAlarmObj)
-    .map(value => value.size)
-    .reduce((a, v) => a + v, 0);
-    
-  const recog = Object.values(currentAlarmRecogObj)
-    .map(value => value.size)
-    .reduce((a, v) => a + v, 0);
+  if (currentStatus.faultFilter) {
+    const srns = getAllFaultDeviceSrns();
+    const all = Object.entries(currentAlarmObj)
+      .filter(([value, index]) => srns.includes(value))
+      .map(([value, index]) => index.size)
+      .reduce((a, v) => a + v, 0);
 
-  document.querySelector('.page_name .grid_wrap .two.sub_con_01').textContent = all;
-  document.querySelector('.page_name .grid_wrap .two.sub_con_02').textContent = recog;
+    const recog = Object.values(currentAlarmRecogObj)
+      .filter(([value, index]) => srns.includes(value))
+      .map(([value, index]) => index.size)
+      .reduce((a, v) => a + v, 0);
+
+    document.querySelector('.page_name .grid_wrap .two.sub_con_01').textContent = all;
+    document.querySelector('.page_name .grid_wrap .two.sub_con_02').textContent = recog;
+  }
+  else {
+    const all = Object.values(currentAlarmObj)
+      .map(value => value.size)
+      .reduce((a, v) => a + v, 0);
+
+    const recog = Object.values(currentAlarmRecogObj)
+      .map(value => value.size)
+      .reduce((a, v) => a + v, 0);
+
+    document.querySelector('.page_name .grid_wrap .two.sub_con_01').textContent = all;
+    document.querySelector('.page_name .grid_wrap .two.sub_con_02').textContent = recog;
+  }
 };
 
 // 디바운스된 버전의 카운트 함수
@@ -566,6 +592,7 @@ const createMap = () => {
       device.checkLongtimeAgo();
     });
     map.setBounds(markerManager.calculateBounds());
+    updateAlarmCount();
 
     document.querySelector('.page_name .grid_wrap .sub_con_01').textContent = countAllRenderedDevices();
     document.querySelector('.page_name .grid_wrap .sub_con_02').textContent = countAllRenderedFaultDevices();

@@ -24,10 +24,11 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const { alarmList: result } = await alarmService.findAlarms(req.user.id);
   let recogCount = 0;
   for (const item of result) {
-    if(item.recog) recogCount++;
-    if(!alarmList[item.device_srn]) alarmList[item.device_srn] = []
+    if (item.alarm_state === 0) continue;
+    if (item.recog) recogCount++;
+    if (!alarmList[item.device_srn]) alarmList[item.device_srn] = [];
 
-    alarmList[item.device_srn].push(item.created_dt.toISOString())
+    alarmList[item.device_srn].push(item.created_dt.toISOString());
   }
 
 
