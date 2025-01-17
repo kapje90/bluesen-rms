@@ -86,13 +86,35 @@ Object.entries(currentAlarmObj).forEach(([key, value]) => {
 });
 const currentAlarmRecogObj = {};
 
-const countAllAlarm = () => {
-  const all = Object.values(currentAlarmObj).map(value => value.size).reduce((a, v) => a + v, 0);
-  const recog = Object.values(currentAlarmRecogObj).map(value => value.size).reduce((a, v) => a + v, 0);
+// 디바운스 유틸리티 함수
+const debounce = (fn, delay = 300) => {
+  let timeoutId;
+  
+  return (...args) => {
+    clearTimeout(timeoutId);
+    
+    timeoutId = setTimeout(() => {
+      fn.apply(null, args);
+    }, delay);
+  };
+};
+
+// 실제 DOM 업데이트를 수행하는 함수
+const updateAlarmCount = () => {
+  const all = Object.values(currentAlarmObj)
+    .map(value => value.size)
+    .reduce((a, v) => a + v, 0);
+    
+  const recog = Object.values(currentAlarmRecogObj)
+    .map(value => value.size)
+    .reduce((a, v) => a + v, 0);
 
   document.querySelector('.page_name .grid_wrap .two.sub_con_01').textContent = all;
   document.querySelector('.page_name .grid_wrap .two.sub_con_02').textContent = recog;
 };
+
+// 디바운스된 버전의 카운트 함수
+const countAllAlarm = debounce(updateAlarmCount, 300);
 
 const srnList = getAllDeviceSrns();
 const tdType = [
@@ -540,6 +562,8 @@ const createMap = () => {
           markerManager.addMarkerInClusterer(device.getSrn());
         }
       }
+
+      device.checkLongtimeAgo();
     });
     map.setBounds(markerManager.calculateBounds());
 
