@@ -186,7 +186,7 @@ export class CustomSelect {
       if ('scrollBehavior' in document.documentElement.style) {
         this.optionsContainer.scrollIntoView({
           behavior: 'smooth',
-          block: 'start'
+          block: 'center'
         });
       } else {
         window.scrollTo({
