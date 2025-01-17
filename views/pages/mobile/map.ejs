@@ -51,39 +51,29 @@
 			</div>
 		</div>
 		<div class="tab_control">
-			<div class="tab">
-				<div class="icon">
-					<img src="/images/mobile/icon_map_top_icon01.svg" alt="">
-					<div class="text">장치현황</div>
+			<div class="grid_wrap">
+				<div class="title">
+					<div class="icon">
+						<img src="/images/mobile/icon_map_top_icon01.svg" alt="">
+						<div class="text">장치현황</div>
+					</div>
 				</div>
-				<ul class="info">
-					<li>
-						<div class="tit">전체</div>
-						<div class="con type01"><%= deviceList.length %></div>
-					</li>
-					<li>
-						<div class="tit">장애</div>
-						<div class="con type02">0</div>
-					</li>
-				</ul>
-			</div>
-			<div class="tab">
-				<div class="icon">
-					<img src="/images/mobile/icon_map_top_icon02.svg" alt="">
-					<div class="text">경보현황</div>
+				<div class="sub_tit_01">전체</div>
+				<div class="sub_con_01"><%= deviceList.length %></div>
+				<div class="sub_tit_02">장애</div>
+				<div class="sub_con_02">0</div>
+				<div class="two title">
+					<div class="icon">
+						<img src="/images/mobile/icon_map_top_icon02.svg" alt="">
+						<div class="text">경보현황</div>
+					</div>
 				</div>
-				<ul class="info">
-					<li>
-						<div class="tit">전체</div>
-						<div class="con type01">
-							<%=Object.values(alarmList).map(value => value.length).reduce((a, v) => a + v, 0);%>
-						</div>
-					</li>
-					<li>
-						<div class="tit">인식</div>
-						<div class="con type02"><%=recogCount%></div>
-					</li>
-				</ul>
+				<div class="two sub_tit_01">전체</div>
+				<div class="two sub_con_01">
+					<%=Object.values(alarmList).map(value => value.length).reduce((a, v) => a + v, 0);%>
+				</div>
+				<div class="two sub_tit_02">인식</div>
+				<div class="two sub_con_02"><%=recogCount%></div>
 			</div>
 			<div id="tab-icon-ADS" class="tab" role="tab" tabindex="0" style="display: none">
 				<div class="icon">

@@ -90,8 +90,8 @@ const countAllAlarm = () => {
   const all = Object.values(currentAlarmObj).map(value => value.size).reduce((a, v) => a + v, 0);
   const recog = Object.values(currentAlarmRecogObj).map(value => value.size).reduce((a, v) => a + v, 0);
 
-  document.querySelector('.tab_control div:nth-child(2) .con.type01').textContent = all;
-  document.querySelector('.tab_control div:nth-child(2) .con.type02').textContent = recog;
+  document.querySelector('.page_name .grid_wrap .two.sub_con_01').textContent = all;
+  document.querySelector('.page_name .grid_wrap .two.sub_con_02').textContent = recog;
 };
 
 const srnList = getAllDeviceSrns();
@@ -220,9 +220,9 @@ class Device {
       }
     }
 
-    document.querySelector('.tab_control div:nth-child(1) .con.type01').textContent =
+    document.querySelector('.page_name .grid_wrap .sub_con_01').textContent =
       countAllRenderedDevices();
-    document.querySelector('.tab_control div:nth-child(1) .con.type02').textContent =
+    document.querySelector('.page_name .grid_wrap .sub_con_02').textContent =
       countAllRenderedFaultDevices();
   }
 
@@ -543,8 +543,8 @@ const createMap = () => {
     });
     map.setBounds(markerManager.calculateBounds());
 
-    document.querySelector('.con.type01').textContent = countAllRenderedDevices();
-    document.querySelector('.con.type02').textContent = countAllRenderedFaultDevices();
+    document.querySelector('.page_name .grid_wrap .sub_con_01').textContent = countAllRenderedDevices();
+    document.querySelector('.page_name .grid_wrap .sub_con_02').textContent = countAllRenderedFaultDevices();
 
     const noDataLayout = document.querySelector('.no_data_layout');
     noDataLayout && noDataLayout.remove();
