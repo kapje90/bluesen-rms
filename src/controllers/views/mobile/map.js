@@ -3,6 +3,7 @@ const config = require('../../../../config');
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const RmsDeviceRepository = require('../../../core/repository/device');
 const AlarmService = require('../../../core/service/alarm');
+const DeviceService = require('../../../core/service/device');
 
 const bluesen = require('../../../utils/bluesen');
 
@@ -10,24 +11,15 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const alarmService = new AlarmService(req.dbConn);
   const alarmCount = await alarmService.getAlarmCount(req.user.id);
 
-  const deviceRep = new RmsDeviceRepository(req.dbConn);
   const deviceTypeList = ['ADS']; // TODO: DB에서 들고와야함
-  const deviceList = await deviceRep.findListWithTypeNameByUIdx(req.user.id) || [];
-  const cityList = deviceList.reduce((unique, item) => unique.includes(item.city) ? unique : [...unique, item.city], []);
+  const deviceService = new DeviceService(req.dbConn);
+  const { deviceList, cityList } = await deviceService.getDeviceListWithUtils(req.user.id);
 
   const now = new Date();
   const start = new Date(now);
   start.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
   start.setHours(0, 0, 0, 0);
-  // const result = await alarmService.findMonitorsByOptions2(
-  //   deviceList.map(value => value.srn),
-  //   {
-  //     startMonth: start,
-  //     endMonth: now,
-  //     ignoreEvent: true,
-  //     alarmStatus: 1,
-  //   }
-  // );
+
   const alarmList = {};
   const { alarmList: result } = await alarmService.findAlarms(req.user.id);
   let recogCount = 0;
