@@ -88,6 +88,8 @@ module.exports = {
                 if (!(sub.err && sub.err.status === 409)) {
                   // await dataUtils.delay(50);
                   await processFindDataAfterContainerSubscription(conn, deviceStore, noti, device, noti.rn);
+                  
+                  await dataUtils.delay(500);
                   await processContainerCreation(conn, deviceStore, device, noti);
                 }
               }

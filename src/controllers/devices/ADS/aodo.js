@@ -42,7 +42,7 @@ const _createRequest = (deviceSrn, requestType, user, cinRn) => {
     request_body: cinRn
   };
 
-  return onem2m.createContainerAndContent(baseRn, rn, con);
+  return onem2m.createContainerAndContentAndSub(baseRn, rn, bluesen.SUB_NAME, bluesen.createNotiUrl(), con);
 };
 
 const createDO = wrapAsyncDBController(async (req, res) => {

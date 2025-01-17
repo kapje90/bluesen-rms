@@ -73,6 +73,66 @@ const createContainerAndContent = async (baseResource, newResourceName, content)
 };
 
 /**
+ * CNT 생성과 동시에 CIN 생성
+ * @param {string} baseResource 
+ * @param {string} newResourceName 
+ * @param {string} subscribeName 
+ * @param {string} notiUrl 
+ * @param {any} content 
+ * @returns {Promise<{err: Object}|{cnt:Object, cin:Object}>}
+ */
+const createContainerAndContentAndSub = async (baseResource, newResourceName, subscribeName, notiUrl, content) => {
+  const ae = `${baseResource}/${newResourceName}`;
+
+  // cnt 생성
+  let cntRecive = await onem2m.create(
+    3,
+    baseResource,
+    '',
+    { rn: newResourceName }
+  );
+  if (cntRecive.err) {
+    if (cntRecive.err.status === 409) {
+      const cinRecive = await onem2m.get(`${ae}/la`);
+      if (cinRecive.err) {
+        cntRecive = await onem2m.get(ae);
+      }
+      else return cntRecive;
+    }
+    else return cntRecive;
+  };
+  const cnt = cntRecive['m2m:cnt'] || {};
+
+  // cin 생성
+  const cinRecive = await onem2m.create(
+    4,
+    baseResource,
+    newResourceName,
+    {
+      con: content
+    }
+  );
+  if (cinRecive.err) {
+    await onem2m.delete(ae);
+    return cinRecive;
+  }
+  const cin = cinRecive['m2m:cin'] || {};
+
+  await onem2m.create(
+    23,
+    baseResource,
+    newResourceName,
+    {
+      rn: subscribeName,
+      nu: notiUrl,
+      net: 3,
+    }
+  );
+
+  return { cnt, cin };
+};
+
+/**
  * CNT 생성(LBL과 함께)과 동시에 CIN 생성
  * @param {string} baseResource 
  * @param {string} newResourceName 
@@ -360,4 +420,5 @@ module.exports = {
   getDataByTempGroup,
   parseDateTime,
   stringfyDateTime,
+  createContainerAndContentAndSub,
 };
