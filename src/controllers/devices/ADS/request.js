@@ -1,6 +1,7 @@
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 
 const onem2m = require('../../../utils/onem2m');
+const bluesen = require('../../../utils/bluesen');
 const UserRepository = require('../../../core/repository/user');
 const DeviceRepository = require('../../../core/repository/device');
 const AlarmService = require('../../../core/service/alarm');
@@ -56,7 +57,7 @@ const requestNewData = wrapAsyncDBController(async (req, res) => {
       request_type: 2, // 데이터 조회
     };
 
-    const recive = await onem2m.createContainerAndContent(baseRn, newRn, con);
+    const recive = await onem2m.createContainerAndContentAndSub(baseRn, newRn, bluesen.SUB_NAME, bluesen.createNotiUrl(), con);
     if (recive.err)
       throw ERROR_CODES.REQUEST_FAIL;
 
@@ -103,7 +104,7 @@ const requestRemoteBoot = wrapAsyncDBController(async (req, res) => {
       request_type: 3, // 원격부팅
     };
 
-    const recive = await onem2m.createContainerAndContent(baseRn, newRn, con);
+    const recive = await onem2m.createContainerAndContentAndSub(baseRn, newRn, bluesen.SUB_NAME, bluesen.createNotiUrl(), con);;
     if (recive.err)
       throw ERROR_CODES.REQUEST_FAIL;
 
