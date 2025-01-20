@@ -126,10 +126,10 @@ const onGaedoRemoteController = () => {
   }
 };
 
-remoteControlAutomaticBtn.addEventListener("click", (e) => {
+remoteControlAutomaticBtn.addEventListener("click", async (e) => {
   e.preventDefault();
   if (remoteControlAutomaticBtn.classList.contains('active')) return;
-  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+  if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   const loadingId = ++currentRemoteID;
   startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
@@ -139,10 +139,10 @@ remoteControlAutomaticBtn.addEventListener("click", (e) => {
   };
   requestValve('evalve_auto_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
-remoteControlManualBtn.addEventListener("click", (e) => {
+remoteControlManualBtn.addEventListener("click", async (e) => {
   e.preventDefault();
   if (remoteControlManualBtn.classList.contains('active')) return;
-  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+  if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   const loadingId = ++currentRemoteID;
   startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
@@ -155,9 +155,9 @@ remoteControlManualBtn.addEventListener("click", (e) => {
   };
   requestValve('evalve_manual_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
-remoteControlManualStop.addEventListener('click', (e) => {
+remoteControlManualStop.addEventListener('click', async (e) => {
   if (remoteControlManualStop.classList.contains('active')) return;
-  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+  if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   const loadingId = ++currentRemoteID;
   startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
@@ -168,9 +168,9 @@ remoteControlManualStop.addEventListener('click', (e) => {
   };
   requestValve('evalve_stop_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
-remoteControlManualClose.addEventListener('click', (e) => {
+remoteControlManualClose.addEventListener('click', async (e) => {
   if (remoteControlManualClose.classList.contains('active')) return;
-  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+  if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   const loadingId = ++currentRemoteID;
   startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
@@ -181,9 +181,9 @@ remoteControlManualClose.addEventListener('click', (e) => {
   };
   requestValve('evalve_close_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
-remoteControlManualOpen.addEventListener('click', (e) => {
+remoteControlManualOpen.addEventListener('click', async (e) => {
   if (remoteControlManualOpen.classList.contains('active')) return;
-  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+  if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   const loadingId = ++currentRemoteID;
   startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
@@ -194,10 +194,10 @@ remoteControlManualOpen.addEventListener('click', (e) => {
   };
   requestValve('evalve_open_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
-remoteControlGaedoBtn.addEventListener("click", (e) => {
+remoteControlGaedoBtn.addEventListener("click", async (e) => {
   e.preventDefault();
   if (remoteControlGaedoBtn.classList.contains('active')) return;
-  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+  if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   const loadingId = ++currentRemoteID;
   startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
@@ -207,9 +207,9 @@ remoteControlGaedoBtn.addEventListener("click", (e) => {
   };
   requestValve('evalve_step_manual_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
-remoteControlGaedoApplyBtn.addEventListener("click", (e) => {
+remoteControlGaedoApplyBtn.addEventListener("click", async (e) => {
   e.preventDefault();
-  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+  if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   if (
     !remoteControlGaedoApplyValue.value ||
@@ -230,12 +230,12 @@ remoteControlGaedoApplyBtn.addEventListener("click", (e) => {
   };
   requestValveSetting(remoteControlGaedoApplyValue.value, okAction, () => endRemoteBtnDisabled(loadingId));
 });
-deviceRemoteRebootBtn && deviceRemoteRebootBtn.addEventListener('click', (e) => {
+deviceRemoteRebootBtn && deviceRemoteRebootBtn.addEventListener('click', async (e) => {
   e.preventDefault();
   const animation = `refresh 2s linear infinite`;
   const img = deviceRemoteRebootBtn.querySelector('img');
   if (img.style.animation) return;
-  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+  if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   img.style.animation = animation;
   const restoreAction = () => { img.style.animation = ''; };

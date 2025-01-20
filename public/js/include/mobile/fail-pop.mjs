@@ -4,8 +4,6 @@ export const openFailPop = (innerHTML, showFail = false) => {
   const failPop = failPopTemplate.cloneNode(true);
   const failPopOkBtn = failPop.querySelector('button[key="fail-pop-ok-btn"]');
   const failPopFailBtn = failPop.querySelector('button[key="fail-pop-fail-btn"]');
-  let currentPromise = null;
-  let currentResolve = null;
 
   failPop.removeAttribute('id');
 
@@ -17,27 +15,29 @@ export const openFailPop = (innerHTML, showFail = false) => {
 
   document.body.appendChild(failPop);
 
-  return new Promise(resolve => {
-    currentResolve = resolve;
-    currentPromise = Promise.race([
-      // 확인 버튼 클릭
-      new Promise(r => {
-        failPopOkBtn.addEventListener('click', (e) => {
-          failPop.remove();
-          r(true);
-        });
-      }),
-      new Promise(r => {
-        failPopFailBtn.addEventListener('click', (e) => {
-          failPop.remove();
-          r(false);
-        });
-      })
-    ]).finally(() => {
-      currentPromise = null;
-      currentResolve = null;
-    });
+  const cleanup = () => {
+    failPopOkBtn.removeEventListener('click', handleOk);
+    failPopFailBtn.removeEventListener('click', handleFail);
+    failPop.remove();
+  };
 
-    return currentPromise;
+  const handleOk = () => {
+    cleanup();
+    resolveMain(true);
+  };
+
+  const handleFail = () => {
+    cleanup();
+    resolveMain(false);
+  };
+
+  let resolveMain;
+  const mainPromise = new Promise(resolve => {
+    resolveMain = resolve;
   });
+
+  failPopOkBtn.addEventListener('click', handleOk);
+  failPopFailBtn.addEventListener('click', handleFail);
+
+  return mainPromise;
 };

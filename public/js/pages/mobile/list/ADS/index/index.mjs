@@ -257,8 +257,8 @@ const requestDatRefresh = (img, okAction, restoreAction) => {
     });
 };
 
-const _createCleaningAction = (element, startKey, stopKey) => {
-  if(!confirm('제어명령을 실행하시겠습니까?')) return;
+const _createCleaningAction = async (element, startKey, stopKey) => {
+  if(!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
   const parent = element.closest('div.state');
   console.log(parent)
   const titleEle = parent.previousElementSibling;
