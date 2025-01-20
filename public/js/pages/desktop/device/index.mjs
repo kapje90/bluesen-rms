@@ -406,20 +406,20 @@ const pageLeftBtn = pagenationSt.querySelector('.arrow.left_move');
 const pageInput = pagenationSt.querySelector('.pageInput');
 const pageRightBtn = pagenationSt.querySelector('.arrow.right_move');
 pageLeftBtn.addEventListener('click', () => {
-  const page = Number(currentURL.searchParams.get('page') || 0);
+  const page = Number(currentURL.searchParams.get('page') || 1);
   if (page > 1) currentURL.searchParams.set('page', page - 1);
 
   redirect(currentURL.toString());
 });
 pageInput.addEventListener('change', () => {
-  const max = Number(pageInput.getAttribute('max') || 0);
-  if (pageInput.value < 1 || pageInput.value >= max) return;
+  const max = Number(pageInput.getAttribute('max') || 1);
+  if (pageInput.value < 1 || pageInput.value > max) return;
   currentURL.searchParams.set('page', pageInput.value);
 
   redirect(currentURL.toString());
 });
 pageRightBtn.addEventListener('click', () => {
-  const page = Number(currentURL.searchParams.get('page') || 0);
+  const page = Number(currentURL.searchParams.get('page') || 1);
   const max = Number(pageInput.getAttribute('max') || 0);
   if (page < max) currentURL.searchParams.set('page', page + 1);
 
