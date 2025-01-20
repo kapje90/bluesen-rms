@@ -126,7 +126,7 @@
 					<div class="input_wrap_outer">
 						<div class="input_wrap">
 							<select name="left-role" required="required">
-								<option selected disabled hidden>선택</option>
+								<option selected value="">전체</option>
                 <% for(const [key, value] of Object.entries(userRoles)) { %>
                   <option <%=String(role) === key && 'selected'%> value="<%=key%>">
 										<%=value%>
@@ -143,7 +143,7 @@
 					<div class="input_wrap_outer">
 						<div class="input_wrap">
 							<select name="left-organization" required="required">
-								<option selected disabled hidden>선택</option>
+								<option selected value="">전체</option>
 								<% for(const org of organizations) { %>
 									<option <%=organization === org && 'selected'%> value="<%=org%>">
 										<%=org%>
