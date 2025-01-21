@@ -71,19 +71,35 @@ const updateAnalogData = (data, dt) => {
     return false;
   }
 
+  const formatters = new Map();
+  const getFormatter = (decimals) => {
+    if (!formatters.has(decimals)) {
+      formatters.set(decimals, new Intl.NumberFormat('ko-KR', {
+        maximumFractionDigits: decimals,
+        minimumFractionDigits: decimals
+      }));
+    }
+    return formatters.get(decimals);
+  };
+
   const updateValue = (element, key, value, fixed = 3) => {
     const targetElement = element.querySelector(`[key="${key}"].num`);
     if (targetElement) {
-      targetElement.textContent = isValid(value) && value.toFixed(fixed) || '--';
+      if (isValid(value)) {
+        const roundedValue = Number(value.toFixed(fixed));
+        targetElement.textContent = getFormatter(fixed).format(roundedValue);
+      } else {
+        targetElement.textContent = '--';
+      }
     }
   };
 
-  updateValue(contents, 'flowmeter_inst_val', data.flowmeter_inst_val);       // 순시유량
+  updateValue(contents, 'flowmeter_inst_val', data.flowmeter_inst_val, 1);       // 순시유량
   updateValue(contents, 'flowmeter_accum_val', data.flowmeter_accum_val, 0);  // 적산유량
-  updateValue(contents, 'evalve_openrate_val', data.evalve_openrate_val, 2);  // 개도율
-  updateValue(contents, 'pipe_pressure_val', data.pipe_pressure_val);         // 관압
+  updateValue(contents, 'evalve_openrate_val', data.evalve_openrate_val, 0);  // 개도율
+  updateValue(contents, 'pipe_pressure_val', data.pipe_pressure_val, 1);         // 관압
   updateValue(contents, 'ctrlbox_temp_val', data.ctrlbox_temp_val, 2);        // 온도
-  updateValue(contents, 'driving_emission_val', data.driving_emission_val, 1);// 배출량
+  updateValue(contents, 'driving_emission_val', data.driving_emission_val, 2);// 배출량
 
   return true;
 };
