@@ -94,10 +94,10 @@ const updateAnalogData = (data, dt) => {
     }
   };
 
-  updateValue(contents, 'flowmeter_inst_val', data.flowmeter_inst_val, 1);       // 순시유량
+  updateValue(contents, 'flowmeter_inst_val', data.flowmeter_inst_val, 1);    // 순시유량
   updateValue(contents, 'flowmeter_accum_val', data.flowmeter_accum_val, 0);  // 적산유량
   updateValue(contents, 'evalve_openrate_val', data.evalve_openrate_val, 0);  // 개도율
-  updateValue(contents, 'pipe_pressure_val', data.pipe_pressure_val, 1);         // 관압
+  updateValue(contents, 'pipe_pressure_val', data.pipe_pressure_val, 1);      // 관압
   updateValue(contents, 'ctrlbox_temp_val', data.ctrlbox_temp_val, 2);        // 온도
   updateValue(contents, 'driving_emission_val', data.driving_emission_val, 2);// 배출량
 
