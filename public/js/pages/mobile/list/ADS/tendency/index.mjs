@@ -55,6 +55,74 @@ async function fetchChartData(start, end) {
   }
 }
 
+const dynamicNormalizationConfig = {
+  ranges: [
+    // 음수 구간
+    { min: -30, max: -15, outMin: 0, outMax: 0.05 },
+    { min: -15, max: 0, outMin: 0.05, outMax: 0.1 },
+    
+    // 0~2 구간을 0.1 단위로 초세밀하게
+    { min: 0, max: 0.2, outMin: 0.1, outMax: 0.115 },
+    { min: 0.2, max: 0.4, outMin: 0.115, outMax: 0.13 },
+    { min: 0.4, max: 0.6, outMin: 0.13, outMax: 0.145 },
+    { min: 0.6, max: 0.8, outMin: 0.145, outMax: 0.16 },
+    { min: 0.8, max: 1.0, outMin: 0.16, outMax: 0.175 },
+    { min: 1.0, max: 1.2, outMin: 0.175, outMax: 0.19 },
+    { min: 1.2, max: 1.4, outMin: 0.19, outMax: 0.205 },
+    { min: 1.4, max: 1.6, outMin: 0.205, outMax: 0.22 },
+    { min: 1.6, max: 1.8, outMin: 0.22, outMax: 0.235 },
+    { min: 1.8, max: 2.0, outMin: 0.235, outMax: 0.25 },
+    
+    // 2~5 구간
+    { min: 2, max: 3, outMin: 0.25, outMax: 0.27 },
+    { min: 3, max: 4, outMin: 0.27, outMax: 0.29 },
+    { min: 4, max: 5, outMin: 0.29, outMax: 0.31 },
+    
+    // 5~15 구간을 1단위로 세밀하게
+    { min: 5, max: 6, outMin: 0.31, outMax: 0.33 },
+    { min: 6, max: 7, outMin: 0.33, outMax: 0.35 },
+    { min: 7, max: 8, outMin: 0.35, outMax: 0.37 },
+    { min: 8, max: 9, outMin: 0.37, outMax: 0.39 },
+    { min: 9, max: 10, outMin: 0.39, outMax: 0.41 },
+    { min: 10, max: 11, outMin: 0.41, outMax: 0.43 },
+    { min: 11, max: 12, outMin: 0.43, outMax: 0.45 },
+    { min: 12, max: 13, outMin: 0.45, outMax: 0.47 },
+    { min: 13, max: 14, outMin: 0.47, outMax: 0.49 },
+    { min: 14, max: 15, outMin: 0.49, outMax: 0.51 },
+    
+    // 나머지 구간
+    { min: 15, max: 20, outMin: 0.51, outMax: 0.6 },
+    { min: 20, max: 40, outMin: 0.6, outMax: 0.7 },
+    { min: 40, max: 60, outMin: 0.7, outMax: 0.8 },
+    { min: 60, max: 100, outMin: 0.8, outMax: 0.85 },
+    { min: 100, max: 200, outMin: 0.85, outMax: 0.9 },
+    { min: 200, max: 300, outMin: 0.9, outMax: 0.95 },
+    { min: 300, max: 500, outMin: 0.95, outMax: 1 }
+  ]
+}
+
+const dynamicNormalization = (value) => {
+  // 값이 어느 구간에 속하는지 찾기
+  const range = dynamicNormalizationConfig.ranges.find(r => value >= r.min && value <= r.max);
+
+  // 구간을 찾지 못한 경우 (범위를 벗어난 경우)
+  if (!range) {
+    if (value < dynamicNormalizationConfig.ranges[0].min) return 0;
+    if (value > dynamicNormalizationConfig.ranges[dynamicNormalizationConfig.ranges.length - 1].max) return 1;
+    return 0.5;
+  }
+
+  // 해당 구간 내에서 정규화
+  return range.outMin + (value - range.min) * (range.outMax - range.outMin) / (range.max - range.min);
+};
+
+const normalizeValues = (data) => {
+  const result = {};
+  for (const [key, value] of Object.entries(data)) {
+    result[key] = dynamicNormalization(value);
+  }
+  return result;
+};
 
 const status = {
   onLableClick: false,
@@ -216,33 +284,33 @@ const myChart = new Chart(ctx, {
         bodyColor: '#FFF',
         callbacks: {
           label: (tooltipItem) => {
-            // datasetIndex에 따라 각 버튼의 값을 변경
-            const datasetIndex = tooltipItem.datasetIndex; // 데이터셋 인덱스
-            const value = tooltipItem.raw; // 데이터 값
+            const originalData = myChart.originalData[tooltipItem.dataIndex];
+            const value =
+              tooltipItem.datasetIndex === 0 ? originalData.i5_cl_val :
+                tooltipItem.datasetIndex === 1 ? originalData.i5_tu_val :
+                  tooltipItem.datasetIndex === 2 ? originalData.i5_ph_val :
+                    tooltipItem.datasetIndex === 3 ? originalData.i5_ec_val :
+                      tooltipItem.datasetIndex === 4 ? originalData.i5_water_temp_val :
+                        tooltipItem.datasetIndex === 5 ? originalData.flowmeter_inst_val :
+                          tooltipItem.datasetIndex === 6 ? originalData.evalve_openrate_val :
+                            originalData.ctrlbox_temp_val;
 
-            // 각 버튼의 값을 datasetIndex에 맞춰 업데이트
-            if (datasetIndex === 0) {
-              document.querySelector('button[key=i5_cl_val] .val').innerText = value;
-            } else if (datasetIndex === 1) {
-              document.querySelector('button[key=i5_tu_val] .val').innerText = value;
-            } else if (datasetIndex === 2) {
-              document.querySelector('button[key=i5_ph_val] .val').innerText = value;
-            } else if (datasetIndex === 3) {
-              document.querySelector('button[key=i5_ec_val] .val').innerText = value;
-            } else if (datasetIndex === 4) {
-              document.querySelector('button[key=i5_water_temp_val] .val').innerText = value;
-            } else if (datasetIndex === 5) {
-              document.querySelector('button[key=flowmeter_inst_val] .val').innerText = value;
-            } else if (datasetIndex === 6) {
-              document.querySelector('button[key=evalve_openrate_val] .val').innerText = value;
-            } else if (datasetIndex === 7) {
-              document.querySelector('button[key=ctrlbox_temp_val] .val').innerText = value;
-            }
+            // 버튼 값 업데이트
+            const buttons = {
+              0: 'i5_cl_val',
+              1: 'i5_tu_val',
+              2: 'i5_ph_val',
+              3: 'i5_ec_val',
+              4: 'i5_water_temp_val',
+              5: 'flowmeter_inst_val',
+              6: 'evalve_openrate_val',
+              7: 'ctrlbox_temp_val'
+            };
 
+            document.querySelector(`button[key=${buttons[tooltipItem.datasetIndex]}] .val`).innerText = value;
             status.onLableClick = true;
 
-            // 툴팁의 내용 커스터마이징하여 반환
-            return `${tooltipItem.dataset.label} [${tooltipItem.raw}]`;
+            return `${tooltipItem.dataset.label} [${value}]`;
           },
           title: (context) => {
             return formatTimeWithContext(new Date(context[0].label));
@@ -360,31 +428,49 @@ const myChart = new Chart(ctx, {
 
 const btnLabelUpdate = () => {
   if (status.onLableClick) return;
+  if (myChart.originalData.length) {
+    document.querySelector('button[key=i5_cl_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_cl_val;
+    document.querySelector('button[key=i5_tu_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_tu_val;
+    document.querySelector('button[key=i5_ph_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_ph_val;
+    document.querySelector('button[key=i5_ec_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_ec_val;
+    document.querySelector('button[key=i5_water_temp_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_water_temp_val;
+    document.querySelector('button[key=flowmeter_inst_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].flowmeter_inst_val;
+    document.querySelector('button[key=evalve_openrate_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].evalve_openrate_val;
+    document.querySelector('button[key=ctrlbox_temp_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].ctrlbox_temp_val;
+  }
 
-  const i5_cl_val = myChart.data.datasets[0].data;
-  const i5_tu_val = myChart.data.datasets[1].data;
-  const i5_ph_val = myChart.data.datasets[2].data;
-  const i5_ec_val = myChart.data.datasets[3].data;
-  const i5_water_temp_val = myChart.data.datasets[4].data;
-  const flowmeter_inst_val = myChart.data.datasets[5].data;
-  const evalve_openrate_val = myChart.data.datasets[6].data;
-  const ctrlbox_temp_val = myChart.data.datasets[7].data;
-  if (i5_cl_val.length)
-    document.querySelector('button[key=i5_cl_val] .val').innerText = i5_cl_val[i5_cl_val.length - 1];
-  if (i5_tu_val.length)
-    document.querySelector('button[key=i5_tu_val] .val').innerText = i5_tu_val[i5_tu_val.length - 1];
-  if (i5_ph_val.length)
-    document.querySelector('button[key=i5_ph_val] .val').innerText = i5_ph_val[i5_ph_val.length - 1];
-  if (i5_ec_val.length)
-    document.querySelector('button[key=i5_ec_val] .val').innerText = i5_ec_val[i5_ec_val.length - 1];
-  if (i5_water_temp_val.length)
-    document.querySelector('button[key=i5_water_temp_val] .val').innerText = i5_water_temp_val[i5_water_temp_val.length - 1];
-  if (flowmeter_inst_val.length)
-    document.querySelector('button[key=flowmeter_inst_val] .val').innerText = flowmeter_inst_val[flowmeter_inst_val.length - 1];
-  if (evalve_openrate_val.length)
-    document.querySelector('button[key=evalve_openrate_val] .val').innerText = evalve_openrate_val[evalve_openrate_val.length - 1];
-  if (ctrlbox_temp_val.length)
-    document.querySelector('button[key=ctrlbox_temp_val] .val').innerText = ctrlbox_temp_val[ctrlbox_temp_val.length - 1];
+  // const i5_cl_val = myChart.data.datasets[0].data;
+  // const i5_tu_val = myChart.data.datasets[1].data;
+  // const i5_ph_val = myChart.data.datasets[2].data;
+  // const i5_ec_val = myChart.data.datasets[3].data;
+  // const i5_water_temp_val = myChart.data.datasets[4].data;
+  // const flowmeter_inst_val = myChart.data.datasets[5].data;
+  // const evalve_openrate_val = myChart.data.datasets[6].data;
+  // const ctrlbox_temp_val = myChart.data.datasets[7].data;
+  // if (i5_cl_val.length)
+  //   document.querySelector('button[key=i5_cl_val] .val').innerText = i5_cl_val[i5_cl_val.length - 1];
+  // if (i5_tu_val.length)
+  //   document.querySelector('button[key=i5_tu_val] .val').innerText = i5_tu_val[i5_tu_val.length - 1];
+  // if (i5_ph_val.length)
+  //   document.querySelector('button[key=i5_ph_val] .val').innerText = i5_ph_val[i5_ph_val.length - 1];
+  // if (i5_ec_val.length)
+  //   document.querySelector('button[key=i5_ec_val] .val').innerText = i5_ec_val[i5_ec_val.length - 1];
+  // if (i5_water_temp_val.length)
+  //   document.querySelector('button[key=i5_water_temp_val] .val').innerText = i5_water_temp_val[i5_water_temp_val.length - 1];
+  // if (flowmeter_inst_val.length)
+  //   document.querySelector('button[key=flowmeter_inst_val] .val').innerText = flowmeter_inst_val[flowmeter_inst_val.length - 1];
+  // if (evalve_openrate_val.length)
+  //   document.querySelector('button[key=evalve_openrate_val] .val').innerText = evalve_openrate_val[evalve_openrate_val.length - 1];
+  // if (ctrlbox_temp_val.length)
+  //   document.querySelector('button[key=ctrlbox_temp_val] .val').innerText = ctrlbox_temp_val[ctrlbox_temp_val.length - 1];
 };
 
 const btnEventGenerator = (index) => {
@@ -446,6 +532,19 @@ const addDataToChart = (newData, isRealtime = false) => {
   }
 
   const data = newData.data || newData;
+  const dataToNormalize = {
+    i5_cl_val: data.i5_cl_val,
+    i5_tu_val: data.i5_tu_val,
+    i5_ph_val: data.i5_ph_val,
+    i5_ec_val: data.i5_ec_val,
+    i5_water_temp_val: data.i5_water_temp_val,
+    flowmeter_inst_val: data.flowmeter_inst_val,
+    evalve_openrate_val: data.evalve_openrate_val,
+    ctrlbox_temp_val: data.ctrlbox_temp_val
+  };
+
+  // 데이터 정규화
+  const normalizedData = normalizeValues(dataToNormalize);
 
   // 데이터를 적절한 위치에 삽입
   const insertIndex = myChart.data.labels.findIndex(label => {
@@ -455,25 +554,32 @@ const addDataToChart = (newData, isRealtime = false) => {
 
   if (insertIndex === -1) {
     myChart.data.labels.push(new Date(timestamp));
-    myChart.data.datasets[0].data.push(data.i5_cl_val);
-    myChart.data.datasets[1].data.push(data.i5_tu_val);
-    myChart.data.datasets[2].data.push(data.i5_ph_val);
-    myChart.data.datasets[3].data.push(data.i5_ec_val);
-    myChart.data.datasets[4].data.push(data.i5_water_temp_val);
-    myChart.data.datasets[5].data.push(data.flowmeter_inst_val);
-    myChart.data.datasets[6].data.push(data.evalve_openrate_val);
-    myChart.data.datasets[7].data.push(data.ctrlbox_temp_val);
+    myChart.data.datasets[0].data.push(normalizedData.i5_cl_val);
+    myChart.data.datasets[1].data.push(normalizedData.i5_tu_val);
+    myChart.data.datasets[2].data.push(normalizedData.i5_ph_val);
+    myChart.data.datasets[3].data.push(normalizedData.i5_ec_val);
+    myChart.data.datasets[4].data.push(normalizedData.i5_water_temp_val);
+    myChart.data.datasets[5].data.push(normalizedData.flowmeter_inst_val);
+    myChart.data.datasets[6].data.push(normalizedData.evalve_openrate_val);
+    myChart.data.datasets[7].data.push(normalizedData.ctrlbox_temp_val);
   } else {
     myChart.data.labels.splice(insertIndex, 0, new Date(timestamp));
-    myChart.data.datasets[0].data.splice(insertIndex, 0, data.i5_cl_val);
-    myChart.data.datasets[1].data.splice(insertIndex, 0, data.i5_tu_val);
-    myChart.data.datasets[2].data.splice(insertIndex, 0, data.i5_ph_val);
-    myChart.data.datasets[3].data.splice(insertIndex, 0, data.i5_ec_val);
-    myChart.data.datasets[4].data.splice(insertIndex, 0, data.i5_water_temp_val);
-    myChart.data.datasets[5].data.splice(insertIndex, 0, data.flowmeter_inst_val);
-    myChart.data.datasets[6].data.splice(insertIndex, 0, data.evalve_openrate_val);
-    myChart.data.datasets[7].data.splice(insertIndex, 0, data.ctrlbox_temp_val);
+    myChart.data.datasets[0].data.splice(insertIndex, 0, normalizedData.i5_cl_val);
+    myChart.data.datasets[1].data.splice(insertIndex, 0, normalizedData.i5_tu_val);
+    myChart.data.datasets[2].data.splice(insertIndex, 0, normalizedData.i5_ph_val);
+    myChart.data.datasets[3].data.splice(insertIndex, 0, normalizedData.i5_ec_val);
+    myChart.data.datasets[4].data.splice(insertIndex, 0, normalizedData.i5_water_temp_val);
+    myChart.data.datasets[5].data.splice(insertIndex, 0, normalizedData.flowmeter_inst_val);
+    myChart.data.datasets[6].data.splice(insertIndex, 0, normalizedData.evalve_openrate_val);
+    myChart.data.datasets[7].data.splice(insertIndex, 0, normalizedData.ctrlbox_temp_val);
   }
+
+  myChart.originalData = myChart.originalData || [];
+  if (insertIndex === -1)
+    myChart.originalData.push(dataToNormalize);
+  else
+    myChart.originalData.splice(insertIndex, 0, dataToNormalize);
+
 
   timeSet.add(timestamp);
   chartState.lastReceivedTime = Math.max(chartState.lastReceivedTime || timestamp, timestamp);
