@@ -19,20 +19,50 @@ const dashboardView = document.querySelector('.page_name.dashboard_view');
 
 const srn = getDesktopDeviceSrnByUrl();
 
+let currentRemoteID = 0;
+const startRemoteBtnDisabled = () => {
+  document.querySelector('.in_control.type01').classList.add('disabled');
+};
+const endRemoteBtnDisabled = (id) => {
+  if (id === currentRemoteID)
+    document.querySelector('.in_control.type01').classList.remove('disabled');;
+};
+
 const tdType = [
   TargetDataType.ADS.DI,
   TargetDataType.ADS.AI,
   TargetDataType.ADS.AO,
 ];
 
-const PIPE_FAN_HTML = `<img src="/images/desktop/icon_orange_up.svg" alt="">`;
-const PIPE_HEATER_HTML = `<img src="/images/desktop/icon_blue_down.svg" alt="">`;
+const isLoadedData = { ai: false, di: false, ao: false };
+const loadingState = {};
+
+const PIPE_HEATER_HTML = `<img src="/images/desktop/icon_orange_up.svg" alt="">`;
+const PIPE_FAN_HTML = `<img src="/images/desktop/icon_blue_down.svg" alt="">`;
+const PIPE_NONE_HTML = `<img src="/images/desktop/icon_gray_mid.svg" alt="">`;
 
 const SETTING_LAYER_OPOUP_TEMPLATE = document.getElementById('setting-layer-popup-template').cloneNode(true);
 
 const AI_CACHE = {};
 const AO_CACHE = {};
 const DI_CACHE = {};
+
+const getDateBefore2Hour = () => {
+  const now = new Date();
+  const twoPreviousHours = new Date(now.getTime() - (2 * 60 * 60 * 1000));
+  return twoPreviousHours;
+};
+
+const checkLongtimeAgo = () => {
+  const diDt = getDiDt(dashboardView);
+
+  const before2Hour = getDateBefore2Hour();
+
+  if (diDt < before2Hour) {
+    dashboardView.querySelector(`[key="i5_comm_stts"].line`).classList.add('problem');
+    dashboardView.querySelector(`[key="plc_comm_stts"].line`).classList.add('problem');
+  }
+};
 
 // 장치 구독
 socket.on("connect", () => {
@@ -70,6 +100,14 @@ socket.on("disconnect", (reason) => {
   dashboardView.querySelector(`[key="plc_comm_stts"].line`).classList.add('problem');
 });
 
+const checkTimer = setInterval(
+  () => {
+    checkLongtimeAgo();
+    console.log('장치 통신상태 확인 완료');
+  },
+  10 * 60 * 1000 // 10분
+);
+
 /**
  * 
  * @param {Object} data 
@@ -82,16 +120,31 @@ const updateAnalogData = (data, dt) => {
   setAiDt(dashboardView, parsedDt.getTime());
 
   if (data === null) {
-    openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
-    // alert('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
+    alert('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
   }
+
+  const formatters = new Map();
+  const getFormatter = (decimals) => {
+    if (!formatters.has(decimals)) {
+      formatters.set(decimals, new Intl.NumberFormat('ko-KR', {
+        maximumFractionDigits: decimals,
+        minimumFractionDigits: decimals
+      }));
+    }
+    return formatters.get(decimals);
+  };
 
   const updateValue = (key, value, fixed = 2) => {
     for (const mainElement of [dashboardView, SETTING_LAYER_OPOUP_TEMPLATE]) {
       const targetElements = mainElement.querySelectorAll(`[key="${key}"].num`);
       for (const targetElement of targetElements) {
-        targetElement.textContent = isValid(value) && value.toFixed(fixed) || '--';
+        if (isValid(value)) {
+          const roundedValue = Number(value.toFixed(fixed));
+          targetElement.textContent = getFormatter(fixed).format(roundedValue);
+        } else {
+          targetElement.textContent = '--';
+        }
       }
     }
   };
@@ -101,12 +154,12 @@ const updateAnalogData = (data, dt) => {
   updateValue('i5_ph_val', data.i5_ph_val, 3);  // 수소이온
   updateValue('i5_ec_val', data.i5_ec_val);     // 전기전도도
   updateValue('i5_water_temp_val', data.i5_water_temp_val); // 수온
-  updateValue('flowmeter_inst_val', data.flowmeter_inst_val);       // 순시유량
+  updateValue('flowmeter_inst_val', data.flowmeter_inst_val, 1);    // 순시유량
   updateValue('flowmeter_accum_val', data.flowmeter_accum_val, 0);  // 적산유량
-  updateValue('evalve_openrate_val', data.evalve_openrate_val, 2);  // 개도율
-  updateValue('pipe_pressure_val', data.pipe_pressure_val);         // 관압
+  updateValue('evalve_openrate_val', data.evalve_openrate_val, 0);  // 개도율
+  updateValue('pipe_pressure_val', data.pipe_pressure_val, 1);      // 관압
   updateValue('ctrlbox_temp_val', data.ctrlbox_temp_val, 2);        // 온도
-  updateValue('driving_emission_val', data.driving_emission_val, 1);// 배출량
+  updateValue('driving_emission_val', data.driving_emission_val, 2);// 배출량
   updateValue('cl_1hour_avr_val', data.cl_1hour_avr_val, 3);        // 잔류염소 1시간 평균값
   updateValue('cl_1hour_avr_th_val', data.cl_1hour_avr_th_val, 3);  // 잔류염소 1시간 평균기준값
   updateValue('tu_1hour_avr_val', data.tu_1hour_avr_val, 3);        // 탁도 1시간 평균값
@@ -126,7 +179,7 @@ const updateAnalogData = (data, dt) => {
  * 세정시작 버튼
  * @param {"i5_tu_cleaning_open_ctrl"|"i5_cl_cleaning_open_ctrl"} key 
  */
-const requestCleaning = (key) => {
+const requestCleaning = (key, okAction, restoreAction) => {
   const deviceSrn = getDesktopDeviceSrnByUrl();
   const url = `/api/devices/ADS/${deviceSrn}/DO`;
   const method = 'POST';
@@ -148,35 +201,89 @@ const requestCleaning = (key) => {
     })
     .then(data => {
       if (data.data) {
-
+        loadingState[data.data.request_time] = {
+          okAction, restoreAction, timeoutId: setTimeout(() => {
+            if (loadingState[data.data.request_time]) {
+              const name = restoreAction ? restoreAction() + ' ' : '';
+              alert(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+            }
+          }, 10000)
+        };
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
       }
       else {
-        // if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
+        restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        // else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
         else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
       }
 
     })
     .catch(err => {
       console.error(err);
-      // openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      restoreAction && restoreAction();
       alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
-dashboardView.querySelector('[key="i5_tu_cleaning_stts"].state')
-  .addEventListener('click', () => {
-    console.log('세정 시작!', 'i5_tu_cleaning_open_ctrl');
-    // openLoading('요청을 전송 중 입니다.', '닫기');
-    requestCleaning('i5_tu_cleaning_open_ctrl');
-  });
-dashboardView.querySelector('[key="i5_cl_cleaning_stts"].state')
-  .addEventListener('click', () => {
-    console.log('세정 시작!', 'i5_cl_cleaning_open_ctrl');
-    // openLoading('요청을 전송 중 입니다.', '닫기');
-    requestCleaning('i5_cl_cleaning_open_ctrl');
-  });
+const _createCleaningAction = async (element, startKey, stopKey) => {
+  if (!confirm('제어명령을 실행하시겠습니까?', true)) return;
+  const parent = element.closest('div.state');
+  const titleEle = parent.previousElementSibling;
+  parent.classList.add('ing');
+  element.disabled = true;
+  if (element.nextCleaning === 'start') {
+    console.log('세정 시작!', startKey);
+    requestCleaning(
+      startKey,
+      () => {
+        parent.classList.remove('ing');
+        element.disabled = false;
+        element.nextCleaning = 'stop';
+        element.textContent = '세정종료';
+        return `"${titleEle.textContent}-세정종료"`;
+      },
+      () => {
+        parent.classList.remove('ing');
+        element.disabled = false;
+        return `"${titleEle.textContent}-세정종료"`;
+      }
+    );
+  }
+  else if (element.nextCleaning === 'stop') {
+    console.log('세정 종료!', stopKey);
+    requestCleaning(
+      stopKey,
+      () => {
+        parent.classList.remove('ing');
+        element.disabled = false;
+        element.nextCleaning = 'start';
+        element.textContent = '세정시작';
+        return `"${titleEle.textContent}-세정시작"`;
+      },
+      () => {
+        parent.classList.remove('ing');
+        element.disabled = false;
+        return `"${titleEle.textContent}-세정시작"`;
+      }
+    );
+  }
+};
+
+dashboardView.querySelector('[key="i5_tu_cleaning_stts"].state button')
+  .addEventListener(
+    'click',
+    (e) => _createCleaningAction(e.currentTarget, 'i5_tu_cleaning_open_ctrl', 'i5_tu_cleaning_close_ctrl')
+
+  );
+dashboardView.querySelector('[key="i5_cl_cleaning_stts"].state button')
+  .addEventListener(
+    'click',
+    (e) => _createCleaningAction(e.currentTarget, 'i5_cl_cleaning_open_ctrl', 'i5_cl_cleaning_close_ctrl')
+  );
 
 /**
  * 
@@ -190,9 +297,15 @@ const updateAnalogOutputData = (data, dt) => {
   setAoDt(dashboardView, parsedDt.getTime());
 
   if (data === null) {
-    openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
-    // alert('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
+    alert('장치로부터 잘못된 형식의 아날로그 출력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
+  }
+
+  if (!isLoadedData.ao) {
+    const manual_openrate_set = dashboardView.querySelector('input[key="manual_openrate_set"]');
+    if (manual_openrate_set) {
+      manual_openrate_set.value = data.manual_openrate_set;
+    }
   }
 
   const updateValue = (key, value, fixed = 1) => {
@@ -263,7 +376,6 @@ const updateDigitalData = (data, dt) => {
   setDiDt(dashboardView, parsedDt.getTime());
 
   if (data === null) {
-    // openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     alert('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
   }
@@ -273,17 +385,15 @@ const updateDigitalData = (data, dt) => {
       const targetElements = mainElement.querySelectorAll(`[key="${key}"].state`);
       for (const targetElement of targetElements) {
         const button = targetElement.querySelector('button');
-        if (value) {
-          if (targetElement) {
-            targetElement.classList.add('ing');
-            button.disabled = true;
-            button.textContent = '세정 중';
+        if (button && !isLoadedData.di) {
+          targetElement.classList.remove('ing');
+          button.disabled = false;
+          if (value) {
+            button.nextCleaning = 'stop';
+            button.textContent = '세정중지';
           }
-        }
-        else {
-          if (targetElement) {
-            targetElement.classList.remove('ing');
-            button.disabled = false;
+          else {
+            button.nextCleaning = 'start';
             button.textContent = '세정시작';
           }
         }
@@ -298,6 +408,7 @@ const updateDigitalData = (data, dt) => {
       targetElement.innerHTML = PIPE_FAN_HTML;
     else if (data.heater_driving_stts)
       targetElement.innerHTML = PIPE_HEATER_HTML;
+    else targetElement.innerHTML = PIPE_NONE_HTML;
   }
 
   // 유량
@@ -338,35 +449,43 @@ const updateDigitalData = (data, dt) => {
   dashboardView.querySelector('[key="di-update-time"]').textContent =
     parsedDt.toTimeString().slice(0, 8);
 
+  checkLongtimeAgo();
+
   // 전동밸브 운전 상태
-  if (data.evalve_auto_stts) {
-    onAutomaticRemoteController();
-  }
-  else if (data.evalve_manual_stts) {
-    const isClose = data.evalve_fclose_stts || data.evalve_closing_stts;
-    const isOpen = data.evalve_fopen_stts || data.evalve_opening_stts;
-    const isStop = data.evalve_stop_stts;
-    onManualRemoteController(isStop, isClose, isOpen);
-  }
-  else if (data.evalve_step_manual_stts) {
-    onGaedoRemoteController();
+  if (!isLoadedData.di) {
+    if (data.evalve_auto_stts) {
+      onAutomaticRemoteController();
+    }
+    else if (data.evalve_manual_stts) {
+      const isClose = data.evalve_fclose_stts || data.evalve_closing_stts;
+      const isOpen = data.evalve_fopen_stts || data.evalve_opening_stts;
+      const isStop = data.evalve_stop_stts;
+      onManualRemoteController(isStop, isClose, isOpen);
+    }
+    else if (data.evalve_step_manual_stts) {
+      onGaedoRemoteController();
+    }
   }
 
   // 측정상태 항목
-  const updateValue1 = (key, value) => {
+  const updateValue1 = (key, value, state) => {
     for (const mainElement of [dashboardView, SETTING_LAYER_OPOUP_TEMPLATE]) {
       const targetElement = mainElement.querySelector(`li[key="${key}"]`);
       if (targetElement) {
-        if (value) targetElement.classList.add('active');
-        else targetElement.classList.remove('active');
+        if (value) targetElement.classList.add(state);
+        else targetElement.classList.remove(state);
       }
     }
   };
 
-  updateValue1('cl_driving_stts', data.cl_driving_stts);
-  updateValue1('tu_driving_stts', data.tu_driving_stts);
-  updateValue1('ph_driving_stts', data.ph_driving_stts);
-  updateValue1('ec_driving_stts', data.ec_driving_stts);
+  updateValue1('cl_driving_stts', data.cl_driving_stts, 'active');
+  updateValue1('tu_driving_stts', data.tu_driving_stts, 'active');
+  updateValue1('ph_driving_stts', data.ph_driving_stts, 'active');
+  updateValue1('ec_driving_stts', data.ec_driving_stts, 'active');
+  updateValue1('cl_driving_stts', data.cl_select_stts, 'on');
+  updateValue1('tu_driving_stts', data.tu_select_stts, 'on');
+  updateValue1('ph_driving_stts', data.ph_select_stts, 'on');
+  updateValue1('ec_driving_stts', data.ec_select_stts, 'on');
 
   const updateCheckedInput = (key, value) => {
     for (const mainElement of [dashboardView, SETTING_LAYER_OPOUP_TEMPLATE]) {
@@ -441,71 +560,133 @@ const onGaedoRemoteController = () => {
   resetRemoteController();
   remoteControlGaedoBtn.classList.add('active');
   remoteControlGaedo.style.display = 'block';
+  const manual_openrate_set = dashboardView.querySelector('input[key="manual_openrate_set"]');
+  if (manual_openrate_set) {
+    manual_openrate_set.value = AO_CACHE.manual_openrate_set;
+  }
 };
 
-remoteControlAutomaticBtn.addEventListener("click", (e) => {
+remoteControlAutomaticBtn.addEventListener("click", async (e) => {
   e.preventDefault();
   if (remoteControlAutomaticBtn.classList.contains('active')) return;
-  requestValve('evalve_auto_ctrl', onAutomaticRemoteController);
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
+    onAutomaticRemoteController();
+    endRemoteBtnDisabled(loadingId);
+  };
+  requestValve('evalve_auto_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
-remoteControlManualBtn.addEventListener("click", (e) => {
+remoteControlManualBtn.addEventListener("click", async (e) => {
   e.preventDefault();
   if (remoteControlManualBtn.classList.contains('active')) return;
-  requestValve('evalve_manual_ctrl', onManualRemoteController);
-});
-remoteControlManualStop.addEventListener('click', (e) => {
-  if (remoteControlManualStop.classList.contains('active')) return;
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
 
-  requestValve('evalve_stop_ctrl', () => {
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
+    const isClose = DI_CACHE.evalve_fclose_stts || DI_CACHE.evalve_closing_stts;
+    const isOpen = DI_CACHE.evalve_fopen_stts || DI_CACHE.evalve_opening_stts;
+    const isStop = DI_CACHE.evalve_stop_stts;
+    onManualRemoteController(isStop, isClose, isOpen);
+    endRemoteBtnDisabled(loadingId);
+  };
+  requestValve('evalve_manual_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
+});
+remoteControlManualStop.addEventListener('click', async (e) => {
+  if (remoteControlManualStop.classList.contains('active')) return;
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
     resetManualRemoteController();
     remoteControlManualStop.classList.add('active');
-  });
+    endRemoteBtnDisabled(loadingId);
+  };
+  requestValve('evalve_stop_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
-remoteControlManualClose.addEventListener('click', (e) => {
+remoteControlManualClose.addEventListener('click', async (e) => {
   if (remoteControlManualClose.classList.contains('active')) return;
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
 
-  requestValve('evalve_close_ctrl', () => {
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
     resetManualRemoteController();
     remoteControlManualClose.classList.add('active');
-  });
+    endRemoteBtnDisabled(loadingId);
+  };
+  requestValve('evalve_close_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
-remoteControlManualOpen.addEventListener('click', (e) => {
+remoteControlManualOpen.addEventListener('click', async (e) => {
   if (remoteControlManualOpen.classList.contains('active')) return;
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
 
-  requestValve('evalve_open_ctrl', () => {
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
     resetManualRemoteController();
     remoteControlManualOpen.classList.add('active');
-  });
+    endRemoteBtnDisabled(loadingId);
+  };
+  requestValve('evalve_open_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
-remoteControlGaedoBtn.addEventListener("click", (e) => {
+remoteControlGaedoBtn.addEventListener("click", async (e) => {
   e.preventDefault();
   if (remoteControlGaedoBtn.classList.contains('active')) return;
-  requestValve('evalve_step_manual_ctrl', onGaedoRemoteController);
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
+    onGaedoRemoteController();
+    endRemoteBtnDisabled(loadingId);
+  };
+  requestValve('evalve_step_manual_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
-remoteControlGaedoApplyBtn.addEventListener("click", (e) => {
+remoteControlGaedoApplyBtn.addEventListener("click", async (e) => {
   e.preventDefault();
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
 
-  requestValveSetting(remoteControlGaedoApplyValue.value, () => {
-    requestValve('evalve_step_apply_ctrl');
-  });
+  if (
+    !remoteControlGaedoApplyValue.value ||
+    remoteControlGaedoApplyValue.value < 0 ||
+    remoteControlGaedoApplyValue.value > 100
+  ) {
+    return alert('개도운전 설정값은 0 이상 100 이하 이여야 합니다.');
+  }
+
+  const loadingId = ++currentRemoteID;
+  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  const okAction = () => {
+    const okAction = () => {
+      alert('성공적으로 설정 되었습니다.');
+      endRemoteBtnDisabled(loadingId);
+    };
+    requestValve('evalve_step_apply_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
+  };
+  requestValveSetting(remoteControlGaedoApplyValue.value, okAction, () => endRemoteBtnDisabled(loadingId));
 });
-// deviceRemoteRebootBtn.addEventListener('click', (e) => {
-//   e.preventDefault();
-//   const animation = `refresh 2s linear infinite`;
-//   const img = deviceRemoteRebootBtn.querySelector('img');
-//   if (img.style.animation) return;
 
-//   img.style.animation = animation;
-//   requestDeviceReboot(() => { img.style.animation = ''; });
-// });
-
-const requestValve = (key, onResult) => {
+const requestValve = (key, okAction, restoreAction) => {
   // openLoading('요청을 전송 중 입니다.', '닫기');
   const deviceSrn = getDesktopDeviceSrnByUrl();
   const url = `/api/devices/ADS/${deviceSrn}/DO`;
   const method = 'POST';
   const body = {};
   body[key] = true;
+
+  let name = '';
+  if (key === 'evalve_auto_ctrl') name = '"자동제어" ';
+  else if (key === 'evalve_manual_ctrl') name = '"수동제어" ';
+  else if (key === 'evalve_step_manual_ctrl') name = '개도제어" ';
+  else if (key === 'evalve_open_ctrl') name = '"열림제어" ';
+  else if (key === 'evalve_stop_ctrl') name = '"정지제어" ';
+  else if (key === 'evalve_close_ctrl') name = '"닫힘제어" ';
+  else if (key === 'evalve_step_apply_ctrl') name = '"게도적용" ';
 
   authenticatedFetch(url, {
     method,
@@ -516,28 +697,39 @@ const requestValve = (key, onResult) => {
     body: JSON.stringify(body),
   })
     .then(response => {
-      // closeLoading();
       return response.json();
     })
     .then(data => {
       if (data.data) {
-        onResult && onResult();
+        // okAction && okAction();
+        loadingState[data.data.request_time] = {
+          name, okAction, restoreAction, timeoutId: setTimeout(() => {
+            if (loadingState[data.data.request_time]) {
+              restoreAction && restoreAction();
+              alert(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+            }
+          }, 10000)
+        };
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
       }
       else {
-        // if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
+        restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        // else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
         else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
-      // openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      restoreAction && restoreAction();
       alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
-const requestValveSetting = (value, onResult) => {
+const requestValveSetting = (value, okAction, restoreAction) => {
   // openLoading('요청을 전송 중 입니다.', '닫기');
   const deviceSrn = getDesktopDeviceSrnByUrl();
   const url = `/api/devices/ADS/${deviceSrn}/AO`;
@@ -555,56 +747,34 @@ const requestValveSetting = (value, onResult) => {
     body: JSON.stringify(body),
   })
     .then(response => {
-      // closeLoading();
       return response.json();
     })
     .then(data => {
       if (data.data) {
-        onResult && onResult();
+        // okAction && okAction();
+        loadingState[data.data.request_time] = {
+          name: '"개도운전설정값" ', okAction, restoreAction, timeoutId: setTimeout(() => {
+            if (loadingState[data.data.request_time]) {
+              restoreAction && restoreAction();
+              alert(`"개도운전설정값" 작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+            }
+          }, 10000)
+        };
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
       }
       else {
-        // if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
+        restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        // else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
         else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
-      // openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
-    });
-};
-
-const requestDeviceReboot = (onEnd) => {
-  const deviceSrn = getDesktopDeviceSrnByUrl();
-  const url = `/api/devices/ADS/${deviceSrn}/rebooting`;
-  const method = 'POST';
-
-  authenticatedFetch(url, {
-    method,
-    headers: {
-      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
-    }
-  })
-    .then(response => {
-      onEnd && onEnd();
-      return response.json();
-    })
-    .then(data => {
-      if (data.data)
-        // openFailPop('리부팅 요청을 성공적으로 전송하였습니다.');
-        alert('리부팅 요청을 성공적으로 전송하였습니다.');
-      else {
-        // if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
-        if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        // else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
-        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
-      }
-    })
-    .catch(err => {
-      console.error(err);
-      // openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      restoreAction && restoreAction();
       alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
     });
 };
@@ -613,12 +783,29 @@ const requestDeviceReboot = (onEnd) => {
 socket.on("deviceData", (data) => {
   if (data.event === TargetDataType.ADS.AI) {
     updateAnalogData(data.data, data.dt);
+    isLoadedData.ai = true;
   }
   else if (data.event === TargetDataType.ADS.AO) {
     updateAnalogOutputData(data.data, data.dt);
+    isLoadedData.ao = true;
   }
   else if (data.event === TargetDataType.ADS.DI) {
     updateDigitalData(data.data, data.dt);
+    isLoadedData.di = true;
+  }
+  else if (data.event && data.event.startsWith(TargetDataType.ADS.INFO_REQUEST)) {
+    if (!data.event.endsWith('/result')) return;
+
+    const requestTime = data.event.split('/')[2];
+    const actions = loadingState[requestTime];
+    if (actions) {
+      if (actions.timeoutId) clearTimeout(actions.timeoutId);
+      if (data.data === 'success') actions.okAction();
+      else {
+        const actionName = actions.restoreAction();
+        alert(actionName + ' 요청 처리가 실패하였습니다. 잠시 후 다시 시도해 주세요.');
+      }
+    }
   }
   else {
     if (!data.localEvent)
