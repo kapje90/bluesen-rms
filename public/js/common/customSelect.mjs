@@ -6,11 +6,11 @@ export class CustomSelect {
     this.optionsContainer = this.container.querySelector('.options-container');
     this.options = this.container.querySelectorAll('.option');
 
-    const selectedOptionHeight = this.selectedOption.offsetHeight;
+    const selectedOptionHeight = window.getComputedStyle(this.selectedOption).getPropertyValue('height').replace('px', '');
     this.scrollbar = document.createElement('div');
     this.scrollbar.classList.add('scroll');
     this.scrollbar.style.position = 'absolute';
-    this.scrollbar.style.top = '0';
+    this.scrollbar.style.top = `${selectedOptionHeight}px`;
     this.scrollbar.style.right = '2px'; // 살짝 안쪽으로 위치
     this.scrollbar.style.width = '3px'; // 스크롤바 너비
     this.scrollbar.style.background = '#c0c0c0';
@@ -116,7 +116,7 @@ export class CustomSelect {
     this.optionsContainer.addEventListener('scroll', () => {
       const contentHeight = this.optionsContainer.scrollHeight - this.optionsContainer.clientHeight;
       const scrollRatio = this.optionsContainer.scrollTop / contentHeight;
-      this.scrollbar.style.top = `${scrollRatio * (this.optionsContainer.clientHeight - this.scrollbar.offsetHeight)}px`;
+      this.scrollbar.style.top = `${this.selectedOption.clientHeight + scrollRatio * (this.optionsContainer.clientHeight - this.scrollbar.offsetHeight)}px`;
     });
 
     // 옵션 선택 이벤트
@@ -200,6 +200,7 @@ export class CustomSelect {
   closeOptions() {
     this.container.setAttribute('aria-expanded', 'false');
     this.optionsContainer.hidden = true;
+    this.updateScrollbar();
   }
 
   updateScrollbar() {
