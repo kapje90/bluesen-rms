@@ -273,7 +273,7 @@ const deleteDevice = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.DELETE_FAILED;
 
     const deleteAE = await onem2m.deleteResource(deviceSrn);
-    if (deleteAE.err)
+    if (deleteAE.err && deleteAE.err.status !== 404)
       throw ERROR_CODES.DELETE_FAILED;
 
     return res.success(SUCCESS_CODES.DELETE_DEVICE, true);
