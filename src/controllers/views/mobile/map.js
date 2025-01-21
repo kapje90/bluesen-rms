@@ -15,11 +15,6 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const deviceService = new DeviceService(req.dbConn);
   const { deviceList, cityList } = await deviceService.getDeviceListWithUtils(req.user.id);
 
-  const now = new Date();
-  const start = new Date(now);
-  start.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
-  start.setHours(0, 0, 0, 0);
-
   const alarmList = {};
   const { alarmList: result } = await alarmService.findAlarms(req.user.id);
   let recogCount = 0;
