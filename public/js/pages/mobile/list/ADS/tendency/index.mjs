@@ -60,7 +60,7 @@ const dynamicNormalizationConfig = {
     // 음수 구간
     { min: -30, max: -15, outMin: 0, outMax: 0.05 },
     { min: -15, max: 0, outMin: 0.05, outMax: 0.1 },
-    
+
     // 0~2 구간을 0.1 단위로 초세밀하게
     { min: 0, max: 0.2, outMin: 0.1, outMax: 0.115 },
     { min: 0.2, max: 0.4, outMin: 0.115, outMax: 0.13 },
@@ -72,12 +72,12 @@ const dynamicNormalizationConfig = {
     { min: 1.4, max: 1.6, outMin: 0.205, outMax: 0.22 },
     { min: 1.6, max: 1.8, outMin: 0.22, outMax: 0.235 },
     { min: 1.8, max: 2.0, outMin: 0.235, outMax: 0.25 },
-    
+
     // 2~5 구간
     { min: 2, max: 3, outMin: 0.25, outMax: 0.27 },
     { min: 3, max: 4, outMin: 0.27, outMax: 0.29 },
     { min: 4, max: 5, outMin: 0.29, outMax: 0.31 },
-    
+
     // 5~15 구간을 1단위로 세밀하게
     { min: 5, max: 6, outMin: 0.31, outMax: 0.33 },
     { min: 6, max: 7, outMin: 0.33, outMax: 0.35 },
@@ -89,7 +89,7 @@ const dynamicNormalizationConfig = {
     { min: 12, max: 13, outMin: 0.45, outMax: 0.47 },
     { min: 13, max: 14, outMin: 0.47, outMax: 0.49 },
     { min: 14, max: 15, outMin: 0.49, outMax: 0.51 },
-    
+
     // 나머지 구간
     { min: 15, max: 20, outMin: 0.51, outMax: 0.6 },
     { min: 20, max: 40, outMin: 0.6, outMax: 0.7 },
@@ -99,7 +99,7 @@ const dynamicNormalizationConfig = {
     { min: 200, max: 300, outMin: 0.9, outMax: 0.95 },
     { min: 300, max: 500, outMin: 0.95, outMax: 1 }
   ]
-}
+};
 
 const dynamicNormalization = (value) => {
   // 값이 어느 구간에 속하는지 찾기
@@ -173,10 +173,11 @@ const myChart = new Chart(ctx, {
         borderColor: '#D22C01',
         backgroundColor: '#D22C01',
         borderWidth: 1.5,
-        pointRadius: 0,
+        pointRadius: 1,
         pointHoverRadius: 3,
         fill: false,
         hidden: defaultHidden,
+        spanGaps: true,
       },
       {
         label: '탁도',
@@ -184,10 +185,11 @@ const myChart = new Chart(ctx, {
         borderColor: '#4ED402',
         backgroundColor: '#4ED402',
         borderWidth: 1.5,
-        pointRadius: 0,
+        pointRadius: 1,
         pointHoverRadius: 3,
         fill: false,
         hidden: defaultHidden,
+        spanGaps: true,
       },
       {
         label: '수소이온',
@@ -195,10 +197,11 @@ const myChart = new Chart(ctx, {
         borderColor: '#0090FF',
         backgroundColor: '#0090FF',
         borderWidth: 1.5,
-        pointRadius: 0,
+        pointRadius: 1,
         pointHoverRadius: 3,
         fill: false,
         hidden: defaultHidden,
+        spanGaps: true,
       },
       {
         label: '전기전도도',
@@ -206,10 +209,11 @@ const myChart = new Chart(ctx, {
         borderColor: '#F37635',
         backgroundColor: '#F37635',
         borderWidth: 1.5,
-        pointRadius: 0,
+        pointRadius: 1,
         pointHoverRadius: 3,
         fill: false,
         hidden: defaultHidden,
+        spanGaps: true,
       },
       {
         label: '수온',
@@ -217,10 +221,11 @@ const myChart = new Chart(ctx, {
         borderColor: '#B953FF',
         backgroundColor: '#B953FF',
         borderWidth: 1.5,
-        pointRadius: 0,
+        pointRadius: 1,
         pointHoverRadius: 3,
         fill: false,
         hidden: defaultHidden,
+        spanGaps: true,
       },
       {
         label: '유량',
@@ -228,10 +233,11 @@ const myChart = new Chart(ctx, {
         borderColor: '#01BACF',
         backgroundColor: '#01BACF',
         borderWidth: 1.5,
-        pointRadius: 0,
+        pointRadius: 1,
         pointHoverRadius: 3,
         fill: false,
         hidden: defaultHidden,
+        spanGaps: true,
       },
       {
         label: '개도율',
@@ -239,10 +245,11 @@ const myChart = new Chart(ctx, {
         borderColor: '#93B290',
         backgroundColor: '#93B290',
         borderWidth: 1.5,
-        pointRadius: 0,
+        pointRadius: 1,
         pointHoverRadius: 3,
         fill: false,
         hidden: defaultHidden,
+        spanGaps: true,
       },
       {
         label: '내부온도',
@@ -250,14 +257,17 @@ const myChart = new Chart(ctx, {
         borderColor: '#EA02EE',
         backgroundColor: '#EA02EE',
         borderWidth: 1.5,
-        pointRadius: 0,
+        pointRadius: 1,
         pointHoverRadius: 3,
         fill: false,
         hidden: defaultHidden,
+        spanGaps: true,
       }
     ]
   },
   options: {
+    spanGaps: true,
+    normalized: true,
     interaction: {
       responsive: false,
       intersect: false,
@@ -395,7 +405,7 @@ const myChart = new Chart(ctx, {
         //     minRange: 1000 * 60 * 60 * 24 * 1,
         //   }
         // }
-      }
+      },
     },
     scales: {
       x: {
