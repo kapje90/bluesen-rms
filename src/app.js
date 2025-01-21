@@ -5,6 +5,7 @@ const path = require('path');
 const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const useragent = require('express-useragent');
+const helmet = require('helmet');
 
 const deviceRedirect = require('./middleware/deviceRedirect');
 const { minifyStatic } = require('./middleware/minify');
@@ -15,6 +16,20 @@ const app = express();
 
 app.set('trust proxy', ['127.0.0.1']);
 
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: [
+        "'self'", "'unsafe-inline'", "https://www.gstatic.com", "https://dapi.kakao.com", "https://t1.daumcdn.net"
+      ],
+      scriptSrcAttr: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      imgSrc: ["'self'", "data:", "https:"],
+      upgradeInsecureRequests: []
+    }
+  }
+}));
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(useragent.express());
