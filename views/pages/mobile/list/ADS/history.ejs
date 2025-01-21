@@ -26,13 +26,6 @@
 						<div level="<%=key%>" color="<%=value.color%>"></div>
 					<% } %>
 				</div>
-				<div 
-					id="page-navigation" 
-					start="<%=pageNavigation.start.toISOString()%>"
-					end="<%=pageNavigation.end.toISOString()%>" 
-					page="<%=pageNavigation.page%>" 
-					totalPages="<%=pageNavigation.totalPages%>">
-				</div>
 				<div class="item_wrap">
 					<% 
 						const parseDateTime = s => new Date(s.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6Z'));

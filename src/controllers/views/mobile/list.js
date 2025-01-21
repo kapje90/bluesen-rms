@@ -46,19 +46,8 @@ const _createADSController = (pageName) => {
       };
     }
     else if (pageName === 'history') {
-      const now = new Date();
-      const monitors = await new AlarmService(req.dbConn).findMonitorsByOptions2(
-        [deviceSrn],
-        { startMonth: new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1) }
-      );
-      other.pageNavigation = {
-        start: monitors.start,
-        end: monitors.end,
-        page: monitors.page,
-        pageSize: monitors.pageSize,
-        totalPages: monitors.totalPages,
-      };
-      other.monitors = monitors.data;
+      const { alarmList } = await new AlarmService(req.dbConn).findAlarms(req.user.id);
+      other.monitors = alarmList;
       other.alarmLevelToData = RmsAlarmLevelRepository.levelToData;
     }
     else if (pageName === 'control') {

@@ -5,14 +5,14 @@ import { openLoading, closeLoading } from '/js/include/mobile/loading-wrap.mjs';
 
 const deviceSrn = location.pathname.split('/')[4];
 
-const pageNavigationEle = document.getElementById('page-navigation');
-const pageNavigation = {
-  page: Number(pageNavigationEle.getAttribute('page')),
-  totalPages: Number(pageNavigationEle.getAttribute('totalPages')),
-  start: pageNavigationEle.getAttribute('start'),
-  end: pageNavigationEle.getAttribute('end'),
-  loading: false
-};
+// const pageNavigationEle = document.getElementById('page-navigation');
+// const pageNavigation = {
+//   page: Number(pageNavigationEle.getAttribute('page')),
+//   totalPages: Number(pageNavigationEle.getAttribute('totalPages')),
+//   start: pageNavigationEle.getAttribute('start'),
+//   end: pageNavigationEle.getAttribute('end'),
+//   loading: false
+// };
 
 const alarmLevelToData = {};
 document.getElementById('alarm-level-info').querySelectorAll('div').forEach(value => {
