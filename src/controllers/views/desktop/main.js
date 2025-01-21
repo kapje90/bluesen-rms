@@ -1,7 +1,7 @@
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const { errors } = require('../../../utils/response');
 
-const config = require('../../../../config')
+const config = require('../../../../config');
 
 const RmsUserRepository = require('../../../core/repository/user');
 const RmsPermissionsRepository = require('../../../core/repository/permissions');
@@ -44,24 +44,17 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const start = new Date(now);
   start.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
   start.setHours(0, 0, 0, 0);
-  const result = await alarmService.findMonitorsByOptions2(
-    deviceList.map(value => value.srn),
-    {
-      startMonth: start,
-      endMonth: now,
-      ignoreEvent: true,
-      alarmStatus: 1,
-    }
-  );
+
   const alarmList = {};
+  const { alarmList: result } = await alarmService.findAlarms(req.user.id);
   let recogCount = 0;
-  for (const item of result.data) {
-    if(item.recog) recogCount++;
-    if(!alarmList[item.device_srn]) alarmList[item.device_srn] = []
+  for (const item of result) {
+    // if (item.alarm_state === 0) continue;
+    if (item.recog) recogCount++;
+    if (!alarmList[item.device_srn]) alarmList[item.device_srn] = [];
 
-    alarmList[item.device_srn].push(item.created_dt.toISOString())
+    alarmList[item.device_srn].push(item.created_dt.toISOString());
   }
-
   res.render(
     'pages/desktop/main',
     {

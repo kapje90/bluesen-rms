@@ -75,7 +75,7 @@ const getFillterdDeviceSrns = () => {
   const srnList = Array.from(deviceElements)
     .filter(element => element.style.display !== 'none')
     .map(element => element.getAttribute('srn'));
-  console.log(srnList)
+
   return srnList;
 };
 
@@ -86,8 +86,19 @@ Object.entries(currentAlarmObj).forEach(([key, value]) => {
 });
 const currentAlarmRecogObj = {};
 
+const debounce = (fn, delay = 300) => {
+  let timeoutId;
 
-const countAllAlarm = () => {
+  return (...args) => {
+    clearTimeout(timeoutId);
+
+    timeoutId = setTimeout(() => {
+      fn.apply(null, args);
+    }, delay);
+  };
+};
+
+const updateAlarmCount = () => {
   const srns = getFillterdDeviceSrns();
   const all = Object.entries(currentAlarmObj)
     .filter(([key, _]) => srns.includes(key))
@@ -102,6 +113,18 @@ const countAllAlarm = () => {
   document.querySelector('.tab_control div:nth-child(2) .con.type02').textContent = recog;
 };
 
+const countAllAlarm = debounce(updateAlarmCount, 300);
+
+const countAllRenderedDevices = () => document.querySelectorAll('.table_st01 tr[srn]:not([style*="display: none"])').length;
+
+const countAllRenderedFaultDevices = () => {
+  const deviceElements = document.querySelectorAll(
+    '.table_st01 tr[srn]:not([style*="display: none"]) td[key="is_longtime_ago_data"] .deactive'
+  );
+
+  return deviceElements.length;
+};
+
 const srnList = getAllDeviceSrns();
 const tdType = [
   TargetDataType.ADS.DI, // pc 통신 상태, 유량 상태
@@ -110,16 +133,37 @@ const tdType = [
 
 // 장치 구독
 socket.on("connect", () => {
+  socket.emit(TargetDataType.ALARM_MONITORING, "sub");
+
   for (const srn of srnList) {
     socket.emit("subToDevice", { srn, tdType });
   }
+
+  Object.entries(currentAlarmObj).forEach(([key, value]) => {
+    for (const alarmId of value) {
+      socket.emit("subToDevice", {
+        srn: key,
+        tdType: TargetDataType.ADS.ALARM_MONITOR,
+        detail: alarmId
+      });
+      socket.emit("subToDevice", {
+        srn: key,
+        tdType: TargetDataType.ADS.ALARM_MONITOR,
+        detail: `${alarmId}/recog`
+      });
+    }
+  });
 });
+
 
 // 요청에 대한 응답: 성공
 socket.on("success", (data) => {
   if (data.event === 'subToDevice') {
     for (const srn of srnList) {
-      socket.emit("requestData", { srn, tdType });
+      if (data.request && data.request.detail)
+        socket.emit("requestData", { srn, tdType: 'Alarm/Monitor', detail: data.request.detail });
+      else
+        socket.emit("requestData", { srn, tdType });
     }
   }
   console.log('socket response succes', data);
@@ -191,6 +235,11 @@ class Device {
     div.classList = `in_text communication ${isConnected ? '' : 'deactive'}`;
     const img = div.querySelector('img');
     img.src = isConnected ? '/images/desktop/icon_spread_green.svg' : '/images/desktop/icon_spread_gray.svg';
+
+    document.querySelector('.tab_control div:nth-child(1) .con.type01').textContent =
+      countAllRenderedDevices();
+    document.querySelector('.tab_control div:nth-child(1) .con.type02').textContent =
+      countAllRenderedFaultDevices();
   }
 
   /**
@@ -723,6 +772,11 @@ const createMap = () => {
     });
 
     countAllAlarm();
+
+    document.querySelector('.tab_control div:nth-child(1) .con.type01').textContent =
+      countAllRenderedDevices();
+    document.querySelector('.tab_control div:nth-child(1) .con.type02').textContent =
+      countAllRenderedFaultDevices();
   };
 
   return { map, polygonManager };
@@ -810,15 +864,15 @@ socket.on("deviceData", (data) => {
       currentAlarmRecogObj[srn].add(rn);
       countAllAlarm();
     }
-    else if (data.data && data.data.alarm_state === 0) {
-      if (currentAlarmObj[data.srn]) {
-        currentAlarmObj[data.srn].delete(rn);
-      }
-      if (currentAlarmRecogObj[data.srn]) {
-        currentAlarmRecogObj[data.srn].delete(rn);
-      }
-      countAllAlarm();
-    }
+    // else if (data.data && data.data.alarm_state === 0) {
+    //   if (currentAlarmObj[data.srn]) {
+    //     currentAlarmObj[data.srn].delete(rn);
+    //   }
+    //   if (currentAlarmRecogObj[data.srn]) {
+    //     currentAlarmRecogObj[data.srn].delete(rn);
+    //   }
+    //   countAllAlarm();
+    // }
   }
   else {
     if (!data.localEvent)
