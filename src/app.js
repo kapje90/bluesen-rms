@@ -13,6 +13,8 @@ const routes = require('./routes');
 
 const app = express();
 
+app.set('trust proxy', ['127.0.0.1']);
+
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(useragent.express());
