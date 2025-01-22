@@ -8,10 +8,10 @@ const { devConsoleLog } = require('../../../config');
  */
 const connection = (io, cache) => {
   io.on('connection', (socket) => {
-    devConsoleLog(`${socket.ip} - WS conn ${socket.user.founder} ${socket.user.id}`);
+    devConsoleLog(`${socket.ip} ${socket.user.id || '-'} WS conn ${socket.user.founder}`);
 
     socket.on('disconnect', () => {
-      devConsoleLog(`${socket.ip} - WS disconn ${socket.user.founder} ${socket.user.id}`);
+      devConsoleLog(`${socket.ip} ${socket.user.id || '-'} WS disconn ${socket.user.founder}`);
     });
 
     event.onAllEvent(socket, cache);
