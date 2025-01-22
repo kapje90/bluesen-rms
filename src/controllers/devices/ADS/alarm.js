@@ -254,6 +254,13 @@ const makeRecog = wrapAsyncDBController(async (req, res) => {
     if (!user)
       throw ERROR_CODES.USER_NOT_FOUND;
 
+    const alarmhistoryRep = new AlarmHistoryRepository(req.dbConn);
+    await alarmhistoryRep.processRecog(
+      deviceSrn,
+      rn,
+      user.email
+    );
+
     const baseRn = `${deviceSrn}/Alarm/Monitor/${rn}`;
     const recive = await onem2m.createContainerAndContentAndSub(
       baseRn,
@@ -265,14 +272,7 @@ const makeRecog = wrapAsyncDBController(async (req, res) => {
 
     if (recive.err && recive.err.status !== 409) throw ERROR_CODES.RECOG_FAIL;
 
-    const alarmhistoryRep = new AlarmHistoryRepository(req.dbConn);
-    const result = await alarmhistoryRep.processRecog(
-      deviceSrn,
-      onem2m.parseDateTime(recive.cin["lt"]),
-      recive.cin["con"]
-    );
-
-    res.success(SUCCESS_CODES.MAKE_RECOG, result);
+    res.success(SUCCESS_CODES.MAKE_RECOG, true);
     // AlarmService.userAlarmGenerate({
     //   deviceType: device.type_name,
     //   deviceSrn: device.srn,
