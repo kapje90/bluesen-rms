@@ -17,6 +17,7 @@ const Joi = require('joi');
  * @property {string} free_string 경보해제시 표시 문자열
  * @property {string|null} duration_time 경보유지시간
  * @property {string|null} recog 인식자 이메일
+ * @property {boolean} is_alarm 인식자 이메일
  */
 
 class RmsAlarmHistory extends AbstractBaseModel {
@@ -37,6 +38,7 @@ class RmsAlarmHistory extends AbstractBaseModel {
     this.free_string = validatedData.free_string;
     this.duration_time = validatedData.duration_time;
     this.recog = validatedData.recog;
+    this.is_alarm = validatedData.is_alarm;
     this.created_dt = validatedData.created_dt;
   }
 
@@ -55,6 +57,7 @@ class RmsAlarmHistory extends AbstractBaseModel {
     free_string: Joi.string().max(255).required().default(''),
     duration_time: Joi.string().allow(null), // TIME 타입을 문자열로 처리
     recog: Joi.string().max(255).email().allow(null),
+    is_alarm: Joi.boolean(),
     created_dt: Joi.date().required(),
   });
 
@@ -97,6 +100,7 @@ class RmsAlarmHistory extends AbstractBaseModel {
       free_string: this.free_string,
       duration_time: this.duration_time,
       recog: this.recog,
+      is_alarm: this.is_alarm,
       created_dt: this.created_dt,
     };
   }

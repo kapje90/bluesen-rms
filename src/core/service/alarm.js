@@ -8,6 +8,7 @@ const DeviceService = require('./device');
 const RmsDeviceRepository = require('../repository/device');
 const RmsAlarmCountRepository = require('../repository/alarmCount');
 const RmsAlarmItemsRepository = require('../repository/alarmItems');
+const RmsAlarmItemTypeRepository = require('../repository/alarmItemType');
 const RmsAlarmDataTypeRepository = require('../repository/alarmDataType');
 const RmsAlarmTypeRepository = require('../repository/alarmType');
 const RmsAlarmHistoryRepository = require('../repository/alarmHistory');
@@ -293,11 +294,23 @@ class AlarmService {
         const alarmType = RmsAlarmTypeRepository.adtypeToName[idx].values().next().value;
         const alarmSettingRn = `${deviceSrn}/Alarm/Setting/${alarmItem}:${alarmType}/la`;
 
-        const getRecive = await onem2m.core.get(alarmSettingRn);
+        let getRecive = await onem2m.core.get(alarmSettingRn);
         if (getRecive.err) {
           if (getRecive.err.status !== 404)
             console.error('userAlarmGenerate1 fail', deviceSrn, getRecive);
-          return;
+          getRecive = {
+            "m2m:cin": {
+              con: {
+                alarm_item: alarmItem,
+                alarm_enable: false,
+                alarm_type: alarmType,
+                alarm_level: 9,
+                alarm_occ_string: "장치제어 이상",
+                alarm_delay: 0,
+                alarm_free_string: "장치제어 해제"
+              }
+            }
+          };
         }
 
         const getCin = getRecive["m2m:cin"];
@@ -478,7 +491,12 @@ class AlarmService {
         duration_time = alarm.alarm_duration_time;
         duration_time = `${duration_time.slice(0, 2)}:${duration_time.slice(2, 4)}:${duration_time.slice(4, 6)}`;
       }
-
+      let is_alarm = true;
+      if (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event'])
+        is_alarm = false;
+      console.log(alarm)
+      console.log(RmsAlarmItemsRepository.nameToData[alarm.alarm_item])
+      console.log(RmsAlarmItemTypeRepository.nameToIdx['Event'])
       const data = {
         device_srn: device.srn,
         device_type: device.type_name,
@@ -494,6 +512,7 @@ class AlarmService {
         free_time,
         free_string: alarm.alarm_free_string,
         duration_time,
+        is_alarm,
       };
       return await alarmHistoryRep.creaetAlarm(data);
     });

@@ -67,7 +67,8 @@ class RmsAlarmHistoryRepository extends BaseRepository {
         free_string = VALUES(free_string),
         duration_time = VALUES(duration_time),
         recog = VALUES(recog),
-        occ_string = VALUES(occ_string)
+        occ_string = VALUES(occ_string),
+        is_alarm = VALUES(is_alarm)
     `;
 
     return this.executeUpdate(query, [
@@ -266,6 +267,7 @@ class RmsAlarmHistoryRepository extends BaseRepository {
           AND ah.alarm_level IN (${levels.map(_ => '?').join(', ')})
           AND ah.alarm_item IN (${items.map(_ => '?').join(', ')})
           AND ah.occ_time >= ?
+          AND ah.is_alarm = 1
       ORDER BY 
           ah.occ_time DESC`;
 
