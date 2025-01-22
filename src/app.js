@@ -6,6 +6,7 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const useragent = require('express-useragent');
 const helmet = require('helmet');
+const slowDown = require('express-slow-down')
 
 const deviceRedirect = require('./middleware/deviceRedirect');
 const { minifyStatic } = require('./middleware/minify');
@@ -15,10 +16,12 @@ const routes = require('./routes');
 const app = express();
 
 app.set('trust proxy', [
-  '127.0.0.1',      // localhost
-  '10.0.0.0/8',     // 내부 네트워크
-  '172.16.0.0/12',  // 내부 네트워크
-  '192.168.0.0/16'  // 내부 네트워크
+  'loopback',         // localhost (127.0.0.1, ::1)
+  '10.0.0.0/8',      // IPv4 내부
+  '172.16.0.0/12',   // IPv4 내부
+  '192.168.0.0/16',  // IPv4 내부
+  'fe80::/10',       // IPv6 링크 로컬
+  'fc00::/7'         // IPv6 고유 로컬
 ]);
 
 app.use(helmet({
@@ -52,6 +55,12 @@ else if (config.runEnv === 'production') {
 app.set('views', path.join(__dirname, '../views'));
 app.set('view engine', 'ejs');
 
+app.use(slowDown.slowDown({
+  windowMs: 60000,
+  delayAfter: config.slowDownDelayAfter,
+  delayMs: (hits) => hits * 5,
+  store: require('./messaging/mqtt/sub/slowDownStore'),
+}))
 app.use('/', routes);
 
 process.on('SIGINT', () => {

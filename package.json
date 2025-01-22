@@ -36,6 +36,7 @@
     "express-minify": "^1.0.0",
     "express-minify-html": "^0.10.0",
     "express-rate-limit": "^7.4.1",
+    "express-slow-down": "^2.0.3",
     "express-useragent": "^1.0.15",
     "firebase-admin": "^12.6.0",
     "helmet": "^8.0.0",

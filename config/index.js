@@ -16,6 +16,8 @@ const onem2m = require('./onem2m');
 const faviconUrl = process.env.FAVICON_URL;
 if (!faviconUrl) throw new Error('Please set FAVICON_URL in your environment variables.');
 
+const slowDownDelayAfter = isNaN(process.env.SLOW_DOWN_DELAY_AFTER) ? 100 : parseInt(process.env.SLOW_DOWN_DELAY_AFTER);
+
 /**
  * 개발환경에서만 발생하는 로그
  * @param {...*} args 
@@ -40,5 +42,6 @@ module.exports = {
   jwt,
   onem2m,
   faviconUrl,
+  slowDownDelayAfter,
   devConsoleLog,
 };
