@@ -10,6 +10,7 @@ const AlarmItemsRepository = require('../../../core/repository/alarmItems');
 const AlarmLevelRepository = require('../../../core/repository/alarmLevel');
 const AlarmTypeRepository = require('../../../core/repository/alarmType');
 const AlarmDataTypeRepository = require('../../../core/repository/alarmDataType');
+const AlarmHistoryRepository = require('../../../core/repository/alarmHistory');
 const AlarmService = require('../../../core/service/alarm');
 
 const errors = require('../../../utils/response/errors');
@@ -264,7 +265,14 @@ const makeRecog = wrapAsyncDBController(async (req, res) => {
 
     if (recive.err && recive.err.status !== 409) throw ERROR_CODES.RECOG_FAIL;
 
-    res.success(SUCCESS_CODES.MAKE_RECOG, true);
+    const alarmhistoryRep = new AlarmHistoryRepository(req.dbConn);
+    const result = await alarmhistoryRep.processRecog(
+      deviceSrn,
+      onem2m.parseDateTime(recive.cin["lt"]),
+      recive.cin["con"]
+    );
+
+    res.success(SUCCESS_CODES.MAKE_RECOG, result);
     // AlarmService.userAlarmGenerate({
     //   deviceType: device.type_name,
     //   deviceSrn: device.srn,
