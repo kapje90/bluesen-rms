@@ -701,3 +701,8 @@ currentFilterOptionInit();
 // alarmFilter();
 
 if (history.state && history.state.alarmFilterPlate) history.back();
+
+document.querySelectorAll('.contents .item_wrap .item').forEach(item => {
+  const alarm = new Alarm(item);
+  alarm.setAlarmLevel(alarm._getAttribute('alarm_level'));
+});
