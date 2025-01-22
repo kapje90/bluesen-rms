@@ -302,7 +302,7 @@ class AlarmService {
 
         const getCin = getRecive["m2m:cin"];
         const getCon = getCin.con;
-        if (!getCon.alarm_enable) return; // 경보 사용 X
+        // if (!getCon.alarm_enable) return; // 경보 사용 X
 
         const alarmLevel = Number(getCon.alarm_level) || 9;
         const userAlarmOccString = getCon.alarm_occ_string ? `[${getCon.alarm_occ_string}] ` : '';
@@ -316,9 +316,10 @@ class AlarmService {
           alarm_type: alarmType,
           alarm_level: alarmLevel,
           alarm_value: 0,
-          alarm_state: 1,
+          alarm_state: getCon.alarm_enable ? 1 : 0,
           alarm_occ_time: bluesen.dateObjToDateTimeStr(now),
           alarm_occ_string: alarmOccString,
+          alarm_free_string: alarmOccString,
         };
 
         const createRecive = await onem2m.createContainerWithLblAndContent(baseRn, rn, lbl, con);

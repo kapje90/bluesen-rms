@@ -32,7 +32,8 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       free_string = '',
       duration_time = null,
       recog = null,
-      occ_string = ''
+      occ_string = '',
+      is_alarm = true,
     } = data;
 
     const query = `
@@ -51,9 +52,10 @@ class RmsAlarmHistoryRepository extends BaseRepository {
         free_string,
         duration_time,
         recog,
-        occ_string
+        occ_string,
+        is_alarm
       ) VALUES (
-        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
       ) ON DUPLICATE KEY UPDATE
         device_type = VALUES(device_type),
         alarm_origin = VALUES(alarm_origin),
@@ -83,7 +85,8 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       free_string,
       duration_time,
       recog,
-      occ_string
+      occ_string,
+      is_alarm
     ]);
   }
 
