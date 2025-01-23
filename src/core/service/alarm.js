@@ -335,7 +335,14 @@ class AlarmService {
           alarm_free_string: alarmOccString,
         };
 
-        const createRecive = await onem2m.createContainerWithLblAndContent(baseRn, rn, lbl, con);
+        const createRecive = await onem2m.createContainerWithLblAndContentAndSub(
+          baseRn, 
+          rn, 
+          lbl,
+          bluesen.SUB_NAME, 
+          bluesen.createNotiUrl(),
+          con
+          );
         if (createRecive.err) {
           console.error('userAlarmGenerate2 fail', deviceSrn, createRecive);
         }
