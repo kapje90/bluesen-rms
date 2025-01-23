@@ -67,12 +67,13 @@ document.addEventListener('DOMContentLoaded', (e) => {
 
     attachDragEvents(element) {
       // 이미 드래그 이벤트가 적용된 요소는 건너뛰기
-      if (element.dataset.draggable) return;
+      const elementHeader = element.querySelector('.top_cont .title_zone')
+      if (elementHeader.dataset.draggable) return;
 
-      element.dataset.draggable = 'true';
+      elementHeader.dataset.draggable = 'true';
 
       // mousedown 이벤트 핸들러 수정
-      element.addEventListener('mousedown', (e) => {
+      elementHeader.addEventListener('mousedown', (e) => {
         // 클릭된 요소나 그 부모 요소 중 입력 요소인지 확인
         if (this.isInputElement(e.target)) {
           return;
@@ -83,7 +84,7 @@ document.addEventListener('DOMContentLoaded', (e) => {
       });
 
       // touchstart 이벤트 핸들러 수정
-      element.addEventListener('touchstart', (e) => {
+      elementHeader.addEventListener('touchstart', (e) => {
         if (this.isInputElement(e.target)) {
           return;
         }
