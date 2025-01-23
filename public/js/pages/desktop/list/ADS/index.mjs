@@ -874,3 +874,12 @@ const openSettingPopup = () => {
 };
 
 document.querySelector('.box.setting').addEventListener('click', openSettingPopup);
+
+// 문서에 단일 이벤트 리스너 추가
+document.addEventListener('click', (e) => {
+  // disabled 클래스를 가진 div 내부의 클릭인지 확인
+  if (e.target.closest('div.disabled')) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}, true);
