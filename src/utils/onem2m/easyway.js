@@ -82,42 +82,7 @@ const createContainerAndContent = async (baseResource, newResourceName, content)
  * @returns {Promise<{err: Object}|{cnt:Object, cin:Object}>}
  */
 const createContainerAndContentAndSub = async (baseResource, newResourceName, subscribeName, notiUrl, content) => {
-  const ae = `${baseResource}/${newResourceName}`;
-
-  // cnt 생성
-  let cntRecive = await onem2m.create(
-    3,
-    baseResource,
-    '',
-    { rn: newResourceName }
-  );
-  if (cntRecive.err) {
-    if (cntRecive.err.status === 409) {
-      const cinRecive = await onem2m.get(`${ae}/la`);
-      if (cinRecive.err) {
-        cntRecive = await onem2m.get(ae);
-      }
-      else return cntRecive;
-    }
-    else return cntRecive;
-  };
-  const cnt = cntRecive['m2m:cnt'] || {};
-
-  // cin 생성
-  const cinRecive = await onem2m.create(
-    4,
-    baseResource,
-    newResourceName,
-    {
-      con: content
-    }
-  );
-  if (cinRecive.err) {
-    await onem2m.delete(ae);
-    return cinRecive;
-  }
-  const cin = cinRecive['m2m:cin'] || {};
-
+  const result = await createContainerAndContent(baseResource, newResourceName, content);
   await onem2m.create(
     23,
     baseResource,
@@ -129,7 +94,7 @@ const createContainerAndContentAndSub = async (baseResource, newResourceName, su
     }
   );
 
-  return { cnt, cin };
+  return result;
 };
 
 /**
@@ -181,6 +146,21 @@ const createContainerWithLblAndContent = async (baseResource, newResourceName, l
   const cin = cinRecive['m2m:cin'] || {};
 
   return { cnt, cin };
+};
+
+const createContainerWithLblAndContentAndSub = async (baseResource, newResourceName, lbl, subscribeName, notiUrl, content) => {
+  const result = await createContainerWithLblAndContent(baseResource, newResourceName, lbl, content);
+  await onem2m.create(
+    23,
+    baseResource,
+    newResourceName,
+    {
+      rn: subscribeName,
+      nu: notiUrl,
+      net: 3,
+    }
+  );
+  return result;
 };
 
 /**
@@ -421,4 +401,5 @@ module.exports = {
   parseDateTime,
   stringfyDateTime,
   createContainerAndContentAndSub,
+  createContainerWithLblAndContentAndSub,
 };
