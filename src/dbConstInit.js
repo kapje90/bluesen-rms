@@ -9,6 +9,7 @@ const RolesRepository = require('./core/repository/roles');
 const GroupRepository = require('./core/repository/group');
 const UserDefaultSetting = require('./core/repository/userDefaultSetting');
 const RoleHierarchyRepository = require('./core/repository/roleHierarchy');
+const RolePermissionsRepository = require('./core/repository/rolePermissions');
 const RmsPermissionsGroupRepository = require('./core/repository/permissionsGroup');
 
 module.exports = async () => {
@@ -24,6 +25,7 @@ module.exports = async () => {
     GroupRepository.init(),
     UserDefaultSetting.init(),
     RoleHierarchyRepository.init(),
+    RolePermissionsRepository.init(),
     RmsPermissionsGroupRepository.init(),
   ]);
   console.log('server db constant value loaded successfully');

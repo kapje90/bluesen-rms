@@ -45,6 +45,7 @@ class RmsRolePermissions extends AbstractBaseModel {
 
   toJSON() {
     return {
+      idx: this.idx,
       r_idx: this.r_idx,
       p_idx: this.p_idx,
     };
