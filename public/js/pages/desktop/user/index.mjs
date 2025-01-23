@@ -72,6 +72,22 @@ class UserModal {
       this.userPermissionListEle.querySelectorAll(targetPermissionIdxList).forEach(value => (value.checked = true));
     }
 
+    this.userRoleEle.addEventListener('change', () => {
+      const role = this.userRoleEle.value;
+      if (!role) return;
+
+      this.userPermissionListEle.querySelectorAll(`input[key]`).forEach(e => {
+        const rolesString = e.getAttribute('roles');
+        const roles = rolesString.length ? rolesString.split(',') : [];
+        const label = e.closest('label');
+        if (label) {
+          if (roles.includes(role))
+            label.classList.remove('disabled');
+          else label.classList.add('disabled');
+        }
+      });
+    });
+
     this.closeBtnEle.addEventListener('click', () => this.close());
 
     if (this.config.modalType === 'regist') {
@@ -389,3 +405,12 @@ pageRightBtn.addEventListener('click', () => {
 
   redirect(currentURL.toString());
 });
+
+// 문서에 단일 이벤트 리스너 추가
+document.addEventListener('click', (e) => {
+  // disabled 클래스를 가진 div 내부의 클릭인지 확인
+  if (e.target.closest('label.disabled')) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}, true);

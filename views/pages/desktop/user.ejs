@@ -86,7 +86,7 @@
 										<% for(const permission of group.permissions) { %>
 											<div class="item">
 												<label>
-													<input key="<%=permission.idx%>" type="checkbox">
+													<input key="<%=permission.idx%>" type="checkbox" roles="<%=permissionsToRole[permission.idx]%>">
 													<div class="box"></div>
 													<div class="text"><%=permission.description%></div>
 												</label>
