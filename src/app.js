@@ -29,7 +29,12 @@ app.use(helmet({
     directives: {
       defaultSrc: ["'self'"],
       scriptSrc: [
-        "'self'", "'unsafe-inline'", "https://www.gstatic.com", "https://dapi.kakao.com", "https://t1.daumcdn.net"
+        "'self'", 
+        "'unsafe-inline'", 
+        "https://www.gstatic.com",
+         "https://dapi.kakao.com", 
+         "https://t1.daumcdn.net",
+         "https://firebaseinstallations.googleapis.com",
       ],
       scriptSrcAttr: ["'self'", "'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
