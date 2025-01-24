@@ -16,7 +16,7 @@ const routes = require('./routes');
 const app = express();
 
 app.set('trust proxy', [
-  'loopback',         // localhost (127.0.0.1, ::1)
+  'loopback',        // localhost (127.0.0.1, ::1)
   '10.0.0.0/8',      // IPv4 내부
   '172.16.0.0/12',   // IPv4 내부
   '192.168.0.0/16',  // IPv4 내부
@@ -35,6 +35,11 @@ app.use(helmet({
          "https://dapi.kakao.com", 
          "https://t1.daumcdn.net",
          "https://firebaseinstallations.googleapis.com",
+      ],
+      connectSrc: [
+        "'self'",
+        "https://firebaseinstallations.googleapis.com",
+        "https://*.googleapis.com"
       ],
       scriptSrcAttr: ["'self'", "'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
