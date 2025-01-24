@@ -44,6 +44,7 @@ app.use(helmet({
         "https://firebase.googleapis.com",
         "https://firebaseinstallations.googleapis.com"
       ],
+      scriptSrcAttr: ["'self'", "'unsafe-inline'"],
       frameSrc: ["'self'", "https://*.firebaseapp.com"],
       workerSrc: ["'self'", "blob:"],
       childSrc: ["'self'", "blob:"],
