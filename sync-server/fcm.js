@@ -85,13 +85,13 @@ module.exports = {
                   console.log('subscript failed : ', sub.err);
                 }
 
-                if (!(sub.err && sub.err.status === 409)) {
+                // if (!(sub.err && sub.err.status === 409)) {
                   // await dataUtils.delay(50);
                   await processFindDataAfterContainerSubscription(conn, deviceStore, noti, device, noti.rn);
                   
                   // await dataUtils.delay(500);
                   await processContainerCreation(conn, deviceStore, device, noti);
-                }
+                // }
               }
             }
             else if (noti.net === bluesen.NET.DELETE_CHILD) {
@@ -177,7 +177,7 @@ const processFindDataAfterContainerSubscription = async (conn, cache, noti, devi
   const recive = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
   if (recive.err) return;
   const cinContent = recive["m2m:cin"];
-  devConsoleLog(cinContent);
+  devConsoleLog('cinContent', cinContent);
   const newNoti = {
     aeId: noti.aeId,
     sur: `${noti.sur.split('/')[0]}/${noti.aeId}/${noti.cnt}/${noti.rn}/${bluesen.SUB_NAME}`,
