@@ -1899,7 +1899,6 @@ body.ios-padding .page_name.home_index{
 	flex: 0 0 auto;
 	display: flex;
 	align-items: center;
-	width: 100%;
 }
 .page_name.data_history .contents .item_wrap.arrow .item .top_tit .left::after {
     content: "";
@@ -1921,15 +1920,23 @@ body.ios-padding .page_name.home_index{
     opacity: 1;
 }
 .page_name.data_history .contents .item_wrap .item .top_tit .right{
-	font-size: 3.611vw;
-	color: #5F7497;
-	letter-spacing: -0.39px;
-	font-weight: 500;
+
 	position: relative;
 	display: flex;
 	align-items: center;
 	justify-content: end;
 	flex-wrap: wrap;
+	
+}
+.page_name.data_history .contents .item_wrap .item .top_tit .right .adr_wrap{
+	font-size: 3.611vw;
+	color: #5F7497;
+	letter-spacing: -0.39px;
+	font-weight: 500;
+	max-width: 40vw;
+	white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .page_name.history .contents .item_wrap .item .top_tit .right::before{
 	content: "";
@@ -1945,11 +1952,25 @@ body.ios-padding .page_name.home_index{
 	color: #344A9A;
 	padding-left: 1.667vw;
 }
+.page_name.data_history .contents .item_wrap .item .top_tit .right .num{
+	font-size: 3.611vw;
+	background-color: #344A9A;
+	border: 1px solid #374371;
+	border-radius: 2px;
+	aspect-ratio: 1 / 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+    width: 5vw;
+	height: 5vw;
+	box-sizing: border-box;
+}
 .page_name.data_history .contents .item_wrap .item .bottom_info{
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	justify-content: space-between;
-	margin-top: 2.5vw;
+	margin-top: 3vw;
 }
 .page_name.data_history .contents .item_wrap .item .bottom_info .wrap.left{
 	display: flex;
@@ -1957,7 +1978,7 @@ body.ios-padding .page_name.home_index{
 }
 .page_name.data_history .contents .item_wrap .item .bottom_info .wrap.left .tag{
 	border-radius: 0.556vw;
-	padding: 0.556vw 1.667vw;
+	padding: 2vw 2.9vw;
 	color: #fff;
 	font-size: 3.333vw;
 	font-weight: 400;
@@ -1970,14 +1991,16 @@ body.ios-padding .page_name.home_index{
 	border: 1px solid #6F7691;
 	background-color: #8189A8;
 }
-.page_name.data_history .contents .item_wrap .item .bottom_info .wrap.left .recognition{
-	border: 1px solid #09949E;
-	background-color: #0AABB7;
-}
 .page_name.data_history .contents .item_wrap .item .bottom_info .wrap.left .clear{
 	border: 1px solid #219E09;
 	background-color: #26B70A;
 }
+.page_name.data_history .contents .item_wrap .item .bottom_info .wrap.left .recognition{
+	border: 1px solid #DCCD00;
+	background-color: #FFEE00;
+	color: #0A2DB7;
+}
+
 .page_name.data_history .contents .item_wrap .item .bottom_info .wrap.left .date{
 	margin-left: 1.944vw;
 	font-size: 3.611vw;
@@ -1987,6 +2010,20 @@ body.ios-padding .page_name.home_index{
 .page_name.data_history .contents .item_wrap .item .bottom_info .wrap.right{
 	display: flex;
 	min-height: 5.556vw;
+}
+.page_name.data_history .contents .item_wrap .item .bottom_info .wrap.right .move_arrow_wrap a{
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 6vw;
+	height: 6vw;
+	padding: 1vw;
+	transform: translateX(0.5vw);
+}
+.page_name.data_history .contents .item_wrap .item .bottom_info .wrap.right .move_arrow_wrap a img{
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
 }
 .page_name.data_history .contents .item_wrap .item .bottom_info .wrap.right .text{
 	border: 1px solid #8F9CCB;
@@ -2011,11 +2048,6 @@ body.ios-padding .page_name.home_index{
 	font-size: 3.611vw;
 	font-weight: 500;
 	margin-left: -1px;
-}
-@media screen and (max-width: 345px) {
-	.page_name.data_history .contents .item_wrap .item .top_tit{
-		flex-direction: column;
-	}
 }
 /* 장비 데이터 이력 end */
 
@@ -2910,7 +2942,7 @@ body.ios-padding .page_name.home_index{
 	transition: 0.3s;
 }
 .page_name.alarm .contents .item_wrap .item.active{
-	transform: translateX(-22.222vw);
+	/* transform: translateX(-22.222vw); */
 }
 .page_name.alarm .contents .item_wrap .item .recognition_btn{
 	position: absolute;
@@ -3117,6 +3149,7 @@ body.ios-padding .page_name.home_index{
 
 /* 로그인 start */
 body.login-bg{
+	position: relative;
 	background-color: #18214B;
 }
 body.login-bg::before{
@@ -3124,7 +3157,7 @@ body.login-bg::before{
 	position: absolute;
 	top: 0;
 	left: 0;
-	width: calc((100% - 761.944vw) / 2);
+	width: calc((100% - 767px) / 2);
 	height: 100%;
 	background-color: rgb(255, 255, 255);
 }
@@ -3133,17 +3166,19 @@ body.login-bg::after{
 	position: absolute;
 	top: 0;
 	right: 0;
-	width: calc((100% - 761.944vw) / 2);
+	width: calc((100% - 767px) / 2);
 	height: 100%;
 	background-color: rgb(255, 255, 255);
 }
 .login-container{
 	background-color: #EEF4FE;
 	width: 100%;
+	max-width: 767px;
     padding-top: 23.611vw;
     padding-bottom: 23.611vw;
 	padding-top: 13.611vw;
     padding-bottom: 8.611vw;
+	margin: 0 auto;
 	/* padding-left: 15px;
 	padding-right: 15px; */
 }

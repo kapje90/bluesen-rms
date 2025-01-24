@@ -499,11 +499,10 @@ class AlarmService {
         duration_time = `${duration_time.slice(0, 2)}:${duration_time.slice(2, 4)}:${duration_time.slice(4, 6)}`;
       }
       let is_alarm = true;
-      if (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event'])
-        is_alarm = false;
-      console.log(alarm)
-      console.log(RmsAlarmItemsRepository.nameToData[alarm.alarm_item])
-      console.log(RmsAlarmItemTypeRepository.nameToIdx['Event'])
+      if (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event']) {
+        // 이벤트 타입이고 해제시간이 없지만 경보 상태가 0이면 경보발생 안함
+        if(!alarm.alarm_free_time && alarm.alarm_state === 0) is_alarm = false;
+      }
       const data = {
         device_srn: device.srn,
         device_type: device.type_name,

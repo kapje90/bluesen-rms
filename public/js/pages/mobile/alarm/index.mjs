@@ -201,7 +201,7 @@ class Alarm {
   getCity() { return this._getAttribute("city"); }
   getKey() { return this._getAttribute("key"); }
   getAlarmState() {
-    const element = this.element.querySelector('div[key=alarm_state]');
+    const element = this.element.querySelector('button[key=alarm_state]');
     if (element.classList.contains('clear')) return 0;
     if (element.classList.contains('occurrence_0')) return 1;
     if (element.classList.contains('occurrence_1')) return 2;
@@ -213,27 +213,27 @@ class Alarm {
    * @param {0|1|2|3} state 0: 해제, 1: 발생, 2: 발생, 3: 인식
    */
   setAlarmState(state) {
-    const element = this.element.querySelector('div[key=alarm_state]');
+    const element = this.element.querySelector('button[key=alarm_state]');
     element.classList = 'tag';
     if (state === 0) {
       element.classList.add('clear');
       element.textContent = '해제';
-      this._removeRecogBtn();
+      // this._removeRecogBtn();
     }
     else if (state === 1) {
       element.classList.add('occurrence_0');
       element.textContent = '발생';
-      this._createRecogBtn();
+      // this._createRecogBtn();
     }
     else if (state === 2) {
       element.classList.add('occurrence_1');
       element.textContent = '발생';
-      this._createRecogBtn();
+      // this._createRecogBtn();
     }
     else if (state === 3) {
       element.classList.add('recognition');
       element.textContent = '인식';
-      this._removeRecogBtn();
+      // this._removeRecogBtn();
     }
   }
   /**
@@ -249,16 +249,16 @@ class Alarm {
       const border = `1px solid ${color}`;
       element.style.backgroundColor = color;
       element.style.border = border;
-      if (element.previousElementSibling) {
-        element.previousElementSibling.style.border = border;
-      }
+      // if (element.previousElementSibling) {
+      //   element.previousElementSibling.style.border = border;
+      // }
     }
   }
   setAlarmTime(occ, free = undefined) {
     const occTime = this._parseAlarmTime(occ);
     const freeTime = this._parseAlarmTime(free || '');
     const element = this.element.querySelector('div[key=alarm_datetime]');
-    const innerHTML = `${this._writeAlarmTime(occTime)}${freeTime ? '<br>' + this._writeAlarmTime(freeTime) : ''}`;
+    const innerHTML = `${this._writeAlarmTime(occTime)}${freeTime ? ' ~ ' + this._writeAlarmTime(freeTime) : ''}`;
     element.innerHTML = innerHTML;
   }
   setAlarmItem(item) {
@@ -379,33 +379,30 @@ const createAlarm = (data) => {
       ${data.alarm_state === 1 ? data.occ_string : data.free_string}
     </div>
     <div class="right">
-      <span key="address">${data.address}</span>
-      <span class="tag">${data.deviceType}</span>
+      <div key="address" class="adr_wrap">${data.address}</span>
+      <div key="alarm_level" class="num">${data.alarm_level}</div>
     </div>
   </div>
   <div class="bottom_info">
     <div class="wrap left">
-      <div key="alarm_state" class="tag ${tag}">
+      <button type="button" key="alarm_state" class="tag ${tag}">
         ${tagText}
-      </div>
+      </button>
       <div key="alarm_datetime" class="date">
         
       </div>
     </div>
     <div class="wrap right">
-      <div class="text">
-        경보레벨
-      </div>
-      <div
-        key="alarm_level"
-        class="num"
-      >
-        ${data.alarm_level}
+      <div class="move_arrow_wrap">
+        <a href="/m/list/${data.deviceType}/${data.srn}">
+          <img src="/images/mobile/icon_alert_arrow.svg" alt="">
+        </a>
       </div>
     </div>
   </div>`;
 
-  alarmItem.addEventListener('click', alarmItemClick);
+  // alarmItem.addEventListener('click', alarmItemClick);
+  alarmItem.querySelector('.tag.occurrence_0, .tag.occurrence_1').addEventListener('click', alarmRecognitionAction);
   new Alarm(alarmItem).update(data);
 
   insertItemInOrder(alarmItem);
@@ -581,7 +578,7 @@ filterSaveBtn.addEventListener('click', (e) => {
 
 const alarmItemClick = (e) => {
   if (e.target.classList.contains('recognition_btn')) return;
-  const tag = e.currentTarget.querySelector('div[key="alarm_state"].tag');
+  const tag = e.currentTarget.querySelector('button[key="alarm_state"].tag');
   if (tag.classList.contains('occurrence_0') || tag.classList.contains('occurrence_1')) {
     e.currentTarget.classList.toggle('active');
   }
@@ -590,9 +587,9 @@ const alarmItemClick = (e) => {
 // 모든 알람 아이템에 observer 적용
 document.querySelectorAll('.contents .item_wrap .item').forEach(item => {
   // observer.observe(item);
-  item.addEventListener('click', alarmItemClick);
+  // item.addEventListener('click', alarmItemClick);
 
-  const recogBtn = item.querySelector('.recognition_btn');
+  const recogBtn = item.querySelector('.tag.occurrence_0, .tag.occurrence_1');
   if (recogBtn) {
     recogBtn.addEventListener('click', alarmRecognitionAction);
   }
