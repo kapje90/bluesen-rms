@@ -379,7 +379,7 @@ const createAlarm = (data) => {
       ${data.alarm_state === 1 ? data.occ_string : data.free_string}
     </div>
     <div class="right">
-      <div key="address" class="adr_wrap">${data.address}</span>
+      <div key="address" class="adr_wrap">${data.address}</div>
       <div key="alarm_level" class="num">${data.alarm_level}</div>
     </div>
   </div>
@@ -411,6 +411,8 @@ const createAlarm = (data) => {
 const alarmRecognitionAction = (e) => {
   const element = e.srcElement.closest('.item');
   const alarm = new Alarm(element);
+  const alarmState = alarm.getAlarmState();
+  if (alarmState === 0 || alarmState === 3) return;
 
   const url = `/api/devices/${alarm.getDeviceType()}/${alarm.getSrn()}/Alarm/${alarm.getKey()}/recog`;
   const method = 'POST';
