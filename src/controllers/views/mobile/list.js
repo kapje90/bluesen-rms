@@ -1,3 +1,5 @@
+const config = require('../../../../config');
+
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const RmsDeviceRepository = require('../../../core/repository/device');
 const RmsRolesRepository = require('../../../core/repository/roles');
@@ -46,7 +48,16 @@ const _createADSController = (pageName) => {
       };
     }
     else if (pageName === 'history') {
-      const { alarmList } = await new AlarmService(req.dbConn).findAlarms(req.user.id);
+      const start = new Date();
+      start.setDate(start.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
+      start.setHours(0, 0, 0, 0);
+      const alarmHistory = await new AlarmService(req.dbConn).findMonitorsByOptions2(
+        [deviceSrn],
+        {
+          startMonth: start,
+        }
+      );
+      const alarmList = alarmHistory.data;
       other.monitors = alarmList;
       other.alarmLevelToData = RmsAlarmLevelRepository.levelToData;
     }
