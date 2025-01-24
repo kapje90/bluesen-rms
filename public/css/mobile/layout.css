@@ -1934,9 +1934,11 @@ body.ios-padding .page_name.home_index{
 	letter-spacing: -0.39px;
 	font-weight: 500;
 	max-width: 40vw;
+	width: 40vw;
 	white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+	padding-right: 2vw;
 }
 .page_name.history .contents .item_wrap .item .top_tit .right::before{
 	content: "";
@@ -1968,9 +1970,9 @@ body.ios-padding .page_name.home_index{
 }
 .page_name.data_history .contents .item_wrap .item .bottom_info{
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: space-between;
-	margin-top: 3vw;
+	margin-top: 2.5vw;
 }
 .page_name.data_history .contents .item_wrap .item .bottom_info .wrap.left{
 	display: flex;
@@ -1978,7 +1980,7 @@ body.ios-padding .page_name.home_index{
 }
 .page_name.data_history .contents .item_wrap .item .bottom_info .wrap.left .tag{
 	border-radius: 0.556vw;
-	padding: 2vw 2.9vw;
+	padding: 1.2vw 2.2vw;
 	color: #fff;
 	font-size: 3.333vw;
 	font-weight: 400;
