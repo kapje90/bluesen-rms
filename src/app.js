@@ -32,20 +32,26 @@ app.use(helmet({
         "'self'", 
         "'unsafe-inline'", 
         "https://www.gstatic.com",
-         "https://dapi.kakao.com", 
-         "https://t1.daumcdn.net",
-         "https://firebaseinstallations.googleapis.com",
+        "https://dapi.kakao.com", 
+        "https://t1.daumcdn.net",
+        "https://firebaseinstallations.googleapis.com",
       ],
       connectSrc: [
         "'self'",
         "https://firebaseinstallations.googleapis.com",
-        "https://*.googleapis.com"
+        "https://*.googleapis.com",
+        "https://firebase-settings.crashlytics.com",
+        "https://firebase.googleapis.com",
+        "https://firebaseinstallations.googleapis.com"
       ],
-      scriptSrcAttr: ["'self'", "'unsafe-inline'"],
+      frameSrc: ["'self'", "https://*.firebaseapp.com"],
+      workerSrc: ["'self'", "blob:"],
+      childSrc: ["'self'", "blob:"],
+      imgSrc: ["'self'", "data:", "https:", "blob:"],
+      fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-      imgSrc: ["'self'", "data:", "https:"],
       upgradeInsecureRequests: []
-    }
+    },
   }
 }));
 app.use(express.urlencoded({ extended: false }));
