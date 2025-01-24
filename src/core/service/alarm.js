@@ -1,5 +1,6 @@
 const config = require('../../../config');
 const { getAlarmCountRoomId, SEND_ALARM_COUND_NAME } = require('../../messaging/socket/event/device');
+const socketIo = require('../../messaging/mqtt/sub/socket.io');
 const bluesen = require('../../utils/bluesen');
 const onem2m = require('../../utils/onem2m');
 const data = require('../../utils/data');
@@ -270,6 +271,7 @@ class AlarmService {
 
     const roomId = getAlarmCountRoomId(uIdx);
     DeviceService.io.to(roomId).emit(SEND_ALARM_COUND_NAME, count);
+    socketIo.broadcastToRoom(roomId, SEND_ALARM_COUND_NAME, count)
 
     return count;
   }
