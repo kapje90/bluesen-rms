@@ -389,6 +389,7 @@ const myChart = new Chart(ctx, {
           color: 'rgba(255,255,255,0.1)',
         },
         ticks: {
+          maxTicksLimit: 3,
           font: {
             size: 13,
           },
