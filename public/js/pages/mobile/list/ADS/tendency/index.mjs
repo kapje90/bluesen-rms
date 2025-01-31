@@ -14,10 +14,12 @@ const srn = getMobileDeviceSrnByUrl();
 // 시간값 저장을 위한 Set 추가
 const timeSet = new Set();
 
+const BEFORE_DAY = 1;
+
 const now = new Date();
 const chartState = {
   currentRange: {
-    start: new Date(new Date(now).setDate(now.getDate() - 2)),
+    start: new Date(new Date(now).setDate(now.getDate() - BEFORE_DAY)),
     end: now,
     limitRange: {
       start: new Date(2024, 0, 1),
@@ -621,7 +623,7 @@ try {
     try {
       const endDate = new Date(chartState.currentRange.limitRange.end);
       const startDate = new Date(endDate);
-      startDate.setDate(endDate.getDate() - 2); // 이전 2일간의 데이터
+      startDate.setDate(endDate.getDate() - BEFORE_DAY); // 이전 2일간의 데이터
 
       initialData = await fetchChartData(startDate, endDate);
 
