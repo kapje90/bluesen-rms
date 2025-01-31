@@ -55,73 +55,46 @@ async function fetchChartData(start, end) {
   }
 }
 
-const dynamicNormalizationConfig = {
-  ranges: [
-    // 음수 구간
-    { min: -30, max: -15, outMin: 0, outMax: 0.05 },
-    { min: -15, max: 0, outMin: 0.05, outMax: 0.1 },
-
-    // 0~2 구간을 0.1 단위로 초세밀하게
-    { min: 0, max: 0.2, outMin: 0.1, outMax: 0.115 },
-    { min: 0.2, max: 0.4, outMin: 0.115, outMax: 0.13 },
-    { min: 0.4, max: 0.6, outMin: 0.13, outMax: 0.145 },
-    { min: 0.6, max: 0.8, outMin: 0.145, outMax: 0.16 },
-    { min: 0.8, max: 1.0, outMin: 0.16, outMax: 0.175 },
-    { min: 1.0, max: 1.2, outMin: 0.175, outMax: 0.19 },
-    { min: 1.2, max: 1.4, outMin: 0.19, outMax: 0.205 },
-    { min: 1.4, max: 1.6, outMin: 0.205, outMax: 0.22 },
-    { min: 1.6, max: 1.8, outMin: 0.22, outMax: 0.235 },
-    { min: 1.8, max: 2.0, outMin: 0.235, outMax: 0.25 },
-
-    // 2~5 구간
-    { min: 2, max: 3, outMin: 0.25, outMax: 0.27 },
-    { min: 3, max: 4, outMin: 0.27, outMax: 0.29 },
-    { min: 4, max: 5, outMin: 0.29, outMax: 0.31 },
-
-    // 5~15 구간을 1단위로 세밀하게
-    { min: 5, max: 6, outMin: 0.31, outMax: 0.33 },
-    { min: 6, max: 7, outMin: 0.33, outMax: 0.35 },
-    { min: 7, max: 8, outMin: 0.35, outMax: 0.37 },
-    { min: 8, max: 9, outMin: 0.37, outMax: 0.39 },
-    { min: 9, max: 10, outMin: 0.39, outMax: 0.41 },
-    { min: 10, max: 11, outMin: 0.41, outMax: 0.43 },
-    { min: 11, max: 12, outMin: 0.43, outMax: 0.45 },
-    { min: 12, max: 13, outMin: 0.45, outMax: 0.47 },
-    { min: 13, max: 14, outMin: 0.47, outMax: 0.49 },
-    { min: 14, max: 15, outMin: 0.49, outMax: 0.51 },
-
-    // 나머지 구간
-    { min: 15, max: 20, outMin: 0.51, outMax: 0.6 },
-    { min: 20, max: 40, outMin: 0.6, outMax: 0.7 },
-    { min: 40, max: 60, outMin: 0.7, outMax: 0.8 },
-    { min: 60, max: 100, outMin: 0.8, outMax: 0.85 },
-    { min: 100, max: 200, outMin: 0.85, outMax: 0.9 },
-    { min: 200, max: 300, outMin: 0.9, outMax: 0.95 },
-    { min: 300, max: 500, outMin: 0.95, outMax: 1 }
-  ]
+// 데이터 타입별 최소/최대값 추적
+const dataRanges = {
+  i5_cl_val: { min: Infinity, max: -Infinity },
+  i5_tu_val: { min: Infinity, max: -Infinity },
+  i5_ph_val: { min: Infinity, max: -Infinity },
+  i5_ec_val: { min: Infinity, max: -Infinity },
+  i5_water_temp_val: { min: Infinity, max: -Infinity },
+  flowmeter_inst_val: { min: Infinity, max: -Infinity },
+  evalve_openrate_val: { min: Infinity, max: -Infinity },
+  ctrlbox_temp_val: { min: Infinity, max: -Infinity }
 };
 
-const dynamicNormalization = (value) => {
-  // 값이 어느 구간에 속하는지 찾기
-  const range = dynamicNormalizationConfig.ranges.find(r => value >= r.min && value <= r.max);
-
-  // 구간을 찾지 못한 경우 (범위를 벗어난 경우)
-  if (!range) {
-    if (value < dynamicNormalizationConfig.ranges[0].min) return 0;
-    if (value > dynamicNormalizationConfig.ranges[dynamicNormalizationConfig.ranges.length - 1].max) return 1;
-    return 0.5;
-  }
-
-  // 해당 구간 내에서 정규화
-  return range.outMin + (value - range.min) * (range.outMax - range.outMin) / (range.max - range.min);
+// MinMax 정규화 함수
+const minMaxNormalize = (value, min, max) => {
+  if (min === max) return 0;
+  return (value - min) / (max - min);
 };
 
-const normalizeValues = (data) => {
-  const result = {};
-  for (const [key, value] of Object.entries(data)) {
-    result[key] = dynamicNormalization(value);
-  }
-  return result;
+// 데이터 범위 업데이트
+const updateDataRanges = (data) => {
+  Object.keys(dataRanges).forEach(key => {
+    if (typeof data[key] === 'number') {
+      dataRanges[key].min = Math.min(dataRanges[key].min, data[key]);
+      dataRanges[key].max = Math.max(dataRanges[key].max, data[key]);
+    }
+  });
+};
+
+// 모든 데이터 재정규화
+const renormalizeAllData = () => {
+  if (!myChart.originalData || !myChart.originalData.length) return;
+
+  myChart.data.datasets.forEach((dataset, index) => {
+    const key = Object.keys(dataRanges)[index];
+    const { min, max } = dataRanges[key];
+
+    dataset.data = myChart.originalData.map(data =>
+      minMaxNormalize(data[key], min, max)
+    );
+  });
 };
 
 const status = {
@@ -364,13 +337,15 @@ const myChart = new Chart(ctx, {
                   let updated = false;
                   for (const data of newData) {
                     if (addDataToChart(data)) {
+                      renormalizeAllData();
                       updated = true;
                     }
                   }
-
+                  
                   if (updated) {
                     // 데이터 범위 업데이트
                     chartState.currentRange.start = minDate;
+                    myChart.update();
                   }
                 }
               } catch (error) {
@@ -531,65 +506,38 @@ const formatTimeWithContext = (date) => {
 const addDataToChart = (newData, isRealtime = false) => {
   const timestamp = new Date(newData.lt || newData.dt).getTime();
 
-  // 이미 존재하는 데이터인지 확인
   if (timeSet.has(timestamp)) {
     return false;
   }
 
-  // 실시간 데이터의 경우, 현재 차트의 마지막 데이터보다 이전 데이터면 무시
   if (isRealtime && chartState.lastReceivedTime && timestamp < chartState.lastReceivedTime) {
     return false;
   }
 
   const data = newData.data || newData;
-  const dataToNormalize = {
-    i5_cl_val: data.i5_cl_val,
-    i5_tu_val: data.i5_tu_val,
-    i5_ph_val: data.i5_ph_val,
-    i5_ec_val: data.i5_ec_val,
-    i5_water_temp_val: data.i5_water_temp_val,
-    flowmeter_inst_val: data.flowmeter_inst_val,
-    evalve_openrate_val: data.evalve_openrate_val,
-    ctrlbox_temp_val: data.ctrlbox_temp_val
-  };
 
-  // 데이터 정규화
-  const normalizedData = normalizeValues(dataToNormalize);
-
-  // 데이터를 적절한 위치에 삽입
+  // 원본 데이터 저장
+  myChart.originalData = myChart.originalData || [];
   const insertIndex = myChart.data.labels.findIndex(label => {
     const labelTime = new Date(label).getTime();
     return labelTime > timestamp;
   });
 
   if (insertIndex === -1) {
-    myChart.data.labels.push(new Date(timestamp));
-    myChart.data.datasets[0].data.push(normalizedData.i5_cl_val);
-    myChart.data.datasets[1].data.push(normalizedData.i5_tu_val);
-    myChart.data.datasets[2].data.push(normalizedData.i5_ph_val);
-    myChart.data.datasets[3].data.push(normalizedData.i5_ec_val);
-    myChart.data.datasets[4].data.push(normalizedData.i5_water_temp_val);
-    myChart.data.datasets[5].data.push(normalizedData.flowmeter_inst_val);
-    myChart.data.datasets[6].data.push(normalizedData.evalve_openrate_val);
-    myChart.data.datasets[7].data.push(normalizedData.ctrlbox_temp_val);
+    myChart.originalData.push(data);
   } else {
-    myChart.data.labels.splice(insertIndex, 0, new Date(timestamp));
-    myChart.data.datasets[0].data.splice(insertIndex, 0, normalizedData.i5_cl_val);
-    myChart.data.datasets[1].data.splice(insertIndex, 0, normalizedData.i5_tu_val);
-    myChart.data.datasets[2].data.splice(insertIndex, 0, normalizedData.i5_ph_val);
-    myChart.data.datasets[3].data.splice(insertIndex, 0, normalizedData.i5_ec_val);
-    myChart.data.datasets[4].data.splice(insertIndex, 0, normalizedData.i5_water_temp_val);
-    myChart.data.datasets[5].data.splice(insertIndex, 0, normalizedData.flowmeter_inst_val);
-    myChart.data.datasets[6].data.splice(insertIndex, 0, normalizedData.evalve_openrate_val);
-    myChart.data.datasets[7].data.splice(insertIndex, 0, normalizedData.ctrlbox_temp_val);
+    myChart.originalData.splice(insertIndex, 0, data);
   }
 
-  myChart.originalData = myChart.originalData || [];
-  if (insertIndex === -1)
-    myChart.originalData.push(dataToNormalize);
-  else
-    myChart.originalData.splice(insertIndex, 0, dataToNormalize);
+  // 데이터 범위 업데이트
+  updateDataRanges(data);
 
+  // 라벨 업데이트
+  if (insertIndex === -1) {
+    myChart.data.labels.push(new Date(timestamp));
+  } else {
+    myChart.data.labels.splice(insertIndex, 0, new Date(timestamp));
+  }
 
   timeSet.add(timestamp);
   chartState.lastReceivedTime = Math.max(chartState.lastReceivedTime || timestamp, timestamp);
@@ -624,6 +572,8 @@ const updateAnalogAdsData = (data, dt) => {
   if (parsedDt < now.setDate(now.getDate() - 1)) return false;
 
   if (addDataToChart({ data, lt: parsedDt.toISOString() }, true)) {
+    // 모든 데이터 재정규화
+    renormalizeAllData();
     myChart.update();
     btnLabelUpdate();
 
@@ -690,6 +640,7 @@ try {
     let updated = false;
     for (const data of initialData) {
       if (addDataToChart(data)) {
+        renormalizeAllData();
         updated = true;
       }
     }
