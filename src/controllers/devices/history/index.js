@@ -63,7 +63,8 @@ const findHistory = wrapAsyncDBController(async (req, res) => {
       return {
         address: device.address,
         city: device.city,
-        ...value
+        ...value,
+        extra_info: value.extra_info ? JSON.parse(value.extra_info) : "",
       };
     });
 
