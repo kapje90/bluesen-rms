@@ -7,6 +7,9 @@
 	<title>블루센 - 상세정보</title>
 	<link rel="stylesheet" href="/css/desktop/common.css">
 	<link rel="stylesheet" href="/css/desktop/layout.css">
+	<script defer src="/plugins/hammer@2.0.8/index.min.js"></script>
+	<script defer src="/plugins/chartjs@4.4.7/index.min.js"></script>
+	<script defer src="/plugins/chartjs-plugin-zoom@2.0.1/index.min.js"></script>
 	<script defer type="module" src="/js/pages/desktop/list/ADS/index.mjs"></script>
 </head>
 <body>
@@ -287,36 +290,36 @@
 				<div class="wc_item disable">
 					<div class="time">
 						<label>
-							<input type="radio" class="visually_hidden" name="ex_time_input" checked="">
+							<input type="radio" key="1H" class="visually_hidden" name="ex_time_input" checked="">
 							<div class="box">1H</div>
 						</label>
 						<label>
-							<input type="radio" class="visually_hidden" name="ex_time_input">
+							<input type="radio" key="6H" class="visually_hidden" name="ex_time_input">
 							<div class="box">6H</div>
 						</label>
 						<label>
-							<input type="radio" class="visually_hidden" name="ex_time_input">
+							<input type="radio" key="12H" class="visually_hidden" name="ex_time_input">
 							<div class="box">12H</div>
 						</label>
 						<label>
-							<input type="radio" class="visually_hidden" name="ex_time_input">
+							<input type="radio" key="24H" class="visually_hidden" name="ex_time_input">
 							<div class="box">24H</div>
 						</label>
 						<label>
-							<input type="radio" class="visually_hidden" name="ex_time_input">
+							<input type="radio" key="48H" class="visually_hidden" name="ex_time_input">
 							<div class="box">48H</div>
 						</label>
 						<label>
-							<input type="radio" class="visually_hidden" name="ex_time_input">
+							<input type="radio" key="240H" class="visually_hidden" name="ex_time_input">
 							<div class="box">240H</div>
 						</label>
 					</div>
 					<div class="direction">
 						<button type="button" class="arrow left_arrow"><img src="/images/desktop/icon_date_left_blue.svg" alt=""></button>
 						<div class="date">
-							<span class="front">24/06/03 15:06:00</span>
+							<span class="front">00/00/00 00:00:00</span>
 							<i>-</i>
-							<span class="back">24/06/03 16:06:00</span>
+							<span class="back">00/00/00 00:00:00</span>
 						</div>
 						<button type="button" class="arrow right_arrow"><img src="/images/desktop/icon_date_right_blue.svg" alt=""></button>
 					</div>
@@ -324,7 +327,7 @@
 
 			</div>
 			<div class="info_area">
-				<label class="box type1">
+				<label key="i5_ph_val" class="box type1">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
@@ -335,7 +338,7 @@
 					</div>
 			
 				</label>
-				<label class="box type2">
+				<label key="i5_cl_val" class="box type2">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
@@ -345,7 +348,7 @@
 						<span class="val"></span>
 					</div>
 				</label>
-				<label class="box type3">
+				<label key="pipe_pressure_val" class="box type3">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
@@ -355,7 +358,7 @@
 						<span class="val"></span>
 					</div>
 				</label>
-				<label class="box type4">
+				<label key="i5_tu_val" class="box type4">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
@@ -365,7 +368,7 @@
 						<span class="val"></span>
 					</div>
 				</label>
-				<label class="box type5">
+				<label key="i5_ec_val" class="box type5">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
@@ -375,7 +378,7 @@
 						<span class="val"></span>
 					</div>
 				</label>
-				<label class="box type6">
+				<label key="i5_water_temp_val" class="box type6">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
@@ -385,7 +388,7 @@
 						<span class="val"></span>
 					</div>
 				</label>
-				<label class="box type7">
+				<label key="flowmeter_inst_val" class="box type7">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
@@ -395,7 +398,7 @@
 						<span class="val"></span>
 					</div>
 				</label>
-				<label class="box type8">
+				<label key="evalve_openrate_val" class="box type8">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
@@ -405,7 +408,7 @@
 						<span class="val"></span>
 					</div>
 				</label>
-				<label class="box type9">
+				<label key="ctrlbox_temp_val" class="box type9">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
@@ -415,7 +418,7 @@
 						<span class="val"></span>
 					</div>
 				</label>
-				<label class="box type10">
+				<label key="i5_sample_water_stts" class="box type10">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
@@ -425,7 +428,7 @@
 						<span class="val"></span>
 					</div>
 				</label>
-				<label class="box type11">
+				<label key="i5_tu_cleaning_stts" class="box type11">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
@@ -435,7 +438,7 @@
 						<span class="val"></span>
 					</div>
 				</label>
-				<label class="box type12">
+				<label key="i5_cl_cleaning_stts" class="box type12">
 					<div class="left">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>

@@ -171,6 +171,14 @@ const updateAnalogData = (data, dt) => {
   updateValue('ec_1hour_avr_lo_val', data.ec_1hour_avr_lo_val, 1);  // 전기전도도 1시간 평균기준LO값
   updateValue('ec_1hour_avr_hi_val', data.ec_1hour_avr_hi_val, 1);  // 전기전도도 1시간 평균기준HI값
 
+  if (addDataToChart({ data, lt: parsedDt.toISOString() }, true)) {
+    if (chartState.isRealtime) {
+      renormalizeAllData();
+      myChart.update();
+      btnLabelUpdate();
+    }
+  }
+
   Object.assign(AI_CACHE, data);
   return true;
 };
@@ -498,6 +506,14 @@ const updateDigitalData = (data, dt) => {
 
   updateCheckedInput('em_closure_sel_stts', data.em_closure_sel_stts); // 비상닫힘 선택 상태
   updateCheckedInput('time_driving_sel_stts', data.time_driving_sel_stts); // 시간운전 선택 상태
+
+  if (addDataToChart({ data, lt: parsedDt.toISOString() }, true)) {
+    if (chartState.isRealtime) {
+      renormalizeAllData();
+      myChart.update();
+      btnLabelUpdate();
+    }
+  }
 
   // 캐쉬 갱신
   Object.assign(DI_CACHE, data);
@@ -883,3 +899,1040 @@ document.addEventListener('click', (e) => {
     e.stopPropagation();
   }
 }, true);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 여기서부터 그래프
+
+// 시간값 저장을 위한 Set 추가
+const timeSet = new Set();
+
+const BEFORE_DAY = 1;
+
+const now = new Date();
+const chartState = {
+  currentRange: {
+    start: new Date(new Date(now).setHours(0, 0, 0, 0) - BEFORE_DAY * 24 * 60 * 60 * 1000),
+    end: now,
+    limitRange: {
+      start: new Date(2024, 0, 1),
+      end: null
+    }
+  },
+  isLoading: false,
+  lastReceivedTime: null,
+  isRealtime: true,
+  tendencyTimeRange: {
+    start: null,
+    end: null,
+  }
+};
+
+async function fetchChartData(start, end) {
+  if (start < chartState.currentRange.limitRange.start) {
+    console.log('데이터 조회 기간 제한을 초과했습니다.');
+    return [];
+  }
+
+  try {
+    const [analogResponse, digitalResponse] = await Promise.all([
+      authenticatedFetch(`/api/devices/ADS/${srn}/AI?start=${start.toISOString()}&end=${end.toISOString()}`),
+      authenticatedFetch(`/api/devices/ADS/${srn}/DI?start=${start.toISOString()}&end=${end.toISOString()}`)
+    ]);
+
+    const [analogResult, digitalResult] = await Promise.all([
+      analogResponse.json(),
+      digitalResponse.json()
+    ]);
+
+    if (analogResult.data) {
+      chartState.currentRange.limitRange.start = new Date(analogResult.data.limitRange.start);
+      chartState.currentRange.limitRange.end = new Date(analogResult.data.limitRange.end);
+    }
+
+    // 모든 고유 타임스탬프 수집
+    const timeSet = new Set();
+    analogResult.data?.data?.forEach(item => timeSet.add(new Date(item.dt).getTime()));
+    digitalResult.data?.data?.forEach(item => timeSet.add(new Date(item.dt).getTime()));
+
+    // 시간순 정렬
+    const timestamps = Array.from(timeSet).sort((a, b) => a - b);
+
+    // 이전 값을 추적하기 위한 객체
+    let previousValues = {
+      // AI 데이터
+      i5_cl_val: undefined,
+      i5_tu_val: undefined,
+      i5_ph_val: undefined,
+      i5_ec_val: undefined,
+      i5_water_temp_val: undefined,
+      flowmeter_inst_val: undefined,
+      evalve_openrate_val: undefined,
+      ctrlbox_temp_val: undefined,
+      pipe_pressure_val: undefined,
+      // DI 데이터
+      i5_sample_water_stts: undefined,
+      i5_tu_cleaning_stts: undefined,
+      i5_cl_cleaning_stts: undefined
+    };
+
+    // AI와 DI 데이터를 Map으로 변환하여 빠른 조회
+    const analogMap = new Map(
+      analogResult.data?.data?.map(item => [new Date(item.dt).getTime(), item]) || []
+    );
+    const digitalMap = new Map(
+      digitalResult.data?.data?.map(item => [new Date(item.dt).getTime(), item]) || []
+    );
+
+    // 각 타임스탬프에 대해 데이터 병합
+    const mergedData = timestamps.map(timestamp => {
+      const analogData = analogMap.get(timestamp);
+      const digitalData = digitalMap.get(timestamp);
+
+      // 새로운 값이 있으면 이전 값 업데이트
+      if (analogData) {
+        Object.keys(analogData).forEach(key => {
+          if (key !== 'dt' && analogData[key] !== undefined) {
+            Object.assign(previousValues, analogData[key]);
+          }
+        });
+      }
+      if (digitalData) {
+        Object.keys(digitalData).forEach(key => {
+          if (key !== 'dt' && digitalData[key] !== undefined) {
+            Object.assign(previousValues, digitalData[key]);
+          }
+        });
+      }
+
+      // 현재 시점의 데이터 생성 (이전 값 사용)
+      return {
+        dt: new Date(timestamp).toISOString(),
+        ...previousValues
+      };
+    });
+
+    Object.keys(previousValues).forEach(key => {
+      // 앞에서부터 첫 유효값 찾기
+      let firstValue;
+      for (let i = 0; i < mergedData.length; i++) {
+        if (mergedData[i][key] !== undefined) {
+          firstValue = mergedData[i][key];
+          break;
+        }
+      }
+
+      // 뒤에서부터 첫 유효값 찾기
+      let lastValue;
+      for (let i = mergedData.length - 1; i >= 0; i--) {
+        if (mergedData[i][key] !== undefined) {
+          lastValue = mergedData[i][key];
+          break;
+        }
+      }
+
+      if (firstValue === undefined && lastValue !== undefined) {
+        // 앞쪽 데이터가 없고 뒤쪽 데이터만 있는 경우
+        firstValue = lastValue;
+      }
+
+      if (firstValue !== undefined) {
+        // 앞에서부터 순회하며 undefined 채우기
+        let currentValue = firstValue;
+        for (let i = 0; i < mergedData.length; i++) {
+          if (mergedData[i][key] === undefined) {
+            mergedData[i][key] = currentValue;
+          } else {
+            currentValue = mergedData[i][key];
+          }
+        }
+      }
+    });
+
+    return mergedData;
+  } catch (error) {
+    console.error('데이터 조회 실패:', error);
+    return [];
+  }
+}
+
+// 데이터 타입별 최소/최대값 추적
+const dataRanges = {
+  i5_cl_val: { min: Infinity, max: -Infinity },
+  i5_tu_val: { min: Infinity, max: -Infinity },
+  i5_ph_val: { min: Infinity, max: -Infinity },
+  i5_ec_val: { min: Infinity, max: -Infinity },
+  i5_water_temp_val: { min: Infinity, max: -Infinity },
+  flowmeter_inst_val: { min: Infinity, max: -Infinity },
+  evalve_openrate_val: { min: Infinity, max: -Infinity },
+  ctrlbox_temp_val: { min: Infinity, max: -Infinity },
+  pipe_pressure_val: { min: Infinity, max: -Infinity },
+  i5_sample_water_stts: { min: 0, max: 1 },
+  i5_tu_cleaning_stts: { min: 0, max: 1 },
+  i5_cl_cleaning_stts: { min: 0, max: 1 },
+};
+
+// MinMax 정규화 함수
+const minMaxNormalize = (value, min, max) => {
+  if (min === max) return 0;
+  return (value - min) / (max - min);
+};
+
+// 데이터 범위 업데이트
+const updateDataRanges = (data) => {
+  Object.keys(dataRanges).forEach(key => {
+    if (typeof data[key] === 'number') {
+      dataRanges[key].min = Math.min(dataRanges[key].min, data[key]);
+      dataRanges[key].max = Math.max(dataRanges[key].max, data[key]);
+    }
+  });
+};
+
+// 모든 데이터 재정규화
+const renormalizeAllData = () => {
+  if (!myChart.originalData || !myChart.originalData.length) return;
+
+  myChart.data.datasets.forEach((dataset, index) => {
+    const key = Object.keys(dataRanges)[index];
+    const { min, max } = dataRanges[key];
+
+    dataset.data = myChart.originalData.map(data =>
+      minMaxNormalize(data[key], min, max)
+    );
+  });
+};
+
+// 경향 분석용 범위 데이터 관리 객체
+const trendRanges = {
+  ranges: {
+    i5_sample_water_stts: { min: 0, max: 1 },
+    i5_tu_cleaning_stts: { min: 0, max: 1 },
+    i5_cl_cleaning_stts: { min: 0, max: 1 },
+  },
+  updateRanges(data, startIndex, endIndex) {
+    // 데이터의 각 키에 대해 초기화
+    const firstData = data[startIndex];
+    Object.keys(firstData).forEach(key => {
+      if (typeof firstData[key] === 'number') {
+        this.ranges[key] = {
+          min: Infinity,
+          max: -Infinity
+        };
+      }
+    });
+
+    // 선택된 범위 내의 데이터에 대해서만 min/max 계산
+    for (let i = startIndex; i <= endIndex; i++) {
+      const currentData = data[i];
+      Object.keys(this.ranges).forEach(key => {
+        if (typeof currentData[key] === 'number') {
+          this.ranges[key].min = Math.min(this.ranges[key].min, currentData[key]);
+          this.ranges[key].max = Math.max(this.ranges[key].max, currentData[key]);
+        }
+      });
+    }
+  }
+};
+
+// 선택된 범위의 데이터 정규화
+const normalizeTrendData = (startIndex, endIndex) => {
+  if (!myChart.originalData || !myChart.originalData.length) return;
+
+  // 선택된 범위에 대한 min/max 업데이트
+  trendRanges.updateRanges(myChart.originalData, startIndex, endIndex);
+
+  // 데이터 정규화
+  myChart.data.datasets.forEach((dataset, index) => {
+    const key = Object.keys(trendRanges.ranges)[index];
+    const { min, max } = trendRanges.ranges[key];
+
+    // 전체 길이를 유지하면서 선택된 범위만 정규화
+    dataset.data = myChart.originalData.map((data, i) => {
+      if (i >= startIndex && i <= endIndex) {
+        return minMaxNormalize(data[key], min, max);
+      }
+      return null;
+    });
+  });
+};
+
+const status = {
+  onLableClick: false,
+};
+
+const myChartEle = document.getElementById('myChart');
+const ctx = myChartEle.getContext('2d');
+
+const defaultHidden = false;
+
+const linePlugin = {
+  id: 'linePlugin',
+  beforeDraw: (chart) => {
+    if (chart.tooltip._active && chart.tooltip._active.length) {
+      const ctx = chart.ctx;
+      const activePoint = chart.tooltip._active[0]; // 활성화된 툴팁 포인트
+      const x = activePoint.element.x; // 활성화된 x좌표
+      const topY = chart.scales.y.top; // y축 상단
+      const bottomY = chart.scales.y.bottom; // y축 하단
+
+      // 선 스타일 설정
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x, topY); // 상단에서 시작
+      ctx.lineTo(x, bottomY); // 하단까지 그리기
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#344A9A'; // 선 색상
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+};
+
+Chart.defaults.borderColor = '#8F9CCB';
+Chart.defaults.color = '#D9E9FF';
+const myChart = new Chart(ctx, {
+  type: 'line',  // 차트 유형
+  data: {
+    labels: [],
+    datasets: [
+      {
+        label: '잔류염소',
+        data: [],
+        borderColor: '#D22C01',
+        backgroundColor: '#D22C01',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '탁도',
+        data: [],
+        borderColor: '#4ED402',
+        backgroundColor: '#4ED402',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '수소이온',
+        data: [],
+        borderColor: '#0090FF',
+        backgroundColor: '#0090FF',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '전기전도도',
+        data: [],
+        borderColor: '#E5B004',
+        backgroundColor: '#E5B004',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '수온',
+        data: [],
+        borderColor: '#B953FF',
+        backgroundColor: '#B953FF',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '유량',
+        data: [],
+        borderColor: '#01BACF',
+        backgroundColor: '#01BACF',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '전동밸브',
+        data: [],
+        borderColor: '#FFFFFF',
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '내부온도',
+        data: [],
+        borderColor: '#EA02EE',
+        backgroundColor: '#EA02EE',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '관압',
+        data: [],
+        borderColor: '#F37635',
+        backgroundColor: '#F37635',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: 'FLOW',
+        data: [],
+        borderColor: '#93B290',
+        backgroundColor: '#93B290',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '탁도세정',
+        data: [],
+        borderColor: '#D27852',
+        backgroundColor: '#D27852',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '염소세정',
+        data: [],
+        borderColor: '#757A03',
+        backgroundColor: '#757A03',
+        borderWidth: 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+    ]
+  },
+  options: {
+    events: ['click'],
+    spanGaps: true,
+    normalized: true,
+    interaction: {
+      maintainAspectRatio: false, // 비율 유지 비활성화
+      responsive: true,
+      intersect: false,
+      mode: 'nearest',
+      axis: 'x',
+    },
+    plugins: {
+      legend: {
+        display: false  // 레이블 숨기기
+      },
+      tooltip: {
+        enabled: true, // 툴팁을 활성화
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.5)',
+        backgroundColor: 'rgba(0,0,0,0.7)',
+        padding: 8,
+        bodySpacing: 5,
+        titleColor: '#8F9CCB',
+        usePointStyle: true,
+        pointStyle: 'circle',
+        boxPadding: 3,
+        boxWidth: 10,
+        boxHeight: 10,
+        bodyColor: '#FFF',
+        callbacks: {
+          label: (tooltipItem) => {
+            const originalData = myChart.originalData[tooltipItem.dataIndex];
+            const value =
+              tooltipItem.datasetIndex === 0 ? originalData.i5_cl_val :
+                tooltipItem.datasetIndex === 1 ? originalData.i5_tu_val :
+                  tooltipItem.datasetIndex === 2 ? originalData.i5_ph_val :
+                    tooltipItem.datasetIndex === 3 ? originalData.i5_ec_val :
+                      tooltipItem.datasetIndex === 4 ? originalData.i5_water_temp_val :
+                        tooltipItem.datasetIndex === 5 ? originalData.flowmeter_inst_val :
+                          tooltipItem.datasetIndex === 6 ? originalData.evalve_openrate_val :
+                            tooltipItem.datasetIndex === 7 ? originalData.ctrlbox_temp_val :
+                              tooltipItem.datasetIndex === 8 ? originalData.pipe_pressure_val :
+                                tooltipItem.datasetIndex === 9 ? (originalData.i5_sample_water_stts ? 'ON' : 'OFF') :
+                                  tooltipItem.datasetIndex === 10 ? (originalData.i5_tu_cleaning_stts ? 'ON' : 'OFF') :
+                                    (originalData.i5_cl_cleaning_stts ? 'ON' : 'OFF');
+
+            // 버튼 값 업데이트
+            const buttons = {
+              0: 'i5_cl_val',
+              1: 'i5_tu_val',
+              2: 'i5_ph_val',
+              3: 'i5_ec_val',
+              4: 'i5_water_temp_val',
+              5: 'flowmeter_inst_val',
+              6: 'evalve_openrate_val',
+              7: 'ctrlbox_temp_val',
+              8: 'pipe_pressure_val',
+              9: 'i5_sample_water_stts',
+              10: 'i5_tu_cleaning_stts',
+              11: 'i5_cl_cleaning_stts',
+            };
+
+            document.querySelector(`label[key=${buttons[tooltipItem.datasetIndex]}] .val`).innerText = value;
+            status.onLableClick = true;
+
+            return `${tooltipItem.dataset.label} [${value}]`;
+          },
+          title: (context) => {
+            return formatTimeWithContext(new Date(context[0].label));
+          }
+        }
+      },
+      zoom: {
+        pan: {
+          enabled: true,
+          mode: 'x',
+          threshold: 5,
+          onPanComplete: async (ctx) => {
+            if (chartState.isLoading) return;
+
+            const chart = ctx.chart;
+            const { min } = chart.scales.x;
+            const minDate = new Date(chartState.currentRange.start);
+            minDate.setDate(minDate.getDate() - BEFORE_DAY);
+            minDate.setHours(0, 0, 0, 0);
+
+            if (min === 0) {
+              try {
+                chartState.isLoading = true;
+
+                // 로딩 상태 표시
+                chart.data.datasets.forEach(dataset => {
+                  dataset.borderColor = dataset.backgroundColor + '80';
+                });
+                chart.update('none');
+
+                // 새로운 데이터 가져오기
+                const newData = await fetchChartData(
+                  minDate,
+                  chartState.currentRange.start
+                );
+
+                if (newData.length) {
+                  // 시간순 정렬
+                  newData.sort((a, b) => new Date(a.lt) - new Date(b.lt));
+
+                  // 새 데이터 추가
+                  let updated = false;
+                  for (const data of newData) {
+                    if (addDataToChart(data)) {
+                      renormalizeAllData();
+                      updated = true;
+                    }
+                  }
+
+                  if (updated) {
+                    // 데이터 범위 업데이트
+                    myChart.update();
+                    chartState.currentRange.start = minDate;
+                    updateDataRangeText(minDate, chartState.currentRange.limitRange.end);
+                  }
+                }
+              } catch (error) {
+                console.error('과거 데이터 로드 실패:', error);
+              } finally {
+                // 차트 스타일 복구
+                chart.data.datasets.forEach((dataset, index) => {
+                  dataset.borderColor = dataset.backgroundColor;
+                });
+                chart.update();
+                chartState.isLoading = false;
+              }
+            }
+            return true;
+          }
+        },
+        zoom: {
+          wheel: {
+            enabled: true
+          },
+          mode: 'x',
+          scaleMode: 'x',
+        },
+      },
+    },
+    scales: {
+      x: {
+        ticks: {
+          maxTicksLimit: 8,
+          color: '#fff',  // x축 텍스트 색상 설정
+          callback: (value, index, values) => myChart.data.labels.length ? formatTimeWithContext(myChart.data.labels[value]) : '',
+        },
+        grid: {
+          color: '#ffffff30'
+        }
+      },
+      y: {
+        type: 'linear',
+        position: 'left',
+        stack: 'demo',
+        stackWeight: 2,
+        border: {
+          color: 'rgba(75, 192, 192, 1)',
+        },
+        ticks: {
+          color: '#fff'  // y축 텍스트 색상 설정
+        },
+        grid: {
+          color: '#ffffff30'
+        }
+
+      },
+    },
+  },
+  plugins: [linePlugin]
+});
+
+const getMinMaxLabels = () => {
+  const xScale = myChart.scales['x'];
+
+  const min = xScale.min;
+  const max = xScale.max;
+
+  return {
+    minLabel: myChart.data.labels[min],
+    maxLabel: myChart.data.labels[max],
+  };
+};
+
+const btnLabelUpdate = () => {
+  if (status.onLableClick) return;
+  if (myChart.originalData.length) {
+    document.querySelector('label[key=i5_cl_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_cl_val;
+    document.querySelector('label[key=i5_tu_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_tu_val;
+    document.querySelector('label[key=i5_ph_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_ph_val;
+    document.querySelector('label[key=i5_ec_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_ec_val;
+    document.querySelector('label[key=i5_water_temp_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_water_temp_val;
+    document.querySelector('label[key=flowmeter_inst_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].flowmeter_inst_val;
+    document.querySelector('label[key=evalve_openrate_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].evalve_openrate_val;
+    document.querySelector('label[key=ctrlbox_temp_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].ctrlbox_temp_val;
+    document.querySelector('label[key=pipe_pressure_val] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].pipe_pressure_val;
+    document.querySelector('label[key=i5_sample_water_stts] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_sample_water_stts ? 'ON' : 'OFF';
+    document.querySelector('label[key=i5_tu_cleaning_stts] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_tu_cleaning_stts ? 'ON' : 'OFF';
+    document.querySelector('label[key=i5_cl_cleaning_stts] .val').innerText =
+      myChart.originalData[myChart.originalData.length - 1].i5_cl_cleaning_stts ? 'ON' : 'OFF';
+  }
+};
+
+const btnEventGenerator = (index) => {
+  return (e) => {
+    const chlorineDataset = myChart.data.datasets[index];
+    chlorineDataset.hidden = !chlorineDataset.hidden;
+    chlorineDataset.hidden ? e.currentTarget.checked = false : e.currentTarget.checked = true;
+    myChart.update();
+  };
+};
+
+document.querySelector('label[key=i5_cl_val] input').addEventListener('change', btnEventGenerator(0));
+document.querySelector('label[key=i5_tu_val] input').addEventListener('change', btnEventGenerator(1));
+document.querySelector('label[key=i5_ph_val] input').addEventListener('change', btnEventGenerator(2));
+document.querySelector('label[key=i5_ec_val] input').addEventListener('change', btnEventGenerator(3));
+document.querySelector('label[key=i5_water_temp_val] input').addEventListener('change', btnEventGenerator(4));
+document.querySelector('label[key=flowmeter_inst_val] input').addEventListener('change', btnEventGenerator(5));
+document.querySelector('label[key=evalve_openrate_val] input').addEventListener('change', btnEventGenerator(6));
+document.querySelector('label[key=ctrlbox_temp_val] input').addEventListener('change', btnEventGenerator(7));
+document.querySelector('label[key=pipe_pressure_val] input').addEventListener('change', btnEventGenerator(8));
+document.querySelector('label[key=i5_sample_water_stts] input').addEventListener('change', btnEventGenerator(9));
+document.querySelector('label[key=i5_tu_cleaning_stts] input').addEventListener('change', btnEventGenerator(10));
+document.querySelector('label[key=i5_cl_cleaning_stts] input').addEventListener('change', btnEventGenerator(11));
+
+const formatTimeWithContext = (date) => {
+  date = new Date(date);
+  return `${String(date.getFullYear()).slice(-2)}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+};
+
+const addDataToChart = (newData, isRealtime = false) => {
+  const timestamp = new Date(newData.lt || newData.dt).getTime();
+
+  // 이미 존재하는 시간대의 데이터인지 확인
+  const existingIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    // 같은 초 단위로 처리 (밀리초 무시)
+    return Math.floor(labelTime / 1000) === Math.floor(timestamp / 1000);
+  });
+
+  if (existingIndex !== -1) {
+    // 기존 데이터와 병합
+    const existingData = myChart.originalData[existingIndex];
+    const data = newData.data || newData;
+
+    // 데이터 병합
+    Object.assign(existingData, data);
+
+    // 범위 업데이트 및 재정규화
+    updateDataRanges(existingData);
+
+    return true;
+  }
+
+  // 새로운 시간대의 데이터
+  if (isRealtime && chartState.lastReceivedTime && timestamp < chartState.lastReceivedTime) {
+    return false;
+  }
+
+  const data = newData.data || newData;
+
+  // 원본 데이터 저장
+  myChart.originalData = myChart.originalData || [];
+  const insertIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime > timestamp;
+  });
+
+  if (insertIndex === -1) {
+    myChart.originalData.push(data);
+  } else {
+    myChart.originalData.splice(insertIndex, 0, data);
+  }
+
+  // 데이터 범위 업데이트
+  updateDataRanges(data);
+
+  // 라벨 업데이트
+  if (insertIndex === -1) {
+    myChart.data.labels.push(new Date(timestamp));
+  } else {
+    myChart.data.labels.splice(insertIndex, 0, new Date(timestamp));
+  }
+
+  timeSet.add(timestamp);
+  chartState.lastReceivedTime = Math.max(chartState.lastReceivedTime || timestamp, timestamp);
+  return true;
+};
+
+const categoryWrapSelectArea = document.querySelector('.category_wrap .select_area');
+const watchLabel = categoryWrapSelectArea.querySelector('div.watch');
+const watchLabelColorBox = watchLabel.querySelector('.color_box');
+const realtimeWatchBtn = watchLabel.querySelector('input.real_time');
+const tendencyWatchBtn = watchLabel.querySelector('input.tendency');
+const timeLabel = categoryWrapSelectArea.querySelector('div.wc_item');
+
+realtimeWatchBtn.addEventListener('click', (e) => {
+  if (e.currentTarget.checked && watchLabelColorBox.classList.contains('left')) return;
+  e.currentTarget.checked = true;
+  watchLabelColorBox.classList.remove('right');
+  watchLabelColorBox.classList.add('left');
+  realtimeWatchBtn.nextElementSibling.textContent = '실시간 감시 중';
+  tendencyWatchBtn.nextElementSibling.textContent = '경향 감시';
+  timeLabel.classList.add('disable');
+
+  chartState.isRealtime = true;
+  renormalizeAllData();
+  myChart.options.plugins.zoom.limits = undefined;
+  myChart.update();
+
+  updateDataRangeText(chartState.currentRange.start, chartState.currentRange.end);
+});
+tendencyWatchBtn.addEventListener('click', async (e) => {
+  if (e.currentTarget.checked && watchLabelColorBox.classList.contains('right')) return;
+  e.currentTarget.checked = true;
+  watchLabelColorBox.classList.remove('left');
+  watchLabelColorBox.classList.add('right');
+  realtimeWatchBtn.nextElementSibling.textContent = '실시간 감시';
+  tendencyWatchBtn.nextElementSibling.textContent = '경향 감시 중';
+  timeLabel.classList.remove('disable');
+
+  chartState.isRealtime = false;
+
+  myChart.scales.x.options.max = myChart.data.labels.length - 1;
+  myChart.update();
+  const { maxLabel } = getMinMaxLabels();
+  await updateChartTimeRange(maxLabel, currentSelectedValue);
+  myChart.update();
+});
+
+let currentSelectedValue = null;
+timeLabel.querySelectorAll('.time label input.visually_hidden').forEach(input => {
+  if (input.checked)
+    currentSelectedValue = input.getAttribute('key').toLowerCase().replace('h', '');
+
+  input.addEventListener('change', async (e) => {
+    if (!e.currentTarget.checked) return;
+
+    const prevValue = currentSelectedValue;
+    const range = e.currentTarget.nextElementSibling.textContent.toLowerCase();
+    const hours = range.replace('h', '');
+
+    if (!chartState.tendencyTimeRange.end) return;
+    const result = await updateChartTimeRange(chartState.tendencyTimeRange.end, hours);
+    if (result === false) {
+      const prevInput = timeLabel.querySelector(`input[key="${prevValue}H"]`);
+      if (prevInput) {
+        prevInput.checked = true;
+        currentSelectedValue = prevValue;
+      }
+    } else {
+      currentSelectedValue = hours;
+      myChart.update();
+    }
+  });
+});
+
+const directionArea = timeLabel.querySelector('.direction');
+const directionDate = directionArea.querySelector('.date');
+directionArea.querySelector('.arrow.left_arrow').addEventListener('click', async (e) => {
+  if (!(chartState.tendencyTimeRange.start && chartState.tendencyTimeRange.end)) return;
+  if (chartState.isLoading) return;
+  let start = chartState.tendencyTimeRange.start - currentSelectedValue * 60 * 60 * 1000;
+  const end = chartState.tendencyTimeRange.end - currentSelectedValue * 60 * 60 * 1000;
+
+  if (end < chartState.currentRange.limitRange.start) return;
+  if (start < chartState.currentRange.limitRange.start)
+    start = chartState.currentRange.limitRange.start;
+
+  const startIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime >= start;
+  });
+  const endIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime > end;
+  });
+
+  myChart.scales.x.options.min = startIndex === -1 ? 0 : startIndex;
+  myChart.scales.x.options.max = endIndex === -1 ? 0 : endIndex;
+  myChart.update();
+  await updateChartTimeRange(new Date(end), currentSelectedValue);
+  myChart.update();
+});
+directionArea.querySelector('.arrow.right_arrow').addEventListener('click', async (e) => {
+  if (!(chartState.tendencyTimeRange.start && chartState.tendencyTimeRange.end)) return;
+  if (chartState.isLoading) return;
+  const start = chartState.tendencyTimeRange.start - (- currentSelectedValue * 60 * 60 * 1000);
+  let end = chartState.tendencyTimeRange.end - (- currentSelectedValue * 60 * 60 * 1000);
+
+  if (start > chartState.currentRange.limitRange.end) return;
+  if (end > chartState.currentRange.limitRange.end)
+    end = chartState.currentRange.limitRange.end;
+
+  const startIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime >= start;
+  });
+  const endIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime > end;
+  });
+
+  myChart.scales.x.options.min = startIndex === -1 ? myChart.data.labels.length - 1 : startIndex;
+  myChart.scales.x.options.max = endIndex === -1 ? myChart.data.labels.length - 1 : endIndex;
+  myChart.update();
+  await updateChartTimeRange(new Date(end), currentSelectedValue);
+  myChart.update();
+});
+
+const updateDataRangeText = (startDate, endDate) => {
+  const formatDate = (date) => {
+    const year = date.getFullYear().toString().slice(2);
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+
+    return `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
+  };
+
+  const start = formatDate(startDate);
+  const end = formatDate(endDate);
+
+  directionDate.querySelector('.front').textContent = start;
+  directionDate.querySelector('.back').textContent = end;
+};
+
+const updateChartTimeRange = async (end, hours) => {
+  if (chartState.isLoading) return false;
+  chartState.isLoading = true;
+
+  const start = new Date(end - hours * 60 * 60 * 1000);
+
+  if (start < chartState.currentRange.start) {
+    const minDate = new Date(start);
+    minDate.setDate(minDate.getDate() - BEFORE_DAY);
+    minDate.setHours(0, 0, 0, 0);
+
+    try {
+      // 로딩 상태 표시
+      myChart.data.datasets.forEach(dataset => {
+        dataset.borderColor = dataset.backgroundColor + '80';
+      });
+      myChart.update('none');
+
+      // 새로운 데이터 가져오기
+      const newData = await fetchChartData(
+        minDate,
+        chartState.currentRange.start
+      );
+
+      if (newData.length) {
+        // 시간순 정렬
+        newData.sort((a, b) => new Date(a.lt) - new Date(b.lt));
+
+        // 새 데이터 추가
+        let updated = false;
+        for (const data of newData) {
+          if (addDataToChart(data)) {
+            updated = true;
+          }
+        }
+
+        if (updated) {
+          // 데이터 범위 업데이트
+          chartState.currentRange.start = minDate;
+          myChart.update();
+        }
+      }
+    } catch (error) {
+      console.error('과거 데이터 로드 실패:', error);
+      return false;
+    } finally {
+      // 차트 스타일 복구
+      myChart.data.datasets.forEach((dataset, index) => {
+        dataset.borderColor = dataset.backgroundColor;
+      });
+    }
+  }
+
+  const startIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime >= start;
+  });
+
+  myChart.options.scales.x = {
+    ...myChart.options.scales.x,
+    min: startIndex,
+  };
+
+  myChart.options.plugins.zoom.limits = {
+    x: {
+      min: startIndex,
+      max: myChart.scales.x.max
+    },
+  };
+
+  chartState.tendencyTimeRange.start = start;
+  chartState.tendencyTimeRange.end = end;
+  updateDataRangeText(start, end);
+  normalizeTrendData(startIndex, myChart.scales.x.max);
+
+  chartState.isLoading = false;
+  return true;
+};
+
+
+
+
+
+
+
+
+
+
+try {
+  // 초기 데이터 로드
+  let initialData = await fetchChartData(
+    chartState.currentRange.start,
+    chartState.currentRange.end
+  );
+
+  // 데이터가 없고 API 응답에 limitRange가 있는 경우
+  if (!initialData.length && chartState.currentRange.limitRange.end) {
+    try {
+      const endDate = new Date(chartState.currentRange.limitRange.end);
+      const startDate = new Date(endDate);
+      startDate.setDate(endDate.getDate() - 2); // 이전 2일간의 데이터
+      startDate.setHours(0, 0, 0, 0);
+
+      initialData = await fetchChartData(startDate, endDate);
+
+      // 마지막 데이터 범위로 조회 성공시 차트 상태 업데이트
+      if (initialData.length) {
+        chartState.currentRange.start = startDate;
+        chartState.currentRange.end = endDate;
+        updateDataRangeText(startDate, chartState.currentRange.limitRange.end);
+      }
+    } catch (retryError) {
+      console.warn('마지막 데이터 범위 조회 실패:', retryError);
+    }
+  }
+
+  if (initialData.length) {
+    initialData.sort((a, b) => new Date(a.dt) - new Date(b.dt));
+
+    let updated = false;
+    for (const data of initialData) {
+      if (addDataToChart(data)) {
+        renormalizeAllData();
+        updated = true;
+      }
+    }
+
+    if (updated) {
+      myChart.update();
+      btnLabelUpdate();
+    }
+
+    updateDataRangeText(chartState.currentRange.start, chartState.currentRange.limitRange.end);
+  }
+} catch (error) {
+  console.error('차트 초기화 실패:', error);
+  alert('데이터 로드 중 오류가 발생했습니다.');
+}
