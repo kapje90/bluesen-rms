@@ -1765,6 +1765,11 @@ directionArea.querySelector('.arrow.right_arrow').addEventListener('click', asyn
 fulScreenBtn.addEventListener('click', (e) => {
   document.querySelector('.page_name.dashboard_view').classList.toggle('full');
 });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' || e.key === 'Esc') {
+    document.querySelector('.page_name.dashboard_view').classList.remove('full');
+  }
+});
 
 const updateDataRangeText = (startDate, endDate) => {
   const formatDate = (date) => {
