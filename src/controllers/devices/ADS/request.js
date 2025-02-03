@@ -65,7 +65,15 @@ const requestNewData = wrapAsyncDBController(async (req, res) => {
       deviceType: device.type_name,
       deviceSrn: device.srn,
       alarmItem: "CONTROL",
-      // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @리프래시요청`
+      extraInfo: {
+        user_idx: req.user.id,
+        user_name: user.name,
+        user_email: user.email,
+        target_device_idx: device.idx,
+        target_device_address: device.address,
+        type_description: '최신데이터 요청',
+        action: {}
+      }
     });
     return res.success(SUCCESS_CODES.NEW_DATA, {
       request_time: nowIsoString,
@@ -112,7 +120,15 @@ const requestRemoteBoot = wrapAsyncDBController(async (req, res) => {
       deviceType: device.type_name,
       deviceSrn: device.srn,
       alarmItem: "CONTROL",
-      // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치재부팅`
+      extraInfo: {
+        user_idx: req.user.id,
+        user_name: user.name,
+        user_email: user.email,
+        target_device_idx: device.idx,
+        target_device_address: device.address,
+        type_description: '장치 재부팅 요청',
+        action: {}
+      }
     });
     return res.success(SUCCESS_CODES.REMOTE_BOOT, {
       request_time: nowIsoString,

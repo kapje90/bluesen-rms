@@ -281,12 +281,12 @@ class AlarmService {
    * @param {string} info.deviceType 
    * @param {string} info.deviceSrn 
    * @param {'LOGIN'|'LOGOUT'|'CONTROL'|'RECOGNITION'|'SETTING'} info.alarmItem 
-   * @param {string} [info.additionalMessage] 
+   * @param {string} [info.extraInfo] 
    * @param {Date} [info.now] 
    */
   static async userAlarmGenerate(info) {
     try {
-      let { deviceType, deviceSrn, alarmItem, additionalMessage = undefined, now = new Date() } = info;
+      let { deviceType, deviceSrn, alarmItem, extraInfo = "", now = new Date() } = info;
       alarmItem = alarmItem.toUpperCase();
 
       const idx = RmsAlarmDataTypeRepository.nameToIdx['event'] || 0;
@@ -320,8 +320,7 @@ class AlarmService {
         // if (!getCon.alarm_enable) return; // 경보 사용 X
 
         const alarmLevel = Number(getCon.alarm_level) || 9;
-        const userAlarmOccString = getCon.alarm_occ_string ? `[${getCon.alarm_occ_string}] ` : '';
-        const alarmOccString = additionalMessage ? `${userAlarmOccString}${additionalMessage}` : getCon.alarm_occ_string;
+        const alarmOccString = getCon.alarm_occ_string;
 
         const baseRn = `${deviceSrn}/Alarm/Monitor`;
         const rn = now.toISOString();
@@ -335,6 +334,7 @@ class AlarmService {
           alarm_occ_time: bluesen.dateObjToDateTimeStr(now),
           alarm_occ_string: alarmOccString,
           alarm_free_string: alarmOccString,
+          extra_info: extraInfo,
         };
 
         const createRecive = await onem2m.createContainerWithLblAndContentAndSub(
@@ -372,7 +372,7 @@ class AlarmService {
             deviceType: device.type_name,
             deviceSrn: device.srn,
             alarmItem: info.alarmItem,
-            additionalMessage: info.additionalMessage,
+            extraInfo: info.additionalMessage,
             now,
           });
         });
@@ -521,6 +521,7 @@ class AlarmService {
         free_string: alarm.alarm_free_string,
         duration_time,
         is_alarm,
+        extra_info: alarm.extra_info
       };
       return await alarmHistoryRep.creaetAlarm(data);
     });

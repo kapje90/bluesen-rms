@@ -175,6 +175,79 @@ const isEmail = (string) => {
   return !error;
 };
 
+/**
+ * 
+ * @param {Object} oldObj 
+ * @param {Object} newObj 
+ * @returns {Object}
+ * @example
+ * const oldData = {
+ *     name: "John",
+ *     age: 30,
+ *     address: {
+ *         street: "123 Main St",
+ *         city: "Boston"
+ *     }
+ * };
+ * 
+ * const newData = {
+ *     name: "John",
+ *     age: 31,
+ *     address: {
+ *         street: "456 New St",
+ *         city: "Boston"
+ *     }
+ * }
+ * 
+ * console.log(trackChanges(oldData, newData));
+ * // 출력:
+ * {
+ *     age: {
+ *         oldValue: 30,
+ *         newValue: 31
+ *     },
+ *     address: {
+ *         street: {
+ *             oldValue: "123 Main St",
+ *             newValue: "456 New St"
+ *         }
+ *     }
+ * }
+ */
+const trackChanges = (oldObj, newObj) => {
+  const changes = {};
+  
+  const allKeys = new Set([...Object.keys(oldObj), ...Object.keys(newObj)]);
+  
+  for (const key of allKeys) {
+      const oldValue = oldObj[key];
+      const newValue = newObj[key];
+      
+      if (!Object.is(oldValue, newValue)) {
+          if (
+              typeof oldValue === 'object' && 
+              typeof newValue === 'object' && 
+              oldValue !== null && 
+              newValue !== null &&
+              !Array.isArray(oldValue) && 
+              !Array.isArray(newValue)
+          ) {
+              const nestedChanges = trackChanges(oldValue, newValue);
+              if (Object.keys(nestedChanges).length > 0) {
+                  changes[key] = nestedChanges;
+              }
+          } else {
+              changes[key] = {
+                  oldValue: oldValue,
+                  newValue: newValue
+              };
+          }
+      }
+  }
+  
+  return changes;
+}
+
 module.exports = {
   chunk,
   delay,
@@ -184,4 +257,5 @@ module.exports = {
   dateUtil,
   parseCity,
   isEmail,
+  trackChanges,
 };

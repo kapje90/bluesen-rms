@@ -78,7 +78,15 @@ const createDO = wrapAsyncDBController(async (req, res) => {
       deviceType: device.type_name,
       deviceSrn: device.srn,
       alarmItem: "CONTROL",
-      // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @디지털출력`
+      extraInfo: {
+        user_idx: req.user.id,
+        user_name: (await req.user.data).name,
+        user_email: (await req.user.data).email,
+        target_device_idx: device.idx,
+        target_device_address: device.address,
+        type_description: '장치제어',
+        action: bluesen.ADS.define.enrichDeviceOutputs(req.body)
+      }
     });
     return res.status(201).success(SUCCESS_CODE, {
       request_time: requestRecive.cnt.rn
@@ -123,7 +131,15 @@ const createAO = wrapAsyncDBController(async (req, res) => {
       deviceType: device.type_name,
       deviceSrn: device.srn,
       alarmItem: "CONTROL",
-      // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @아날로그출력`
+      extraInfo: {
+        user_idx: req.user.id,
+        user_name: (await req.user.data).name,
+        user_email: (await req.user.data).email,
+        target_device_idx: device.idx,
+        target_device_address: device.address,
+        type_description: '장치제어',
+        action: bluesen.ADS.define.enrichDeviceOutputs(req.body)
+      }
     });
     return res.status(201).success(SUCCESS_CODE, {
       request_time: requestRecive.cnt.rn

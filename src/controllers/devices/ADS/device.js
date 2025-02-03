@@ -4,6 +4,7 @@ const config = require('../../../../config');
 
 const bluesen = require('../../../utils/bluesen');
 const onem2m = require('../../../utils/onem2m');
+const data = require('../../../utils/data');
 const { parseCity } = require('../../../utils/data');
 const DeviceRepository = require('../../../core/repository/device');
 const DeviceTypeRepository = require('../../../core/repository/deviceType');
@@ -127,13 +128,14 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
     const superAdminIdxList = await userRep.findAllByRIdx(SUPERADMIN_ROLE_IDX);
     const userList = [...new Set([...user_list, ...superAdminIdxList.map(user => user.idx)])];
 
+    const device = await deviceRep.findBySrn(serial_number);
     if (userList.length) {
-      const device = await deviceRep.findBySrn(serial_number);
       const deviceUserRep = new DeviceUserRepository(req.dbConn);
       const success = await deviceUserRep.create(device.idx, userList);
 
-      if (success)
+      if (success) {
         return res.status(201).success(SUCCESS_CODES.UPDATE_DEVICE, true);
+      }
     }
     else {
       res.status(201).success(SUCCESS_CODES.UPDATE_DEVICE, true);
@@ -218,16 +220,41 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
     const userList = [...new Set([...user_list, ...superAdminIdxList.map(user => user.idx)])];
 
     const deviceUserRep = new DeviceUserRepository(req.dbConn);
+    const prevUserList = await deviceUserRep.findAllUserByDeviceSrn(device.srn);
     await deviceUserRep.delete(device.idx);
     if (userList.length) {
       const success = await deviceUserRep.create(device.idx, userList);
+      const currentUserList = await deviceUserRep.findAllUserByDeviceSrn(device.srn);
 
       if (success) {
         AlarmService.userAlarmGenerate({
           deviceType: device.type_name,
           deviceSrn: device.srn,
           alarmItem: "SETTING",
-          // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치설정`
+          extraInfo: {
+            user_idx: req.user.id,
+            user_name: (await req.user.data).name,
+            user_email: (await req.user.data).email,
+            target_device_idx: device.idx,
+            target_device_address: device.address,
+            type_description: '장치설정 수정',
+            action: data.trackChanges({
+              city: device.city,
+              address: device.address,
+              lat: device.latitude,
+              lng: device.longitude,
+              install_dt: device.install_dt,
+              user_list: prevUserList,
+
+            }, {
+              city: city,
+              address: address,
+              lat: latitude,
+              lng: longitude,
+              install_dt: installationDateObj,
+              user_list: currentUserList,
+            })
+          }
         });
         return res.status(200).success(SUCCESS_CODES.CREATE_DEVICE, true);
       }
@@ -237,7 +264,27 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
         deviceType: device.type_name,
         deviceSrn: device.srn,
         alarmItem: "SETTING",
-        // additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @장치설정`
+        extraInfo: {
+          user_idx: req.user.id,
+          user_name: (await req.user.data).name,
+          user_email: (await req.user.data).email,
+          target_device_idx: device.idx,
+          target_device_address: device.address,
+          type_description: '장치설정 수정',
+          action: data.trackChanges({
+            city: device.city,
+            address: device.address,
+            lat: device.latitude,
+            lng: device.longitude,
+            install_dt: device.install_dt,
+          }, {
+            city: city,
+            address: address,
+            lat: latitude,
+            lng: longitude,
+            install_dt: installationDateObj,
+          })
+        }
       });
       return res.status(200).success(SUCCESS_CODES.CREATE_DEVICE, true);
     }

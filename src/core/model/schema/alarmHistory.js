@@ -18,6 +18,8 @@ const Joi = require('joi');
  * @property {string|null} duration_time 경보유지시간
  * @property {string|null} recog 인식자 이메일
  * @property {boolean} is_alarm 인식자 이메일
+ * @property {Date} created_dt 생성시간 정렬할 때 사용.
+ * @property {string|null} extra_info 경보 발생 정보 이외의 정보를 저장하는 JSON 컬럼
  */
 
 class RmsAlarmHistory extends AbstractBaseModel {
@@ -40,6 +42,7 @@ class RmsAlarmHistory extends AbstractBaseModel {
     this.recog = validatedData.recog;
     this.is_alarm = validatedData.is_alarm;
     this.created_dt = validatedData.created_dt;
+    this.extra_info = validatedData.extra_info;
   }
 
   static schema = Joi.object({
@@ -59,6 +62,7 @@ class RmsAlarmHistory extends AbstractBaseModel {
     recog: Joi.string().max(255).email().allow(null),
     is_alarm: Joi.boolean(),
     created_dt: Joi.date().required(),
+    extra_info: Joi.string().default('""').required(),
   });
 
   /**
@@ -102,6 +106,7 @@ class RmsAlarmHistory extends AbstractBaseModel {
       recog: this.recog,
       is_alarm: this.is_alarm,
       created_dt: this.created_dt,
+      extra_info: this.extra_info,
     };
   }
 }
