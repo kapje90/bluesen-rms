@@ -1145,12 +1145,10 @@ const normalizeTrendData = (startIndex, endIndex) => {
 
   // 선택된 범위에 대한 min/max 업데이트
   trendRanges.updateRanges(myChart.originalData, startIndex, endIndex);
-  console.log(Object.keys(trendRanges.ranges));
   // 데이터 정규화
   myChart.data.datasets.forEach((dataset, index) => {
     const key = Object.keys(trendRanges.ranges)[index];
     const { min, max } = trendRanges.ranges[key];
-    console.log(key, min, max);
 
     // 전체 길이를 유지하면서 선택된 범위만 정규화
     dataset.data = myChart.originalData.map((data, i) => {
