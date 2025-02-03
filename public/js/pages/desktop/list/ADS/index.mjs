@@ -1521,9 +1521,9 @@ const myChart = new Chart(ctx, {
   },
   plugins: [linePlugin]
 });
-myChartEle.addEventListener('wheel', function(e) {
+myChartEle.addEventListener('wheel', (e) => {
   e.preventDefault();
-  
+
   if (e.ctrlKey || e.altKey || e.shiftKey) {
     // Pan 동작
     const panAmount = 1;
@@ -1764,10 +1764,24 @@ directionArea.querySelector('.arrow.right_arrow').addEventListener('click', asyn
 });
 fulScreenBtn.addEventListener('click', (e) => {
   document.querySelector('.page_name.dashboard_view').classList.toggle('full');
+  const rect = myChartEle.getBoundingClientRect();
+  const renderedWidth = rect.width;
+  const renderedHeight = rect.height;
+  const intWidth = Math.round(renderedWidth);
+  const intHeight = Math.round(renderedHeight);
+  myChart.options.aspectRatio = intWidth / intHeight;
+  myChart.update();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.key === 'Esc') {
     document.querySelector('.page_name.dashboard_view').classList.remove('full');
+    const rect = myChartEle.getBoundingClientRect();
+    const renderedWidth = rect.width;
+    const renderedHeight = rect.height;
+    const intWidth = Math.round(renderedWidth);
+    const intHeight = Math.round(renderedHeight);
+    myChart.options.aspectRatio = intWidth / intHeight;
+    myChart.update();
   }
 });
 
