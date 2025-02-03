@@ -1483,7 +1483,7 @@ const myChart = new Chart(ctx, {
         },
         zoom: {
           wheel: {
-            enabled: true
+            enabled: false
           },
           mode: 'x',
           scaleMode: 'x',
@@ -1521,6 +1521,22 @@ const myChart = new Chart(ctx, {
   },
   plugins: [linePlugin]
 });
+myChartEle.addEventListener('wheel', function(e) {
+  e.preventDefault();
+  
+  if (e.ctrlKey || e.altKey || e.shiftKey) {
+    // Pan 동작
+    const panAmount = 1;
+    myChart.pan({
+      x: -e.deltaY / panAmount
+    });
+    myChart.update('none');
+  } else {
+    // Zoom 동작
+    const zoomPercent = e.deltaY < 0 ? 1.1 : 0.9;
+    myChart.zoom(zoomPercent);
+  }
+}, { passive: false });
 
 const getMinMaxLabels = () => {
   const xScale = myChart.scales['x'];
