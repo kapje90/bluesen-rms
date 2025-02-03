@@ -271,7 +271,7 @@ class AlarmService {
 
     const roomId = getAlarmCountRoomId(uIdx);
     DeviceService.io.to(roomId).emit(SEND_ALARM_COUND_NAME, count);
-    socketIo.broadcastToRoom(roomId, SEND_ALARM_COUND_NAME, count)
+    socketIo.broadcastToRoom(roomId, SEND_ALARM_COUND_NAME, count);
 
     return count;
   }
@@ -338,13 +338,13 @@ class AlarmService {
         };
 
         const createRecive = await onem2m.createContainerWithLblAndContentAndSub(
-          baseRn, 
-          rn, 
+          baseRn,
+          rn,
           lbl,
-          bluesen.SUB_NAME, 
+          bluesen.SUB_NAME,
           bluesen.createNotiUrl(),
           con
-          );
+        );
         if (createRecive.err) {
           console.error('userAlarmGenerate2 fail', deviceSrn, createRecive);
         }
@@ -451,6 +451,12 @@ class AlarmService {
               duration_time = `${duration_time.slice(0, 2)}:${duration_time.slice(2, 4)}:${duration_time.slice(4, 6)}`;
             }
 
+            let is_alarm = true;
+            if (RmsAlarmItemsRepository.nameToData[alarm.cin.con.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event']) {
+              // 이벤트 타입이고 해제시간이 없지만 경보 상태가 0이면 경보발생 안함
+              if (!free_time && alarm.cin.con.alarm_state === 0) is_alarm = false;
+            }
+
             const data = {
               device_srn: srn,
               device_type: srnToType[srn],
@@ -466,6 +472,8 @@ class AlarmService {
               free_time,
               free_string: alarm.cin.con.alarm_free_string,
               duration_time,
+              is_alarm,
+              extra_info: alarm.cin.con.extra_info
             };
             alarmPromises.push(alarmHistoryRep.creaetAlarm(data));
           }
@@ -503,7 +511,7 @@ class AlarmService {
       let is_alarm = true;
       if (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event']) {
         // 이벤트 타입이고 해제시간이 없지만 경보 상태가 0이면 경보발생 안함
-        if(!alarm.alarm_free_time && alarm.alarm_state === 0) is_alarm = false;
+        if (!alarm.alarm_free_time && alarm.alarm_state === 0) is_alarm = false;
       }
       const data = {
         device_srn: device.srn,
