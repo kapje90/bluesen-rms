@@ -1693,7 +1693,6 @@ tendencyWatchBtn.addEventListener('click', async (e) => {
   chartState.isRealtime = false;
 
   myChart.scales.x.options.max = myChart.data.labels.length - 1;
-  myChart.update();
   const { maxLabel } = getMinMaxLabels();
   await updateChartTimeRange(maxLabel, currentSelectedValue);
   myChart.update();
@@ -1738,18 +1737,6 @@ directionArea.querySelector('.arrow.left_arrow').addEventListener('click', async
   if (start < chartState.currentRange.limitRange.start)
     start = chartState.currentRange.limitRange.start;
 
-  const startIndex = myChart.data.labels.findIndex(label => {
-    const labelTime = new Date(label).getTime();
-    return labelTime >= start;
-  });
-  const endIndex = myChart.data.labels.findIndex(label => {
-    const labelTime = new Date(label).getTime();
-    return labelTime > end;
-  });
-
-  myChart.scales.x.options.min = startIndex === -1 ? 0 : startIndex;
-  myChart.scales.x.options.max = endIndex === -1 ? 0 : endIndex;
-  myChart.update();
   await updateChartTimeRange(new Date(end), currentSelectedValue);
   myChart.update();
 });
@@ -1763,18 +1750,6 @@ directionArea.querySelector('.arrow.right_arrow').addEventListener('click', asyn
   if (end > chartState.currentRange.limitRange.end)
     end = chartState.currentRange.limitRange.end;
 
-  const startIndex = myChart.data.labels.findIndex(label => {
-    const labelTime = new Date(label).getTime();
-    return labelTime >= start;
-  });
-  const endIndex = myChart.data.labels.findIndex(label => {
-    const labelTime = new Date(label).getTime();
-    return labelTime > end;
-  });
-
-  myChart.scales.x.options.min = startIndex === -1 ? myChart.data.labels.length - 1 : startIndex;
-  myChart.scales.x.options.max = endIndex === -1 ? myChart.data.labels.length - 1 : endIndex;
-  myChart.update();
   await updateChartTimeRange(new Date(end), currentSelectedValue);
   myChart.update();
 });
@@ -1802,6 +1777,12 @@ const updateChartTimeRange = async (end, hours) => {
   if (chartState.isLoading) return false;
   chartState.isLoading = true;
 
+  // 로딩 상태 표시
+  myChart.data.datasets.forEach(dataset => {
+    dataset.borderColor = dataset.backgroundColor + '80';
+  });
+  myChart.update('none');
+
   const start = new Date(end - hours * 60 * 60 * 1000);
 
   if (start < chartState.currentRange.start) {
@@ -1810,12 +1791,6 @@ const updateChartTimeRange = async (end, hours) => {
     minDate.setHours(0, 0, 0, 0);
 
     try {
-      // 로딩 상태 표시
-      myChart.data.datasets.forEach(dataset => {
-        dataset.borderColor = dataset.backgroundColor + '80';
-      });
-      myChart.update('none');
-
       // 새로운 데이터 가져오기
       const newData = await fetchChartData(
         minDate,
@@ -1844,35 +1819,43 @@ const updateChartTimeRange = async (end, hours) => {
       console.error('과거 데이터 로드 실패:', error);
       return false;
     } finally {
-      // 차트 스타일 복구
-      myChart.data.datasets.forEach((dataset, index) => {
-        dataset.borderColor = dataset.backgroundColor;
-      });
+
     }
   }
 
-  const startIndex = myChart.data.labels.findIndex(label => {
+  let startIndex = myChart.data.labels.findIndex(label => {
     const labelTime = new Date(label).getTime();
     return labelTime >= start;
   });
+  let endIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime > end;
+  });
+  startIndex = startIndex === -1 ? 0 : startIndex;
+  endIndex = endIndex === -1 ? myChart.data.labels.length - 1 : endIndex;
 
   myChart.options.scales.x = {
     ...myChart.options.scales.x,
     min: startIndex,
+    max: endIndex,
   };
 
   myChart.options.plugins.zoom.limits = {
     x: {
       min: startIndex,
-      max: myChart.scales.x.max
+      max: endIndex
     },
   };
 
   chartState.tendencyTimeRange.start = start;
   chartState.tendencyTimeRange.end = end;
   updateDataRangeText(start, end);
-  normalizeTrendData(startIndex, myChart.scales.x.max);
+  normalizeTrendData(startIndex, endIndex);
 
+  // 차트 스타일 복구
+  myChart.data.datasets.forEach((dataset, index) => {
+    dataset.borderColor = dataset.backgroundColor;
+  });
   chartState.isLoading = false;
   return true;
 };
