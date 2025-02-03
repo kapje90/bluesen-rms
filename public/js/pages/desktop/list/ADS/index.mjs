@@ -1116,21 +1116,10 @@ const renormalizeAllData = () => {
 
 // 경향 분석용 범위 데이터 관리 객체
 const trendRanges = {
-  ranges: {
-    i5_sample_water_stts: { min: 0, max: 1 },
-    i5_tu_cleaning_stts: { min: 0, max: 1 },
-    i5_cl_cleaning_stts: { min: 0, max: 1 },
-  },
+  ranges: {},
   updateRanges(data, startIndex, endIndex) {
-    // 데이터의 각 키에 대해 초기화
-    const firstData = data[startIndex];
-    Object.keys(firstData).forEach(key => {
-      if (typeof firstData[key] === 'number') {
-        this.ranges[key] = {
-          min: Infinity,
-          max: -Infinity
-        };
-      }
+    Object.keys(dataRanges).forEach(key => {
+      this.ranges[key] = { min: Infinity, max: -Infinity };
     });
 
     // 선택된 범위 내의 데이터에 대해서만 min/max 계산
@@ -1143,6 +1132,10 @@ const trendRanges = {
         }
       });
     }
+
+    this.ranges.i5_sample_water_stts = { min: 0, max: 1 };
+    this.ranges.i5_tu_cleaning_stts = { min: 0, max: 1 };
+    this.ranges.i5_cl_cleaning_stts = { min: 0, max: 1 };
   }
 };
 
@@ -1152,11 +1145,12 @@ const normalizeTrendData = (startIndex, endIndex) => {
 
   // 선택된 범위에 대한 min/max 업데이트
   trendRanges.updateRanges(myChart.originalData, startIndex, endIndex);
-
+  console.log(Object.keys(trendRanges.ranges));
   // 데이터 정규화
   myChart.data.datasets.forEach((dataset, index) => {
     const key = Object.keys(trendRanges.ranges)[index];
     const { min, max } = trendRanges.ranges[key];
+    console.log(key, min, max);
 
     // 전체 길이를 유지하면서 선택된 범위만 정규화
     dataset.data = myChart.originalData.map((data, i) => {
@@ -1664,6 +1658,7 @@ const watchLabelColorBox = watchLabel.querySelector('.color_box');
 const realtimeWatchBtn = watchLabel.querySelector('input.real_time');
 const tendencyWatchBtn = watchLabel.querySelector('input.tendency');
 const timeLabel = categoryWrapSelectArea.querySelector('div.wc_item');
+const fulScreenBtn = document.querySelector('.canvas_wrap .full_screen_btn button');
 
 realtimeWatchBtn.addEventListener('click', (e) => {
   if (e.currentTarget.checked && watchLabelColorBox.classList.contains('left')) return;
@@ -1752,6 +1747,9 @@ directionArea.querySelector('.arrow.right_arrow').addEventListener('click', asyn
 
   await updateChartTimeRange(new Date(end), currentSelectedValue);
   myChart.update();
+});
+fulScreenBtn.addEventListener('click', (e) => {
+  document.querySelector('.page_name.dashboard_view').classList.toggle('full');
 });
 
 const updateDataRangeText = (startDate, endDate) => {
