@@ -1,6 +1,7 @@
 const { PoolConnection } = require('mysql2/promise');
 const { JsonWebTokenError } = require('jsonwebtoken');
 const useragent = require('express-useragent');
+const Joi = require('joi');
 
 const UserRepository = require('../repository/user');
 const UserCredentialRepository = require('../repository/userCredential');
@@ -624,13 +625,13 @@ class AuthService {
     let orderClause = 'ORDER BY u.idx DESC'; // 기본 정렬
     if (sort.length > 0) {
       const { error } = Joi.array().items(Joi.object({
-        column: Joi.string().valid(...this.allowedSortColumns),
-        direction: Joi.string().valid('asc', 'desc')
+        column: Joi.string().valid('user_id', 'name', 'organization', 'email', 'phone', 'last_login_time').required(),
+        direction: Joi.string().valid('asc', 'desc').required()
       })).validate(sort);
 
       if (!error) {
         const orderClauses = sort.map(({ column, direction }) =>
-          `u.${column} ${direction.toUpperCase()}`
+          `${column} ${direction.toUpperCase()}`
         );
         orderClause = `ORDER BY ${orderClauses.join(', ')}`;
       }

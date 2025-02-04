@@ -1,7 +1,7 @@
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const { errors } = require('../../../utils/response');
 
-const AuthService = require('../../../core/service/auth')
+const AuthService = require('../../../core/service/auth');
 const RmsUserRepository = require('../../../core/repository/user');
 const RmsPermissionsRepository = require('../../../core/repository/permissions');
 const RmsPermissionsGroupRepository = require('../../../core/repository/permissionsGroup');
@@ -13,7 +13,10 @@ const RmsDeviceTypeRepository = require('../../../core/repository/deviceType');
 const SUPERADMIN_ROLE_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
 
 module.exports = wrapAsyncDBController(async (req, res) => {
-  let { page = 1, pageSize = 10, role, organization, deviceAddress } = req.query;
+  let {
+    page = 1, pageSize = 10, role, organization, deviceAddress,
+    idSort, nmSort, ogSort, emSort, phSort, lgSort
+  } = req.query;
   page = page > 0 ? parseInt(page) : 1;
   pageSize = pageSize > 0 ? parseInt(pageSize) : 10;
   role = isNaN(role) ? role : parseInt(role);
@@ -30,8 +33,15 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     pageSize: pageSize,
   };
   let organizations = [];
+  const sort = [];
+  if(idSort === 'asc' || idSort === 'desc') sort.push({ column: 'user_id', direction: idSort });
+  if(nmSort === 'asc' || nmSort === 'desc') sort.push({ column: 'name', direction: nmSort });
+  if(ogSort === 'asc' || ogSort === 'desc') sort.push({ column: 'organization', direction: ogSort });
+  if(emSort === 'asc' || emSort === 'desc') sort.push({ column: 'email', direction: emSort });
+  if(phSort === 'asc' || phSort === 'desc') sort.push({ column: 'phone', direction: phSort });
+  if(lgSort === 'asc' || lgSort === 'desc') sort.push({ column: 'last_login_time', direction: lgSort });
   try {
-    const authService = new AuthService(req.dbConn)
+    const authService = new AuthService(req.dbConn);
     const userRep = new RmsUserRepository(req.dbConn);
     users = await authService.findAllPaginated(
       {
@@ -42,9 +52,9 @@ module.exports = wrapAsyncDBController(async (req, res) => {
         // ignoreRole: user.r_idx !== SUPERADMIN_ROLE_IDX ? SUPERADMIN_ROLE_IDX : undefined,
         ignoreRole: SUPERADMIN_ROLE_IDX,
       },
-      page, pageSize
+      page, pageSize, sort
     );
-    
+
     organizations = await userRep.findALLOrganization() || [];
     organizations = organizations.map(org => org.organization);
   }
