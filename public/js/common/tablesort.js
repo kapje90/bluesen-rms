@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // URL 업데이트 및 페이지 리로드
       const url = updateUrlQuery(queryTarget, nextState === 'none' ? null : nextState);
+      document.body.style.cursor = 'wait';
       window.location.href = url.toString();
       return;
     }
@@ -124,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       header.setAttribute('sort-state', initialState);
       header.style.position = 'relative';
+      header.style.cursor = 'pointer';
       header.innerHTML += '<span class="sort-icon">' +
         (initialState === 'asc' ? ' ▴' :
           initialState === 'desc' ? ' ▾' : '') +
