@@ -397,6 +397,7 @@ class AlarmService {
       const deviceRep = new RmsDeviceRepository(conn);
       const srnInfos = await deviceRep.findAllDeviceSrn();
       const srnToType = {};
+      const srnToCity = {};
 
       const alarmHistoryRep = new RmsAlarmHistoryRepository(conn);
       const lastDate = await alarmHistoryRep.getLastCreatedTime();
@@ -415,6 +416,7 @@ class AlarmService {
         onem2mPromises.push(onem2m.getDataByTempGroup(srnInfo.srn, uril));
 
         srnToType[srnInfo.srn] = srnInfo.type_name;
+        srnToCity[srnInfo.srn] = srnInfo.city;
       }
 
       const result = await Promise.all(onem2mPromises);
@@ -454,8 +456,10 @@ class AlarmService {
               duration_time = `${duration_time.slice(0, 2)}:${duration_time.slice(2, 4)}:${duration_time.slice(4, 6)}`;
             }
 
+            let is_event = false;
             let is_alarm = true;
             if (RmsAlarmItemsRepository.nameToData[alarm.cin.con.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event']) {
+              is_event = true;
               // 이벤트 타입이고 해제시간이 없지만 경보 상태가 0이면 경보발생 안함
               if (!free_time && alarm.cin.con.alarm_state === 0) is_alarm = false;
             }
@@ -463,7 +467,7 @@ class AlarmService {
             const data = {
               device_srn: srn,
               device_type: srnToType[srn],
-              alarm_origin: RmsAlarmItemsRepository.nameToData[alarm.cin.con.alarm_item]?.type_name ?? '',
+              alarm_origin: is_event ? srnToCity[srn] : (RmsAlarmItemsRepository.nameToData[alarm.cin.con.alarm_item]?.type_name ?? ''),
               alarm_item: alarm.cin.con.alarm_item,
               alarm_type: alarm.cin.con.alarm_type,
               alarm_level: alarm.cin.con.alarm_level,
@@ -536,7 +540,7 @@ class AlarmService {
         is_alarm,
         extra_info: alarm.extra_info
       };
-      console.log(data)
+      console.log(data);
       return await alarmHistoryRep.creaetAlarm(data);
     });
   }

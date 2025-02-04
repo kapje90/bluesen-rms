@@ -170,10 +170,10 @@ class RmsDeviceRepository extends BaseRepository {
 
   /**
    * 
-   * @returns {Promise<Array<{type: string, srn: string, type_name: string}>>}
+   * @returns {Promise<Array<{type: string, srn: string, city: string, type_name: string}>>}
    */
   async findAllDeviceSrn() {
-    const query = `SELECT d.type AS type, d.srn AS srn, t.name AS type_name
+    const query = `SELECT d.type AS type, d.srn AS srn, d.city, t.name AS type_name
       FROM rms_device d
       JOIN rms_device_type t ON d.type = t.idx`;
     const [rows] = await this._getConn().execute(query);
@@ -181,6 +181,7 @@ class RmsDeviceRepository extends BaseRepository {
       return {
         type: value.type,
         srn: value.srn,
+        city: value.city,
         type_name: value.type_name
       };
     });
