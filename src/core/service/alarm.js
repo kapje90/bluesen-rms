@@ -148,6 +148,7 @@ class AlarmService {
   *  ignoreEvent:boolean|undefined,
   *  page:number|undefined,
   *  pageSize:number|undefined,
+  *  sort:Array<{column: string, direction: 'asc'|'desc'}>|undefined
   * }} options 
   * @returns {Promise<{
   *  mode: string,
@@ -176,6 +177,7 @@ class AlarmService {
       ignoreEvent = undefined,
       page = undefined,
       pageSize = undefined,
+      sort = undefined,
     } = options;
 
     const now = new Date();
@@ -209,6 +211,7 @@ class AlarmService {
       ignoreEvent: ignoreEvent,
       offset: page ? (page - 1) * pageSize : undefined,
       limit: pageSize ? pageSize : undefined,
+      sort,
     });
 
     if (page || pageSize)
@@ -508,15 +511,17 @@ class AlarmService {
         duration_time = alarm.alarm_duration_time;
         duration_time = `${duration_time.slice(0, 2)}:${duration_time.slice(2, 4)}:${duration_time.slice(4, 6)}`;
       }
+      let is_event = false;
       let is_alarm = true;
       if (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event']) {
+        is_event = true;
         // 이벤트 타입이고 해제시간이 없지만 경보 상태가 0이면 경보발생 안함
         if (!alarm.alarm_free_time && alarm.alarm_state === 0) is_alarm = false;
       }
       const data = {
         device_srn: device.srn,
         device_type: device.type_name,
-        alarm_origin: RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type_name ?? '',
+        alarm_origin: is_event ? device.address : (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type_name ?? ''),
         alarm_item: alarm.alarm_item,
         alarm_type: alarm.alarm_type,
         alarm_level: alarm.alarm_level,
@@ -531,6 +536,7 @@ class AlarmService {
         is_alarm,
         extra_info: alarm.extra_info
       };
+      console.log(data)
       return await alarmHistoryRep.creaetAlarm(data);
     });
   }
