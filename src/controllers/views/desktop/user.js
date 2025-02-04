@@ -75,6 +75,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       role,
       organization,
       deviceAddress,
+      SUPERADMIN_ROLE_IDX
     }
   );
 });
