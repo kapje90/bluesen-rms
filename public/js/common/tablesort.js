@@ -32,15 +32,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
-      // 현재 헤더 상태 업데이트
-      header.setAttribute('sort-state', nextState);
-      header.querySelector('.sort-icon').textContent =
-        nextState === 'asc' ? ' ▴' :
-          nextState === 'desc' ? ' ▾' : '';
-
       // URL 업데이트 및 페이지 리로드
       const url = updateUrlQuery(queryTarget, nextState === 'none' ? null : nextState);
       document.body.style.cursor = 'wait';
+      table.querySelectorAll('th, td').forEach(e => e.style.cursor = 'wait');
       window.location.href = url.toString();
       return;
     }
