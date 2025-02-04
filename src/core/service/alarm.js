@@ -521,7 +521,7 @@ class AlarmService {
       const data = {
         device_srn: device.srn,
         device_type: device.type_name,
-        alarm_origin: is_event ? device.address : (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type_name ?? ''),
+        alarm_origin: is_event ? device.city : (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type_name ?? ''),
         alarm_item: alarm.alarm_item,
         alarm_type: alarm.alarm_type,
         alarm_level: alarm.alarm_level,
