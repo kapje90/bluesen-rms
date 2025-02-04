@@ -70,6 +70,7 @@
 						<select name="userRole" required="required" class="half">
 							<option value="" selected disabled hidden>선택</option>
 							<% for(const [key, value] of Object.entries(userRoles)) { %>
+								<% if (key === String(SUPERADMIN_ROLE_IDX)) continue; %>
 								<option value="<%=key%>"><%=value%></option>
 							<% } %>
 						</select>
@@ -128,6 +129,7 @@
 							<select name="left-role" required="required">
 								<option selected value="">전체</option>
                 <% for(const [key, value] of Object.entries(userRoles)) { %>
+									<% if (key === String(SUPERADMIN_ROLE_IDX)) continue; %>
                   <option <%=String(role) === key && 'selected'%> value="<%=key%>">
 										<%=value%>
 									</option>
