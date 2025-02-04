@@ -26,29 +26,29 @@ const alarmLevelColorApply = (element) => {
 const isShowable = (element) => {
   let isShow = true;
 
-  if (!isNaN(alarmHistoryQueryParmas.as) && alarmHistoryQueryParmas.as) {
-    if (alarmHistoryQueryParmas.as === 1) {
-      const classList = element.querySelector('div[key="alarm_state"]').classList;
-      if (!(classList.contains('occurrence_0') || classList.contains('occurrence_1')))
-        isShow = false;
-    }
-    else if (alarmHistoryQueryParmas.as === 2) {
-      if (!element.querySelector('div[key="alarm_state"]').classList.contains('recognition'))
-        isShow = false;
-    }
-  }
-  if (isShow && alarmHistoryQueryParmas.ait) {
-    if (element.getAttribute('alarm_item_type') !== alarmHistoryQueryParmas.ait)
-      isShow = false;
-  }
-  if (isShow && alarmHistoryQueryParmas.ia) {
-    if (!element.querySelector('span[key="address"]').textContent.includes(alarmHistoryQueryParmas.ia))
-      isShow = false;
-  }
-  if (isShow && alarmHistoryQueryParmas.am) {
-    if (!element.querySelector('div[key="alarm_item"]').textContent.includes(alarmHistoryQueryParmas.am))
-      isShow = false;
-  }
+  // if (!isNaN(alarmHistoryQueryParmas.as) && alarmHistoryQueryParmas.as) {
+  //   if (alarmHistoryQueryParmas.as === 1) {
+  //     const classList = element.querySelector('div[key="alarm_state"]').classList;
+  //     if (!(classList.contains('occurrence_0') || classList.contains('occurrence_1')))
+  //       isShow = false;
+  //   }
+  //   else if (alarmHistoryQueryParmas.as === 2) {
+  //     if (!element.querySelector('div[key="alarm_state"]').classList.contains('recognition'))
+  //       isShow = false;
+  //   }
+  // }
+  // if (isShow && alarmHistoryQueryParmas.ait) {
+  //   if (element.getAttribute('alarm_item_type') !== alarmHistoryQueryParmas.ait)
+  //     isShow = false;
+  // }
+  // if (isShow && alarmHistoryQueryParmas.ia) {
+  //   if (!element.querySelector('span[key="address"]').textContent.includes(alarmHistoryQueryParmas.ia))
+  //     isShow = false;
+  // }
+  // if (isShow && alarmHistoryQueryParmas.am) {
+  //   if (!element.querySelector('div[key="alarm_item"]').textContent.includes(alarmHistoryQueryParmas.am))
+  //     isShow = false;
+  // }
 
   return isShow;
 };
@@ -62,7 +62,6 @@ const alarmItemFilter = (item) => {
   if (isShow) {
     alarmLevelColorApply(item);
 
-    item.style.display = '';
     alarmCount++;
 
     item.addEventListener('click', (e) => {

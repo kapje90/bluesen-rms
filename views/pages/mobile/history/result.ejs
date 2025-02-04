@@ -60,7 +60,6 @@
 						alarm_item_type="<%=alarmItemToData?.[alarm.alarm_item]?.type_name ?? ''%>"
 						alarm_level="<%=alarm.alarm_level%>"
 						alarm_state="<%=alarm.alarm_state%>"
-						style="display: none;"
 					>
 						<% 
 							const alarm_occ_string = alarm.alarm_state === 1 ? alarm.occ_string : alarm.free_string;

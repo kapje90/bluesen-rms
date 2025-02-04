@@ -123,6 +123,8 @@ module.exports.result = wrapAsyncDBController(async (req, res) => {
       alarmStatus: as,
       startMonth: sm,
       endMonth: em,
+      installAddress: ia,
+      occString: am,
     }
   );
   const alarmList = alarmHistory.data;
