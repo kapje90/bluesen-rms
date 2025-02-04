@@ -146,6 +146,8 @@ class AlarmService {
   *  startMonth:Date|undefined,
   *  endMonth:Date|undefined,
   *  ignoreEvent:boolean|undefined,
+  *  installAddress:string|undefined,
+  *  occString:string|undefined,
   *  page:number|undefined,
   *  pageSize:number|undefined,
   *  sort:Array<{column: string, direction: 'asc'|'desc'}>|undefined
@@ -158,6 +160,7 @@ class AlarmService {
   *  end: Date,
   *  page:number|undefined,
   *  pageSize:number|undefined,
+  *  total:number|undefined,
   *  totalPages:number|undefined,
   *  data: Array<{fr: Array<string>, rn: string, cin:Object}>,
   *  alarmRecogs: Object<string, {fr: Array<string>, rn: string, cin:Object}>,
@@ -175,6 +178,8 @@ class AlarmService {
       startMonth = undefined,
       endMonth = undefined,
       ignoreEvent = undefined,
+      installAddress = undefined,
+      occString = undefined,
       page = undefined,
       pageSize = undefined,
       sort = undefined,
@@ -208,6 +213,8 @@ class AlarmService {
       alarm_type: alarmType,
       alarm_state,
       hasRecog,
+      address: installAddress,
+      occ_string: occString,
       ignoreEvent: ignoreEvent,
       offset: page ? (page - 1) * pageSize : undefined,
       limit: pageSize ? pageSize : undefined,
@@ -219,7 +226,7 @@ class AlarmService {
 
     const mode = (startMonth || endMonth) ? 'range' : month ? 'month' : 'date';
 
-    return { mode, date, month, start, end, page, pageSize, totalPages, data: result.data };
+    return { mode, date, month, start, end, page, pageSize, total: result.totalPages, totalPages, data: result.data };
   }
 
   async findAlarms(uIdx) {

@@ -117,6 +117,7 @@ class RmsAlarmHistoryRepository extends BaseRepository {
    * @param {number|Array<number>} [params.alarm_state] 경보 상태
    * @param {boolean} [params.hasRecog] 인식 여부
    * @param {boolean} [params.ignoreEvent] Event origin 제외 여부
+   * @param {string} [params.address] 장치 주소
    * @param {string} [params.occ_string] 경보 메시지
    * @param {Date} [params.startOccTime] 시작 시간
    * @param {Date} [params.endOccTime] 종료 시간
@@ -130,7 +131,6 @@ class RmsAlarmHistoryRepository extends BaseRepository {
   async search(params) {
     const conditions = ['1=1'];
     const values = [];
-    let needsJoin = false; // 장치 주소로 정렬시 극심한 속도 저하로 정렬이 필요할 때만 조인하도록 사용
 
     if (params.device_srn) {
       if (Array.isArray(params.device_srn)) {
@@ -200,6 +200,11 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       values.push('Event');
     }
 
+    if (params.address) {
+      conditions.push(' AND d.address LIKE ?');
+      values.push(`%${params.address.replace(/%/g, '\\%')}%`);
+    }
+
     if (params.occ_string) {
       conditions.push(' AND occ_string LIKE ?');
       values.push(`%${params.occ_string.replace(/%/g, '\\%')}%`);
@@ -226,7 +231,8 @@ class RmsAlarmHistoryRepository extends BaseRepository {
     }
 
     const countQuery = `SELECT COUNT(*) as total FROM rms_alarm_history ah 
-      USE INDEX (idx_alarm_search)  
+      USE INDEX (idx_alarm_search)
+      JOIN rms_device d ON ah.device_srn = d.srn
       WHERE ${conditions.join('')}`;
     const countValues = [...values];
 
@@ -244,8 +250,6 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       })).validate(params.sort);
 
       if (!error) {
-        needsJoin = params.sort.some(({ column }) => column === 'd.address');
-
         const orderClauses = params.sort.map(({ column, direction }) =>
           `${column} ${direction.toUpperCase()}`
         );
@@ -264,10 +268,7 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       values.push(params.offset);
     }
 
-    const baseQuery = needsJoin
-      ? 'SELECT ah.* FROM rms_alarm_history ah JOIN rms_device d ON ah.device_srn = d.srn'
-      : 'SELECT ah.* FROM rms_alarm_history ah';
-    const query = `${baseQuery} WHERE ${conditions.join('')}`;
+    const query = `SELECT ah.* FROM rms_alarm_history ah JOIN rms_device d ON ah.device_srn = d.srn WHERE ${conditions.join('')}`;
 
     const [rows, [countResult]] = await Promise.all([
       this._getConn().execute(query, values),
