@@ -67,10 +67,11 @@ document.addEventListener('DOMContentLoaded', (e) => {
 
     attachDragEvents(element) {
       // 이미 드래그 이벤트가 적용된 요소는 건너뛰기
-      const elementHeader = element.querySelector('.top_cont .title_zone')
+      const elementHeader = element.querySelector('.top_cont .title_zone');
       if (elementHeader.dataset.draggable) return;
 
       elementHeader.dataset.draggable = 'true';
+      elementHeader.style.cursor = 'grab';
 
       // mousedown 이벤트 핸들러 수정
       elementHeader.addEventListener('mousedown', (e) => {
@@ -156,7 +157,8 @@ document.addEventListener('DOMContentLoaded', (e) => {
       const rect = this.element.getBoundingClientRect();
       this.offsetX = clientX - rect.left;
       this.offsetY = clientY - rect.top;
-      this.element.style.cursor = 'grabbing';
+      const elementHeader = this.element.querySelector('.top_cont .title_zone');
+      if (elementHeader) elementHeader.style.cursor = 'grabbing';
       this.element.style.transition = '';
     },
 
@@ -198,7 +200,8 @@ document.addEventListener('DOMContentLoaded', (e) => {
     forceStopDragging() {
       this.isDragging = false;
       if (this.element) {
-        this.element.style.cursor = 'grab';
+        const elementHeader = this.element.querySelector('.top_cont .title_zone');
+        if (elementHeader) elementHeader.style.cursor = 'grab';
         this.element.style.transition = 'top 0.3s ease, left 0.3s ease';
       }
 
