@@ -383,39 +383,40 @@ class RmsDeviceRepository extends BaseRepository {
     };
   }
 
-/**
- * 검색 조건과 함께 모든 디바이스 목록과 연결된 사용자 정보를 페이지네이션하여 조회
- * @param {Object} searchParams - 검색 파라미터
- * @param {string} [searchParams.srn] - 디바이스 일련번호로 검색
- * @param {string} [searchParams.type] - 디바이스 타입 이름으로 검색
- * @param {number} [searchParams.uIdx] - 특정 사용자의 디바이스만 검색
- * @param {string} [searchParams.address] - 주소로 검색
- * @param {number} [page=1] - 페이지 번호
- * @param {number} [pageSize=10] - 페이지당 항목 수
- * @returns {Promise<{
- *  items: Array<{
- *    idx: number,
- *    type_name: string,
- *    type_description: string,
- *    srn: string,
- *    city: string,
- *    address: string,
- *    lat: number,
- *    lng: number,
- *    install_dt: string,
- *    users: Array<{
- *      idx: number,
- *      name: string,
- *      email: string
- *    }>
- *  }>,
- *  page: number,
- *  pageSize: number,
- *  totalCount: number,
- *  totalPages: number
- * }>}
- */
-  async findListWithTypeNamePaginated(searchParams = {}, page = 1, pageSize = 10) {
+  /**
+   * 검색 조건과 함께 모든 디바이스 목록과 연결된 사용자 정보를 페이지네이션하여 조회
+   * @param {Object} searchParams - 검색 파라미터
+   * @param {string} [searchParams.srn] - 디바이스 일련번호로 검색
+   * @param {string} [searchParams.type] - 디바이스 타입 이름으로 검색
+   * @param {number} [searchParams.uIdx] - 특정 사용자의 디바이스만 검색
+   * @param {string} [searchParams.address] - 주소로 검색
+   * @param {number} [page=1] - 페이지 번호
+   * @param {number} [pageSize=10] - 페이지당 항목 수
+   * @param {Array<{column: string, direction: 'asc'|'desc'}>} [sort] - 정렬 조건
+   * @returns {Promise<{
+   *  items: Array<{
+   *    idx: number,
+   *    type_name: string,
+   *    type_description: string,
+   *    srn: string,
+   *    city: string,
+   *    address: string,
+   *    lat: number,
+   *    lng: number,
+   *    install_dt: string,
+   *    users: Array<{
+   *      idx: number,
+   *      name: string,
+   *      email: string
+   *    }>
+   *  }>,
+   *  page: number,
+   *  pageSize: number,
+   *  totalCount: number,
+   *  totalPages: number
+   * }>}
+   */
+  async findListWithTypeNamePaginated(searchParams = {}, page = 1, pageSize = 10, sort = []) {
     this.validatePositiveInteger(page, 'page');
     this.validatePositiveInteger(pageSize, 'pageSize');
 
@@ -461,6 +462,21 @@ class RmsDeviceRepository extends BaseRepository {
 
     const offset = (page - 1) * pageSize;
 
+    let orderClause = 'ORDER BY d.created_dt ASC'; // 기본 정렬
+    if (sort.length > 0) {
+      const { error } = Joi.array().items(Joi.object({
+        column: Joi.string().valid('srn', 'type_description', 'address', 'install_dt').required(),
+        direction: Joi.string().valid('asc', 'desc').required()
+      })).validate(sort);
+
+      if (!error) {
+        const orderClauses = sort.map(({ column, direction }) =>
+          `${column} ${direction.toUpperCase()}`
+        );
+        orderClause = `ORDER BY ${orderClauses.join(', ')}`;
+      }
+    }
+
     // 기본 쿼리 구성
     const query = `
       SELECT 
@@ -495,7 +511,7 @@ class RmsDeviceRepository extends BaseRepository {
       LEFT JOIN rms_device_user du ON d.idx = du.d_idx
       LEFT JOIN rms_user u ON du.u_idx = u.idx AND u.is_deleted = 0
       GROUP BY d.idx, d.srn, d.city, d.address, d.lat, d.lng, d.install_dt, t.name, t.description
-      ORDER BY d.created_dt ASC
+      ${orderClause}
       LIMIT ? OFFSET ?`;
 
     const countQuery = `

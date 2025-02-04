@@ -15,7 +15,8 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     deviceSrn,
     deviceType,
     targetUser,
-    address
+    address,
+    snSort, dtSort, ilSort, rdSort
   } = req.query;
   page = page > 0 ? parseInt(page) : 1;
   pageSize = pageSize > 0 ? parseInt(pageSize) : 10;
@@ -42,6 +43,11 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     page: 1,
     pageSize: 10,
   };
+  const sort = [];
+  if(snSort === 'asc' || snSort === 'desc') sort.push({ column: 'srn', direction: snSort });
+  if(dtSort === 'asc' || dtSort === 'desc') sort.push({ column: 'type_description', direction: dtSort });
+  if(ilSort === 'asc' || ilSort === 'desc') sort.push({ column: 'address', direction: ilSort });
+  if(rdSort === 'asc' || rdSort === 'desc') sort.push({ column: 'install_dt', direction: rdSort });
 
   try {
     devices = await deviceRep.findListWithTypeNamePaginated(
@@ -51,7 +57,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
         uIdx: targetUser,
         address: address,
       },
-      page, pageSize
+      page, pageSize, sort
     );
   }
   catch (err) { console.log(err); }
