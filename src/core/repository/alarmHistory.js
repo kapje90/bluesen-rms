@@ -124,11 +124,13 @@ class RmsAlarmHistoryRepository extends BaseRepository {
    * @param {Date} [params.endCreatedTime] 종료 시간
    * @param {number} [params.offset] 시작 위치
    * @param {number} [params.limit] 제한 수
+   * @param {Array<{column: string, direction: 'asc'|'desc'}>} [params.sort] - 정렬 조건
    * @returns {Promise<Array<import('../model/schema/alarmHistory').RmsAlarmHistoryObject>>}
    */
   async search(params) {
     const conditions = ['1=1'];
     const values = [];
+    let needsJoin = false; // 장치 주소로 정렬시 극심한 속도 저하로 정렬이 필요할 때만 조인하도록 사용
 
     if (params.device_srn) {
       if (Array.isArray(params.device_srn)) {
@@ -214,19 +216,44 @@ class RmsAlarmHistoryRepository extends BaseRepository {
     }
 
     if (params.startCreatedTime) {
-      conditions.push(' AND created_dt >= ?');
+      conditions.push(' AND ah.created_dt >= ?');
       values.push(params.startCreatedTime);
     }
 
     if (params.endCreatedTime) {
-      conditions.push(' AND created_dt <= ?');
+      conditions.push(' AND ah.created_dt <= ?');
       values.push(params.endCreatedTime);
     }
 
-    const countQuery = `SELECT COUNT(*) as total FROM rms_alarm_history WHERE ${conditions.join('')}`;
+    const countQuery = `SELECT COUNT(*) as total FROM rms_alarm_history ah 
+      USE INDEX (idx_alarm_search)  
+      WHERE ${conditions.join('')}`;
     const countValues = [...values];
 
-    conditions.push(' ORDER BY created_dt DESC');
+    let orderClause = ' ORDER BY ah.created_dt DESC'; // 기본 정렬
+    if (params.sort && params.sort.length > 0) {
+      const { error } = Joi.array().items(Joi.object({
+        column: Joi.string().valid(
+          'device_srn', 'device_type', 'alarm_origin', 'alarm_item',
+          'alarm_type', 'alarm_level', 'alarm_value', 'alarm_state',
+          'occ_time', 'occ_string', 'free_time', 'free_string',
+          'duration_time', 'recog', 'is_alarm', 'ah.created_dt',
+          'extra_info', 'd.address'
+        ).required(),
+        direction: Joi.string().valid('asc', 'desc').required()
+      })).validate(params.sort);
+
+      if (!error) {
+        needsJoin = params.sort.some(({ column }) => column === 'd.address');
+
+        const orderClauses = params.sort.map(({ column, direction }) =>
+          `${column} ${direction.toUpperCase()}`
+        );
+        orderClause = ` ORDER BY ${orderClauses.join(', ')}`;
+      }
+    }
+    conditions.push(orderClause);
+
     if (params.limit) {
       conditions.push(' LIMIT ?');
       values.push(params.limit);
@@ -236,7 +263,11 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       conditions.push(' OFFSET ?');
       values.push(params.offset);
     }
-    const query = `SELECT * FROM rms_alarm_history WHERE ${conditions.join('')}`;
+
+    const baseQuery = needsJoin
+      ? 'SELECT ah.* FROM rms_alarm_history ah JOIN rms_device d ON ah.device_srn = d.srn'
+      : 'SELECT ah.* FROM rms_alarm_history ah';
+    const query = `${baseQuery} WHERE ${conditions.join('')}`;
 
     const [rows, [countResult]] = await Promise.all([
       this._getConn().execute(query, values),
