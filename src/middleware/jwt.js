@@ -56,12 +56,13 @@ const requireAccessToken = (options = {}) => {
           throw ERROR_CODES.REQUIREMENT_CREDENTIALS;
         }
 
+        const userPermissions = tokenService.getToken("permission");
         const decodedToken = await new AuthService(conn).verifyAccessToken(token, {
           verifyCsrf: options.csrf,
           csrfToken: tokenService.getCsrfToken('access'),
           verifyFresh: options.fresh,
           checkActiveSession: options.checkLogout,
-          checkPermissionToken: options.permissions || options.checkRole ? tokenService.getToken("permission") : false,
+          checkPermissionToken: options.permissions || options.checkRole ? userPermissions : false,
           requiredPermissions: permisisons,
           checkRole: options.checkRole,
           useHierarchyRole: options.useHierarchyRole,
@@ -79,7 +80,8 @@ const requireAccessToken = (options = {}) => {
 
               return target.then(data => data?.[prop] ?? null);
             }
-          })
+          }),
+          rawPermissions: userPermissions,
         };
 
         next();
@@ -177,9 +179,9 @@ const requireRefreshToken = (options = {}) => {
           id: decodedToken.sub,
           role: decodedToken.role,
           founder: decodedToken.founder,
-          isSuperAdmin : SUPERADMIN_ROLE_IDX === decodedToken.role,
-          isAdmin : ADMIN_ROLE_IDX === decodedToken.role,
-          isUser : USER_ROLE_IDX   === decodedToken.role,
+          isSuperAdmin: SUPERADMIN_ROLE_IDX === decodedToken.role,
+          isAdmin: ADMIN_ROLE_IDX === decodedToken.role,
+          isUser: USER_ROLE_IDX === decodedToken.role,
         };
 
         next();
