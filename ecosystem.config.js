@@ -1,15 +1,18 @@
+const path = require('path');
+const projectRoot = path.resolve(__dirname);
+
 module.exports = {
   apps: [
     {
       // 캐시 서버 - 개발 환경
       name: "sync-server-dev",
-      script: "./sync-server/index.js",
+      script: path.join(projectRoot, "./sync-server/index.js"),
       instances: 1,
       exec_mode: "fork",
       watch: true,
       ignore_watch: ["node_modules", "public", "views", "logs/*.log", '.git'],
       max_memory_restart: '500M',
-      log_file: "logs/dev.log",
+      log_file: path.join(projectRoot, "logs/dev.log"),
       env_development: {
         NODE_ENV: "development"
       }
@@ -17,14 +20,14 @@ module.exports = {
     {
       // 메인 서버 - 개발 환경
       name: "web-server-dev",
-      script: "./web-server.js",
+      script: path.join(projectRoot, "./web-server.js"),
       instances: 2,
       exec_mode: "cluster",
       watch: true,
       wait_ready: true,
       ignore_watch: ["node_modules", "public", "views", "logs/*.log", '.git'],
       max_memory_restart: '500M',
-      log_file: "logs/dev.log",
+      log_file: path.join(projectRoot, "logs/dev.log"),
       env_development: {
         NODE_ENV: "development"
       }
@@ -32,7 +35,7 @@ module.exports = {
     {
       // 캐시 서버 - 운영 환경
       name: "sync-server",
-      script: "./sync-server/index.js",
+      script: path.join(projectRoot, "./sync-server/index.js"),
       instances: 1,
       exec_mode: "fork",
       watch: false,
@@ -44,7 +47,7 @@ module.exports = {
     {
       // 메인 서버 - 운영 환경
       name: "web-server",
-      script: "./web-server.js",
+      script: path.join(projectRoot, "./web-server.js"),
       instances: "max",
       exec_mode: "cluster",
       watch: false,
