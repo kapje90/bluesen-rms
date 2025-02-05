@@ -6,7 +6,9 @@
 	<title>블루센 - 이력관리</title>
 	<link rel="stylesheet" href="/css/desktop/common.css">
 	<link rel="stylesheet" href="/css/desktop/layout.css">
+	<%- include('../../include/script/flatpickr') %>
 	<script defer type="module" src="/js/pages/desktop/history/index.mjs"></script>
+	<script defer src="/js/common/tablesort.js"></script>
 </head>
 <body>
 
@@ -83,21 +85,69 @@
 		<div class="box_wrap">
 			<div class="box level">
 				<div class="title">기간</div>
-				<div class="cont">
+				<div key="left-period" class="cont">
 					<div class="floor floor01">
-						<button type="button" class="box type01">1개월</button type="button">
-						<button type="button" class="box type02">6개월</button type="button">
-						<button type="button" class="box type03 active">1년</button type="button">
-						<button type="button" class="box type04">기간 설정</button type="button">
+						<% 
+							const rangeList = [
+								{class:"type01", mode:'date', date:7, text:"7일"},
+								{class:"type02", mode:'date', date:15, text:"15일"},
+								{class:"type03", mode:'month', month:1, text:"1개월"},
+								{class:"type04", mode:'range', text:"기간설정"},
+							]
+							const formatDate = d => {
+								const year = d.getFullYear();
+								const month = String(d.getMonth() + 1).padStart(2, '0');
+								const day = String(d.getDate()).padStart(2, '0');
+								const hour = String(d.getHours()).padStart(2, '0');
+								const minute = String(d.getMinutes()).padStart(2, '0');
+								
+								return `${year}.${month}.${day}. ${hour}:${minute}`;
+							};
+
+							const formatDate2 = (d) => {
+								const year = String(d.getFullYear()).slice(-2);
+								const month = String(d.getMonth() + 1).padStart(2, '0');
+								const day = String(d.getDate()).padStart(2, '0');
+								const hours = String(d.getHours()).padStart(2, '0');
+								const minutes = String(d.getMinutes()).padStart(2, '0');
+								
+								return `${year}/${month}/${day} ${hours}:${minutes}`;
+							}
+						%>
+						<% for(const item of rangeList) { %>
+							<% 
+								let active = '';
+								if(item.mode === range.mode) {
+									if(item.mode === 'date') {
+										if(item.date === range.date) active = 'active';
+									}
+									else if(item.mode === 'month') {
+										if(item.month === range.month) active = 'active';
+									}
+									else if(item.mode === 'range') active = 'active'
+								}
+							%>
+							<button type="button" class="box <%=item.class%> <%=active%>">
+								<%=item.text%>
+							</button type="button">
+						<% } %>
 					</div>
 					<div class="floor floor02">
 						<div class="input_wrap">
 							<span class="text">시작</span>
-							<input type="text" class="date_custm01 date_custom01_start">
+							<input 
+								key="start-month"
+								type="text" 
+								class="date_custm01 date_custom01_start <%=range.start%>" 
+								value="<%=formatDate(range.start)%>"/>
 						</div>
 						<div class="input_wrap">
 							<span class="text">종료</span>
-							<input type="text" class="date_custm01 date_custom01_end">
+							<input 
+								key="end-month"
+								type="text" 
+								class="date_custm01 date_custom01_end" 
+								value="<%=formatDate(range.end)%>"/>
 						</div>
 					</div>
 				</div>
@@ -107,39 +157,63 @@
 				<div class="cont">
 					<div class="input_wrap_outer">
 						<div class="input_wrap">
-							<select name="" id="" required="required">
-								<option value="" selected disabled hidden>장치선택</option>
-								<option value="">항목 A</option>
-								<option value="">항목 B</option>
+							<select name="left-device-srn" required="required">
+								<option value="">장치선택</option>
+								<% for(const srn of Object.keys(srnToTypeObj)) { %> 
+									<option value="<%=srn%>" <%=selected.srn === srn && 'selected'%>>
+										<%=srn%>
+									</option>
+								<% } %>
 							</select>
 						</div>
 						<div class="input_wrap">
-							<select name="" id="" required="required">
-								<option value="" selected disabled hidden>경보레벨 선택</option>
-								<option value="">항목 A</option>
-								<option value="">항목 B</option>
+							<select name="left-alarm-level" required="required">
+								<option value="">경보레벨 선택</option>
+								<% for(const alarmLevel of alarmLevels ) { %>
+									<option value="<%=alarmLevel.level%>" <%=selected.al === alarmLevel.level && 'selected'%>>
+										<%=alarmLevel.level%>
+									</option>
+								<% } %>
 							</select>
 						</div>
 						<div class="input_wrap">
-							<select name="" id="" required="required">
-								<option value="" selected disabled hidden>경보종류 선택</option>
-								<option value="">항목 A</option>
-								<option value="">항목 B</option>
+							<select name="left-alarm-type" required="required">
+								<option value="">경보종류 선택</option>
+								<% for(const alarmType of alarmTypes) { %>
+									<option value="<%=alarmType.name%>" <%=selected.at === alarmType.name && 'selected'%>>
+										<%=alarmType.description%>
+									</option>
+								<% } %>
 							</select>
 						</div>
 						<div class="input_wrap">
-							<select name="" id="" required="required">
+							<div class="item">
+								<div class="left_t">경보 상태</div>
+								<div class="right_c">
+									<div key="left-alarm-state" class="chk_wrap">
+										<label>
+											<input type="checkbox" key="1" <%=(selected.as?.includes(1) && 'checked') ?? 'checked'%>>
+											<div class="box"></div>
+											<div class="text">발생</div>
+										</label>
+										<label>
+											<input type="checkbox" key="2" <%=(selected.as?.includes(2) && 'checked') ?? 'checked'%>>
+											<div class="box"></div>
+											<div class="text">인식</div>
+										</label>
+										<label>
+											<input type="checkbox" key="0" <%=(selected.as?.includes(0) && 'checked') ?? 'checked'%>>
+											<div class="box"></div>
+											<div class="text">해제</div>
+										</label>
+									</div>
+								</div>
+							</div>
+							<!-- <select name="" id="" required="required">
 								<option value="" selected disabled hidden>경보상태 선택</option>
 								<option value="">항목 A</option>
 								<option value="">항목 B</option>
-							</select>
-						</div>
-						<div class="input_wrap">
-							<select name="" id="" required="required">
-								<option value="" selected disabled hidden>경보원 선택</option>
-								<option value="">항목 A</option>
-								<option value="">항목 B</option>
-							</select>
+							</select> -->
 						</div>
 					</div>
 				</div>
@@ -148,7 +222,12 @@
 				<div class="title">설치 지역</div>
 				<div class="cont">
 					<div class="input_wrap">
-						<input type="text" placeholder="설치지역 입력">
+						<input 
+							key="installation-area" 
+							type="text" 
+							<%-selected.ia && `value="${selected.ia}"` %> 
+							placeholder="설치지역 입력"
+						/>
 					</div>
 				</div>
 			</div>
@@ -156,7 +235,12 @@
 				<div class="title">경보 메세지</div>
 				<div class="cont">
 					<div class="input_wrap">
-						<input type="text" placeholder="검색어 입력">
+						<input 
+							key="alarm-message" 
+							type="text"
+							<%-selected.am && `value="${selected.am}"`%>
+							placeholder="검색어 입력"
+						/>
 					</div>
 				</div>
 			</div>
@@ -174,12 +258,12 @@
 				<div class="title">이력 관리</div>
 				<div class="circle">
 					전체
-					<span class="color">52</span>
+					<span class="color"><%=range.total%></span>
 					건
 				</div>
 			</div>
 			<div class="right">
-				<button type="button" class="btn excel">
+				<button type="button" class="btn excel" onclick="alert('기능 준비 중 입니다.')">
 					<i><img src="/images/desktop/icon_excel_white.svg" alt=""></i>
 					<span>엑셀로 받기</span>
 				</button>
@@ -187,7 +271,7 @@
 		</div>
 		<div class="table_zone">
 			<div class="table_wrap">
-				<table class="table_st01">
+				<table class="table_st01" sortable>
 					<colgroup>
 						<col style="width: 6%;">
 						<col>
@@ -203,13 +287,13 @@
 					</colgroup>
 					<thead>
 						<tr>
-							<th>장치타입</th>
-							<th>위치</th>
+							<th sort-target-query="dtSort">장치타입</th>
+							<th sort-target-query="ilSort">위치</th>
 							<th>경보메세지</th>
-							<th>발생시간</th>
-							<th>유지시간</th>
+							<th sort-target-query="otSort">발생시간</th>
+							<th sort-target-query="duSort">유지시간</th>
 							<th>경보상태</th>
-							<th>경보레벨</th>
+							<th sort-target-query="lvSort">경보레벨</th>
 							<th>경보종류</th>
 							<th>경보값</th>
 							<th>경보원</th>
@@ -217,11 +301,6 @@
 						</tr>
 					</thead>
 					<tbody>
-						<% 
-							const formatDate = d => d.toLocaleString('ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false})
-								.replace(/[\s,]/g, '')
-								.replace(/(?<=\d{4}\.\d{2}\.\d{2}\.)/, ' ');
-						%>
 						<% for(const alarm of alarmList) { %>
 							<% 
 								const alarm_occ_string = alarm.alarm_state === 1 ? alarm.occ_string : alarm.free_string;
@@ -255,22 +334,26 @@
 									<%=srnToTypeObj[alarm.device_srn].address%>
 								</td>
 								<td><%=alarm_occ_string%></td>
-								<td><%=formatDate(alarm_occ_time)%></td>
+								<td><%=formatDate2(alarm_occ_time)%></td>
 								<td><%=alarm.duration_time ? alarm.duration_time : ''%></td>
 								<td><%=tagText%></td>
 								<td><%=alarm_level%></td>
-								<td>
-									<button type="button" class="event_btn">
+								<td info="<%=alarm.extra_info%>">
+									<% if (alarm.extra_info !== '""') { %>
+										<button type="button" class="event_btn">
+											<%=alarmTypeNameToData[alarm.alarm_type].description%> 
+											<i>
+												<img src="/images/desktop/icon_arrow_right_small_white.svg" alt="">
+											</i>
+										</button>
+									<% } else { %>
 										<%=alarmTypeNameToData[alarm.alarm_type].description%> 
-										<i>
-											<img src="/images/desktop/icon_arrow_right_small_white.svg" alt="">
-										</i>
-									</button>
+									<% } %>
 								</td>
 								<td><%=alarm_value%></td>
 								<td><%=alarm.alarm_origin%></td>
 								<td class="borderRN">
-									<a href="/pages/dashboard/view.php" class="in_text device_view_move">
+									<a href="/list/<%=srnToTypeObj[alarm.device_srn].type%>/<%=alarm.device_srn%>" class="in_text device_view_move">
 										<img src="/images/desktop/icon_arrow_right_small_sky.svg" alt="장치 보기 버튼">
 									</a>
 								</td>
@@ -282,17 +365,32 @@
 			<div class="pagination_st">
 				<div class="in">
 					<div class="left">
-						<button type="button" class="arrow left_move disable">
-							<img src="/images/desktop/icon_pagination_arrow_white.svg" alt="">
+						<button 
+							type="button" 
+							class="arrow left_move <%= range.page <= 1 ? 'disable' : '' %>"
+							<%= range.page <= 1 ? 'disabled' : '' %>
+						>
+							<img src="/images/desktop/icon_pagination_arrow_white.svg" alt="이전">
 						</button>
-						<input class="pageInput" type="number" step="1" min="1" max="10000" value="1">
-						<button type="button" class="arrow right_move">
-							<img src="/images/desktop/icon_pagination_arrow_white.svg" alt="">
+						<input 
+							class="pageInput" 
+							type="number" 
+							step="1" 
+							min="1" 
+							max="<%=range.totalPages%>" 
+							value="<%=range.page%>"
+						/>
+						<button 
+							type="button" 
+							class="arrow right_move <%= range.page >= range.totalPages ? 'disable' : '' %>"
+							<%= range.page >= range.totalPages ? 'disabled' : '' %>
+						>
+							<img src="/images/desktop/icon_pagination_arrow_white.svg" alt="다음">
 						</button>
 					</div>
 					<div class="right">
 						<i class="icon">/</i>
-						<div class="total">3</div>
+						<div class="total"><%=range.totalPages%></div>
 					</div>
 				</div>
 			</div>

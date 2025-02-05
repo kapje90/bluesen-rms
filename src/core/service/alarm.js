@@ -192,6 +192,7 @@ class AlarmService {
       start = new Date(new Date(now).setMonth(now.getMonth() - month));
       end = now;
     }
+    start.setHours(0, 0, 0, 0);
     if (startMonth) start = new Date(startMonth);
     if (endMonth) end = new Date(endMonth);
 
@@ -547,7 +548,7 @@ class AlarmService {
         is_alarm,
         extra_info: alarm.extra_info
       };
-      console.log(data);
+
       return await alarmHistoryRep.creaetAlarm(data);
     });
   }
