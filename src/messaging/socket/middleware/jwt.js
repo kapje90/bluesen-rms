@@ -20,7 +20,7 @@ const PERMISSION_RESTRICTED_FIELDS = {
     'tu_select_enable_ctrl',
     'ph_select_enable_ctrl',
     'ec_select_enable_ctrl',
-    'manual_openrate_set',
+    // 'manual_openrate_set', // 이건 보여줘야할듯
     'cl_th_set',
     'cl_avr_set',
     'cl_delaytime_set',
