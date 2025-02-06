@@ -37,9 +37,9 @@ const PERMISSION_RESTRICTED_FIELDS = {
     'ec_discount_set',
     'ec_surcharge_set',
     'ec_delaytime_set',
-    'time_driving_hh_set',
-    'time_driving_mm_set',
-    'time_driving_duration_set',
+    // 'time_driving_hh_set', // 시간운전 정보는 보여줘야함
+    // 'time_driving_mm_set',
+    // 'time_driving_duration_set',
     'local_driving_ctrl',
     'remote_driving_ctrl',
     'time_drving_enable_ctrl',
@@ -100,7 +100,7 @@ module.exports = async (socket, next) => {
     const decodedToken = await authService.verifyAccessToken(socket.cookies.access_token);
     const permissionToken = await jwt.verifyToken("permission", socket.cookies.permission_token);
     const userPermissions = jwt.utils.decompressArray(permissionToken.permissions);
-    
+
     socket.user = {
       id: decodedToken.sub,
       role: decodedToken.role,
@@ -125,3 +125,5 @@ module.exports = async (socket, next) => {
     next(new Error("VALID_TOKEN_REQUIRED"));
   }
 };
+
+module.exports.filterDataByPermissions = filterDataByPermissions;
