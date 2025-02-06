@@ -6,7 +6,9 @@ const PermissionsRepository = require('../core/repository/permissions');
 const RolesRepository = require('../core/repository/roles');
 const UserRepository = require('../core/repository/user');
 const errors = require('../utils/response/errors');
+const jwt = require('../utils/jwt');
 const { withTransaction } = require('../../config/db');
+
 
 const ERROR_CODES = {
   REQUIREMENT_CREDENTIALS: new errors.UnauthorizedError(
@@ -81,7 +83,29 @@ const requireAccessToken = (options = {}) => {
               return target.then(data => data?.[prop] ?? null);
             }
           }),
-          rawPermissions: userPermissions,
+          userPermissions: new Proxy({
+            _parsed: null,
+            _raw: userPermissions
+          }, {
+            get: (target, prop) => {
+              if (prop === '_raw') return target._raw;
+              if (!target._parsed) {
+                try {
+                  const decoded = jwt.decodedToken(target._raw);
+                  target._parsed = jwt.utils.decompressArray(decoded.permissions);
+                } catch (err) {
+                  console.error('Failed to parse permissions:', err);
+                  target._parsed = [];
+                }
+              }
+
+              if (Array.prototype[prop]) {
+                return target._parsed[prop].bind(target._parsed);
+              }
+
+              return target[prop];
+            },
+          }),
         };
 
         next();
