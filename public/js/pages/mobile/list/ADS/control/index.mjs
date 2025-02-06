@@ -121,7 +121,7 @@ const onGaedoRemoteController = () => {
   remoteControlGaedoBtn.classList.add('active');
   remoteControlGaedo.style.display = 'block';
   const manual_openrate_set = contents.querySelector('input[key="manual_openrate_set"]');
-  if (manual_openrate_set) {
+  if (manual_openrate_set && lastData.ao) {
     manual_openrate_set.value = lastData.ao.manual_openrate_set;
   }
 };
