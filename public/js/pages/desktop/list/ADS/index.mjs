@@ -2573,7 +2573,7 @@ const addDataToChart = (newData, isRealtime = false) => {
   chartState.lastReceivedTime = Math.max(chartState.lastReceivedTime || timestamp, timestamp);
   chartState.currentRange.limitRange.end =
     new Date(
-      Math.max(chartState.currentRange.limitRange.end.getTime(), timestamp)
+      Math.max(chartState.currentRange.limitRange.end?.getTime() ?? timestamp, timestamp)
     );
   return true;
 };
