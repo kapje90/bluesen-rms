@@ -41,7 +41,7 @@ const PIPE_HEATER_HTML = `<img src="/images/desktop/icon_orange_up.svg" alt="">`
 const PIPE_FAN_HTML = `<img src="/images/desktop/icon_blue_down.svg" alt="">`;
 const PIPE_NONE_HTML = `<img src="/images/desktop/icon_gray_mid.svg" alt="">`;
 
-const SETTING_LAYER_OPOUP_TEMPLATE = document.getElementById('setting-layer-popup-template').cloneNode(true);
+const SETTING_LAYER_POPOUP_TEMPLATE = document.getElementById('setting-layer-popup-template').cloneNode(true);
 
 const AI_CACHE = {};
 const AO_CACHE = {};
@@ -136,7 +136,7 @@ const updateAnalogData = (data, dt) => {
   };
 
   const updateValue = (key, value, fixed = 2) => {
-    for (const mainElement of [dashboardView, SETTING_LAYER_OPOUP_TEMPLATE]) {
+    for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
       const targetElements = mainElement.querySelectorAll(`[key="${key}"].num`);
       for (const targetElement of targetElements) {
         if (isValid(value)) {
@@ -327,7 +327,7 @@ const updateAnalogOutputData = (data, dt) => {
   updateValue('ctrlbox_heater_temp_set', data.ctrlbox_heater_temp_set); // 제어반 히터 온도 설정
 
   const updatePopupValue = (key, value, fixed = 3) => {
-    const targetElement = SETTING_LAYER_OPOUP_TEMPLATE.querySelector(`[key=${key}]`);
+    const targetElement = SETTING_LAYER_POPOUP_TEMPLATE.querySelector(`[key=${key}]`);
     if (targetElement && isValid(value)) {
       targetElement.value = value.toFixed(fixed);
     }
@@ -389,7 +389,7 @@ const updateDigitalData = (data, dt) => {
   }
 
   const updateCleaner = (key, value) => {
-    for (const mainElement of [dashboardView, SETTING_LAYER_OPOUP_TEMPLATE]) {
+    for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
       const targetElements = mainElement.querySelectorAll(`[key="${key}"].state`);
       for (const targetElement of targetElements) {
         const button = targetElement.querySelector('button');
@@ -440,7 +440,7 @@ const updateDigitalData = (data, dt) => {
   updateCleaner('i5_cl_cleaning_stts', data.i5_cl_cleaning_stts);
 
   const updateCommStts = (key, value) => {
-    for (const mainElement of [dashboardView, SETTING_LAYER_OPOUP_TEMPLATE]) {
+    for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
       const targetElements = mainElement.querySelectorAll(`[key="${key}"].line`);
       for (const targetElement of targetElements) {
         if (value) targetElement.classList.remove('problem');
@@ -477,7 +477,7 @@ const updateDigitalData = (data, dt) => {
 
   // 측정상태 항목
   const updateValue1 = (key, value, state) => {
-    for (const mainElement of [dashboardView, SETTING_LAYER_OPOUP_TEMPLATE]) {
+    for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
       const targetElement = mainElement.querySelector(`li[key="${key}"]`);
       if (targetElement) {
         if (value) targetElement.classList.add(state);
@@ -496,7 +496,7 @@ const updateDigitalData = (data, dt) => {
   updateValue1('ec_driving_stts', data.ec_select_stts, 'on');
 
   const updateCheckedInput = (key, value) => {
-    for (const mainElement of [dashboardView, SETTING_LAYER_OPOUP_TEMPLATE]) {
+    for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
       const targetElement = mainElement.querySelector(`input[key="${key}"]`);
       if (targetElement) {
         targetElement.checked = value;
@@ -829,11 +829,898 @@ socket.on("deviceData", (data) => {
   }
 });
 
-// setting popup
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 설정 팝업 부분
+
+
+const isInt = (n) => n % 1 === 0;
+
+const findChangedValues = (originalObj, comparedObj) => {
+  const changes = {};
+
+  for (const key in originalObj) {
+    if (key in comparedObj && originalObj[key] !== comparedObj[key]) {
+      changes[key] = comparedObj[key];
+    }
+  }
+
+  return changes;
+};
+
+/**
+ * 
+ * @param {"AO"|"DO"} type 
+ * @param {{}} body 
+ */
+const outputRequest = (
+  type,
+  body,
+  okAction = () => alert('저장하였습니다.'),
+  restoreAction = () => '설정 저장'
+) => {
+  // openLoading('요청을 전송 중 입니다.', '닫기');
+  const url = `/api/devices/ADS/${srn}/${type}`;
+  const method = 'POST';
+
+  return authenticatedFetch(url, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    },
+    body: JSON.stringify(body),
+  })
+    .then(response => {
+      return response.json();
+    })
+    .then(data => {
+      if (data.data) {
+        loadingState[data.data.request_time] = {
+          okAction,
+          restoreAction,
+        };
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
+      }
+      else {
+        restoreAction && restoreAction();
+        if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
+        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      }
+    })
+    .catch(err => {
+      restoreAction && restoreAction();
+      console.error(err);
+      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
+const parsePopupDataForOperSetting = (popup) => {
+  const tab = popup.querySelector('.tab_con.con01');
+  const DO = {};
+  const AO = {};
+
+  const item1 = tab.querySelector('.item.item01');
+  item1.querySelectorAll('li.on[key]')
+    .forEach(e => {
+      const head = e.getAttribute('key');
+      const base = `_select_enable_ctrl`;
+
+      DO[head.slice(0, 2) + base] = e.classList.contains('on');
+    });
+
+  const item2 = tab.querySelector('.item.item02');
+  item2.querySelectorAll('input[key][type="number"]').forEach(e => {
+    AO[e.getAttribute('key')] = Number(e.value);
+  });
+
+  const item3 = tab.querySelector('.item.item03');
+  AO.time_driving_hh_set = Number(item3.querySelector('input[key="time_driving_hh_set"]').value);
+  AO.time_driving_mm_set = Number(item3.querySelector('input[key="time_driving_mm_set"]').value);
+  AO.time_driving_duration_set = Number(item3.querySelector('input[key="time_driving_duration_set"]').value);
+  DO.time_drving_enable_ctrl = item3.querySelector('input[key="time_driving_sel_stts"]').checked;
+
+  return {
+    DO,
+    AO
+  };
+};
+
+const adjustPopupOperationEvent = (popup) => {
+  popup.orgOpData = parsePopupDataForOperSetting(popup);
+
+  const tab = popup.querySelector('.tab_con.con01');
+  const item1 = tab.querySelector('.item.item01');;
+  item1.querySelectorAll('li[key]').forEach(element => {
+    const button = element.querySelector('button[type="button"]');
+    button.addEventListener('click', (event) => {
+      element.classList.toggle('on');
+    });
+  });
+
+  const saveBtn = tab.querySelector('.save_btn button[type=submit]');
+  saveBtn && saveBtn.addEventListener('click', async (e) => {
+    const newData = parsePopupDataForOperSetting(popup);
+
+    const aoBody = findChangedValues(popup.orgOpData.AO, newData.AO);
+    const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
+    const isAOChanged = Object.keys(aoBody).length ? true : false;
+    const isDOChanged = Object.keys(doBody).length ? true : false;
+    if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
+      return;
+
+    tab.classList.add('disabled');
+    let state = {
+      isAOSuccess: isAOChanged ? false : true,
+      isDOSuccess: isAOChanged ? false : true,
+    };
+    const okAction = () => {
+      if (state.isAOSuccess && state.isDOSuccess) {
+        tab.classList.remove('disabled');
+        alert('운전설정 정보가 저장되었습니다.');
+      }
+    };
+    const restoreAction = () => {
+      return '운전설정 정보 저장';
+    };
+    if (isAOChanged) {
+      await outputRequest(
+        "AO",
+        aoBody,
+        () => {
+          state.isAOSuccess = true;
+          okAction();
+        },
+        restoreAction
+      );
+    }
+    if (isDOChanged) {
+      await outputRequest(
+        "DO",
+        doBody,
+        () => {
+          state.isDOSuccess = true;
+          okAction();
+        },
+        restoreAction
+      );
+    }
+  });
+};
+
+const parsePopupDataForPhaseSetting = (popup) => {
+  const tab = popup.querySelector('.tab_con.con02');
+  const AO = {};
+  const DO = {};
+  tab.querySelectorAll('input[key][type="number"]').forEach(e => {
+    AO[e.getAttribute('key')] = Number(e.value);
+  });
+
+  return { AO, DO };
+};
+
+const adjustPopupPhaseEvent = (popup) => {
+  popup.orgPhData = parsePopupDataForPhaseSetting(popup);
+
+  const tab = popup.querySelector('.tab_con.con02');
+
+  const saveBtn = tab.querySelector('.save_btn button[type=submit]');
+  saveBtn && saveBtn.addEventListener('click', async (e) => {
+    const newData = parsePopupDataForOperSetting(popup);
+
+    const aoBody = findChangedValues(popup.orgOpData.AO, newData.AO);
+    const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
+    const isAOChanged = Object.keys(aoBody) ? true : false;
+    const isDOChanged = Object.keys(doBody) ? true : false;
+    if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
+      return;
+
+    tab.classList.add('disabled');
+    let state = {
+      isAOSuccess: isAOChanged ? false : true,
+      isDOSuccess: isAOChanged ? false : true,
+    };
+    const okAction = () => {
+      if (state.isAOSuccess && state.isDOSuccess) {
+        tab.classList.remove('disabled');
+        alert('단계설정 정보가 저장되었습니다.');
+      }
+    };
+    const restoreAction = () => {
+      tab.classList.remove('disabled');
+      return '단계설정 정보 저장';
+    };
+    if (isAOChanged) {
+      await outputRequest(
+        "AO",
+        aoBody,
+        () => {
+          state.isAOSuccess = true;
+          okAction();
+        },
+        restoreAction
+      );
+    }
+    if (isDOChanged) {
+      await outputRequest(
+        "DO",
+        doBody,
+        () => {
+          state.isDOSuccess = true;
+          okAction();
+        },
+        restoreAction
+      );
+    }
+  });
+};
+
+
+const parsePopupDataForForceSetting = (popup) => {
+  const tab = popup.querySelector('.tab_con.con03');
+  const AO = {};
+  const DO = {};
+  tab.querySelectorAll('input[key][type="number"]').forEach(e => {
+    AO[e.getAttribute('key')] = Number(e.value);
+  });
+  DO.em_closing_enable_ctrl = tab.querySelector('input[key="em_closure_sel_stts"]').checked;
+
+  return { AO, DO };
+};
+
+const adjustPopupForceeEvent = (popup) => {
+  popup.orgFoData = parsePopupDataForForceSetting(popup);
+
+  const tab = popup.querySelector('.tab_con.con03');
+
+  const saveBtn = tab.querySelector('.save_btn button[type=submit]');
+  saveBtn && saveBtn.addEventListener('click', async (e) => {
+    const newData = parsePopupDataForOperSetting(popup);
+
+    const aoBody = findChangedValues(popup.orgOpData.AO, newData.AO);
+    const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
+    const isAOChanged = Object.keys(aoBody) ? true : false;
+    const isDOChanged = Object.keys(doBody) ? true : false;
+    if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
+      return;
+
+    tab.classList.add('disabled');
+    let state = {
+      isAOSuccess: isAOChanged ? false : true,
+      isDOSuccess: isAOChanged ? false : true,
+    };
+    const okAction = () => {
+      if (state.isAOSuccess && state.isDOSuccess) {
+        tab.classList.remove('disabled');
+        alert('운전설정 정보가 저장되었습니다.');
+      }
+    };
+    const restoreAction = () => {
+      tab.classList.remove('disabled');
+      return '운전설정 정보 저장';
+    };
+    if (isAOChanged) {
+      await outputRequest(
+        "AO",
+        aoBody,
+        () => {
+          state.isAOSuccess = true;
+          okAction();
+        },
+        restoreAction
+      );
+    }
+    if (isDOChanged) {
+      await outputRequest(
+        "DO",
+        doBody,
+        () => {
+          state.isDOSuccess = true;
+          okAction();
+        },
+        restoreAction
+      );
+    }
+  });
+};
+
+const parsePopupDataForAlarmSetting = (popup) => {
+  const tab = popup.querySelector('.tab_con.con04');
+  const alarm_item_ele = tab.querySelector(`select[name=alarm-item]`);
+  const alarm_enable_ele = tab.querySelector(`input[key=alarm-enable]`);
+  const alarm_type_ele = tab.querySelector(`select[name=alarm-type]`);
+  const alarm_level_ele = tab.querySelector(`select[name=alarm-level]`);
+  const alarm_occ_string_ele = tab.querySelector(`input[key=alarm-occ-string]`);
+  const alarm_delay_ele = tab.querySelector(`input[key=alarm-delay]`);
+  const alarm_free_string_ele = tab.querySelector(`input[key=alarm-free-string]`);
+  const hihi_value_ele = tab.querySelector(`input[key=hihi-value]`);
+  const high_value_ele = tab.querySelector(`input[key=high-value]`);
+  const low_value_ele = tab.querySelector(`input[key=low-value]`);
+  const lolo_value_ele = tab.querySelector(`input[key=lolo-value]`);
+
+  const data = {};
+  let err = null;
+  data.alarm_item = alarm_item_ele.value;
+  data.alarm_enable = alarm_enable_ele.checked ? true : false;
+  data.alarm_type = alarm_type_ele.value;
+  data.alarm_level = alarm_level_ele.value;
+  data.alarm_occ_string = alarm_occ_string_ele.value;
+  data.alarm_delay = alarm_delay_ele.value;
+  data.alarm_free_string = alarm_free_string_ele.value;
+  data.hihi_value = hihi_value_ele.disabled ? undefined : hihi_value_ele.value;
+  data.high_value = high_value_ele.disabled ? undefined : high_value_ele.value;
+  data.low_value = low_value_ele.disabled ? undefined : low_value_ele.value;
+  data.lolo_value = lolo_value_ele.disabled ? undefined : lolo_value_ele.value;
+
+  // TODO : DB에서 필터하는 것 고려
+  if (alarm_level_ele.disabled || !data.alarm_item.includes('_')) data.alarm_level = 9;
+
+  if (data.alarm_item === '$none') return { data, err: '경보 항목을 선택해 주세요.' };
+  if (!data.alarm_occ_string) return { data, err: '경보 문자열을 입력해 주세요.' };
+  if (!data.alarm_free_string) return { data, err: '해제 문자열을 입력해 주세요.' };
+  if (!isInt(data.alarm_delay)) return { data, err: '경보 지연(초)은 정수이여야 합니다.' };
+  if (data.alarm_delay > 65535) return { data, err: '경보 지연(초)은 65535보다 작거나 같아야 합니다.' };
+  if (data.alarm_delay < 0) return { data, err: '경보 지연(초)은 0보다 크거나 같아야 합니다.' };
+  if (data.alarm_type === '$none') return { data, err: '경보 종류를 선택해 주세요.' };
+
+  if (
+    [
+      'i5_ph_val', 'i5_cl_val', 'i5_tu_val', 'i5_ec_val', 'i5_water_temp_val',
+      'flowmeter_inst_val', 'flowmeter_accum_val', 'evalve_openrate_val',
+      'pipe_pressure_val', 'ctrlbox_temp_val', 'driving_emission_val',
+    ].includes(data.alarm_item)
+  ) {
+    let min = null;
+    let max = null;
+    let typeChecker = null;
+
+    if (data.alarm_item === 'i5_ph_val') {
+      min = 0; max = 14;
+    }
+    if (data.alarm_item === 'i5_cl_val') {
+      min = 0; max = 10;
+    }
+    if (data.alarm_item === 'i5_tu_val') {
+      min = 0; max = 200;
+    }
+    if (data.alarm_item === 'i5_ec_val') {
+      min = 0; max = 500;
+    }
+    if (data.alarm_item === 'i5_water_temp_val') {
+      min = 0; max = 100;
+    }
+    if (data.alarm_item === 'flowmeter_inst_val') {
+      min = 0; max = 4294967295;
+    }
+    if (data.alarm_item === 'flowmeter_accum_val') {
+      min = 0; max = 4294967295; typeChecker = isInt;
+    }
+    if (data.alarm_item === 'evalve_openrate_val') {
+      min = 0; max = 100;
+    }
+    if (data.alarm_item === 'pipe_pressure_val') {
+      min = 0; max = 10;
+    }
+    if (data.alarm_item === 'ctrlbox_temp_val') {
+      min = -30; max = 80;
+    }
+    if (data.alarm_item === 'driving_emission_val') {
+      min = 0; max = 4294967295;
+    }
+
+    const validator = (v) => {
+      const alarm_item_name = alarm_item_ele.options[alarm_item_ele.selectedIndex].text;
+      if (min !== null && v < min)
+        return `${alarm_item_name}의 값은 ${min}보다 크거나 같아야 합니다.`;
+      if (max !== null && v > max)
+        return `${alarm_item_name}의 값은 ${max}보다 작거나 같아야 합니다.`;
+      if (typeChecker !== null && !typeChecker(v))
+        return `${alarm_item_name}은 정수형이여야 합니다.`;
+      return null;
+    };
+
+    if (data.hihi_value !== undefined) err = validator(data.hihi_value);
+    if (data.high_value !== undefined) err = validator(data.high_value);
+    if (data.low_value !== undefined) err = validator(data.low_value);
+    if (data.lolo_value !== undefined) err = validator(data.lolo_value);
+  }
+
+  return { data, err };
+};
+
+const createAlarmSetting = (popup, alarmListButtonClick) => {
+  const { data, err } = parsePopupDataForAlarmSetting(popup);
+  if (err) {
+    alert(err);
+    return;
+  }
+  const url = `/api/devices/ADS/${srn}/Alarm/Setting`;
+  const method = 'POST';
+
+  // openLoading('저장 요청을 보내고 있는 중 입니다.', '닫기');
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    },
+    body: JSON.stringify(data),
+  })
+    .then(response => {
+      // closeLoading();
+      return response.json();
+    })
+    .then(res => {
+      if (res.data) {
+        const rn = data.alarm_item + ':' + data.alarm_level;
+        const buttonHTML = `
+          <button 
+            class="alarm_box" 
+            type="button" 
+            aria-label="등록된 경보 수정"
+            rn="${rn}" 
+            lt="${res.data.lt}" 
+            alarm_item="${data.alarm_item}" 
+            alarm_enable="${data.alarm_enable}" 
+            alarm_level="${data.alarm_level}" 
+            alarm_occ_string="${data.alarm_occ_string}" 
+            alarm_type="${data.alarm_type}" 
+            alarm_delay="${data.alarm_delay}" 
+            alarm_free_string="${data.alarm_free_string}" 
+            hihi_value="${data.hihi_value ?? 0}" 
+            high_value="${data.hihi_value ?? 0}" 
+            low_value="${data.hihi_value ?? 0}" 
+            lolo_value="${data.hihi_value ?? 0}"
+          >
+            <div class="floor title">
+              <div key="NO" class="num">0</div>
+              <div key="alarm-item" class="tit">
+                ${popup?.querySelector(`select[name="alarm-item"] option[value="${data.alarm_item}"]`).textContent ?? ''
+          }
+              </div>
+            </div>
+            <div class="floor info row">
+              <dl>
+                <dt>경보여부</dt>
+                <dd key="alarm-enable">${data.alarm_enable ? "Y" : "N"}</dd>
+              </dl>
+              <dl>
+                <dt>경보종류</dt>
+                <dd key="alarm-type">
+                  ${popup.querySelector(`select[name="alarm-type"] option[value="${data.alarm_type}"]`).textContent
+          }
+                </dd>
+              </dl>
+              <dl>
+                <dt>경보레벨</dt>
+                <dd key="alarm-level">${data.alarm_level}</dd>
+              </dl>
+              <dl>
+                <dt>경보지연</dt>
+                <dd key="alarm-delay">${data.alarm_delay}</dd>
+              </dl>
+            </div>
+            <div class="floor info">
+              <dl>
+                <dt>경보 문자열</dt>
+                <dd key="alarm-occ-string">${data.alarm_occ_string}</dd>
+              </dl>
+            </div>
+          </button>`;
+        ;
+
+        for (const ele of [SETTING_LAYER_POPOUP_TEMPLATE, popup]) {
+          const leftArea = ele.querySelector('.tab_con.con04 .left .wrap_con');
+          leftArea.querySelector('.no_data_layout.no_padding')?.remove();
+          leftArea.insertAdjacentHTML('beforeend', buttonHTML);
+
+          const items = ele.querySelectorAll('.tab_con.con04 .left button.alarm_box[rn]');
+          for (const [index, item] of items.entries()) {
+            item.querySelector('div[key="NO"]').textContent = String(index + 1).padStart(2, '0');
+          }
+        }
+
+        const alarm = popup.querySelector(`.tab_con.con04 .left .wrap_con button.alarm_box[rn="${rn}"]`);
+        alarm.addEventListener('click', (e) => alarmListButtonClick(alarm, data));
+        alert('등록되었습니다.');
+      }
+      else {
+        if (res.code === 'ERR_CTR_DVCS_ALRM_006') alert('알수없는 경보 항목.');
+        else if (res.code === 'ERR_CTR_DVCS_ALRM_007') alert('알수없는 경보 종류.');
+        else if (res.code === 'ERR_CTR_DVCS_ALRM_008') alert('알수없는 경보 레벨');
+        else if (res.code === 'ERR_CTR_DVCS_ALRM_011') alert('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다.');
+        else if (res.code === 'ERR_CTR_DVCS_ALRM_012') alert('선택한 경보 종류는 무조건 경보 레밸이 9이어야 합니다.');
+        else if (res.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
+        else if (res.msg && res.msg.body) alert('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
+        else
+          alert('실패하였습니다');
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
+const updateAlarmSetting = (popup, alarm) => {
+  const { data, err } = parsePopupDataForAlarmSetting(popup);
+  if (err) {
+    alert(err);
+    return;
+  }
+
+  const alarmInfoForm = popup.querySelector('.alarm_form_wrap');
+  const rn = alarmInfoForm.getAttribute('rn');
+  const url = `/api/devices/ADS/${srn}/Alarm/Setting/${rn}`;
+  const method = 'PUT';
+
+  // openLoading('저장 요청을 보내고 있는 중 입니다.', '닫기');
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    },
+    body: JSON.stringify(data),
+  })
+    .then(response => {
+      // closeLoading();
+      return response.json();
+    })
+    .then(res => {
+      if (res.data) {
+        const templateAlarm = SETTING_LAYER_POPOUP_TEMPLATE.querySelector(
+          `.tab_con.con04 .left button.alarm_box[rn="${alarm.getAttribute('rn')}"]`
+        );
+        for (const ele of [templateAlarm, alarm]) {
+          ele.setAttribute('rn', data.rn);
+          ele.setAttribute('lt', data.lt);
+          ele.setAttribute('alarm_item', data.alarm_item);
+          ele.setAttribute('alarm_enable', data.alarm_enable);
+          ele.setAttribute('alarm_level', data.alarm_level);
+          ele.setAttribute('alarm_occ_string', data.alarm_occ_string);
+          ele.setAttribute('alarm_type', data.alarm_type);
+          ele.setAttribute('alarm_delay', data.alarm_delay);
+          ele.setAttribute('alarm_free_string', data.alarm_free_string);
+          ele.setAttribute('hihi_value', data.hihi_value ?? 0);
+          ele.setAttribute('high_value', data.high_value ?? 0);
+          ele.setAttribute('low_value', data.low_value ?? 0);
+          ele.setAttribute('lolo_value', data.lolo_value ?? 0);
+
+          ele.querySelector('div[key="alarm-item"]').textContent =
+            popup.querySelector(`select[name="alarm-item"] option[value="${data.alarm_item}"]`).textContent;
+          ele.querySelector('dd[key="alarm-enable"]').textContent =
+            data.alarm_enable ? "Y" : "N";
+          ele.querySelector('dd[key="alarm-type"]').textContent =
+            popup.querySelector(`select[name="alarm-type"] option[value="${data.alarm_type}"]`).textContent;
+          ele.querySelector('dd[key="alarm-level"]').textContent = data.alarm_level;
+          ele.querySelector('dd[key="alarm-delay"]').textContent = data.alarm_delay;
+          ele.querySelector('dd[key="alarm-occ-string"]').textContent = data.alarm_occ_string;
+        }
+
+        alert('경보 설정이 수정되었습니다.');
+      }
+      else {
+        if (res.code === 'ERR_CTR_DVCS_ALRM_006') alert('알수없는 경보 항목.');
+        else if (res.code === 'ERR_CTR_DVCS_ALRM_007') alert('알수없는 경보 종류.');
+        else if (res.code === 'ERR_CTR_DVCS_ALRM_008') alert('알수없는 경보 레벨');
+        else if (res.code === 'ERR_CTR_DVCS_ALRM_011') alert('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다.');
+        else if (res.code === 'ERR_CTR_DVCS_ALRM_012') alert('선택한 경보 종류는 무조건 경보 레밸이 9이어야 합니다.');
+        else if (res.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
+        else if (res.msg && res.msg.body) alert('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
+        else
+          alert('실패하였습니다');
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
+const deleteAlarmSetting = (popup, alarm) => {
+  const alarmInfoForm = popup.querySelector('.alarm_form_wrap');
+  const rn = alarmInfoForm.getAttribute('rn');
+  const url = `/api/devices/ADS/${srn}/Alarm/Setting/${rn}`;
+  const method = 'DELETE';
+
+  // openLoading('삭제 요청을 보내고 있는 중 입니다.', '닫기');
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    },
+  })
+    .then(response => {
+      // closeLoading();
+      return response.json();
+    })
+    .then(data => {
+      if (data.data) {
+        const templateAlarm = SETTING_LAYER_POPOUP_TEMPLATE.querySelector(
+          `.tab_con.con04 .left button.alarm_box[rn="${alarm.getAttribute('rn')}"]`
+        );
+        for (const ele of [templateAlarm, alarm]) {
+          ele.remove();
+        }
+        for (const ele of [SETTING_LAYER_POPOUP_TEMPLATE, popup]) {
+          const items = ele.querySelectorAll('.tab_con.con04 .left button.alarm_box[rn]');
+          for (const [index, item] of items.entries()) {
+            item.querySelector('div[key="NO"]').textContent = String(index + 1).padStart(2, '0');
+          }
+        }
+      }
+      else {
+        if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
+        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
+const handleForbiddenEvent = (e) => {
+  const forbiddenParent = e.target.closest('div.forbidden');
+
+  if (forbiddenParent) {
+    // 이벤트 취소
+    e.preventDefault();
+    e.stopPropagation();
+    if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(e.target.tagName)) {
+      e.target.blur();
+
+      if (!e.target.hasAttribute('aria-disabled')) {
+        e.target.setAttribute('aria-disabled', 'true');
+        e.target.dataset.originalTabindex = e.target.getAttribute('tabindex') || '';
+        e.target.setAttribute('tabindex', '-1');
+        e.target.disabled = true;
+        e.target.readOnly = true;
+        e.target.style.cursor = 'not-allowed';
+        e.target.setAttribute('title', '권한이 없습니다.');
+      }
+    }
+  }
+};
+
+const ALARM_SETTING_AUTO_STD_BTN = `
+  <button key="auto-std" type="number" class="in_b">
+    <img src="/images/desktop/icon_refresh_white.svg" alt="자동운전 기준값으로 설정" />
+  </button>
+`;
+const ALARM_SETTING_EDIT_BTN = `<button key="edit-btn" type="button" class="btn blue">수정</button>`;
+const ALARM_SETTING_DELT_BTN = `<button key="delete-btn" type="button" class="btn black">삭제</button>`;
+const ALARM_SETTING_REGI_BTN = `<button key="regist-btn" type="button" class="btn blue">등록</button>`;
+/**
+ * 
+ * @param {Element} popup 
+ * @returns 
+ */
+const adjustPopupAlarmEvent = (popup) => {
+  const tab = popup.querySelector('.tab_con.con04');
+  if (tab.classList.contains('forbidden')) return;
+
+  const title = popup.querySelector('.divide_top .right .line_tit');
+  const alarmInfoForm = popup.querySelector('.alarm_form_wrap');
+  const settingControlForm = popup.querySelector('.save_remove_edit');
+
+  const alarm_item_ele = popup.querySelector(`select[name=alarm-item]`);
+  const alarm_enable_ele = popup.querySelector(`input[key=alarm-enable]`);
+  const alarm_enable_N_ele = popup.querySelector(`input[key=alarm-enable-N]`);
+  const alarm_type_ele = popup.querySelector(`select[name=alarm-type]`);
+  const alarm_level_ele = popup.querySelector(`select[name=alarm-level]`);
+  const alarm_occ_string_ele = popup.querySelector(`input[key=alarm-occ-string]`);
+  const alarm_delay_ele = popup.querySelector(`input[key=alarm-delay]`);
+  const alarm_free_string_ele = popup.querySelector(`input[key=alarm-free-string]`);
+  const hihi_value_ele = popup.querySelector(`input[key=hihi-value]`);
+  const high_value_ele = popup.querySelector(`input[key=high-value]`);
+  const low_value_ele = popup.querySelector(`input[key=low-value]`);
+  const lolo_value_ele = popup.querySelector(`input[key=lolo-value]`);
+
+  const alarmTypeFilter = () => {
+    let optionDataType = null;
+    if (alarm_item_ele.value) {
+      const option = alarm_item_ele.querySelector(`[value="${alarm_item_ele.value}"]`);
+      optionDataType = option.getAttribute('dtype');
+    }
+
+    alarm_type_ele.querySelectorAll('option').forEach(optionEle => {
+      if (!optionDataType || optionEle.value === '$none' || optionEle.getAttribute('dtype') === optionDataType)
+        optionEle.disabled = false;
+      else
+        optionEle.disabled = true;
+    });
+  };
+
+  const alarmLevelFilter = () => {
+    let optionType = null;
+    if (alarm_item_ele.value) {
+      const option = alarm_item_ele.querySelector(`[value="${alarm_item_ele.value}"]`);
+      optionType = option.getAttribute('type');
+    }
+
+    if (optionType === '2') alarm_level_ele.disabled = true;
+    else alarm_level_ele.disabled = false;
+  };
+
+  const alaryTypeDefaultMsg = () => {
+    if (alarm_item_ele.value) {
+      const option = alarm_item_ele.querySelector(`[value="${alarm_item_ele.value}"]`);
+      alarm_occ_string_ele.value = `${option.textContent} 이상`;
+      alarm_free_string_ele.value = `${option.textContent} 해제`;
+    }
+  };
+
+  const inputValueFilter = () => {
+    let optionInfo = {};
+    if (alarm_type_ele.value !== '$none') {
+      const option = alarm_type_ele.querySelector(`[value="${alarm_type_ele.value}"]`);
+      optionInfo.dtype = option.getAttribute('dtype');
+      optionInfo.atype = option.value;
+    }
+
+    alarmInfoForm.querySelectorAll('input[dtype]').forEach(optionEle => {
+      const dtype = optionEle.getAttribute('dtype');
+      const atypes = optionEle.getAttribute('atypes');
+      optionEle.nextElementSibling?.remove();
+      if (!dtype || optionEle.value === '$none' || (dtype === optionInfo.dtype) && atypes.includes(optionInfo.atype)) {
+        optionEle.disabled = false;
+        optionEle.parentElement.classList.add('outer');
+        optionEle.insertAdjacentHTML('afterend', ALARM_SETTING_AUTO_STD_BTN);
+      }
+      else {
+        optionEle.disabled = true;
+        optionEle.parentElement.classList.remove('outer');
+      }
+    });
+  };
+
+  alarm_item_ele.addEventListener('change', () => {
+    alarm_type_ele.value = '$none';
+    alarmTypeFilter();
+    alarmLevelFilter();
+    alaryTypeDefaultMsg();
+    inputValueFilter();
+  });
+
+  alarm_type_ele.addEventListener('change', () => {
+    hihi_value_ele.value = 0;
+    high_value_ele.value = 0;
+    low_value_ele.value = 0;
+    lolo_value_ele.value = 0;
+    inputValueFilter();
+  });
+
+  const alarmList = tab.querySelectorAll('.wrap_con button.alarm_box[rn]');
+  const alarmListButtonClick = (alarm, data) => {
+    alarmList.forEach(a => a.classList.remove('active'));
+    alarm.classList.add('active');
+    title.textContent = '경보 수정';
+
+    settingControlForm.innerHTML = '';
+    settingControlForm.insertAdjacentHTML('afterbegin', ALARM_SETTING_EDIT_BTN);
+    settingControlForm.insertAdjacentHTML('afterbegin', ALARM_SETTING_DELT_BTN);
+
+    alarmInfoForm.setAttribute('rn', data.rn);
+    alarmInfoForm.setAttribute('lt', data.lt);
+
+    alarm_item_ele.value = data.alarm_item;
+    alarm_enable_ele.checked = data.alarm_enable;
+    alarm_enable_N_ele.checked = !data.alarm_enable;
+    alarm_type_ele.value = data.alarm_type;
+    alarm_level_ele.value = data.alarm_level;
+    alarm_occ_string_ele.value = data.alarm_occ_string;
+    alarm_delay_ele.value = data.alarm_delay;
+    alarm_free_string_ele.value = data.alarm_free_string;
+    hihi_value_ele.value = data.hihi_value;
+    high_value_ele.value = data.high_value;
+    low_value_ele.value = data.low_value;
+    lolo_value_ele.value = data.lolo_value;
+
+    alarmTypeFilter();
+    alarmLevelFilter();
+    inputValueFilter();
+
+    settingControlForm.querySelector('button[key="edit-btn"]').addEventListener('click', (e) => {
+      if (!confirm('수정하시겠습니까?')) return;
+      updateAlarmSetting(popup, alarm);
+    });
+    settingControlForm.querySelector('button[key="delete-btn"]').addEventListener('click', (e) => {
+      if (!confirm('삭제하시겠습니까??')) return;
+      deleteAlarmSetting(popup, alarm);
+    });
+  };
+  for (const alarm of alarmList) {
+    const data = {
+      rn: alarm.getAttribute('rn'),
+      lt: alarm.getAttribute('lt'),
+      alarm_item: alarm.getAttribute('alarm_item'),
+      alarm_enable: alarm.getAttribute('alarm_enable') === "true",
+      alarm_level: Number(alarm.getAttribute('alarm_level')),
+      alarm_occ_string: alarm.getAttribute('alarm_occ_string'),
+      alarm_type: Number(alarm.getAttribute('alarm_type')),
+      alarm_delay: Number(alarm.getAttribute('alarm_delay')),
+      alarm_free_string: alarm.getAttribute('alarm_free_string'),
+      hihi_value: Number(alarm.getAttribute('hihi_value')),
+      high_value: Number(alarm.getAttribute('high_value')),
+      low_value: Number(alarm.getAttribute('low_value')),
+      lolo_value: Number(alarm.getAttribute('lolo_value')),
+    };
+
+    alarm.addEventListener('click', (e) => alarmListButtonClick(alarm, data));
+  }
+
+  const newSettingBtn = tab.querySelector('button[key="new-setting-btn"]');
+  const newSeetingBtnClick = (e) => {
+    alarmList.forEach(a => a.classList.remove('active'));
+    title.textContent = '경보 등록';
+
+    settingControlForm.innerHTML = '';
+    settingControlForm.insertAdjacentHTML('afterbegin', ALARM_SETTING_REGI_BTN);
+
+    alarmInfoForm.removeAttribute('rn');
+    alarmInfoForm.removeAttribute('lt');
+
+    alarm_item_ele.value = '$none';
+    alarm_enable_ele.checked = true;
+    alarm_enable_N_ele.checked = false;
+    alarm_type_ele.value = '$none';
+    alarm_level_ele.value = 1;
+    alarm_occ_string_ele.value = '';
+    alarm_delay_ele.value = 0;
+    alarm_free_string_ele.value = '';
+    hihi_value_ele.value = 0;
+    high_value_ele.value = 0;
+    low_value_ele.value = 0;
+    lolo_value_ele.value = 0;
+
+    alarmTypeFilter();
+    alarmLevelFilter();
+    inputValueFilter();
+
+    settingControlForm.querySelector('button[key="regist-btn"]').addEventListener('click', (e) => {
+      if (!confirm('등록하시겠습니까?')) return;
+      createAlarmSetting(popup, alarmListButtonClick);
+    });
+  };
+  newSettingBtn.addEventListener('click', newSeetingBtnClick);
+
+  // 초기설정
+  newSeetingBtnClick();
+};
+
 const openSettingPopup = () => {
-  const popup = SETTING_LAYER_OPOUP_TEMPLATE.cloneNode(true);
+  const popup = SETTING_LAYER_POPOUP_TEMPLATE.cloneNode(true);
   popup.removeAttribute('id');
   popup.style.display = 'flex';
+
+  popup.addEventListener('focus', handleForbiddenEvent, true);
+  popup.addEventListener('keydown', handleForbiddenEvent, true);
+  popup.addEventListener('input', handleForbiddenEvent, true);
+  popup.addEventListener('paste', handleForbiddenEvent, true);
+  popup.addEventListener('mouseover', handleForbiddenEvent, true);
 
   popup.querySelector('.close .btn').addEventListener('click', (e) => {
     popup.style.display = 'none';
@@ -846,7 +1733,6 @@ const openSettingPopup = () => {
     const tab = tabList[tabIndex];
     const tabCon = tabConList[tabIndex];
     tab.addEventListener('click', (e) => {
-      if (tab.classList.contains('btn04')) return alert('기능 준비 중 입니다.');
       tabList.forEach(tab => tab.classList.remove('active'));
       tabConList.forEach(tabCon => tabCon.classList.remove('active'));
 
@@ -854,36 +1740,14 @@ const openSettingPopup = () => {
       tabCon.classList.add('active');
     });
 
-    const saveBtn = tabCon.querySelector('.save_btn button[type=submit]');
-    const registBtn = tabCon.querySelector('.divide_bottom button[type=button]');
-    saveBtn && saveBtn.addEventListener('click', (e) => {
-      alert('기능 준비 중 입니다.');
-    });
-    registBtn && registBtn.addEventListener('click', (e) => {
-      alert('기능 준비 중 입니다.');
-    });
-
-    if (tabCon.classList.contains('con01')) {
-      const itemList = tabCon.querySelectorAll('.item01 li');
-      for (const item of itemList) {
-        item.addEventListener('click', (e) => {
-          alert('기능 준비 중 입니다.');
-        });
-      }
-
-      const time_driving_sel_stts = tabCon.querySelector('input[key="time_driving_sel_stts"]');
-      time_driving_sel_stts.addEventListener('click', (e) => {
-        e.preventDefault();
-        alert('기능 준비 중 입니다.');
-      });
-    }
-    else if (tabCon.classList.contains('con03')) {
-      const em_closure_sel_stts = tabCon.querySelector('input[key="em_closure_sel_stts"]');
-      em_closure_sel_stts.addEventListener('click', (e) => {
-        e.preventDefault();
-        alert('기능 준비 중 입니다.');
-      });
-    }
+    if (tabCon.classList.contains('con01'))
+      adjustPopupOperationEvent(popup);
+    else if (tabCon.classList.contains('con02'))
+      adjustPopupPhaseEvent(popup);
+    else if (tabCon.classList.contains('con03'))
+      adjustPopupForceeEvent(popup);
+    else if (tabCon.classList.contains('con04'))
+      adjustPopupAlarmEvent(popup);
   }
 
   dashboardView.appendChild(popup);
@@ -897,7 +1761,9 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('div.disabled')) {
     e.preventDefault();
     e.stopPropagation();
+    e.target.blur && e.target.blur();
   }
+  else handleForbiddenEvent(e);
 }, true);
 
 
@@ -911,10 +1777,19 @@ document.addEventListener('click', (e) => {
 
 
 
-
-
-
 // 여기서부터 그래프
+
+const debounce = (fn, delay = 300) => {
+  let timeoutId;
+
+  return (...args) => {
+    clearTimeout(timeoutId);
+
+    timeoutId = setTimeout(() => {
+      fn.apply(null, args);
+    }, delay);
+  };
+};
 
 // 시간값 저장을 위한 Set 추가
 const timeSet = new Set();
@@ -1521,7 +2396,7 @@ const myChart = new Chart(ctx, {
   },
   plugins: [linePlugin]
 });
-myChartEle.addEventListener('wheel', (e) => {
+document.querySelector('.canvas_wrap').addEventListener('wheel', (e) => {
   e.preventDefault();
 
   if (e.ctrlKey || e.altKey || e.shiftKey) {
@@ -1762,8 +2637,7 @@ directionArea.querySelector('.arrow.right_arrow').addEventListener('click', asyn
   await updateChartTimeRange(new Date(end), currentSelectedValue);
   myChart.update();
 });
-fulScreenBtn.addEventListener('click', (e) => {
-  document.querySelector('.page_name.dashboard_view').classList.toggle('full');
+const updateChartAspectRatio = () => {
   const rect = myChartEle.getBoundingClientRect();
   const renderedWidth = rect.width;
   const renderedHeight = rect.height;
@@ -1771,19 +2645,19 @@ fulScreenBtn.addEventListener('click', (e) => {
   const intHeight = Math.round(renderedHeight);
   myChart.options.aspectRatio = intWidth / intHeight;
   myChart.update();
+};
+fulScreenBtn.addEventListener('click', (e) => {
+  document.querySelector('.page_name.dashboard_view').classList.toggle('full');
+  updateChartAspectRatio();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.key === 'Esc') {
     document.querySelector('.page_name.dashboard_view').classList.remove('full');
-    const rect = myChartEle.getBoundingClientRect();
-    const renderedWidth = rect.width;
-    const renderedHeight = rect.height;
-    const intWidth = Math.round(renderedWidth);
-    const intHeight = Math.round(renderedHeight);
-    myChart.options.aspectRatio = intWidth / intHeight;
-    myChart.update();
+    updateChartAspectRatio();
   }
 });
+const debouncedUpdate = debounce(updateChartAspectRatio);
+window.addEventListener('resize', debouncedUpdate);
 
 const updateDataRangeText = (startDate, endDate) => {
   const formatDate = (date) => {

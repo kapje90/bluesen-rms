@@ -482,7 +482,7 @@
 			</div>
 		</div>
 		<div class="bottom_cont">
-			<div class="tab_con con01 active">
+			<div class="tab_con con01 active <%=userPermissions.includes(permissionToIdx['OPERATION_SETTINGS']) ? '' :"forbidden" %>">
 				<div class="item_wrap">
 					<div class="item item01">
 						<div class="left_tit">
@@ -695,11 +695,11 @@
 						</div>
 					</div>
 				</div>
-				<div class="save_btn">
+				<div class="save_btn" >
 					<button type="submit">저장</button>
 				</div>
 			</div>
-			<div class="tab_con con02">
+			<div class="tab_con con02  <%=userPermissions.includes(permissionToIdx['PHASE_SETTINGS']) ? '' :"forbidden" %>">
 				<div class="item_wrap">
 					<div class="item item01">
 						<div class="left_tit">
@@ -807,7 +807,7 @@
 					<button type="submit">저장</button>
 				</div>
 			</div>
-			<div class="tab_con con03">
+			<div class="tab_con con03  <%=userPermissions.includes(permissionToIdx['FORCE_SETTINGS']) ? '' :"forbidden" %>">
 				<div class="item_wrap">
 					<div class="item item01">
 						<div class="left_tit">
@@ -910,77 +910,73 @@
 					<button type="submit">저장</button>
 				</div>
 			</div>
-			<div class="tab_con con04">
+			<div class="tab_con con04  <%=userPermissions.includes(permissionToIdx['ALARM_SETTINGS']) ? '' :"forbidden" %>">
 				<div class="divide_top">
 					<div class="left">
 						<div class="line_tit">경보 목록</div>
 						<div class="wrap_con">
-							<button class="alarm_box active" type="button" aria-label="등록된 경보 수정">
-								<div class="floor title">
-									<div class="num">01</div>
-									<div class="tit">PH</div>
+							<!--classList active-->
+							<% for(const [index, data] of alarmSettingList.entries()) { %>
+								<button 
+									class="alarm_box" 
+									type="button" 
+									aria-label="등록된 경보 수정"
+									rn="<%=data.rn%>" 
+									lt="<%=data.cin.lt%>" 
+									alarm_item="<%=data.cin.con.alarm_item%>" 
+									alarm_enable="<%=data.cin.con.alarm_enable%>" 
+									alarm_level="<%=data.cin.con.alarm_level%>" 
+									alarm_occ_string="<%=data.cin.con.alarm_occ_string%>" 
+									alarm_type="<%=data.cin.con.alarm_type%>" 
+									alarm_delay="<%=data.cin.con.alarm_delay%>" 
+									alarm_free_string="<%=data.cin.con.alarm_free_string%>" 
+									hihi_value="<%=data.cin.con.hihi_value ?? 0%>" 
+									high_value="<%=data.cin.con.high_value ?? 0%>" 
+									low_value="<%=data.cin.con.low_value ?? 0%>" 
+									lolo_value="<%=data.cin.con.lolo_valu ?? 0%>"
+								>
+									<div class="floor title">
+										<div key="NO" class="num"><%=String(index + 1).padStart(2, '0')%></div>
+										<div key="alarm-item" class="tit">
+											<%=alarmItemToData[data.cin.con.alarm_item]?.description ?? ''%>
+										</div>
+									</div>
+									<div class="floor info row">
+										<dl>
+											<dt>경보여부</dt>
+											<dd key="alarm-enable"><%=data.cin.con.alarm_enable ? 'Y' : 'N'%></dd>
+										</dl>
+										<dl>
+											<dt>경보종류</dt>
+											<dd key="alarm-type"><%=alarmTypeToData[data.cin.con.alarm_type]?.description ?? ''%></dd>
+										</dl>
+										<dl>
+											<dt>경보레벨</dt>
+											<dd key="alarm-level"><%=data.cin.con.alarm_level%></dd>
+										</dl>
+										<dl>
+											<dt>경보지연</dt>
+											<dd key="alarm-delay"><%=data.cin.con.alarm_delay%></dd>
+										</dl>
+									</div>
+									<div class="floor info">
+										<dl>
+											<dt>경보 문자열</dt>
+											<dd key="alarm-occ-string"><%=data.cin.con.alarm_occ_string%></dd>
+										</dl>
+									</div>
+								</button>
+							<% } %>
+							<% if (!alarmSettingList.length) { %>
+								<div class="no_data_layout no_padding">
+									<div class="icon"><img src="/images/desktop/icon_file.svg" alt=""></div>
+									<% if (userPermissions.includes(permissionToIdx['ALARM_SETTINGS'])) { %>
+										<p>등록된 정보가 없습니다.</p>
+									<% } else { %>
+										<p>권한이 없습니다.</p>
+									<% } %>
 								</div>
-								<div class="floor info row">
-									<dl>
-										<dt>경보여부</dt>
-										<dd>Y</dd>
-									</dl>
-									<dl>
-										<dt>경보종류</dt>
-										<dd>HiHi, LoLo</dd>
-									</dl>
-									<dl>
-										<dt>경보레벨</dt>
-										<dd>1</dd>
-									</dl>
-									<dl>
-										<dt>경보지연</dt>
-										<dd>0</dd>
-									</dl>
-								</div>
-								<div class="floor info">
-									<dl>
-										<dt>경보 문자열</dt>
-										<dd>PH 높음</dd>
-									</dl>
-								</div>
-							</button>
-							<button class="alarm_box" type="button" aria-label="등록된 경보 수정">
-								<div class="floor title">
-									<div class="num">01</div>
-									<div class="tit">PH</div>
-								</div>
-								<div class="floor info row">
-									<dl>
-										<dt>경보여부</dt>
-										<dd>Y</dd>
-									</dl>
-									<dl>
-										<dt>경보종류</dt>
-										<dd>HiHi, LoLo</dd>
-									</dl>
-									<dl>
-										<dt>경보레벨</dt>
-										<dd>1</dd>
-									</dl>
-									<dl>
-										<dt>경보지연</dt>
-										<dd>0</dd>
-									</dl>
-								</div>
-								<div class="floor info">
-									<dl>
-										<dt>경보 문자열</dt>
-										<dd>PH 높음</dd>
-									</dl>
-								</div>
-							</button>
-							<!-- 데이터 없을때 start -->
-							<div class="no_data_layout no_padding">
-								<div class="icon"><img src="/images/desktop/icon_file.svg" alt=""></div>
-								<p>등록 된 정보가 없습니다.</p>
-							</div>
-							<!-- 데이터 없을때 end -->
+							<% } %>
 						</div>
 					</div>
 					<div class="right">
@@ -991,10 +987,17 @@
 									<div class="tit">경보항목</div>
 									<div class="con">
 										<div class="input_outer">
-											<select name="" id="">
-												<option value="">옵션1</option>
-												<option value="">옵션2</option>
-											</select>
+											<select name="alarm-item">
+												<option value="$none">항목 선택</option>
+												<% for(const item of alarmItems) { %>
+													<option 
+														type="<%=item.type%>" 
+														dtype="<%=item.ad_type%>" 
+														value="<%=item.name%>">
+																<%=item.description%>
+													</option>
+												<% } %>
+										</select>
 										</div>
 									</div>
 								</li>
@@ -1003,12 +1006,23 @@
 									<div class="con">
 										<div class="radio_outer">
 											<label>
-												<input type="radio" name="wrap03" class="visually_hidden">
+												<input 
+													key="alarm-enable"
+												 	type="radio" 
+												 	name="wrap03" 
+												 	class="visually_hidden"
+													checked
+												/>
 												<span class="circle"></span>
 												<span>Y</span>
 											</label>
 											<label>
-												<input type="radio" name="wrap03" class="visually_hidden">
+												<input 
+													key="alarm-enable-N"
+													type="radio" 
+													name="wrap03" 
+													class="visually_hidden" 
+												/>
 												<span class="circle"></span>
 												<span>N</span>
 											</label>
@@ -1019,9 +1033,16 @@
 									<div class="tit">경보종류</div>
 									<div class="con">
 										<div class="input_outer">
-											<select name="" id="">
-												<option value="">옵션1</option>
-												<option value="">옵션2</option>
+											<select name="alarm-type">
+												<option value="$none">종류 선택</option>
+												<% for(const item of alarmType) { %>
+													<option 
+														type="<%=item.ai_type%>" 
+														dtype="<%=item.ad_type%>" 
+														value="<%=item.name%>">
+																<%=item.description%>
+													</option>
+												<% } %>
 											</select>
 										</div>
 									</div>
@@ -1030,13 +1051,16 @@
 									<div class="tit">경보레벨</div>
 									<div class="con">
 										<div class="input_outer">
-											<select name="" id="">
-												<option value="">옵션1</option>
-												<option value="">옵션2</option>
+											<select name="alarm-level">
+												<% for(const item of alarmLevel) { %>
+														<option type="<%=item.ai_type%>" value="<%=item.level%>"><%=item.level%></option>
+												<% } %>
 											</select>
 										</div>
 										<div class="select_layer_wrap color">
-											<button type="button" class="select_btn"></button>
+											<button key="color-select-btn" type="button" class="select_btn" onclick="alert('기능 준비 중 입니다.')">
+
+											</button>
 											<div class="list">
 												<div class="button_wrapper">
 													<label>
@@ -1080,11 +1104,11 @@
 														<div class="inner_box color10"></div>
 													</label>
 												</div>
-												<button type="button" class="close_btn">닫기<!--ㅠ-->
-											</button></div>
+												<button type="button" class="close_btn">닫기</button>
+											</div>
 										</div>
 										<div class="select_layer_wrap sound">
-											<button type="button" class="select_btn">
+											<button key="cound-select-btn" type="button" class="select_btn" onclick="alert('기능 준비 중 입니다.')">
 												<div class="box"><img src="/images/desktop/icon_sound_blue.svg" alt=""></div>
 											</button>
 											<div class="list">
@@ -1139,7 +1163,7 @@
 									<div class="tit">경보문자열</div>
 									<div class="con">
 										<div class="input_outer">
-											<input type="text">
+											<input key="alarm-occ-string" type="text">
 										</div>
 									</div>
 								</li>
@@ -1147,7 +1171,7 @@
 									<div class="tit">해제문자열</div>
 									<div class="con">
 										<div class="input_outer">
-											<input type="text">
+											<input key="alarm-free-string" type="text">
 										</div>
 									</div>
 								</li>
@@ -1155,7 +1179,7 @@
 									<div class="tit">경보지연</div>
 									<div class="con">
 										<div class="input_outer w100">
-											<input type="text">
+											<input key="alarm-delay" type="number" value="0">
 										</div>
 									</div>
 								</li>
@@ -1163,9 +1187,9 @@
 									<div class="in_box">
 										<div class="tit">HiHi</div>
 										<div class="con">
-											<div class="input_outer w100 outer">
-												<input type="text" readonly="">
-												<button type="button" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button>
+											<div class="input_outer w100">
+												<input key="hihi-value" type="number" dtype="2" atypes="0,4" value="0">
+												<!-- <button type="button" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button> -->
 											</div>
 										</div>
 									</div>
@@ -1173,7 +1197,7 @@
 										<div class="tit">High</div>
 										<div class="con">
 											<div class="input_outer w100">
-												<input type="text">
+												<input key="high-value" type="number" dtype="2" atypes="1,5" value="0">
 											</div>
 										</div>
 									</div>
@@ -1183,31 +1207,31 @@
 										<div class="tit">Low</div>
 										<div class="con">
 											<div class="input_outer w100">
-												<input type="text">
+												<input key="low-value" type="number" dtype="2" atypes="2,5" value="0">
 											</div>
 										</div>
 									</div>
 									<div class="in_box">
 										<div class="tit">LoLo</div>
 										<div class="con">
-											<div class="input_outer w100 outer">
-												<input type="text" readonly="">
-												<button type="button" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button>
+											<div class="input_outer w100">
+												<input key="lolo-value" type="text" dtype="2" atypes="3,4" value="0">
+												<!-- <button type="number" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button> -->
 											</div>
 										</div>
 									</div>
 								</li>
 							</ul>
 							<div class="save_remove_edit">
-								<button type="button" class="btn blue">수정</button>
-								<button type="button" class="btn black">삭제</button>
-								<button type="button" class="btn blue">등록</button>
+								<button key="edit-btn" type="button" class="btn blue">수정</button>
+								<button key="delete-btn" type="button" class="btn black">삭제</button>
+								<button key="regist-btn" type="button" class="btn blue">등록</button>
 							</div>
 						</div>
 					</div>
 				</div>
 				<div class="divide_bottom">
-					<button type="button" class="btn">경보 등록</button>
+					<button key="new-setting-btn" type="button" class="btn">경보 등록</button>
 				</div>
 			</div>
 		</div>
