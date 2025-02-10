@@ -47,6 +47,8 @@ const AI_CACHE = {};
 const AO_CACHE = {};
 const DI_CACHE = {};
 
+let chartState;
+
 const getDateBefore2Hour = () => {
   const now = new Date();
   const twoPreviousHours = new Date(now.getTime() - (2 * 60 * 60 * 1000));
@@ -172,10 +174,13 @@ const updateAnalogData = (data, dt) => {
   updateValue('ec_1hour_avr_hi_val', data.ec_1hour_avr_hi_val, 1);  // 전기전도도 1시간 평균기준HI값
 
   if (addDataToChart({ data, lt: parsedDt.toISOString() }, true)) {
-    if (chartState.isRealtime) {
+    if (chartState && chartState.isRealtime) {
+      if (chartState.currentRange.limitRange.end < parseDt)
+        chartState.currentRange.limitRange.end = parsedDt;
       renormalizeAllData();
       myChart.update();
       btnLabelUpdate();
+      updateDataRangeText(chartState.currentRange.start, chartState.currentRange.limitRange.end);
     }
   }
 
@@ -508,10 +513,13 @@ const updateDigitalData = (data, dt) => {
   updateCheckedInput('time_driving_sel_stts', data.time_driving_sel_stts); // 시간운전 선택 상태
 
   if (addDataToChart({ data, lt: parsedDt.toISOString() }, true)) {
-    if (chartState.isRealtime) {
+    if (chartState && chartState.isRealtime) {
+      if (chartState.currentRange.limitRange.end < parseDt)
+        chartState.currentRange.limitRange.end = parsedDt;
       renormalizeAllData();
       myChart.update();
       btnLabelUpdate();
+      updateDataRangeText(chartState.currentRange.start, chartState.currentRange.limitRange.end);
     }
   }
 
@@ -1750,7 +1758,7 @@ const openSettingPopup = () => {
       adjustPopupAlarmEvent(popup);
   }
 
-  dashboardView.appendChild(popup);
+  document.body.appendChild(popup);
 };
 
 document.querySelector('.box.setting').addEventListener('click', openSettingPopup);
@@ -1797,7 +1805,7 @@ const timeSet = new Set();
 const BEFORE_DAY = 1;
 
 const now = new Date();
-const chartState = {
+chartState = {
   currentRange: {
     start: new Date(new Date(now).setHours(0, 0, 0, 0) - BEFORE_DAY * 24 * 60 * 60 * 1000),
     end: now,
@@ -2482,6 +2490,23 @@ const formatTimeWithContext = (date) => {
   return `${String(date.getFullYear()).slice(-2)}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 };
 
+const previousChartValues = {
+  // AI 데이터
+  i5_cl_val: undefined,
+  i5_tu_val: undefined,
+  i5_ph_val: undefined,
+  i5_ec_val: undefined,
+  i5_water_temp_val: undefined,
+  flowmeter_inst_val: undefined,
+  evalve_openrate_val: undefined,
+  ctrlbox_temp_val: undefined,
+  pipe_pressure_val: undefined,
+  // DI 데이터
+  i5_sample_water_stts: undefined,
+  i5_tu_cleaning_stts: undefined,
+  i5_cl_cleaning_stts: undefined,
+};
+
 const addDataToChart = (newData, isRealtime = false) => {
   const timestamp = new Date(newData.lt || newData.dt).getTime();
 
@@ -2492,10 +2517,20 @@ const addDataToChart = (newData, isRealtime = false) => {
     return Math.floor(labelTime / 1000) === Math.floor(timestamp / 1000);
   });
 
+  const data = newData.data || newData;
+  // 이전 값으로 빈 데이터 채우기
+  Object.keys(previousChartValues).forEach(key => {
+    if (data[key] === undefined) {
+      data[key] = previousChartValues[key];
+    } else {
+      // 새로운 값이 있다면 이전 값 업데이트
+      previousChartValues[key] = data[key];
+    }
+  });
+
   if (existingIndex !== -1) {
     // 기존 데이터와 병합
     const existingData = myChart.originalData[existingIndex];
-    const data = newData.data || newData;
 
     // 데이터 병합
     Object.assign(existingData, data);
@@ -2510,8 +2545,6 @@ const addDataToChart = (newData, isRealtime = false) => {
   if (isRealtime && chartState.lastReceivedTime && timestamp < chartState.lastReceivedTime) {
     return false;
   }
-
-  const data = newData.data || newData;
 
   // 원본 데이터 저장
   myChart.originalData = myChart.originalData || [];
@@ -2538,6 +2571,10 @@ const addDataToChart = (newData, isRealtime = false) => {
 
   timeSet.add(timestamp);
   chartState.lastReceivedTime = Math.max(chartState.lastReceivedTime || timestamp, timestamp);
+  chartState.currentRange.limitRange.end =
+    new Date(
+      Math.max(chartState.currentRange.limitRange.end.getTime(), timestamp)
+    );
   return true;
 };
 
@@ -2563,7 +2600,7 @@ realtimeWatchBtn.addEventListener('click', (e) => {
   myChart.options.plugins.zoom.limits = undefined;
   myChart.update();
 
-  updateDataRangeText(chartState.currentRange.start, chartState.currentRange.end);
+  updateDataRangeText(chartState.currentRange.start, chartState.currentRange.limitRange.end);
 });
 tendencyWatchBtn.addEventListener('click', async (e) => {
   if (e.currentTarget.checked && watchLabelColorBox.classList.contains('right')) return;
@@ -2754,6 +2791,7 @@ const updateChartTimeRange = async (end, hours) => {
 
   chartState.tendencyTimeRange.start = start;
   chartState.tendencyTimeRange.end = end;
+
   updateDataRangeText(start, end);
   normalizeTrendData(startIndex, endIndex);
 
