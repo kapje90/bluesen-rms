@@ -3,8 +3,14 @@ const registry = require('../registry');
 
 class SUB extends registry.ResourceType {
   getBody() {
-    const { rn = '', nu = '', net = ["1", "2", "3", "4"] } = this.param || {};
-    
+    const {
+      rn = '',
+      nu = '',
+      net = ["1", "2", "3", "4"],
+      exc = 0,
+      et = "21000101T000000"
+    } = this.param || {};
+
     // nu 처리 로직은 동일하게 유지
     let nuArray;
     if (Array.isArray(nu)) {
@@ -38,7 +44,7 @@ class SUB extends registry.ResourceType {
 
     return {
       'm2m:sub': {
-        rn,
+        rn, exc, et,
         enc: { net: netArray },
         nu: nuArray,
         nct: 1,
@@ -48,7 +54,7 @@ class SUB extends registry.ResourceType {
   }
 
   getUrl(ae, container) {
-    return `${BASE_URL}/${ae}/${container}`;
+    return `${BASE_URL}/${ae}${container ? "/" + container : ''}`;
   }
 }
 SUB.registerType(23);
