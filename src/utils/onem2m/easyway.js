@@ -30,9 +30,10 @@ const createAE = async (newResourceName, option = {}, origin = undefined) => {
  * @param {string} baseResource 
  * @param {string} newResourceName 
  * @param {any} content 
+ * @param {{et: string}} [cntOptions]
  * @returns {Promise<{err: Object}|{cnt:Object, cin:Object}>}
  */
-const createContainerAndContent = async (baseResource, newResourceName, content) => {
+const createContainerAndContent = async (baseResource, newResourceName, content, cntOptions={}) => {
   const ae = `${baseResource}/${newResourceName}`;
 
   // cnt 생성
@@ -40,7 +41,7 @@ const createContainerAndContent = async (baseResource, newResourceName, content)
     3,
     baseResource,
     '',
-    { rn: newResourceName }
+    { ...cntOptions, rn: newResourceName }
   );
   if (cntRecive.err) {
     if (cntRecive.err.status === 409) {
@@ -79,10 +80,11 @@ const createContainerAndContent = async (baseResource, newResourceName, content)
  * @param {string} subscribeName 
  * @param {string} notiUrl 
  * @param {any} content 
+ * @param {{et: string}} [cntOptions]
  * @returns {Promise<{err: Object}|{cnt:Object, cin:Object}>}
  */
-const createContainerAndContentAndSub = async (baseResource, newResourceName, subscribeName, notiUrl, content) => {
-  const result = await createContainerAndContent(baseResource, newResourceName, content);
+const createContainerAndContentAndSub = async (baseResource, newResourceName, subscribeName, notiUrl, content, cntOptions) => {
+  const result = await createContainerAndContent(baseResource, newResourceName, content, cntOptions);
   await onem2m.create(
     23,
     baseResource,
@@ -103,9 +105,10 @@ const createContainerAndContentAndSub = async (baseResource, newResourceName, su
  * @param {string} newResourceName 
  * @param {Array<string>} lbl 
  * @param {any} content 
+ * @param {{et: string}} [cntOptions]
  * @returns {Promise<{err: Object}|{cnt:Object, cin:Object}>}
  */
-const createContainerWithLblAndContent = async (baseResource, newResourceName, lbl, content) => {
+const createContainerWithLblAndContent = async (baseResource, newResourceName, lbl, content, cntOptions={}) => {
   const ae = `${baseResource}/${newResourceName}`;
 
   // cnt 생성
@@ -113,7 +116,7 @@ const createContainerWithLblAndContent = async (baseResource, newResourceName, l
     3,
     baseResource,
     '',
-    { rn: newResourceName, lbl }
+    { ...cntOptions, rn: newResourceName, lbl }
   );
   if (cntCreateRecive.err) {
     if (cntCreateRecive.err.status === 409) {
@@ -148,8 +151,8 @@ const createContainerWithLblAndContent = async (baseResource, newResourceName, l
   return { cnt, cin };
 };
 
-const createContainerWithLblAndContentAndSub = async (baseResource, newResourceName, lbl, subscribeName, notiUrl, content) => {
-  const result = await createContainerWithLblAndContent(baseResource, newResourceName, lbl, content);
+const createContainerWithLblAndContentAndSub = async (baseResource, newResourceName, lbl, subscribeName, notiUrl, content, cntOptions) => {
+  const result = await createContainerWithLblAndContent(baseResource, newResourceName, lbl, content, cntOptions);
   await onem2m.create(
     23,
     baseResource,
@@ -167,14 +170,15 @@ const createContainerWithLblAndContentAndSub = async (baseResource, newResourceN
  * CNT 생성
  * @param {string} baseResource 
  * @param {string} newResourceName 
+ * @param {{et: string}} [cntOptions] 
  * @returns 
  */
-const createContainer = async (baseResource, newResourceName) => {
+const createContainer = async (baseResource, newResourceName, cntOptions) => {
   const cntRecive = await onem2m.create(
     3,
     baseResource,
     '',
-    { rn: newResourceName }
+    { ...cntOptions, rn: newResourceName }
   );
 
   return cntRecive;

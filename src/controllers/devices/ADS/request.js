@@ -48,6 +48,8 @@ const requestNewData = wrapAsyncDBController(async (req, res) => {
 
     const now = new Date();
     const nowIsoString = now.toISOString();
+    now.setHours(now.getHours() + 2);
+    const et = onem2m.stringfyDateTime(now);
 
     const baseRn = `${deviceSrn}/Info/Request`;
     const newRn = nowIsoString;
@@ -57,7 +59,14 @@ const requestNewData = wrapAsyncDBController(async (req, res) => {
       request_type: 2, // 데이터 조회
     };
 
-    const recive = await onem2m.createContainerAndContentAndSub(baseRn, newRn, bluesen.SUB_NAME, bluesen.createNotiUrl(), con);
+    const recive = await onem2m.createContainerAndContentAndSub(
+      baseRn,
+      newRn,
+      bluesen.SUB_NAME,
+      bluesen.createNotiUrl(),
+      con,
+      { et }
+    );
     if (recive.err)
       throw ERROR_CODES.REQUEST_FAIL;
 
@@ -103,6 +112,8 @@ const requestRemoteBoot = wrapAsyncDBController(async (req, res) => {
 
     const now = new Date();
     const nowIsoString = now.toISOString();
+    now.setHours(now.getHours() + 2);
+    const et = onem2m.stringfyDateTime(now);
 
     const baseRn = `${deviceSrn}/Info/Request`;
     const newRn = nowIsoString;
@@ -112,7 +123,14 @@ const requestRemoteBoot = wrapAsyncDBController(async (req, res) => {
       request_type: 3, // 원격부팅
     };
 
-    const recive = await onem2m.createContainerAndContentAndSub(baseRn, newRn, bluesen.SUB_NAME, bluesen.createNotiUrl(), con);
+    const recive = await onem2m.createContainerAndContentAndSub(
+      baseRn,
+      newRn,
+      bluesen.SUB_NAME,
+      bluesen.createNotiUrl(),
+      con,
+      { et }
+    );
     if (recive.err)
       throw ERROR_CODES.REQUEST_FAIL;
 

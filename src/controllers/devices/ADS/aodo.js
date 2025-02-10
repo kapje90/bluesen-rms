@@ -34,7 +34,10 @@ const ERROR_CODES = {
  */
 const _createRequest = (deviceSrn, requestType, user, cinRn) => {
   const baseRn = `${deviceSrn}/Info/Request`;
-  const rn = new Date().toISOString();
+  const now = new Date();
+  const rn = now.toISOString();
+  now.setHours(now.getHours() + 2);
+  const et = onem2m.stringfyDateTime(now);
   const con = {
     requester: `bluesen-rms:${user.email}`,
     request_time: rn.replace(/[-:T.Z]/g, '').slice(0, 14),
@@ -42,7 +45,14 @@ const _createRequest = (deviceSrn, requestType, user, cinRn) => {
     request_body: cinRn
   };
 
-  return onem2m.createContainerAndContentAndSub(baseRn, rn, bluesen.SUB_NAME, bluesen.createNotiUrl(), con);
+  return onem2m.createContainerAndContentAndSub(
+    baseRn,
+    rn,
+    bluesen.SUB_NAME,
+    bluesen.createNotiUrl(),
+    con,
+    { et }
+  );
 };
 
 const createDO = wrapAsyncDBController(async (req, res) => {

@@ -3,11 +3,12 @@ const registry = require('../registry');
 
 class CNT extends registry.ResourceType {
   getBody() {
-    const { rn = '', lbl=undefined } = this.param || {};
+    const { rn = '', lbl = undefined, et = undefined } = this.param || {};
     return {
       'm2m:cnt': {
         rn,
         lbl,
+        et,
       }
     };
   }
