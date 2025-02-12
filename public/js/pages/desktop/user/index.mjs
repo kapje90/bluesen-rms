@@ -70,6 +70,20 @@ class UserModal {
 
       const targetPermissionIdxList = this.config.data.permissionList.map(key => `input[key="${key}"]`).join(', ');
       this.userPermissionListEle.querySelectorAll(targetPermissionIdxList).forEach(value => (value.checked = true));
+
+      const role = this.userRoleEle.value;
+      if (role) {
+        this.userPermissionListEle.querySelectorAll(`input[key]`).forEach(e => {
+          const rolesString = e.getAttribute('roles');
+          const roles = rolesString.length ? rolesString.split(',') : [];
+          const label = e.closest('label');
+          if (label) {
+            if (roles.includes(role))
+              label.classList.remove('disabled');
+            else label.classList.add('disabled');
+          }
+        });
+      }
     }
 
     this.userRoleEle.addEventListener('change', () => {
@@ -83,7 +97,11 @@ class UserModal {
         if (label) {
           if (roles.includes(role))
             label.classList.remove('disabled');
-          else label.classList.add('disabled');
+          else {
+            label.classList.add('disabled');
+            const checkbox = label.querySelector('input[type="checkbox"]');
+            checkbox ? checkbox.checked = false : undefined;
+          }
         }
       });
     });
