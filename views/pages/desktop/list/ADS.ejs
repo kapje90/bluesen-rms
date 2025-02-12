@@ -25,16 +25,30 @@
 					<%=device.address%>
 				</div>
 				<div class="tool">
-					<button type="button" class="box setting">
+					<% if (isSuperAdmin) { %>
+							<button id="device-remote-reboot-btn" type="button" class="box reboot" title="장치 원격 재부팅">
+								<img src="/images/desktop/icon_booting.svg" alt="장치 원격 재부팅 실행 버튼">
+								<!-- 재부팅 -->
+							</button>
+					<% } %>
+					<button type="button" class="box setting" title="설정">
 						<img src="/images/desktop/icon_setting_btn_white.svg" alt="설정 레이어 팝업 실행버튼">
 					</button>
-					<a <%-prevDevice && `href="/list/${prevDevice.type_name}/${prevDevice.srn}"`%> class="box left_btn">
+					<a 
+						<%-prevDevice ? `href="/list/${prevDevice.type_name}/${prevDevice.srn}"` : ''%>
+						class="box left_btn <%=prevDevice ? '' : 'disabled'%>"
+						title="<%=prevDevice ? prevDevice.address : '더이상 장치가 존재하지 않습니다.'%>"
+					>
 						<img src="/images/desktop/icon_big_arrow_left.svg" alt="이전글 이동 버튼">
 					</a>
-					<a <%-nextDevice && `href="/list/${nextDevice.type_name}/${nextDevice.srn}"`%> class="box right_btn">
+					<a 
+						<%-nextDevice ? `href="/list/${nextDevice.type_name}/${nextDevice.srn}"` : ''%> 
+						class="box right_btn <%=nextDevice ? '' : 'disabled'%>"
+						title="<%=nextDevice ? nextDevice.address : '더이상 장치가 존재하지 않습니다.'%>"
+					>
 						<img src="/images/desktop/icon_big_arrow_right.svg" alt="다음글 이동 버튼">
 					</a>
-					<a href="/main" class="box list">
+					<a href="/main" class="box list" title="목록">
 						<img src="/images/desktop/icon_list_active.svg" alt="목록 이동 버튼">
 					</a>
 				</div>
@@ -110,6 +124,12 @@
 								</div>
 							</div>
 						</div>
+						<div class="btn_refresh_box">
+							<button id="data-refresh-btn" type="button" class="btn_refresh" title="최신 데이터 요청 버튼">
+								<img src="/images/desktop/icon_refresh.svg" alt="" style="animation: none;">
+								<span class="text">새로고침</span>
+							</button>
+						</div>
 						<div class="sensor_btn">
 							<div class="area_tit">
 								&nbsp;센서 세정 버튼
@@ -170,10 +190,10 @@
 											<span>%</span>
 										</div>
 										<div class="in_btn">
-											<button id="remote-control-gaedo-apply-btn" type="submit">적용</button>
+											<button id="remote-control-gaedo-apply-btn" type="submit" title="개도율 적용하기">적용</button>
 										</div>
-									<!--ㄹ-->
-								</form></div>
+									</form>
+								</div>
 							</div>
 						</div>
 					</div>

@@ -193,8 +193,7 @@ const updateAnalogData = (data, dt) => {
  * @param {"i5_tu_cleaning_open_ctrl"|"i5_cl_cleaning_open_ctrl"} key 
  */
 const requestCleaning = (key, okAction, restoreAction) => {
-  const deviceSrn = getDesktopDeviceSrnByUrl();
-  const url = `/api/devices/ADS/${deviceSrn}/DO`;
+  const url = `/api/devices/ADS/${srn}/DO`;
   const method = 'POST';
   const body = {};
 
@@ -234,6 +233,49 @@ const requestCleaning = (key, okAction, restoreAction) => {
         else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
       }
 
+    })
+    .catch(err => {
+      console.error(err);
+      restoreAction && restoreAction();
+      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
+const requestDatRefresh = (img, okAction, restoreAction) => {
+  const url = `/api/devices/ADS/${srn}/refresh`;
+  const method = 'POST';
+
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    },
+  })
+    .then(response => {
+      return response.json();
+    })
+    .then(data => {
+      if (data.data) {
+        loadingState[data.data.request_time] = {
+          okAction, restoreAction, timeoutId: setTimeout(() => {
+            if (loadingState[data.data.request_time]) {
+              const name = restoreAction ? restoreAction() + ' ' : '';
+              alert(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+              loadingState[data.data.request_time];
+            }
+          }, 10000)
+        };
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
+      }
+      else {
+        restoreAction && restoreAction();
+        if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
+        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      }
     })
     .catch(err => {
       console.error(err);
@@ -297,6 +339,25 @@ dashboardView.querySelector('[key="i5_cl_cleaning_stts"].state button')
     'click',
     (e) => _createCleaningAction(e.currentTarget, 'i5_cl_cleaning_open_ctrl', 'i5_cl_cleaning_close_ctrl')
   );
+  document.getElementById('data-refresh-btn').addEventListener('click', (e) => {
+    const element = e.currentTarget;
+    const img = element.querySelector('img');
+    element.disabled = true;
+    img.style.animation = '';
+    requestDatRefresh(
+      img,
+      () => {
+        element.disabled = false;
+        img.style.animation = 'none';
+        return '"새로고침"';
+      },
+      () => {
+        element.disabled = false;
+        img.style.animation = 'none';
+        return '"새로고침"';
+      }
+    );
+  });
 
 /**
  * 
@@ -539,7 +600,7 @@ const remoteControlManualClose = document.getElementById('remote-control-manual-
 const remoteControlGaedo = document.getElementById('remote-control-gaedo');
 const remoteControlGaedoApplyValue = document.getElementById('remote-control-gaedo-apply-value');
 const remoteControlGaedoApplyBtn = document.getElementById('remote-control-gaedo-apply-btn');
-// const deviceRemoteRebootBtn = document.getElementById('device-remote-reboot-btn');
+const deviceRemoteRebootBtn = document.getElementById('device-remote-reboot-btn');
 const resetRemoteController = () => {
   remoteControlAutomaticBtn.classList.remove('active');
   remoteControlManualBtn.classList.remove('active');
@@ -694,11 +755,27 @@ remoteControlGaedoApplyBtn.addEventListener("click", async (e) => {
   };
   requestValveSetting(remoteControlGaedoApplyValue.value, okAction, () => endRemoteBtnDisabled(loadingId));
 });
+deviceRemoteRebootBtn && deviceRemoteRebootBtn.addEventListener('click', async (e) => {
+  e.preventDefault();
+  const animation = `refresh 2s linear infinite`;
+  const img = deviceRemoteRebootBtn.querySelector('img');
+  if (img.style.animation) return;
+  if (!confirm('제어명령을 실행하시겠습니까?')) return;
+
+  img.style.animation = animation;
+  const restoreAction = () => { img.style.animation = ''; };
+  const okAction = () => {
+    restoreAction();
+    alert('리부팅 요청을 성공적으로 전송하였습니다.');
+  };
+  requestDeviceReboot(
+    okAction,
+    restoreAction
+  );
+});
 
 const requestValve = (key, okAction, restoreAction) => {
-  // openLoading('요청을 전송 중 입니다.', '닫기');
-  const deviceSrn = getDesktopDeviceSrnByUrl();
-  const url = `/api/devices/ADS/${deviceSrn}/DO`;
+  const url = `/api/devices/ADS/${srn}/DO`;
   const method = 'POST';
   const body = {};
   body[key] = true;
@@ -755,8 +832,7 @@ const requestValve = (key, okAction, restoreAction) => {
 
 const requestValveSetting = (value, okAction, restoreAction) => {
   // openLoading('요청을 전송 중 입니다.', '닫기');
-  const deviceSrn = getDesktopDeviceSrnByUrl();
-  const url = `/api/devices/ADS/${deviceSrn}/AO`;
+  const url = `/api/devices/ADS/${srn}/AO`;
   const method = 'POST';
   const body = {
     manual_openrate_set: value
@@ -799,6 +875,47 @@ const requestValveSetting = (value, okAction, restoreAction) => {
     .catch(err => {
       console.error(err);
       restoreAction && restoreAction();
+      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
+const requestDeviceReboot = (okAction, restoreAction) => {
+  const url = `/api/devices/ADS/${srn}/rebooting`;
+  const method = 'POST';
+
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    }
+  })
+    .then(response => {
+      return response.json();
+    })
+    .then(data => {
+      if (data.data) {
+        loadingState[data.data.request_time] = {
+          name: '"장치재부팅" ', okAction, restoreAction, timeoutId: setTimeout(() => {
+            if (loadingState[data.data.request_time]) {
+              restoreAction && restoreAction();
+              alert(`"장치재부팅" 작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+              loadingState[data.data.request_time];
+            }
+          }, 10000)
+        };
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
+      }
+      else {
+        if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
+        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      }
+    })
+    .catch(err => {
+      console.error(err);
       alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
     });
 };
