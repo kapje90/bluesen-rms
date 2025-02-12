@@ -1,12 +1,95 @@
 import "/js/common/firebase.mjs";
 import "/js/common/customSelect.mjs";
-import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
 
+const HISTORY_POPUP_TEMPLATE = document.getElementById('history-popup-template').cloneNode(true);
 
+const keyMappings = {
+  'value': '데이터',
+  'description': '설명',
+  'city': '도시 명',
+  'address': '상세 주소',
+  'lat': '위도',
+  'lng': '경도',
+  'install_dt': '설치 일자',
+  'user_list': '사용자 목록',
+  'oldValue': '수정 전',
+  'newValue': '수정 후',
+};
 
+const displayFormattedJSON = (data, container) => {
+  const translateKey = (key) => {
+    return keyMappings[key] || key;
+  };
 
+  const objectToHTML = (obj, isTopLevel = true) => {
+    const ul = document.createElement('ul');
+    ul.style.listStyle = 'none';
 
+    if (!isTopLevel) {
+      ul.style.border = '1px solid #ddd';
+      ul.style.borderRadius = '4px';
+      ul.style.padding = '15px';
+      ul.style.margin = '8px 0';
+    } else {
+      ul.style.padding = '0';
+      ul.style.margin = '8px 0';
+    }
 
+    for (const [key, value] of Object.entries(obj)) {
+      const li = document.createElement('li');
+      const translatedKey = translateKey(key);
+
+      if (typeof value === 'object' && value !== null) {
+        li.innerHTML = `<strong>${translatedKey}:</strong>`;
+        li.appendChild(objectToHTML(value, false));
+      } else {
+        li.innerHTML = `<strong>${translatedKey}:</strong> ${value}`;
+      }
+
+      ul.appendChild(li);
+    }
+
+    return ul;
+  };
+
+  container.appendChild(objectToHTML(data));
+};
+
+const openEventPopup = (info, date) => {
+  const popup = HISTORY_POPUP_TEMPLATE.cloneNode(true);
+
+  popup.querySelector('td[key="date"]').textContent = date;
+  popup.querySelector('td[key="address"]').textContent = info.target_device_address;
+  popup.querySelector('td[key="name"]').textContent = info.user_name;
+  popup.querySelector('td[key="event"]').textContent = info.type_description;
+  displayFormattedJSON(info.action, popup.querySelector('td[key="description"]'));
+
+  popup.querySelector('.right .close button').addEventListener('click', (e) => {
+    popup.remove();
+  });
+
+  popup.style.display = 'flex';
+  document.body.appendChild(popup);
+};
+
+document.querySelectorAll('.page_name.history .table_wrap tr').forEach(tr => {
+  const eventBtn = tr.querySelector('.event_btn');
+  eventBtn && eventBtn.addEventListener('click', (e) => {
+    const tdInfo = tr.querySelector('td[info]');
+    const info = JSON.parse(tdInfo.getAttribute('info'));
+
+    const tdDate = tr.querySelector('td[date]').getAttribute('date');
+    const date = new Date(tdDate);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hour = String(date.getHours()).padStart(2, '0');
+    const minute = String(date.getMinutes()).padStart(2, '0');
+
+    openEventPopup(info, `${year}.${month}.${day}. ${hour}:${minute}`);
+  });
+
+});
 
 
 

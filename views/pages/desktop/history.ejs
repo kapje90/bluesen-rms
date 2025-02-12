@@ -16,7 +16,7 @@
 <%- include('../../include/script/flatpickr') %>
 
 <!-- 설정 레이어팝업 html -->
-<div class="layer_popup event">
+<div id="history-popup-template"  class="layer_popup event">
 	<div class="in">
 		<div class="top_cont">
 			<div class="title_zone">
@@ -44,23 +44,23 @@
 					<tbody>
 						<tr>
 							<td>이벤트 일시</td>
-							<td>2024.08.22 09:12:00</td>
+							<td key="date"></td>
 						</tr>
 						<tr>
 							<td>설치 지역</td>
-							<td>대구시 동구 동호동 351-5</td>
+							<td key="address"></td>
 						</tr>
 						<tr>
 							<td>사용자명</td>
-							<td>대구시</td>
+							<td key="name"></td>
 						</tr>
 						<tr>
 							<td>이벤트</td>
-							<td>장치제어</td>
+							<td key="event"></td>
 						</tr>
 						<tr>
 							<td>내용</td>
-							<td>전동밸브 열림제어</td>
+							<td key="description"></td>
 						</tr>
 					</tbody>
 				</table>
@@ -334,7 +334,7 @@
 									<%=srnToTypeObj[alarm.device_srn].address%>
 								</td>
 								<td><%=alarm_occ_string%></td>
-								<td><%=formatDate2(alarm_occ_time)%></td>
+								<td date="<%=alarm_occ_time.toISOString()%>"><%=formatDate2(alarm_occ_time)%></td>
 								<td><%=alarm.duration_time ? alarm.duration_time : ''%></td>
 								<td><%=tagText%></td>
 								<td><%=alarm_level%></td>
