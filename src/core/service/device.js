@@ -32,6 +32,7 @@ class DeviceService {
             srn: value.srn,
             address: value.address,
             type: value.type_name,
+            typeDescription: value.type_description,
             city: value.city,
           }
         ];

@@ -230,7 +230,7 @@ class AlarmService {
     return { mode, date, month, start, end, page, pageSize, total: result.totalPages, totalPages, data: result.data };
   }
 
-  async findAlarms(uIdx) {
+  async findAlarms(uIdx, options={}) {
     const now = new Date();
     const start = new Date(now);
     start.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
@@ -248,11 +248,18 @@ class AlarmService {
       return acc;
     }, { alarmLevels: [], alarmItems: [] });
 
-    const alarmList = await this.#alarmHistoryRep.findAlarmsByLevelsAndItems(
-      uIdx, alarmLevels, alarmItems, start
+    const alarmList = await this.#alarmHistoryRep.findAlarms({
+      uIdx,
+      levels: alarmLevels,
+      items: alarmItems,
+      startDate: start,
+      page: options.page,
+      pageSize: options.pageSize,
+      sort: options.sort
+    }
     );
 
-    return { alarmQuery, alarmList };
+    return { alarmQuery, alarmList, start, now };
   }
 
   /**

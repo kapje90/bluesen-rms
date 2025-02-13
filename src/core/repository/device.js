@@ -265,6 +265,7 @@ class RmsDeviceRepository extends BaseRepository {
    * @param {number} uIdx 
    * @returns {Promise<Array<{
    *  type_name: string, 
+   *  type_description: string, 
    *  srn: string, 
    *  city: string, 
    *  address: string, 
@@ -276,7 +277,14 @@ class RmsDeviceRepository extends BaseRepository {
     this.validatePositiveInteger(uIdx, 'uIdx');
 
     const query = `
-      SELECT d.srn AS srn, d.city AS city, d.address AS address, d.lat AS lat, d.lng AS lng, t.name AS type_name
+      SELECT 
+        d.srn AS srn, 
+        d.city AS city, 
+        d.address AS address, 
+        d.lat AS lat, 
+        d.lng AS lng, 
+        t.name AS type_name,
+        t.description AS type_description
       FROM rms_device_user du
       JOIN rms_device d ON du.d_idx = d.idx
       JOIN rms_device_type t ON d.type = t.idx
@@ -287,6 +295,7 @@ class RmsDeviceRepository extends BaseRepository {
 
     return rows.map((value) => ({
       type_name: value.type_name,
+      type_description: value.type_description,
       srn: value.srn,
       city: value.city,
       address: value.address,

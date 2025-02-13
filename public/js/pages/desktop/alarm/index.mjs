@@ -1,3 +1,599 @@
 import "/js/common/firebase.mjs";
 import "/js/common/customSelect.mjs";
 import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
+import {
+  socket,
+  TargetDataType,
+} from "/js/common/socketClient.mjs";
+
+
+const alarmLevelToData = {};
+document.getElementById('alarm-level-info').querySelectorAll('div').forEach(value => {
+  alarmLevelToData[value.getAttribute('level')] = {
+    color: value.getAttribute('color'),
+  };
+});
+
+let alarmDefaultFilter = [];
+const alarmDefaultFilterEle = document.getElementById('alarm-default-filter');
+if (alarmDefaultFilterEle) {
+  const raw = alarmDefaultFilterEle.getAttribute('value');
+  if (raw) {
+    try {
+      alarmDefaultFilter = JSON.parse(raw);
+    } catch (err) { console.error(err); }
+  }
+}
+
+socket.on('connect', () => {
+  socket.emit(TargetDataType.ALARM_MONITORING, 'sub');
+
+  document.querySelectorAll('.table_wrap tbody tr[key]').forEach(item => {
+    const srn = item.getAttribute('srn');
+    const alarmId = item.getAttribute('key');
+    const isClear = item.getAttribute('alarm_state') === '0';
+    if (!isClear) {
+      socket.emit("subToDevice", {
+        srn,
+        tdType: TargetDataType.ADS.ALARM_MONITOR,
+        detail: alarmId
+      });
+      socket.emit("subToDevice", {
+        srn,
+        tdType: TargetDataType.ADS.ALARM_MONITOR,
+        detail: `${alarmId}/recog`
+      });
+    }
+  });
+});
+
+// 요청에 대한 응답: 성공
+socket.on("success", (data) => {
+  if (data.event === 'subToDevice') {
+    const request = data.request;
+    if (request) {
+      if (request.detail) {
+        socket.emit("requestData", {
+          srn: request.srn,
+          tdType: request.tdType,
+          detail: request.detail,
+        });
+      }
+      else {
+        console.log('디테일 없음');
+      }
+    }
+  }
+  console.log('socket response succes', data);
+});
+
+// 요청에 대한 응답: 실패
+socket.on("error", (data) => {
+  console.error("socket response error", data);
+});
+
+const urlManager = {
+  getUrlParams() {
+    const searchParams = new URLSearchParams(window.location.search);
+    return {
+      keysFilter: searchParams.getAll('keys') || null,
+    };
+  },
+
+  updateUrlParams() {
+    const searchParams = new URLSearchParams(window.location.search);
+    const params = {
+      keys: currentStatus.keysFilter,
+    };
+
+    searchParams.delete('keys');
+    params.keys && params.keys.forEach((v) => {
+      searchParams.append('keys', v);
+    });
+
+    const newUrl = `${window.location.pathname}${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+    window.history.replaceState({}, '', newUrl);
+  }
+};
+
+class Alarm {
+  /**
+   * 
+   * @param {Element} element
+   */
+  constructor(element) {
+    this.element = element;
+  }
+  _setAttribute(attr, value) { this.element.setAttribute(attr, value); }
+  _getAttribute(attr) { return this.element.getAttribute(attr); }
+  _getTextContent(query) {
+    const element = this.element.querySelector(query);
+    return (element && element.textContent) || '';
+  }
+  _parseDt(s) {
+    if (!s || s.length !== 15) return null;
+    return new Date(Date.UTC(
+      Number(s[0] + s[1] + s[2] + s[3]),
+      Number(s[4] + s[5]) - 1,
+      Number(s[6] + s[7]),
+      Number(s[9] + s[10]),
+      Number(s[11] + s[12]),
+      Number(s[13] + s[14])
+    ));
+  }
+  _parseAlarmTime(s) {
+    if (!s || s.length !== 14) return null;
+    return new Date(s.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6'));
+  }
+  _writeAlarmTime(d) {
+    return d.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+      .replace(/[\s,]/g, '')
+      .replace(/(?<=\d{4}\.\d{2}\.\d{2}\.)/, ' ');
+  }
+  _writeAlarmTime2(d) {
+    const year = String(d.getFullYear()).slice(-2);
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+
+    return `${year}/${month}/${day} ${hours}:${minutes}`;
+  }
+
+  getSrn() { return this._getAttribute("srn"); }
+  getDeviceType() { return this._getAttribute("deviceType"); }
+  getCity() { return this._getAttribute("city"); }
+  getKey() { return this._getAttribute("key"); }
+  getAlarmState() {
+    const element = this.element.querySelector('td[key=alarm_state]');
+    if (element.classList.contains('clear')) return 0;
+    if (element.classList.contains('occurrence_0')) return 1;
+    if (element.classList.contains('occurrence_1')) return 2;
+    if (element.classList.contains('recognition')) return 3;
+    return 1;
+  }
+  /**
+   * 
+   * @param {0|1|2|3} state 0: 해제, 1: 발생, 2: 발생, 3: 인식
+   */
+  setAlarmState(state) {
+    const element = this.element.querySelector('td[key=alarm_state]');
+    element.classList = 'tag';
+    if (state === 0) {
+      element.classList.add('clear');
+      element.textContent = '해제';
+    }
+    else if (state === 1) {
+      element.classList.add('occurrence_0');
+      element.textContent = '발생';
+    }
+    else if (state === 2) {
+      element.classList.add('occurrence_1');
+      element.textContent = '발생';
+    }
+    else if (state === 3) {
+      element.classList.add('recognition');
+      element.textContent = '인식';
+    }
+  }
+  /**
+   * 
+   * @param {number} level 
+   */
+  setAlarmLevel(level) {
+    const element = this.element.querySelector('td[key=alarm_level]');
+    element.textContent = level.toString();
+
+    const color = alarmLevelToData[level].color;
+    if (color) {
+      const border = `1px solid ${color}`;
+      element.style.backgroundColor = color;
+      element.style.border = border;
+      // if (element.previousElementSibling) {
+      //   element.previousElementSibling.style.border = border;
+      // }
+    }
+  }
+  setAlarmTime(occ, free = undefined) {
+    const occTime = this._parseAlarmTime(occ);
+    // const freeTime = this._parseAlarmTime(free || '');
+    const element = this.element.querySelector('td[key=alarm_datetime]');
+    // const innerHTML = `${this._writeAlarmTime(occTime)}${freeTime ? ' ~ ' + this._writeAlarmTime(freeTime) : ''}`;
+    // element.innerHTML = innerHTML;
+    element.innerHTML = this._writeAlarmTime2(occTime);
+  }
+  setAlarmItem(item) {
+    const element = this.element.querySelector('td[key=alarm_item]');
+    element.textContent = item;
+  }
+
+  /**
+   * 
+   * @param {Object} data 
+   * @param {string} data.alarm_item 
+   * @param {number} data.alarm_type 
+   * @param {number} data.alarm_level 
+   * @param {number} data.alarm_value 
+   * @param {number} data.alarm_state 
+   * @param {string} data.alarm_occ_time 
+   * @param {string} data.alarm_occ_string 
+   * @param {string} data.alarm_free_time 
+   * @param {string} data.alarm_free_string 
+   * @param {string} data.alarm_duration_time 
+   */
+  update(data) {
+    const currentState = this.getAlarmState();
+    if (data.alarm_item) {
+      this.setAlarmItem(data.alarm_state === 1 ? data.alarm_occ_string : data.alarm_free_string);
+      this.setAlarmLevel(data.alarm_level);
+      if (data.alarm_state === 0)
+        this.setAlarmState(0);
+      else if (data.alarm_level === 0 && currentState !== 3)
+        this.setAlarmState(1);
+      else if (currentState !== 3)
+        this.setAlarmState(2);
+
+      this.setAlarmTime(data.alarm_occ_time, data.alarm_state === 0 ? data.alarm_free_time : undefined);
+
+      this._setAttribute('alarm_item', data.alarm_item);
+      this._setAttribute('alarm_level', data.alarm_level);
+      this._setAttribute('alarm_state', data.alarm_state);
+    }
+    else {
+      if (currentState !== 0) {
+        this.setAlarmState(3);
+      }
+    }
+  }
+}
+
+/**
+ * 
+ * @param {Element} newItemElement 
+ */
+const insertItemInOrder = (newItemElement) => {
+  const itemsContainer = document.querySelector('.table_wrap tbody');
+  const existingItems = Array.from(itemsContainer.querySelectorAll('tr'));
+  const newItemKey = new Date(newItemElement.getAttribute('key'));
+
+  let left = 0;
+  let right = existingItems.length - 1;
+
+  while (left <= right) {
+    const mid = Math.floor((left + right) / 2);
+    const midKey = new Date(existingItems[mid].getAttribute('key'));
+
+    if (newItemKey > midKey) {
+      right = mid - 1;
+    } else {
+      left = mid + 1;
+    }
+  }
+
+  if (left < existingItems.length) {
+    itemsContainer.insertBefore(newItemElement, existingItems[left]);
+  } else {
+    itemsContainer.appendChild(newItemElement);
+  }
+};
+
+/**
+ * 
+ * @param {Object} data 
+ * @param {string} data.key 
+ * @param {string} data.deviceType 
+ * @param {string} data.deviceTypeDescription 
+ * @param {string} data.srn 
+ * @param {string} data.city 
+ * @param {string} data.address 
+ * @param {string} data.alarm_item 
+ * @param {number} data.alarm_type 
+ * @param {string} data.alarm_type_description 
+ * @param {number} data.alarm_level 
+ * @param {number} data.alarm_state 
+ * @param {string} data.alarm_occ_string 
+ * @param {string} data.alarm_occ_time 
+ * @param {string} data.alarm_free_string 
+ * @param {string} data.alarm_free_time 
+ * @param {boolean} data.alarm_recog 
+ */
+const createAlarm = (data) => {
+  const isRecog = data.alarm_recog;
+  let tag = 'occurrence_0';
+  let tagText = '발생';
+  if (data.alarm_state === 0) {
+    tag = 'clear';
+    tagText = '해제';
+  }
+  else if (isRecog) {
+    tag = 'recognition';
+    tagText = '인식';
+  }
+  else if (data.alarm_level !== 0) {
+    tag = 'occurrence_1';
+    tagText = '발생';
+  }
+  const alarmItem = document.createElement('tr');
+  alarmItem.classList.add("item");
+  alarmItem.setAttribute("key", data.key);
+  alarmItem.setAttribute("deviceType", data.deviceType);
+  alarmItem.setAttribute("srn", data.srn);
+  alarmItem.setAttribute("city", data.city);
+  alarmItem.setAttribute("alarm_item", data.alarm_item);
+  alarmItem.setAttribute("alarm_level", data.alarm_level);
+  alarmItem.setAttribute("alarm_state", data.alarm_state);
+  alarmItem.innerHTML = `
+    <td key="device_type" class="borderLN">${data.deviceTypeDescription}</td>
+    <td key="address" class="textAL">${data.address}</td>
+    <td key="alarm_item">${data.alarm_occ_string}</td>
+    <td key="alarm_datetime">${formatDate(alarm_occ_time)}</td>
+    <td key="alarm_duration">${data.alarm_duration_time ? data.alarm_duration_time : '-'}</td>
+    <td key="alarm_state" class="${tag}">${tagText}</td>
+    <td key="alarm_level">${data.alarm_level}</td>
+    <td key="alarm_type">${data.alarm_type_description} </td>
+    <td key="alarm_value">${alarm_value}</td>
+    <td key="alarm_origin">${data.alarm_origin}</td>
+    <td key="recog_btn" class="borderRN">
+      <button type="button" class="confirem_btn ${tagText === '발생' ? '' : 'opacity'}">
+        확인
+      </button>
+    </td>
+  `;
+
+  alarmItem.querySelector(`[key="recog_btn"] button:not('opacity')`).addEventListener('click', alarmRecognitionAction);
+  new Alarm(alarmItem).update(data);
+
+  insertItemInOrder(alarmItem);
+};
+
+const alarmRecognitionAction = (e) => {
+  const element = e.srcElement.closest('tr[key]');
+  const alarm = new Alarm(element);
+  const alarmState = alarm.getAlarmState();
+  if (alarmState === 0 || alarmState === 3) return;
+
+  const url = `/api/devices/${alarm.getDeviceType()}/${alarm.getSrn()}/Alarm/${alarm.getKey()}/recog`;
+  const method = 'POST';
+
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    }
+  })
+    .then(response => {
+      closeLoading();
+      return response.json();
+    })
+    .then(data => {
+      if (data.data) {
+        alarm.setAlarmState(3);
+      }
+      else
+        alert('실패하였습니다');
+    })
+    .catch(err => {
+      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
+/**
+ * 
+ * @param {string} srn 
+ * @param {string} alarmId 
+ */
+const getAlarmItem = (srn, alarmId) => {
+  const element = document.querySelector(`.table_wrap tbody tr[srn="${srn}"][key="${alarmId}"]`);
+  return new Alarm(element);
+};
+
+
+const currentStatus = urlManager.getUrlParams();
+
+const currentFilterOption = {
+  city: '',
+  levels: new Set(),
+  items: new Set(),
+};
+
+const currentFilterOptionInit = () => {
+  const checkedAlarmLevels = document.querySelectorAll('.side_plate.alarm .item_wrap .item01 input[name=type01]:checked');
+  const alarmLevels = [];
+  for (const checkAlarmLevel of checkedAlarmLevels) {
+    alarmLevels.push(checkAlarmLevel.getAttribute('key'));
+  }
+
+  const alarmItems = [];
+  const checkedAlarmEvents = document.querySelectorAll('.side_plate.alarm .item_wrap .item02 input[name=type02]:checked');
+  for (const checkedAlarmEvent of checkedAlarmEvents) {
+    alarmItems.push(checkedAlarmEvent.getAttribute('key'));
+  }
+
+  const checkedAlarmSystems = document.querySelectorAll('.side_plate.alarm .item_wrap .item03 input[name=type03]:checked');
+  for (const checkedAlarmSystem of checkedAlarmSystems) {
+    alarmItems.push(checkedAlarmSystem.getAttribute('key'));
+  }
+
+  currentFilterOption.levels = new Set(alarmLevels);
+  currentFilterOption.items = new Set(alarmItems);
+};
+
+
+
+// 여기에 필터 설정을 추가
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// 구독된 장치에서 새로운 데이터 수신
+socket.on("deviceData", (data) => {
+  /**
+   * @type {string}
+   */
+  const event = data.event;
+  if (event.startsWith('Alarm/Monitor/')) {
+    const alarmId = event.replace('Alarm/Monitor/', '').split('/')[0];
+    if (alarmId) {
+      const alarm = getAlarmItem(data.srn, alarmId);
+      alarm.update(data.data);
+    }
+  }
+});
+
+const findLatestDate = () => {
+  const items = document.querySelectorAll('tr[key]');
+  let latestDate = new Date(0);
+  let latestDateStr = '';
+  let latestItem = null;
+
+  items.forEach(item => {
+    let dateStr;
+    let date;
+
+    const keyAttr = item.getAttribute('key');
+    const parsedKeyAttr = new Date(keyAttr);
+    if (!isNaN(parsedKeyAttr)) {
+      dateStr = keyAttr;
+      date = parsedKeyAttr;
+    } else {
+      const dateElement = item.querySelector('[key="alarm_datetime"]');
+      if (dateElement) {
+        dateStr = dateElement.textContent;
+        date = new Date(dateStr);
+      }
+    }
+
+    if (date && date > latestDate) {
+      latestDate = date;
+      latestDateStr = dateStr;
+      latestItem = item;
+    }
+  });
+
+  return {
+    dateStr: latestDateStr,
+    item: latestItem,
+    date: latestDate
+  };
+};
+
+socket.on(TargetDataType.ALARM_MONITORING, (recive) => {
+  if (recive.type === 'sub') {
+    const result = findLatestDate();
+    if (result.item) {
+      socket.emit(
+        TargetDataType.ALARM_MONITORING,
+        {
+          type: 'newAlarm',
+          date: new Date(Number(result.date) + 1)
+        }
+      );
+    }
+  }
+  else if (recive.type === 'newAlarm') {
+    for (const item of recive.data) {
+      createAlarm(item);
+    }
+
+    const method = 'DELETE';
+    const url = '/api/devices/history/alarm/count';
+    authenticatedFetch(url, {
+      method,
+      headers: {
+        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+      }
+    });
+  }
+});
+
+currentStatus.keysFilter.forEach(key => {
+  const ele = document.querySelector(`.page_name.alarm .left_area input[key="${key}"]`);
+  if (ele) ele.checked = true;
+});
+currentFilterOptionInit();
+
+document.querySelectorAll('.table_wrap tbody tr[key]').forEach(item => {
+  const alarm = new Alarm(item);
+  alarm.setAlarmLevel(alarm._getAttribute('alarm_level'));
+});
+
+
+
+
+
+document.querySelectorAll('.page_name.alarm .box.level input[key][type="checkbox"]')
+  .forEach(element => {
+    const key = element.getAttribute('key');
+    element.addEventListener('change', e => {
+      if (key === 'all') {
+        document.querySelectorAll('.page_name.alarm .box.level input[type="checkbox"]:not([key="all"])').
+          forEach(elementWithoutAll => elementWithoutAll.checked = !element.checked);
+      }
+      else {
+        let allChecked = true;
+        document.querySelectorAll('.page_name.alarm .box.level input[type="checkbox"]:not([key="all"])').
+          forEach(elementWithoutAll => allChecked &= elementWithoutAll.checked);
+
+        const allCheckInput = document.querySelector('.page_name.alarm .box.level input[type="checkbox"][key="all"]');
+        if (allCheckInput && allChecked != allCheckInput.checked) {
+          allCheckInput.checked = allChecked;
+          if (allChecked) {
+            allCheckInput.dispatchEvent(new Event('change'));
+          }
+        }
+      }
+    });
+  });
+
+const currentURL = new URL(location.href);
+
+const redirect = (url) => history.replaceState ?
+  (history.replaceState(null, document.title, url), history.go(0)) :
+  location.replace(url);
+
+const pagenationSt = document.querySelector('.pagination_st');
+const pageLeftBtn = pagenationSt.querySelector('.arrow.left_move');
+const pageInput = pagenationSt.querySelector('.pageInput');
+const pageRightBtn = pagenationSt.querySelector('.arrow.right_move');
+pageLeftBtn.addEventListener('click', () => {
+  const page = Number(currentURL.searchParams.get('page') || 1);
+  if (page > 1) currentURL.searchParams.set('page', page - 1);
+
+  redirect(currentURL.toString());
+});
+pageInput.addEventListener('change', () => {
+  const max = Number(pageInput.getAttribute('max') || 1);
+  if (pageInput.value < 1 || pageInput.value > max) return;
+  currentURL.searchParams.set('page', pageInput.value);
+
+  redirect(currentURL.toString());
+});
+pageRightBtn.addEventListener('click', () => {
+  const page = Number(currentURL.searchParams.get('page') || 1);
+  const max = Number(pageInput.getAttribute('max') || 0);
+  if (page < max) currentURL.searchParams.set('page', page + 1);
+
+  redirect(currentURL.toString());
+});

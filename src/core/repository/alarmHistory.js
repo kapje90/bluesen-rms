@@ -282,34 +282,126 @@ class RmsAlarmHistoryRepository extends BaseRepository {
   }
 
   /**
- * 
- * @param {number} uIdx - 사용자 인덱스
- * @param {Array<number>} levels 
- * @param {Array<string>} items 
- * @param {Date} start 
- * @returns {Promise<Array<import('../model/schema/alarmHistory').RmsAlarmHistoryObject>>}
- */
-  async findAlarmsByLevelsAndItems(uIdx, levels, items, start) {
-    if (isNaN(uIdx) || !levels.length || !items.length) return [];
-    const query = `
-      SELECT 
-          ah.*
-      FROM 
-          rms_alarm_history ah
-          INNER JOIN rms_device d ON d.srn = ah.device_srn
-          INNER JOIN rms_device_user du ON du.d_idx = d.idx
-      WHERE 
-          du.u_idx = ?
-          AND ah.alarm_level IN (${levels.map(_ => '?').join(', ')})
-          AND ah.alarm_item IN (${items.map(_ => '?').join(', ')})
-          AND ah.occ_time >= ?
-          AND ah.is_alarm = 1
-      ORDER BY 
-          ah.occ_time DESC`;
+   * 
+   * 경보 이력을 검색하는 함수
+   * @param {{
+   *  uIdx: number,
+   *  levels: Array<number>|undefined
+   *  items: Array<string>|undefined
+   *  deviceTypes: Array<number>|undefined
+   *  address: string|undefined
+   *  startDate: Date|undefined
+   *  endDate: Date|undefined
+   *  page: number|undefined
+   *  pageSize: number|undefined
+   *  sort: Array<{
+   *    column: 'occ_time'|'duration_time'|'alarm_level'|'device_type'|'city',
+   *    direction: 'asc'|'desc'
+   * }>|undefined
+   * }} options - 검색 옵션
+   * @returns {Promise<{total: number, rows: Array<import('../model/schema/alarmHistory').RmsAlarmHistoryObject>}>}
+   */
+  async findAlarms(options) {
+    const {
+      uIdx,
+      levels = [],
+      items = [],
+      deviceTypes = [],
+      address,
+      startDate,
+      endDate,
+      page = 1,
+      pageSize = 10,
+      sort = [{ column: 'occ_time', direction: 'desc' }]
+    } = options;
 
-    const params = [uIdx, ...levels, ...items, start];
-    const [rows] = await this._getConn().execute(query, params);
-    return rows;
+    if (isNaN(uIdx)) return { total: 0, rows: [] };
+
+    const whereConditions = ['du.u_idx = ?', 'ah.is_alarm = 1'];
+    const params = [uIdx];
+
+    if (levels.length) {
+      whereConditions.push(`ah.alarm_level IN (${levels.map(_ => '?').join(', ')})`);
+      params.push(...levels);
+    }
+
+    if (items.length) {
+      whereConditions.push(`ah.alarm_item IN (${items.map(_ => '?').join(', ')})`);
+      params.push(...items);
+    }
+
+    if (deviceTypes.length) {
+      whereConditions.push(`d.type IN (${deviceTypes.map(_ => '?').join(', ')})`);
+      params.push(...deviceTypes);
+    }
+
+    if (address) {
+      whereConditions.push('d.address = ?');
+      params.push(address);
+    }
+
+    if (startDate) {
+      whereConditions.push('ah.occ_time >= ?');
+      params.push(startDate);
+    }
+
+    if (endDate) {
+      whereConditions.push('ah.occ_time <= ?');
+      params.push(endDate);
+    }
+
+    const countQuery = `
+      SELECT 
+        COUNT(*) as total
+      FROM 
+        rms_alarm_history ah
+        INNER JOIN rms_device d ON d.srn = ah.device_srn
+        INNER JOIN rms_device_user du ON du.d_idx = d.idx
+      WHERE ${whereConditions.join(' AND ')}`;
+
+    const sortClause = sort
+      .map(({ column, direction }) => {
+        const fieldMap = {
+          address: 'd.address',
+          device_type: 'ah.device_type',
+          duration_time: 'ah.duration_time',
+          alarm_level: 'ah.alarm_level',
+          occ_time: 'ah.occ_time'
+        };
+        return `${fieldMap[column]} ${direction}`;
+      })
+      .join(', ');
+
+    let pageClause = '';
+    if (page !== undefined || pageSize !== undefined) {
+      pageClause = `LIMIT ? OFFSET ?`;
+
+      const offset = (page - 1) * pageSize;
+      params.push(pageSize, offset);
+    }
+
+    const dataQuery = `
+      SELECT 
+        ah.*
+      FROM 
+        rms_alarm_history ah
+        INNER JOIN rms_device d ON d.srn = ah.device_srn
+        INNER JOIN rms_device_user du ON du.d_idx = d.idx
+      WHERE ${whereConditions.join(' AND ')}
+      ORDER BY ${sortClause}
+      ${pageClause}`;
+
+    const [[countResult], [rows]] = await Promise.all([
+      this._getConn().execute(countQuery, params.slice(0, -2)),
+      this._getConn().execute(dataQuery, params)
+    ]);
+
+    return {
+      page, pageSize,
+      total: countResult[0].total,
+      totalPages: Math.floor(countResult[0].total / pageSize) + 1,
+      rows
+    };
   }
 
   /**
