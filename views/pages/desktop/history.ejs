@@ -335,7 +335,7 @@
 								</td>
 								<td><%=alarm_occ_string%></td>
 								<td date="<%=alarm_occ_time.toISOString()%>"><%=formatDate2(alarm_occ_time)%></td>
-								<td><%=alarm.duration_time ? alarm.duration_time : ''%></td>
+								<td><%=alarm.duration_time ? alarm.duration_time : '-'%></td>
 								<td><%=tagText%></td>
 								<td><%=alarm_level%></td>
 								<td info="<%=alarm.extra_info%>">
