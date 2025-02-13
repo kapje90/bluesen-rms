@@ -186,34 +186,37 @@
 								<% } %>
 							</select>
 						</div>
-						<div class="input_wrap">
-							<div class="item">
-								<div class="left_t">경보 상태</div>
-								<div class="right_c">
-									<div key="left-alarm-state" class="chk_wrap">
-										<label>
-											<input type="checkbox" key="1" <%=(selected.as?.includes(1) && 'checked') ?? 'checked'%>>
-											<div class="box"></div>
-											<div class="text">발생</div>
-										</label>
-										<label>
-											<input type="checkbox" key="2" <%=(selected.as?.includes(2) && 'checked') ?? 'checked'%>>
-											<div class="box"></div>
-											<div class="text">인식</div>
-										</label>
-										<label>
-											<input type="checkbox" key="0" <%=(selected.as?.includes(0) && 'checked') ?? 'checked'%>>
-											<div class="box"></div>
-											<div class="text">해제</div>
-										</label>
-									</div>
-								</div>
-							</div>
 							<!-- <select name="" id="" required="required">
 								<option value="" selected disabled hidden>경보상태 선택</option>
 								<option value="">항목 A</option>
 								<option value="">항목 B</option>
 							</select> -->
+						
+					</div>
+				</div>
+			</div>
+			<div class="box">
+				<div class="title">경보 상태</div>
+				<div class="cont">
+					<div class="item">
+						<div class="right_c">
+							<div key="left-alarm-state" class="chk_wrap">
+								<label>
+									<input type="checkbox" key="1" <%=(selected.as?.includes(1) && 'checked') ?? 'checked'%>>
+									<div class="box"></div>
+									<div class="text">발생</div>
+								</label>
+								<label>
+									<input type="checkbox" key="2" <%=(selected.as?.includes(2) && 'checked') ?? 'checked'%>>
+									<div class="box"></div>
+									<div class="text">인식</div>
+								</label>
+								<label>
+									<input type="checkbox" key="0" <%=(selected.as?.includes(0) && 'checked') ?? 'checked'%>>
+									<div class="box"></div>
+									<div class="text">해제</div>
+								</label>
+							</div>
 						</div>
 					</div>
 				</div>

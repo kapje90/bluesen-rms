@@ -49,6 +49,11 @@ const DI_CACHE = {};
 
 let chartState;
 
+const chartToolTipStatus = {
+  onLableClick: false,
+  date: new Date(),
+};
+
 const getDateBefore2Hour = () => {
   const now = new Date();
   const twoPreviousHours = new Date(now.getTime() - (2 * 60 * 60 * 1000));
@@ -339,25 +344,25 @@ dashboardView.querySelector('[key="i5_cl_cleaning_stts"].state button')
     'click',
     (e) => _createCleaningAction(e.currentTarget, 'i5_cl_cleaning_open_ctrl', 'i5_cl_cleaning_close_ctrl')
   );
-  document.getElementById('data-refresh-btn').addEventListener('click', (e) => {
-    const element = e.currentTarget;
-    const img = element.querySelector('img');
-    element.disabled = true;
-    img.style.animation = '';
-    requestDatRefresh(
-      img,
-      () => {
-        element.disabled = false;
-        img.style.animation = 'none';
-        return '"새로고침"';
-      },
-      () => {
-        element.disabled = false;
-        img.style.animation = 'none';
-        return '"새로고침"';
-      }
-    );
-  });
+document.getElementById('data-refresh-btn').addEventListener('click', (e) => {
+  const element = e.currentTarget;
+  const img = element.querySelector('img');
+  element.disabled = true;
+  img.style.animation = '';
+  requestDatRefresh(
+    img,
+    () => {
+      element.disabled = false;
+      img.style.animation = 'none';
+      return '"새로고침"';
+    },
+    () => {
+      element.disabled = false;
+      img.style.animation = 'none';
+      return '"새로고침"';
+    }
+  );
+});
 
 /**
  * 
@@ -385,7 +390,7 @@ const updateAnalogOutputData = (data, dt) => {
   const updateValue = (key, value, fixed = 1) => {
     const targetElement = dashboardView.querySelector(`[key="${key}"].val`);
     if (targetElement) {
-      targetElement.textContent = isValid(value) && value.toFixed(fixed) || '--';
+      targetElement.value = isValid(value) && value.toFixed(fixed) || '';
     }
   };
 
@@ -588,6 +593,16 @@ const updateDigitalData = (data, dt) => {
   Object.assign(DI_CACHE, data);
   return true;
 };
+
+
+for (const key of ['ctrlbox_fan_temp_set', 'ctrlbox_heater_temp_set']) {
+  const targetElement = dashboardView.querySelector(`[key="${key}"].val`);
+  if (targetElement) {
+    targetElement.addEventListener('change', (e) => {
+      alert('기능 준비 중 입니다.');
+    });
+  }
+}
 
 const remoteControlAutomaticBtn = document.getElementById('remote-control-automatic-btn');
 const remoteControlManualBtn = document.getElementById('remote-control-manual-btn');
@@ -2160,10 +2175,6 @@ const normalizeTrendData = (startIndex, endIndex) => {
   });
 };
 
-const status = {
-  onLableClick: false,
-};
-
 const myChartEle = document.getElementById('myChart');
 const ctx = myChartEle.getContext('2d');
 
@@ -2408,11 +2419,12 @@ const myChart = new Chart(ctx, {
             };
 
             document.querySelector(`label[key=${buttons[tooltipItem.datasetIndex]}] .val`).innerText = value;
-            status.onLableClick = true;
 
             return `${tooltipItem.dataset.label} [${value}]`;
           },
           title: (context) => {
+            chartToolTipStatus.date = new Date(context[0].label);
+            chartToolTipStatus.onLableClick = true;
             return formatTimeWithContext(new Date(context[0].label));
           }
         }
@@ -2551,7 +2563,7 @@ const getMinMaxLabels = () => {
 };
 
 const btnLabelUpdate = () => {
-  if (status.onLableClick) return;
+  if (chartToolTipStatus.onLableClick) return;
   if (myChart.originalData.length) {
     document.querySelector('label[key=i5_cl_val] .val').innerText =
       myChart.originalData[myChart.originalData.length - 1].i5_cl_val;
@@ -2656,6 +2668,10 @@ const addDataToChart = (newData, isRealtime = false) => {
     updateDataRanges(existingData);
 
     return true;
+  }
+
+  if(isRealtime) {
+    chartToolTipStatus.date = new Date(timestamp);
   }
 
   // 새로운 시간대의 데이터

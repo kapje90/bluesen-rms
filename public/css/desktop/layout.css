@@ -916,6 +916,10 @@ input:-webkit-autofill:active {
 	width: 20px;
 	height: 20px;
 }
+.page_name.dashboard_view .left_area .top_zone .floor01 .tool > .box.list img{
+	width: 30px;
+	height: 30px;
+}
 .page_name.dashboard_view .left_area .top_zone .floor02{
 	display: flex;
 	align-items: center;
@@ -1382,6 +1386,7 @@ input:-webkit-autofill:active {
 }
 .data_water .contents .sensor_btn .box_wrap .box .state.ing button{
 	opacity: .3;
+	cursor: default;
 }
 .data_water .contents .sensor_btn .box_wrap .box .img_zone{
 	width: 35px;
@@ -1532,6 +1537,59 @@ input:-webkit-autofill:active {
 .data_control .contents .in_control.type01{
 	border-top: 0;
 }
+.data_control .contents .in_control.type01.disabled .btn_zone button.active {
+    opacity: .4
+}
+
+.data_control .contents .in_control.type01.disabled .btn_zone button:not(.active) {
+    border: 1px solid #b7c3db;
+    background-color: #eef4fe;
+    color: #b7c3db
+}
+
+.data_control .contents .in_control.type01.disabled .cont_zone .box.manual .in_btn {
+    background-color: rgba(56,67,113,.2)
+}
+
+.data_control .contents .in_control.type01.disabled .cont_zone .box.manual .in_btn .btn {
+    opacity: .4
+}
+
+.data_control .contents .in_control.type01.disabled .cont_zone .box.manual .in_btn .btn button {
+    color: #8189a89c
+}
+
+.data_control .contents .in_control.type01.disabled .cont_zone .box.manual .in_btn .btn button.active {
+    color: #22222269
+}
+
+.data_control .contents .in_control.type01.disabled .cont_zone .box.automatic {
+    opacity: .4
+}
+
+.data_control .contents .in_control.type01.disabled .cont_zone .box.gaedo .in_wrap {
+    background-color: rgba(56,67,113,.2)
+}
+
+.data_control .contents .in_control.type01.disabled .cont_zone .box.gaedo .in_wrap .in_input {
+    opacity: .4
+}
+
+.data_control .contents .in_control.type01.disabled .cont_zone .box.gaedo .in_wrap .in_btn {
+    opacity: .4
+}
+
+.data_control .contents .in_control.type01.disabled .cont_zone .box.gaedo .in_wrap .in_btn button {
+    opacity: .5
+}
+
+
+
+
+
+
+
+
 .data_control .contents .in_control.type02{
 
 }
@@ -1885,6 +1943,9 @@ input:-webkit-autofill:active {
 .data_pipeline_info .area_con ul li .info .val{
 	font-size: 18px;
 	font-weight: 500;
+	width: 100%;
+	background: transparent;
+	border: 0;
 }
 .data_pipeline_info .area_con ul li .info .val.blue{
 	color: #2AF0FF;	
@@ -1897,6 +1958,7 @@ input:-webkit-autofill:active {
 	font-size: 13px;
 	font-weight: 400;
 }
+
 /* 온도 보여주기 end */
 
 
@@ -2002,6 +2064,7 @@ input:-webkit-autofill:active {
 	width: 100%;
 	/* height: 88%; */
 	max-height: 88%;
+	height: 65%;
 	background: linear-gradient(180deg, rgba(225,236,255,1) 0%, rgba(255,255,255,1) 30%);
 	box-shadow: 0px 0px 20px #00000026;
 	border-radius: 10px;
@@ -2109,6 +2172,16 @@ input:-webkit-autofill:active {
 .layer_popup .bottom_cont .tab_con .item_wrap{
 	/* padding-bottom: 55px; */
 }
+
+.layer_popup .bottom_cont .tab_con:not(.con04).disabled .item_wrap .item input{
+	opacity: 0.4;
+	border: 1px solid #B7C3DB;
+	background-color: #EEF4FE;
+	color: #626f89;
+	font-size: 15px;
+}
+
+
 .layer_popup .bottom_cont .tab_con .save_btn {
 	position: absolute;
 	bottom: 0px;
@@ -2209,7 +2282,7 @@ input:-webkit-autofill:active {
 	background-color: #344A9A;
 	color: #fff;
 }
-.layer_popup .bottom_cont .tab_con.con01 .item01 .right_con ul li.active::before{
+.layer_popup .bottom_cont .tab_con.con01 .item01 .right_con ul li.on::before{
 	background-color: #9CF339;
 }
 .layer_popup .bottom_cont .tab_con.con01 .item01{}
@@ -3345,6 +3418,71 @@ input:-webkit-autofill:active {
 	margin-top: 10px;
 	overflow: visible;
 }
+.page_name.type02 .left_area .box .cont .item{
+
+}
+.page_name.type02 .left_area .box .cont .item .right_c{
+
+}
+.page_name.type02 .left_area .box .cont .item .right_c .chk_wrap{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 0;
+}
+.page_name.type02 .left_area .box .cont .item .right_c .chk_wrap label{
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	width: 50%;
+}
+.page_name.type02 .left_area .box .cont .item .right_c .chk_wrap label input{
+	opacity: 0;
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+.page_name.type02 .left_area .box .cont .item .right_c .chk_wrap label input:focus + .box{
+	outline: 1px solid #000;
+}
+.page_name.type02 .left_area .box .cont .item .right_c .chk_wrap label input:checked + .box{
+	background-color: #344a9a;
+}
+.page_name.type02 .left_area .box .cont .item .right_c .chk_wrap label input:checked + .box::before{
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+    width: 70%;
+    height: 70%;
+	transform: translate(-50%,-50%);
+	background: url(/images/desktop/icon_color_chk_white.svg) center center no-repeat;
+	background-size: contain;
+}
+.page_name.type02 .left_area .box .cont .item .right_c .chk_wrap label .box{
+	position: relative;
+	border: 1px solid #B7C3DB;
+	border-radius: 3px;
+	width: 18px;
+	height: 18px;
+}
+.page_name.type02 .left_area .box .cont .item .right_c .chk_wrap label .text{
+	margin-left: 8px;
+	font-size: 15px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .page_name.type02 .left_area .box .cont .floor01{
 	display: flex;
 	gap: 5px;
@@ -3545,6 +3683,9 @@ input:-webkit-autofill:active {
 .layer_popup.info .bottom_cont ul.info_wrap li .right_zone select.half{
 	width: 50%;
 }
+.layer_popup.info .bottom_cont ul.info_wrap li .right_zone .chk_wrap:not(.floor_ver){
+	gap: 10px 0;
+}
 .layer_popup.info .bottom_cont ul.info_wrap li .right_zone .chk_wrap{
 	display: flex;
 	flex-wrap: wrap;
@@ -3740,4 +3881,58 @@ label.chk_st01 input[type="checkbox"]:checked + .box::before {
 
 tr.highlighted td:first-child {
 	border-left: 5px solid #344a9a !important;
+}
+
+
+
+
+
+
+.contents .btn_refresh_box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    padding-left: 15px;
+    padding-right: 15px
+}
+
+.contents .btn_refresh_box .date {
+    font-size: 15px;
+    color: #8189a8;
+    font-weight: 400;
+    margin-right: 8px
+}
+
+.contents .btn_refresh_box .btn_refresh {
+    display: inline-flex;
+    background: #fff;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #d0dcec;
+    border-radius: 11px;
+    padding: 5px 10px;
+    cursor: pointer
+}
+
+.contents .btn_refresh_box .btn_refresh img {
+    height: 13px;
+    width: 13px;
+    animation: refresh 2s linear infinite
+}
+
+.contents .btn_refresh_box .btn_refresh span.text {
+    font-size: 15px;
+    margin-left: 5px;
+    color: #8189a8
+}
+
+@keyframes refresh {
+    0% {
+        transform: rotate(0)
+    }
+
+    100% {
+        transform: rotate(360deg)
+    }
 }
