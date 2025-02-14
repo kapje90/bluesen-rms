@@ -1904,7 +1904,7 @@ document.addEventListener('click', (e) => {
     e.target.blur && e.target.blur();
   }
   else handleForbiddenEvent(e);
-  console.log(e.target.tagName);
+
   if (e.target.tagName !== 'CANVAS') closeTooltip();
 }, true);
 
