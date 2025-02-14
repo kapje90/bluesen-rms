@@ -53,6 +53,7 @@
 									<input
 										key="all"
 										type="checkbox"
+										name="type01"
 										<%-allLevelsSelected ? 'checked' : ''%>
 									>
 									</input>
@@ -64,6 +65,7 @@
 									<input 
 										key="<%=alarmLevels[0].level%>" 
 										type="checkbox"
+										name="type01"
 										<%-
 											!allLevelsSelected && isFilterChecked.has(String(alarmLevels[0].level)) ? 
 											'checked' : 
@@ -85,6 +87,7 @@
 												<input 
 													key="<%=alarmLevels[index].level%>" 
 													type="checkbox"
+													name="type01"
 													<%-
 														!allLevelsSelected && isFilterChecked.has(String(alarmLevels[index].level)) ? 
 														'checked' : 
@@ -120,6 +123,7 @@
 												<input 
 													key="<%=systemAlarmItems[index].name%>" 
 													type="checkbox"
+													name="type02"
 													<%-isFilterChecked.has(systemAlarmItems[index].name) ? 'checked' : ''%>
 												>
 												<div class="text"><%=systemAlarmItems[index].description%></div>
@@ -151,6 +155,7 @@
 												<input 
 													key="<%=eventAlarmItems[index].name%>" 
 													type="checkbox" 
+													name="type03"
 													<%-isFilterChecked.has(eventAlarmItems[index].name) ? 'checked' : ''%>
 												>
 												<div class="text"><%=eventAlarmItems[index].description%></div>

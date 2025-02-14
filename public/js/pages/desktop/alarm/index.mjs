@@ -397,19 +397,28 @@ const currentFilterOption = {
 };
 
 const currentFilterOptionInit = () => {
-  const checkedAlarmLevels = document.querySelectorAll('.side_plate.alarm .item_wrap .item01 input[name=type01]:checked');
+  const checkedAlarmLevels = document.querySelectorAll('div.left_area div.box tr input[name=type01]:checked');
   const alarmLevels = [];
   for (const checkAlarmLevel of checkedAlarmLevels) {
-    alarmLevels.push(checkAlarmLevel.getAttribute('key'));
+    const levelKey = checkAlarmLevel.getAttribute('key');
+    if (levelKey === 'all') {
+      alarmLevels.splice(0, alarmLevels.length);
+      document.querySelectorAll('div.left_area div.box tr input[name=type01]:not([key="all"])').
+        forEach(elementWithoutAll => alarmLevels.push(elementWithoutAll.getAttribute('key')));
+      break;
+    }
+    else {
+      alarmLevels.push(checkAlarmLevel.getAttribute('key'));
+    }
   }
 
   const alarmItems = [];
-  const checkedAlarmEvents = document.querySelectorAll('.side_plate.alarm .item_wrap .item02 input[name=type02]:checked');
+  const checkedAlarmEvents = document.querySelectorAll('div.left_area div.box tr input[name=type02]:checked');
   for (const checkedAlarmEvent of checkedAlarmEvents) {
     alarmItems.push(checkedAlarmEvent.getAttribute('key'));
   }
 
-  const checkedAlarmSystems = document.querySelectorAll('.side_plate.alarm .item_wrap .item03 input[name=type03]:checked');
+  const checkedAlarmSystems = document.querySelectorAll('div.left_area div.box tr input[name=type03]:checked');
   for (const checkedAlarmSystem of checkedAlarmSystems) {
     alarmItems.push(checkedAlarmSystem.getAttribute('key'));
   }
@@ -418,29 +427,54 @@ const currentFilterOptionInit = () => {
   currentFilterOption.items = new Set(alarmItems);
 };
 
+const debounce = (fn, delay = 800) => {
+  let timeoutId;
 
+  return (...args) => {
+    clearTimeout(timeoutId);
 
-// 여기에 필터 설정을 추가
+    timeoutId = setTimeout(() => {
+      fn.apply(null, args);
+    }, delay);
+  };
+};
 
+const filterSaveAction = (e) => {
+  currentFilterOptionInit();
+  if (currentFilterOption.items.size === 0 && currentFilterOption.levels.size === 0) {
+    // TODO 여기에 사용자 메시지 추가, 경보 레벨과 경보 항목 둘 다 없으면 경보가 안날라온다는 확인 필요
+  }
+  else if (currentFilterOption.items.size === 0) {
 
+  }
+  else if (currentFilterOption.levels.size === 0) {
 
+  }
 
+  currentStatus.keysFilter = Array.from(currentFilterOption.levels.union(currentFilterOption.items));
+  // urlManager.updateUrlParams();
 
+  const method = 'POST';
+  const url = '/api/auth/settings/alarm';
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    },
+    body: JSON.stringify(currentStatus.keysFilter)
+  })
+    .then(() => {
+      location.reload();
+    });
+};
 
+const debouncedFilterSaveAction = debounce(filterSaveAction);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+document.querySelectorAll('.page_name.alarm .box input[key][type="checkbox"]')
+  .forEach(element => {
+    element.addEventListener('change', debouncedFilterSaveAction);
+  });
 
 
 
@@ -528,10 +562,6 @@ socket.on(TargetDataType.ALARM_MONITORING, (recive) => {
   }
 });
 
-currentStatus.keysFilter.forEach(key => {
-  const ele = document.querySelector(`.page_name.alarm .left_area input[key="${key}"]`);
-  if (ele) ele.checked = true;
-});
 currentFilterOptionInit();
 
 document.querySelectorAll('.table_wrap tbody tr[key]').forEach(item => {
@@ -574,6 +604,24 @@ const currentURL = new URL(location.href);
 const redirect = (url) => history.replaceState ?
   (history.replaceState(null, document.title, url), history.go(0)) :
   location.replace(url);
+
+document.querySelector('button[key="left-refresh"]').addEventListener('click', () => {
+  const checkedAlarmLevels = document.querySelectorAll('div.left_area div.box tr input[name=type01]:checked');
+  const checkedAlarmEvents = document.querySelectorAll('div.left_area div.box tr input[name=type02]:checked');
+  const checkedAlarmSystems = document.querySelectorAll('div.left_area div.box tr input[name=type03]:checked');
+  checkedAlarmLevels.forEach(value => (value.checked = false));
+  checkedAlarmEvents.forEach(value => (value.checked = false));
+  checkedAlarmSystems.forEach(value => (value.checked = false));
+  alarmDefaultFilter.forEach(filter => {
+    const ele = document.querySelector(`.page_name.alarm .box input[key="${filter}"][type="checkbox"]`);
+    if (ele) {
+      ele.checked = true;
+      ele.dispatchEvent(new Event('change'));
+    }
+  });
+
+  debouncedFilterSaveAction();
+});
 
 const pagenationSt = document.querySelector('.pagination_st');
 const pageLeftBtn = pagenationSt.querySelector('.arrow.left_move');
