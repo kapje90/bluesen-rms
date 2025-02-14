@@ -8,6 +8,7 @@ const { REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/ads/defin
 const { withTransaction } = require('../../../../config/db');
 const DeviceRepository = require('../../../core/repository/device');
 const AlarmCountRepository = require('../../../core/repository/alarmCount');
+const AlarmItemsRepository = require('../../../core/repository/alarmItems');
 const AlarmTypeRepository = require('../../../core/repository/alarmType');
 
 const EVENT_SUB_DEVICE_NAME = "subToDevice";
@@ -401,7 +402,11 @@ const onAlarmMonitoring = (socket) => {
               const alarm_type = alarm.cin.con.alarm_type;
               const alarm_type_description =
                 AlarmTypeRepository.nameToData[alarm.cin.con.alarm_type]?.description ?? '';
+              const alarm_origin = is_event ?
+                srnToTypeObj[alarm.fr[1]].city :
+                (AlarmItemsRepository.nameToData[alarm.cin.con.alarm_item]?.type_name ?? '');
               const alarm_level = alarm.cin.con.alarm_level;
+              const alarm_value = alarm.cin.con.alarm_value;
               const alarm_state = alarm.cin.con.alarm_state;
               const alarm_occ_string = alarm.cin.con.alarm_occ_string;
               const alarm_occ_time = alarm.cin.con.alarm_occ_time;
@@ -410,8 +415,8 @@ const onAlarmMonitoring = (socket) => {
               const alarm_recog = alarmHistory.alarmRecogs[alarm.rn] ? true : false;
               newData.push({
                 key, deviceType, deviceTypeDescription, srn, city, address, alarm_item,
-                alarm_type, alarm_type_description, alarm_level, alarm_state, alarm_occ_string,
-                alarm_occ_time, alarm_free_string, alarm_free_time, alarm_recog
+                alarm_type, alarm_type_description, alarm_origin, alarm_level, alarm_value, alarm_state,
+                alarm_occ_string, alarm_occ_time, alarm_free_string, alarm_free_time, alarm_recog
               });
             }
 

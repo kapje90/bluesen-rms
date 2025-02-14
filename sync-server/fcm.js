@@ -6,6 +6,8 @@ const AlarmCountRepository = require('../src/core/repository/alarmCount');
 const AlarmLevelRepository = require('../src/core/repository/alarmLevel');
 const AlarmDataTypeRepository = require('../src/core/repository/alarmDataType');
 const AlarmItemsRepository = require('../src/core/repository/alarmItems');
+const AlarmItemTypeRepository = require('../src/core/repository/alarmItemType');
+const AlarmTypeRepository = require('../src/core/repository/alarmType');
 const { aeRn, mqtt } = require('../config/onem2m');
 const { withTransaction } = require('../config/db');
 const { faviconUrl, devConsoleLog } = require('../config');
@@ -86,11 +88,11 @@ module.exports = {
                 }
 
                 // if (!(sub.err && sub.err.status === 409)) {
-                  // await dataUtils.delay(50);
-                  await processFindDataAfterContainerSubscription(conn, deviceStore, noti, device, noti.rn);
-                  
-                  // await dataUtils.delay(500);
-                  await processContainerCreation(conn, deviceStore, device, noti);
+                // await dataUtils.delay(50);
+                await processFindDataAfterContainerSubscription(conn, deviceStore, noti, device, noti.rn);
+
+                // await dataUtils.delay(500);
+                await processContainerCreation(conn, deviceStore, device, noti);
                 // }
               }
             }
@@ -236,14 +238,24 @@ const processFCMNotification = async (conn, device, body, cntRn) => {
   const sendCount = sendResults.initialResults?.map(value => value.tokens.length).reduce((acc, curr) => acc + curr, 0) || 0;
   devConsoleLog(`${device.type_name} ${device.srn} send:${sendCount} fail:${sendResults.finalFailedTokens?.length} deleted:${sendResults.tokensToDelete?.length}`);
 
+  let is_event = false;
+  if (AlarmItemsRepository.nameToData[body.con.alarm_item]?.type === AlarmItemTypeRepository.nameToIdx['Event']) {
+    is_event = true;
+  }
+
   const newSocketData = [{
     key: cntRn,
     deviceType: device.type_name,
+    deviceTypeDescription: device.type_description,
     srn: device.srn,
     city: device.city,
     address: device.address,
     alarm_item: body.con.alarm_item,
+    alarm_type: body.con.alarm_type,
+    alarm_type_description: AlarmTypeRepository.nameToData[body.con.alarm_type]?.description ?? '',
+    alarm_origin: is_event ? device.city : (AlarmItemsRepository.nameToData[body.con.alarm_item]?.type_name ?? ''),
     alarm_level: body.con.alarm_level,
+    alarm_value: body.con.alarm_value,
     alarm_state: body.con.alarm_state,
     alarm_occ_string: body.con.alarm_occ_string,
     alarm_occ_time: body.con.alarm_occ_time,

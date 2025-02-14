@@ -143,7 +143,7 @@ class RmsDeviceRepository extends BaseRepository {
     const { error, value } = this.srnSchema.validate(srn);
     if (error) throw new TypeError('Invalid "srn" format.');
 
-    const query = `SELECT d.*, t.name AS type_name
+    const query = `SELECT d.*, t.name AS type_name, t.description AS type_description
       FROM rms_device d
       JOIN rms_device_type t ON d.type = t.idx
       WHERE d.srn = ?;`;
@@ -156,6 +156,7 @@ class RmsDeviceRepository extends BaseRepository {
         srn: rows[0].srn,
         type: rows[0].type,
         type_name: rows[0].type_name,
+        type_description: rows[0].type_description,
         city: rows[0].city,
         address: rows[0].address,
         lat: rows[0].lat,
