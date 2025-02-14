@@ -1904,6 +1904,8 @@ document.addEventListener('click', (e) => {
     e.target.blur && e.target.blur();
   }
   else handleForbiddenEvent(e);
+  console.log(e.target.tagName);
+  if (e.target.tagName !== 'CANVAS') closeTooltip();
 }, true);
 
 
@@ -2425,6 +2427,7 @@ const myChart = new Chart(ctx, {
           title: (context) => {
             chartToolTipStatus.date = new Date(context[0].label);
             chartToolTipStatus.onLableClick = true;
+            updateDataRangeText();
             return formatTimeWithContext(new Date(context[0].label));
           }
         }
@@ -2545,7 +2548,7 @@ document.querySelector('.canvas_wrap').addEventListener('wheel', (e) => {
     myChart.update('none');
   } else {
     // Zoom 동작
-    const zoomPercent = e.deltaY < 0 ? 1.1 : 0.9;
+    const zoomPercent = e.deltaY < 0 ? 1.05 : 0.95;
     myChart.zoom(zoomPercent);
   }
 }, { passive: false });
@@ -2619,6 +2622,40 @@ const formatTimeWithContext = (date) => {
   return `${String(date.getFullYear()).slice(-2)}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 };
 
+const showTooltipAtIndex = (index) => {
+  myChart.update();
+  const makeArray = (index) => {
+    const datasetCount = myChart.data.datasets.length;
+    return Array.from({ length: datasetCount }, (_, i) => ({
+      datasetIndex: i,
+      index: index
+    }));
+  };
+  const option = makeArray(index);
+
+  myChart.setActiveElements(option);
+
+  const chartArea = myChart.chartArea;
+  myChart.tooltip.setActiveElements(
+    option,
+    {
+      x: (chartArea.left + chartArea.right) / 2,
+      y: (chartArea.top + chartArea.bottom) / 2,
+    });
+};
+
+const closeTooltip = () => {
+  if (myChart.getActiveElements().length > 0) {
+    myChart.setActiveElements([]);
+  }
+
+  if (myChart.tooltip.getActiveElements().length > 0) {
+    myChart.tooltip.setActiveElements([], { x: 0, y: 0 });
+  }
+
+  myChart.update();
+};
+
 const previousChartValues = {
   // AI 데이터
   i5_cl_val: undefined,
@@ -2670,7 +2707,7 @@ const addDataToChart = (newData, isRealtime = false) => {
     return true;
   }
 
-  if(isRealtime) {
+  if (isRealtime) {
     chartToolTipStatus.date = new Date(timestamp);
   }
 
@@ -2745,6 +2782,7 @@ tendencyWatchBtn.addEventListener('click', async (e) => {
   timeLabel.classList.remove('disable');
 
   chartState.isRealtime = false;
+  chartToolTipStatus.onLableClick = false;
 
   myChart.scales.x.options.max = myChart.data.labels.length - 1;
   const { maxLabel } = getMinMaxLabels();
@@ -2791,6 +2829,8 @@ directionArea.querySelector('.arrow.left_arrow').addEventListener('click', async
   if (start < chartState.currentRange.limitRange.start)
     start = chartState.currentRange.limitRange.start;
 
+  chartToolTipStatus.onLableClick = false;
+
   await updateChartTimeRange(new Date(end), currentSelectedValue);
   myChart.update();
 });
@@ -2803,6 +2843,8 @@ directionArea.querySelector('.arrow.right_arrow').addEventListener('click', asyn
   if (start > chartState.currentRange.limitRange.end) return;
   if (end > chartState.currentRange.limitRange.end)
     end = chartState.currentRange.limitRange.end;
+
+  chartToolTipStatus.onLableClick = false;
 
   await updateChartTimeRange(new Date(end), currentSelectedValue);
   myChart.update();
@@ -2828,6 +2870,7 @@ document.addEventListener('keydown', (e) => {
 });
 const debouncedUpdate = debounce(updateChartAspectRatio);
 window.addEventListener('resize', debouncedUpdate);
+updateChartAspectRatio();
 
 const updateDataRangeText = (startDate, endDate) => {
   const formatDate = (date) => {
@@ -2841,11 +2884,14 @@ const updateDataRangeText = (startDate, endDate) => {
     return `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
   };
 
-  const start = formatDate(startDate);
-  const end = formatDate(endDate);
+  // const start = formatDate(startDate);
+  // const end = formatDate(endDate);
 
-  directionDate.querySelector('.front').textContent = start;
-  directionDate.querySelector('.back').textContent = end;
+  // directionDate.querySelector('.front').textContent = start;
+  // directionDate.querySelector('.back').textContent = end;
+  directionDate.querySelector('.front').textContent = formatDate(chartToolTipStatus.date);
+  directionDate.querySelector('.back').textContent = '';
+  directionDate.querySelector('i').textContent = '';
 };
 
 const updateChartTimeRange = async (end, hours) => {
@@ -2927,6 +2973,7 @@ const updateChartTimeRange = async (end, hours) => {
 
   updateDataRangeText(start, end);
   normalizeTrendData(startIndex, endIndex);
+  showTooltipAtIndex(endIndex);
 
   // 차트 스타일 복구
   myChart.data.datasets.forEach((dataset, index) => {
