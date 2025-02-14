@@ -3,6 +3,16 @@ import "/js/common/customSelect.mjs";
 
 const HISTORY_POPUP_TEMPLATE = document.getElementById('history-popup-template').cloneNode(true);
 
+const dateObjToString = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+
+  return `${year}.${month}.${day}. ${hour}:${minute}`;
+};
+
 const keyMappings = {
   'value': '데이터',
   'description': '설명',
@@ -14,7 +24,25 @@ const keyMappings = {
   'user_list': '사용자 목록',
   'oldValue': '수정 전',
   'newValue': '수정 후',
+  'recog': '경보인식',
+  'user_name': '사용자명',
+  'recognition_time': '일시',
 };
+
+const parseISODate = (input) => {
+  if (typeof input !== 'string') {
+    return input;
+  }
+  
+  const isoDatePattern = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+  
+  if (isoDatePattern.test(input)) {
+    const date = new Date(input);
+    return isNaN(date.getTime()) ? input : dateObjToString(date);
+  }
+  
+  return input;
+}
 
 const displayFormattedJSON = (data, container) => {
   const translateKey = (key) => {
@@ -43,7 +71,7 @@ const displayFormattedJSON = (data, container) => {
         li.innerHTML = `<strong>${translatedKey}:</strong>`;
         li.appendChild(objectToHTML(value, false));
       } else {
-        li.innerHTML = `<strong>${translatedKey}:</strong> ${value}`;
+        li.innerHTML = `<strong>${translatedKey}:</strong> ${parseISODate(value)}`;
       }
 
       ul.appendChild(li);
@@ -80,13 +108,8 @@ document.querySelectorAll('.page_name.history .table_wrap tr').forEach(tr => {
 
     const tdDate = tr.querySelector('td[date]').getAttribute('date');
     const date = new Date(tdDate);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hour = String(date.getHours()).padStart(2, '0');
-    const minute = String(date.getMinutes()).padStart(2, '0');
 
-    openEventPopup(info, `${year}.${month}.${day}. ${hour}:${minute}`);
+    openEventPopup(info, dateObjToString(date));
   });
 
 });
