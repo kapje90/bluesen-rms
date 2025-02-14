@@ -17,10 +17,11 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const { alarmQuery, alarmList } = await alarmService.findAlarms(req.user.id);
 
   try {
+    const queryKeys = Array.isArray(req.query.keys) ? req.query.keys : (req.query.keys ? [req.query.keys] : []);
     const query = alarmQuery.map(v => `keys=${v}`).join('&');
     const url = '/m/alarm' + (alarmQuery.length ? `?${query}` : '');
-    if ((req.query.keys?.length ?? 0) !== alarmQuery.length) return res.redirect(url);
-    if (!alarmQuery.every((e, i) => e === req.query.keys[i])) return res.redirect(url);
+    if ((queryKeys.length ?? 0) !== alarmQuery.length) return res.redirect(url);
+    if (!alarmQuery.every((e, i) => e === queryKeys[i])) return res.redirect(url);
   } catch { }
 
   res.render('pages/mobile/alarm', {
