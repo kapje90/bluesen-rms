@@ -286,18 +286,18 @@ class RmsAlarmHistoryRepository extends BaseRepository {
    * 경보 이력을 검색하는 함수
    * @param {{
    *  uIdx: number,
-   *  levels: Array<number>|undefined
-   *  items: Array<string>|undefined
-   *  deviceTypes: Array<number>|undefined
+   *  levels: Array<number>|[]
+   *  items: Array<string>|[]
+   *  deviceTypes: Array<number>|[]
    *  address: string|undefined
    *  startDate: Date|undefined
    *  endDate: Date|undefined
-   *  page: number|undefined
-   *  pageSize: number|undefined
+   *  page: number|1
+   *  pageSize: number|10
    *  sort: Array<{
    *    column: 'occ_time'|'duration_time'|'alarm_level'|'device_type'|'city',
    *    direction: 'asc'|'desc'
-   * }>|undefined
+   * }>|[{ column: 'occ_time', direction: 'desc' }]
    * }} options - 검색 옵션
    * @returns {Promise<{total: number, rows: Array<import('../model/schema/alarmHistory').RmsAlarmHistoryObject>}>}
    */
@@ -315,10 +315,12 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       sort = [{ column: 'occ_time', direction: 'desc' }]
     } = options;
 
-    if (isNaN(uIdx)) return { total: 0, rows: [] };
+    if (isNaN(uIdx)) return { page, pageSize, total: 0, rows: [], totalPages: 1 };
 
     const whereConditions = ['du.u_idx = ?', 'ah.is_alarm = 1'];
     const params = [uIdx];
+
+    if(!levels.length || !items.length) return { page, pageSize, total: 0, rows: [], totalPages: 1 };
 
     if (levels.length) {
       whereConditions.push(`ah.alarm_level IN (${levels.map(_ => '?').join(', ')})`);
