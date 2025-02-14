@@ -509,8 +509,6 @@ class AlarmService {
       }
 
       await Promise.all(recogPromises);
-
-      console.log('rms_alarm_history init success');
     });
   }
 

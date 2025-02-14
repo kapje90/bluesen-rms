@@ -107,13 +107,24 @@ class CacheServer {
 
 dbConstInit()
   .then(async () => {
+    console.log('server axios retry setting start...');
     axiosRetry(axios);
     console.log('server axios retry setting success');
+
+    console.log('bluesen device all subscribe start...');
     await DeviceService.init();
+    console.log('bluesen device all subscribe success');
+
+    console.log('bluesen-rms resource reset start...');
     await bluesen.ae.resetBluesenAE();
     await bluesen.ae.resetBluesenCNT();
+    console.log('bluesen-rms resource reset success');
+    
+    console.log('bluesen alarm monitor init start...');
     await AlarmService.init();
-    console.log('bluesen onem2m resource init success');
+    console.log('bluesen alarm monitor init success');
+
+    console.log('-----------sync-server all init complete--------');
   })
   .then(() => {
     const server = new CacheServer();
