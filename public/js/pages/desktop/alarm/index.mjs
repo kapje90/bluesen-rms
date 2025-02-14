@@ -548,8 +548,10 @@ document.querySelectorAll('.page_name.alarm .box.level input[key][type="checkbox
     const key = element.getAttribute('key');
     element.addEventListener('change', e => {
       if (key === 'all') {
-        document.querySelectorAll('.page_name.alarm .box.level input[type="checkbox"]:not([key="all"])').
-          forEach(elementWithoutAll => elementWithoutAll.checked = !element.checked);
+        if (element.value) {
+          document.querySelectorAll('.page_name.alarm .box.level input[type="checkbox"]:not([key="all"])').
+            forEach(elementWithoutAll => elementWithoutAll.checked = false);
+        }
       }
       else {
         let allChecked = true;
