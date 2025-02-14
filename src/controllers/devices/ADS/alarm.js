@@ -262,7 +262,38 @@ const makeRecog = wrapAsyncDBController(async (req, res) => {
     );
 
     const baseRn = `${deviceSrn}/Alarm/Monitor/${rn}`;
-    const recive = await onem2m.createContainerAndContentAndSub(
+    const cinRecive = await onem2m.core.get(`${baseRn}/la`);
+    if (cinRecive.err) throw ERROR_CODES.RECOG_FAIL;
+
+    const cinContent = cinRecive["m2m:cin"]?.con ?? {};
+    if (Object.keys(cinContent.extra_info).length) {
+      if (!cinContent.extra_info.action) cinContent.extra_info.action = {};
+
+      cinContent.extra_info.recog_user_idx = req.user.id;
+      cinContent.extra_info.recog_user_name = user.name;
+      cinContent.extra_info.recog_user_email = user.email;
+      cinContent.extra_info.action.recog = {
+        user_name: user.name,
+        recognition_time: new Date().toISOString()
+      };
+    }
+    else {
+      cinContent.extra_info = {
+        user_idx: req.user.id,
+        user_name: user.name,
+        user_email: user.email,
+        target_device_idx: device.idx,
+        target_device_address: device.address,
+        type_description: '경보인식',
+        action: {
+          recognition_time: new Date().toISOString()
+        }
+      };
+    }
+    const createConRecive = await onem2m.createContent(`${deviceSrn}/Alarm/Monitor`, rn, cinContent);
+    if (createConRecive.err) throw ERROR_CODES.RECOG_FAIL;
+
+    const cntCreateRecive = await onem2m.createContainerAndContentAndSub(
       baseRn,
       'recog',
       bluesen.SUB_NAME,
@@ -270,15 +301,10 @@ const makeRecog = wrapAsyncDBController(async (req, res) => {
       user.email
     );
 
-    if (recive.err && recive.err.status !== 409) throw ERROR_CODES.RECOG_FAIL;
+    if (cntCreateRecive.err && cntCreateRecive.err.status !== 409)
+      throw ERROR_CODES.RECOG_FAIL;
 
     res.success(SUCCESS_CODES.MAKE_RECOG, true);
-    // AlarmService.userAlarmGenerate({
-    //   deviceType: device.type_name,
-    //   deviceSrn: device.srn,
-    //   alarmItem: "RECOGNITION",
-    //   additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @경보인식`
-    // });
   }
   catch (err) {
     if (err instanceof errors.BaseCustomError) {

@@ -32,11 +32,11 @@ class RmsAlarmItemsRepository extends BaseRepository {
         FROM rms_alarm_items ai 
         JOIN rms_alarm_item_type ait 
           ON ai.type = ait.idx
-        WHERE activation = 1
         ORDER BY ai.description ASC`
       );
       rows.forEach(value => {
-        RmsAlarmItemsRepository.list.push(value);
+        if (value.activation)
+          RmsAlarmItemsRepository.list.push(value);
         RmsAlarmItemsRepository.nameToData[value.name] = value;
 
         if (!RmsAlarmItemsRepository.adtypeToName[value.ad_type])
