@@ -59,17 +59,10 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       ) VALUES (
         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
       ) ON DUPLICATE KEY UPDATE
-        device_type = VALUES(device_type),
-        alarm_origin = VALUES(alarm_origin),
-        alarm_type = VALUES(alarm_type),
-        alarm_level = VALUES(alarm_level),
         alarm_state = VALUES(alarm_state),
-        alarm_value = VALUES(alarm_value),
         free_time = VALUES(free_time),
         free_string = VALUES(free_string),
         duration_time = VALUES(duration_time),
-        recog = VALUES(recog),
-        occ_string = VALUES(occ_string),
         is_alarm = VALUES(is_alarm),
         extra_info = VALUES(extra_info)
     `;
