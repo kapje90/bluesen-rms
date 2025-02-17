@@ -49,7 +49,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   if (duSort === 'asc' || duSort === 'desc') sort.push({ column: 'duration_time', direction: duSort });
   if (lvSort === 'asc' || lvSort === 'desc') sort.push({ column: 'alarm_level', direction: lvSort });
 
-  const { alarmQuery, alarmList } = await alarmService.findAlarms(
+  const { alarmQuery, alarmList, start, now: end } = await alarmService.findAlarms(
     req.user.id,
     {
       page, pageSize,
@@ -83,6 +83,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       alarmCount,
       alarmCount,
       alarmQuery,
+      start, end,
     }
   );
 });

@@ -180,7 +180,19 @@
 		<div class="top_zone">
 			<div class="left">
 				<div class="title">경보 알림</div>
-				<div class="date">#2024.10.07~2024.10.11</div>
+				<%
+				const formatDate2 = d => 
+					[d.getFullYear(), d.getMonth() + 1, d.getDate()]
+						.map((v, i) => i ? v.toString().padStart(2, '0') : v).join('.');
+				%>
+				<div class="date">
+					#
+					<%=start.toLocaleDateString().replaceAll(' ', '')%>
+					~
+					<span key="title-last-date">
+						<%=end.toLocaleDateString().replaceAll(' ', '')%>
+					</span>
+				</div>
 				<div class="circle">
 					전체
 					<span class="color"><%=alarmList.total%></span>

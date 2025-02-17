@@ -159,21 +159,29 @@ class Alarm {
   setAlarmState(state) {
     const element = this.element.querySelector('td[key=alarm_state]');
     element.classList = 'tag';
+
+    const recogBtn = this.element.querySelector('[key="recog_btn"] button');
     if (state === 0) {
       element.classList.add('clear');
       element.textContent = '해제';
+      recogBtn.classList.add('opacity');
+      recogBtn.removeEventListener('click', alarmRecognitionAction);
     }
     else if (state === 1) {
       element.classList.add('occurrence_0');
       element.textContent = '발생';
+      recogBtn.classList.remove('opacity');
     }
     else if (state === 2) {
       element.classList.add('occurrence_1');
       element.textContent = '발생';
+      recogBtn.classList.remove('opacity');
     }
     else if (state === 3) {
       element.classList.add('recognition');
       element.textContent = '인식';
+      recogBtn.classList.add('opacity');
+      recogBtn.removeEventListener('click', alarmRecognitionAction);
     }
   }
   /**
@@ -277,6 +285,23 @@ const insertItemInOrder = (newItemElement) => {
   }
 };
 
+const formatStringDate = (s) => {
+  const year = s.slice(2, 4);
+  const month = s.slice(4, 6);
+  const day = s.slice(6, 8);
+  const hours = s.slice(8, 10);
+  const minutes = s.slice(10, 12);
+
+  return `${year}/${month}/${day} ${hours}:${minutes}`;
+};
+
+const formatStringDateForTitle = d =>
+  [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+    .map(
+      (v, i) => i ? v.toString().padStart(2, '0') : v
+    )
+    .join('.');
+
 /**
  * 
  * @param {Object} data 
@@ -326,12 +351,12 @@ const createAlarm = (data) => {
     <td key="device_type" class="borderLN">${data.deviceTypeDescription}</td>
     <td key="address" class="textAL">${data.address}</td>
     <td key="alarm_item">${data.alarm_occ_string}</td>
-    <td key="alarm_datetime">${formatDate(alarm_occ_time)}</td>
+    <td key="alarm_datetime">${formatStringDate(data.alarm_occ_time)}</td>
     <td key="alarm_duration">${data.alarm_duration_time ? data.alarm_duration_time : '-'}</td>
     <td key="alarm_state" class="${tag}">${tagText}</td>
     <td key="alarm_level">${data.alarm_level}</td>
     <td key="alarm_type">${data.alarm_type_description} </td>
-    <td key="alarm_value">${alarm_value}</td>
+    <td key="alarm_value">${data.alarm_value}</td>
     <td key="alarm_origin">${data.alarm_origin}</td>
     <td key="recog_btn" class="borderRN">
       <button type="button" class="confirem_btn ${tagText === '발생' ? '' : 'opacity'}">
@@ -340,13 +365,16 @@ const createAlarm = (data) => {
     </td>
   `;
 
-  alarmItem.querySelector(`[key="recog_btn"] button:not('opacity')`).addEventListener('click', alarmRecognitionAction);
+  const recogBtn = alarmItem.querySelector(`[key="recog_btn"] button:not(.opacity)`);
+  recogBtn && recogBtn.addEventListener('click', alarmRecognitionAction);
   new Alarm(alarmItem).update(data);
 
   insertItemInOrder(alarmItem);
+  updateTitleLastDate(new Date(data.key));
 };
 
 const alarmRecognitionAction = (e) => {
+  if (!confirm('경보를 확인하시겠습니까?')) return;
   const element = e.srcElement.closest('tr[key]');
   const alarm = new Alarm(element);
   const alarmState = alarm.getAlarmState();
@@ -362,7 +390,6 @@ const alarmRecognitionAction = (e) => {
     }
   })
     .then(response => {
-      closeLoading();
       return response.json();
     })
     .then(data => {
@@ -533,6 +560,12 @@ const findLatestDate = () => {
   };
 };
 
+const titleLastDateSpan = document.querySelector(`span[key="title-last-date"]`);
+const updateTitleLastDate = (dt) => {
+  const ds = formatStringDateForTitle(dt);
+  titleLastDateSpan.textContent = ds;
+};
+
 socket.on(TargetDataType.ALARM_MONITORING, (recive) => {
   if (recive.type === 'sub') {
     const result = findLatestDate();
@@ -548,8 +581,12 @@ socket.on(TargetDataType.ALARM_MONITORING, (recive) => {
   }
   else if (recive.type === 'newAlarm') {
     for (const item of recive.data) {
-      createAlarm(item);
+      const page = Number(currentURL.searchParams.get('page') || 1);
+      if (page === 1) {
+        createAlarm(item); // TODO : 페이지가 1이 아닐때 다른 방법으로 알려줘야할듯
+      }
     }
+
 
     const method = 'DELETE';
     const url = '/api/devices/history/alarm/count';
@@ -567,6 +604,8 @@ currentFilterOptionInit();
 document.querySelectorAll('.table_wrap tbody tr[key]').forEach(item => {
   const alarm = new Alarm(item);
   alarm.setAlarmLevel(alarm._getAttribute('alarm_level'));
+  const recogBtn = alarm.element.querySelector(`[key="recog_btn"] button:not(.opacity)`);
+  recogBtn && recogBtn.addEventListener('click', alarmRecognitionAction);
 });
 
 
