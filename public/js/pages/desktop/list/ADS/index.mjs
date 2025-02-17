@@ -595,11 +595,78 @@ const updateDigitalData = (data, dt) => {
 };
 
 
+const requestFanTemperature = (key, name, value, okAction, restoreAction) => {
+  const url = `/api/devices/ADS/${srn}/AO`;
+  const method = 'POST';
+  const body = {};
+  body[key] = value;
+
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    },
+    body: JSON.stringify(body),
+  })
+    .then(response => {
+      return response.json();
+    })
+    .then(data => {
+      if (data.data) {
+        // okAction && okAction();
+        loadingState[data.data.request_time] = {
+          name, okAction, restoreAction, timeoutId: setTimeout(() => {
+            if (loadingState[data.data.request_time]) {
+              restoreAction && restoreAction();
+              alert(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+            }
+          }, 10000)
+        };
+        socket.emit("subToDevice", {
+          srn,
+          tdType: TargetDataType.ADS.INFO_REQUEST,
+          detail: `${data.data.request_time}/result`
+        });
+      }
+      else {
+        restoreAction && restoreAction();
+        if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
+        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      restoreAction && restoreAction();
+      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
 for (const key of ['ctrlbox_fan_temp_set', 'ctrlbox_heater_temp_set']) {
   const targetElement = dashboardView.querySelector(`[key="${key}"].val`);
   if (targetElement) {
     targetElement.addEventListener('change', (e) => {
-      alert('기능 준비 중 입니다.');
+      if (targetElement.reportValidity()) {
+        let name = '';
+        if (key === 'ctrlbox_heater_temp_set') name = '"제어반 히터 온도 설정" ';
+        else if (key === 'ctrlbox_fan_temp_set') name = '"제어반 팬 온도 설정" ';
+
+        targetElement.parentElement?.classList.add('disabled');
+        requestFanTemperature(
+          key,
+          name,
+          targetElement.value,
+          () => {
+            targetElement.parentElement?.classList.remove('disabled');
+            alert(`${name}이 성공하였습니다.`);
+          },
+          () => {
+            targetElement.parentElement?.classList.remove('disabled');
+            targetElement.value = AO_CACHE[key];
+            return name;
+          },
+        );
+      }
     });
   }
 }
@@ -1107,7 +1174,7 @@ const adjustPopupOperationEvent = (popup) => {
     const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
     const isAOChanged = Object.keys(aoBody).length ? true : false;
     const isDOChanged = Object.keys(doBody).length ? true : false;
-    if(!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
+    if (!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
     if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
       return;
 
@@ -1174,7 +1241,7 @@ const adjustPopupPhaseEvent = (popup) => {
     const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
     const isAOChanged = Object.keys(aoBody) ? true : false;
     const isDOChanged = Object.keys(doBody) ? true : false;
-    if(!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
+    if (!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
     if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
       return;
 
@@ -1244,7 +1311,7 @@ const adjustPopupForceeEvent = (popup) => {
     const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
     const isAOChanged = Object.keys(aoBody) ? true : false;
     const isDOChanged = Object.keys(doBody) ? true : false;
-    if(!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
+    if (!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
     if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
       return;
 
