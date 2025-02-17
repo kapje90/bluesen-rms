@@ -194,12 +194,7 @@ class Alarm {
 
     const color = alarmLevelToData[level].color;
     if (color) {
-      const border = `1px solid ${color}`;
-      element.style.backgroundColor = color;
-      element.style.border = border;
-      // if (element.previousElementSibling) {
-      //   element.previousElementSibling.style.border = border;
-      // }
+      this.element.style.color = color;
     }
   }
   setAlarmTime(occ, free = undefined) {
