@@ -72,6 +72,11 @@
 
 
 <div class="page_name history type02">
+	<div id="alarm-level-info">
+		<% for(const [key, value] of Object.entries(alarmLevelToData)) { %>
+			<div level="<%=key%>" color="<%=value.color%>"></div>
+		<% } %>
+	</div>
 	<div class="left_area">
 		<div class="top_title">
 			<div class="text">검색 필터</div>
@@ -339,8 +344,8 @@
 								<td><%=alarm_occ_string%></td>
 								<td date="<%=alarm_occ_time.toISOString()%>"><%=formatDate2(alarm_occ_time)%></td>
 								<td><%=alarm.duration_time ? alarm.duration_time : '-'%></td>
-								<td><%=tagText%></td>
-								<td><%=alarm_level%></td>
+								<td class="<%=tag%>"><%=tagText%></td>
+								<td key="alarm_level"><%=alarm_level%></td>
 								<td info="<%=alarm.extra_info%>">
 									<% if (alarm.extra_info !== '""') { %>
 										<button type="button" class="event_btn">

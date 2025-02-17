@@ -3,6 +3,13 @@ import "/js/common/customSelect.mjs";
 
 const HISTORY_POPUP_TEMPLATE = document.getElementById('history-popup-template').cloneNode(true);
 
+const alarmLevelToData = {};
+document.getElementById('alarm-level-info').querySelectorAll('div').forEach(value => {
+  alarmLevelToData[value.getAttribute('level')] = {
+    color: value.getAttribute('color'),
+  };
+});
+
 const dateObjToString = (date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -33,16 +40,16 @@ const parseISODate = (input) => {
   if (typeof input !== 'string') {
     return input;
   }
-  
+
   const isoDatePattern = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
-  
+
   if (isoDatePattern.test(input)) {
     const date = new Date(input);
     return isNaN(date.getTime()) ? input : dateObjToString(date);
   }
-  
+
   return input;
-}
+};
 
 const displayFormattedJSON = (data, container) => {
   const translateKey = (key) => {
@@ -100,7 +107,7 @@ const openEventPopup = (info, date) => {
   document.body.appendChild(popup);
 };
 
-document.querySelectorAll('.page_name.history .table_wrap tr').forEach(tr => {
+document.querySelectorAll('.page_name.history .table_wrap tbody tr').forEach(tr => {
   const eventBtn = tr.querySelector('.event_btn');
   eventBtn && eventBtn.addEventListener('click', (e) => {
     const tdInfo = tr.querySelector('td[info]');
@@ -112,6 +119,12 @@ document.querySelectorAll('.page_name.history .table_wrap tr').forEach(tr => {
     openEventPopup(info, dateObjToString(date));
   });
 
+  const alarmLevelTd = tr.querySelector('td[key=alarm_level]');
+  const level = Number(alarmLevelTd.textContent);
+  const color = alarmLevelToData[level].color;
+  if (color) {
+    tr.style.color = color;
+  }
 });
 
 
