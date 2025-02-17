@@ -30,6 +30,7 @@ const parseNotification = (topic, message) => {
     const net = nev.net;
 
     const result = {
+      rqi: message.rqi,
       aeId,
       sur,
       net,
@@ -75,6 +76,7 @@ const parseNotification = (topic, message) => {
     });
 
     return {
+      rqi: message.rqi,
       aeId: null,
       sur: null,
       net: null,
