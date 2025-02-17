@@ -64,7 +64,7 @@ class RmsAlarmHistoryRepository extends BaseRepository {
         free_string = VALUES(free_string),
         duration_time = VALUES(duration_time),
         is_alarm = VALUES(is_alarm),
-        extra_info = VALUES(extra_info)
+        extra_info = IF(VALUES(extra_info) = '""', extra_info, VALUES(extra_info))
     `;
 
     return this.executeUpdate(query, [
