@@ -258,7 +258,7 @@ leftInstallationAddress.addEventListener('change', (e) => {
   if (leftInstallationAddress.value === '')
     currentURL.searchParams.delete('ia');
   else
-    currentURL.searchParams.set('ia', leftOrganization.value);
+    currentURL.searchParams.set('ia', leftInstallationAddress.value);
   redirect(currentURL.toString());
 });
 const leftAlarmMessage = leftAreaEle.querySelector('input[key=alarm-message]');
