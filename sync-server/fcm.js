@@ -316,7 +316,11 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
     }
     else {
       if (data.alarm_state) {
-        if(data.extra_info && data.extra_info.action && data.extra_info.action.recog) {
+        if (data.extra_info &&
+          data.extra_info.action && (
+            data.extra_info.action.recog || data.extra_info.action.recognition_time
+          )
+        ) {
           data = undefined;
         }
         else {

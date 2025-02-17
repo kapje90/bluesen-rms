@@ -266,7 +266,7 @@ const makeRecog = wrapAsyncDBController(async (req, res) => {
     if (cinRecive.err) throw ERROR_CODES.RECOG_FAIL;
 
     const cinContent = cinRecive["m2m:cin"]?.con ?? {};
-    if (Object.keys(cinContent.extra_info).length) {
+    if (cinContent.extra_info && Object.keys(cinContent.extra_info).length) {
       if (!cinContent.extra_info.action) cinContent.extra_info.action = {};
 
       cinContent.extra_info.recog_user_idx = req.user.id;
