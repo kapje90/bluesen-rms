@@ -158,28 +158,29 @@ class Alarm {
    */
   setAlarmState(state) {
     const element = this.element.querySelector('td[key=alarm_state]');
+    const span = element.querySelector('span');
     element.classList = 'tag';
 
     const recogBtn = this.element.querySelector('[key="recog_btn"] button');
     if (state === 0) {
       element.classList.add('clear');
-      element.textContent = '해제';
+      span.textContent = '해제';
       recogBtn.classList.add('opacity');
       recogBtn.removeEventListener('click', alarmRecognitionAction);
     }
     else if (state === 1) {
       element.classList.add('occurrence_0');
-      element.textContent = '발생';
+      span.textContent = '발생';
       recogBtn.classList.remove('opacity');
     }
     else if (state === 2) {
       element.classList.add('occurrence_1');
-      element.textContent = '발생';
+      span.textContent = '발생';
       recogBtn.classList.remove('opacity');
     }
     else if (state === 3) {
       element.classList.add('recognition');
-      element.textContent = '인식';
+      span.textContent = '인식';
       recogBtn.classList.add('opacity');
       recogBtn.removeEventListener('click', alarmRecognitionAction);
     }
@@ -189,12 +190,21 @@ class Alarm {
    * @param {number} level 
    */
   setAlarmLevel(level) {
-    const element = this.element.querySelector('td[key=alarm_level]');
-    element.textContent = level.toString();
+    const levelEle = this.element.querySelector('td[key=alarm_level] span');
+    const datetimeEle = this.element.querySelector('td[key=alarm_datetime]');
+    const alarmTypeEle = this.element.querySelector('td[key=alarm_type]');
+    levelEle.textContent = level.toString();
 
     const color = alarmLevelToData[level].color;
     if (color) {
-      this.element.style.color = color;
+      levelEle.style.color = color;
+      levelEle.style.border = `1px solid ${color}`;
+      levelEle.style.padding = `3px 8px`;
+      levelEle.style.width = `26px`;
+      levelEle.style.display = `inline-block`;
+      levelEle.style['border-radius'] = `7px`;
+      datetimeEle.style.color = color;
+      alarmTypeEle.style.color = color;
     }
   }
   setAlarmTime(occ, free = undefined) {

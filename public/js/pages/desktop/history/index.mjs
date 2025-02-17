@@ -119,11 +119,20 @@ document.querySelectorAll('.page_name.history .table_wrap tbody tr').forEach(tr 
     openEventPopup(info, dateObjToString(date));
   });
 
-  const alarmLevelTd = tr.querySelector('td[key=alarm_level]');
-  const level = Number(alarmLevelTd.textContent);
+  const levelEle = tr.querySelector('td[key=alarm_level] span');
+  const datetimeEle = tr.querySelector('td[key=alarm_datetime]');
+  const alarmTypeEle = tr.querySelector('td[key=alarm_type]');
+  const level = Number(levelEle.textContent);
   const color = alarmLevelToData[level].color;
   if (color) {
-    tr.style.color = color;
+    levelEle.style.color = color;
+    levelEle.style.border = `1px solid ${color}`;
+    levelEle.style.padding = `3px 8px`;
+    levelEle.style.width = `26px`;
+    levelEle.style.display = `inline-block`;
+    levelEle.style['border-radius'] = `7px`;
+    datetimeEle.style.color = color;
+    alarmTypeEle.style.color = color;
   }
 });
 

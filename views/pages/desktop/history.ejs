@@ -342,11 +342,21 @@
 									<%=srnToTypeObj[alarm.device_srn].address%>
 								</td>
 								<td><%=alarm_occ_string%></td>
-								<td date="<%=alarm_occ_time.toISOString()%>"><%=formatDate2(alarm_occ_time)%></td>
+								<td key="alarm_datetime" date="<%=alarm_occ_time.toISOString()%>">
+									<%=formatDate2(alarm_occ_time)%>
+								</td>
 								<td><%=alarm.duration_time ? alarm.duration_time : '-'%></td>
-								<td class="<%=tag%>"><%=tagText%></td>
-								<td key="alarm_level"><%=alarm_level%></td>
-								<td info="<%=alarm.extra_info%>">
+								<td key="alarm_state" class="<%=tag%>">
+									<span>
+										<%=tagText%>
+									</span>
+								</td>
+								<td key="alarm_level">
+									<span>
+										<%=alarm_level%>
+									</span>
+								</td>
+								<td key="alarm_type" info="<%=alarm.extra_info%>">
 									<% if (alarm.extra_info !== '""') { %>
 										<button type="button" class="event_btn">
 											<%=alarmTypeNameToData[alarm.alarm_type].description%> 
