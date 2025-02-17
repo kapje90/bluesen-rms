@@ -1062,7 +1062,7 @@ const parsePopupDataForOperSetting = (popup) => {
   const AO = {};
 
   const item1 = tab.querySelector('.item.item01');
-  item1.querySelectorAll('li.on[key]')
+  item1.querySelectorAll('li[key]')
     .forEach(e => {
       const head = e.getAttribute('key');
       const base = `_select_enable_ctrl`;
@@ -1107,6 +1107,7 @@ const adjustPopupOperationEvent = (popup) => {
     const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
     const isAOChanged = Object.keys(aoBody).length ? true : false;
     const isDOChanged = Object.keys(doBody).length ? true : false;
+    if(!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
     if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
       return;
 
@@ -1173,6 +1174,7 @@ const adjustPopupPhaseEvent = (popup) => {
     const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
     const isAOChanged = Object.keys(aoBody) ? true : false;
     const isDOChanged = Object.keys(doBody) ? true : false;
+    if(!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
     if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
       return;
 
@@ -1242,6 +1244,7 @@ const adjustPopupForceeEvent = (popup) => {
     const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
     const isAOChanged = Object.keys(aoBody) ? true : false;
     const isDOChanged = Object.keys(doBody) ? true : false;
+    if(!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
     if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
       return;
 
