@@ -134,6 +134,14 @@ document.querySelectorAll('.page_name.history .table_wrap tbody tr').forEach(tr 
     datetimeEle.style.color = color;
     alarmTypeEle.style.color = color;
   }
+
+  tr.addEventListener('click', () => {
+    const haveToToggle = !tr.classList.contains('highlighted');
+    document.querySelectorAll('.page_name.history .table_wrap tbody tr')
+      .forEach(item => item.classList.remove('highlighted'));
+
+    if (haveToToggle) tr.classList.toggle('highlighted');
+  });
 });
 
 
