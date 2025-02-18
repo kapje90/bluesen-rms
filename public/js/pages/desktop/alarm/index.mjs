@@ -658,6 +658,11 @@ document.querySelectorAll('.page_name.alarm .box.level input[key][type="checkbox
     });
   });
 
+document.querySelectorAll('button.title.menu_toggle_btn')
+.forEach(element => {
+  element.addEventListener('click', (e) => element.classList.toggle('fold'))
+})
+
 const currentURL = new URL(location.href);
 
 const redirect = (url) => history.replaceState ?
