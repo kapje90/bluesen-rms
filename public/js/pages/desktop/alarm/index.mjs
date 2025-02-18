@@ -5,6 +5,7 @@ import {
   socket,
   TargetDataType,
 } from "/js/common/socketClient.mjs";
+import { RapidClickDetector } from '/js/common/rapidClickDetector.mjs';
 
 
 const alarmLevelToData = {};
@@ -611,6 +612,20 @@ document.querySelectorAll('.table_wrap tbody tr[key]').forEach(item => {
   alarm.setAlarmLevel(alarm._getAttribute('alarm_level'));
   const recogBtn = alarm.element.querySelector(`[key="recog_btn"] button:not(.opacity)`);
   recogBtn && recogBtn.addEventListener('click', alarmRecognitionAction);
+
+  item.addEventListener('click', () => {
+    const haveToToggle = !item.classList.contains('highlighted');
+    document.querySelectorAll('.table_wrap tbody tr[key]')
+      .forEach(item => item.classList.remove('highlighted'));
+
+    if (haveToToggle) item.classList.toggle('highlighted');
+  });
+
+  new RapidClickDetector(item, 2, 200);
+  item.addEventListener('rapidclick', (e) => {
+    const url = `/list/${alarm.getDeviceType()}/${alarm.getSrn()}`;
+    location.href = url;
+  });
 });
 
 
