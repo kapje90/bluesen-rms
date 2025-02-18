@@ -1931,6 +1931,15 @@ const adjustPopupAlarmEvent = (popup) => {
 };
 
 const openSettingPopup = () => {
+  if (!(
+    (AI_CACHE && Object.keys(AI_CACHE).length) &&
+    (DI_CACHE && Object.keys(DI_CACHE).length) &&
+    (AO_CACHE && Object.keys(AO_CACHE).length))
+  ) {
+    return alert('데이터가 로드되기 전에 설정버튼을 누르셨습니다. 잠시 후 다시 시도해주세요.');
+  }
+
+
   const popup = SETTING_LAYER_POPOUP_TEMPLATE.cloneNode(true);
   popup.removeAttribute('id');
   popup.style.display = 'flex';
