@@ -276,7 +276,7 @@ class DeviceModal {
     );
 
     if (!srn) return createErr('일련번호를 입력해 주세요.');
-    if (this.config.modalType == 'regist' && !/^[A-Z]{3}-[0-9]{2}-[0-9]{3}$/.test(srn)) 
+    if (this.config.modalType == 'regist' && !/^[A-Z]{3}-[0-9]{2}-[0-9]{3}$/.test(srn))
       return createErr('일련번호는 [대문자 알파벳 3자리]-[2자리년도]-[3자리일련번호] 형식으로 이루어 져야 합니다.');
     if (!deviceType) return createErr('장치 타입을 선택해 주세요.');
     if (!address) return createErr('설치장소를 입력해주세요.');
@@ -329,6 +329,13 @@ for (const deviceListItem of deviceListItems) {
 
   deviceRemoveBtn.addEventListener('click', () => {
     DeviceModal.delete(data.deviceType, data.srn);
+  });
+
+  deviceListItem.addEventListener('click', () => {
+    const haveToToggle = !deviceListItem.classList.contains('highlighted');
+    deviceListItems.forEach(item => item.classList.remove('highlighted'));
+
+    if (haveToToggle) deviceListItem.classList.toggle('highlighted');
   });
 }
 
