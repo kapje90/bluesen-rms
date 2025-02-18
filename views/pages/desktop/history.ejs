@@ -358,7 +358,7 @@
 								</td>
 								<td key="alarm_type" info="<%=alarm.extra_info%>">
 									<% if (alarm.extra_info !== '""') { %>
-										<button type="button" class="event_btn">
+										<button type="button" class="event_btn" title="상세정보 보기" aria-label="상세정보 보기 버튼">
 											<%=alarmTypeNameToData[alarm.alarm_type].description%> 
 											<i>
 												<img src="/images/desktop/icon_arrow_right_small_white.svg" alt="">
