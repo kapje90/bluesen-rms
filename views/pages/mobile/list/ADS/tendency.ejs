@@ -21,6 +21,32 @@
 	<div class="page_name data data_tendency prevTop layout_max no_padding">
 		<%- include('../../../../include/mobile/top-menu') %>
 		<div id="contents" class="contents">
+			<div class="status_area">
+				<div class="line">
+					<button type="button" class="btn left">
+						<img src="/images/mobile/icon_status_left.svg" alt="">
+					</button>
+					<div class="date">
+						<%
+							const now = new Date();
+							const year = String(now.getFullYear()).slice(2, 4);
+							const month = String(now.getMonth() + 1).padStart(2, '0');
+							const date = String(now.getDate()).padStart(2, '0');
+							const hours = String(now.getHours()).padStart(2, '0');
+							const minutes = String(now.getMinutes()).padStart(2, '0');
+							const seconds = String(now.getSeconds()).padStart(2, '0');
+
+							const defaultDateTime = `${year}/${month}/${date} ${hours}:${minutes}:${seconds}`;
+						%>
+						<div key="date-front" class="box"><%=defaultDateTime%></div>
+						<i>-</i>
+						<div key="date-back" class="box"><%=defaultDateTime%></div>
+					</div>
+					<button type="button" class="btn right">
+						<img src="/images/mobile/icon_status_right.svg" alt="">
+					</button>
+				</div>
+			</div>
 			<div class="info_area">
 				<button key="i5_cl_val" type="button" class="box type01">
 					<div class="left">

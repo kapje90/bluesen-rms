@@ -99,6 +99,38 @@ const renormalizeAllData = () => {
   });
 };
 
+const dateFrontEle = document.querySelector('div[key=date-front]');
+const dateBackEle = document.querySelector('div[key=date-back]');
+const getMinMaxLabels = () => {
+  const xScale = myChart.scales['x'];
+
+  const min = xScale.min;
+  const max = xScale.max;
+
+  return {
+    minLabel: myChart.data.labels[min],
+    maxLabel: myChart.data.labels[max],
+  };
+};
+const updateDataRangeText = () => {
+  const dToS = (d) => {
+    const year = String(d.getFullYear()).slice(2, 4);
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const date = String(d.getDate()).padStart(2, '0');
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    const seconds = String(d.getSeconds()).padStart(2, '0');
+
+    return `${year}/${month}/${date} ${hours}:${minutes}:${seconds}`;
+  };
+  const { minLabel, maxLabel } = getMinMaxLabels();
+  const frontDate = new Date(minLabel);
+  const backDate = new Date(maxLabel);
+
+  dateFrontEle.textContent = dToS(frontDate);
+  dateBackEle.textContent = dToS(backDate);
+};
+
 const status = {
   onLableClick: false,
 };
@@ -307,60 +339,21 @@ const myChart = new Chart(ctx, {
           enabled: true,
           mode: 'x',
           threshold: 5,
+          onPan: (ctx) => updateDataRangeText(),
+          onPanStart: (ctx) => updateDataRangeText(),
           onPanComplete: async (ctx) => {
             if (chartState.isLoading) return;
 
             const chart = ctx.chart;
             const { min } = chart.scales.x;
             const minDate = new Date(chartState.currentRange.start);
-            minDate.setDate(minDate.getDate() - 2);
 
             if (min === 0) {
-              try {
-                chartState.isLoading = true;
-
-                // 로딩 상태 표시
-                chart.data.datasets.forEach(dataset => {
-                  dataset.borderColor = dataset.backgroundColor + '80';
-                });
-                chart.update('none');
-
-                // 새로운 데이터 가져오기
-                const newData = await fetchChartData(
-                  minDate,
-                  chartState.currentRange.start
-                );
-
-                if (newData.length) {
-                  // 시간순 정렬
-                  newData.sort((a, b) => new Date(a.lt) - new Date(b.lt));
-
-                  // 새 데이터 추가
-                  let updated = false;
-                  for (const data of newData) {
-                    if (addDataToChart(data)) {
-                      renormalizeAllData();
-                      updated = true;
-                    }
-                  }
-                  
-                  if (updated) {
-                    // 데이터 범위 업데이트
-                    chartState.currentRange.start = minDate;
-                    myChart.update();
-                  }
-                }
-              } catch (error) {
-                console.error('과거 데이터 로드 실패:', error);
-              } finally {
-                // 차트 스타일 복구
-                chart.data.datasets.forEach((dataset, index) => {
-                  dataset.borderColor = dataset.backgroundColor;
-                });
-                chart.update();
-                chartState.isLoading = false;
-              }
+              await updateChartTimeRange(minDate);
             }
+
+            updateDataRangeText();
+
             return true;
           }
         },
@@ -376,6 +369,10 @@ const myChart = new Chart(ctx, {
           },
           mode: 'x',
           scaleMode: 'x',
+          onZoom: (ctx) => updateDataRangeText(),
+          onZoomStart: (ctx) => updateDataRangeText(),
+          onZoomComplete: (ctx) => updateDataRangeText(),
+
         },
         // limits: {
         //   x: {
@@ -413,6 +410,66 @@ const myChart = new Chart(ctx, {
   },
   plugins: [linePlugin]
 });
+
+const updateChartTimeRange = async (end, hours = 24) => {
+  if (chartState.isLoading) return false;
+  chartState.isLoading = true;
+
+  // 로딩 상태 표시
+  myChart.data.datasets.forEach(dataset => {
+    dataset.borderColor = dataset.backgroundColor + '80';
+  });
+  myChart.update('none');
+
+  const start = new Date(end - hours * 60 * 60 * 1000);
+
+  if (start < chartState.currentRange.start) {
+    const minDate = new Date(start);
+    minDate.setDate(minDate.getDate() - BEFORE_DAY);
+    minDate.setHours(0, 0, 0, 0);
+
+    try {
+      // 새로운 데이터 가져오기
+      const newData = await fetchChartData(
+        minDate,
+        chartState.currentRange.start
+      );
+
+      if (newData.length) {
+        // 시간순 정렬
+        newData.sort((a, b) => new Date(a.lt) - new Date(b.lt));
+
+        // 새 데이터 추가
+        let updated = false;
+        for (const data of newData) {
+          if (addDataToChart(data)) {
+            updated = true;
+          }
+        }
+
+        if (updated) {
+          // 데이터 범위 업데이트
+          chartState.currentRange.start = minDate;
+          myChart.update();
+        }
+      }
+    } catch (error) {
+      console.error('과거 데이터 로드 실패:', error);
+      return false;
+    } finally {
+
+    }
+  }
+
+  renormalizeAllData();
+
+  // 차트 스타일 복구
+  myChart.data.datasets.forEach((dataset, index) => {
+    dataset.borderColor = dataset.backgroundColor;
+  });
+  chartState.isLoading = false;
+  return true;
+};
 
 const btnLabelUpdate = () => {
   if (status.onLableClick) return;
@@ -658,26 +715,68 @@ try {
   openFailPop('데이터 로드 중 오류가 발생했습니다.');
 }
 
-// for (const data of dataList) {
-//   const timeLabel = formatTimeWithContext(new Date(data.lt));
+const dataRangeLeftBtn = document.querySelector('.status_area .btn.left');
+const dataRangeRightBtn = document.querySelector('.status_area .btn.right');
 
-//   if (timeSet.has(data.lt)) {
-//     console.log('Duplicate time data received:', data.lt);
-//   }
-//   else {
-//     timeSet.add(data.lt);
+dataRangeLeftBtn.addEventListener('click', async (e) => {
+  const { minLabel, maxLabel } = getMinMaxLabels();
+  let start = new Date(minLabel);
+  let end = new Date(maxLabel);
 
-//     myChart.data.labels.push(timeLabel);
-//     myChart.data.datasets[0].data.push(data.data.i5_cl_val);
-//     myChart.data.datasets[1].data.push(data.data.i5_tu_val);
-//     myChart.data.datasets[2].data.push(data.data.i5_ph_val);
-//     myChart.data.datasets[3].data.push(data.data.i5_ec_val);
-//     myChart.data.datasets[4].data.push(data.data.i5_water_temp_val);
-//     myChart.data.datasets[5].data.push(data.data.flowmeter_inst_val);
-//     myChart.data.datasets[6].data.push(data.data.evalve_openrate_val);
-//     myChart.data.datasets[7].data.push(data.data.ctrlbox_temp_val);
-//   }
-// }
+  start = start - 24 * 60 * 60 * 1000;
+  end = end - 24 * 60 * 60 * 1000;
 
-// myChart.update();
-// btnLabelUpdate();
+  if (end < chartState.currentRange.limitRange.start) return;
+  if (start < chartState.currentRange.limitRange.start)
+    start = chartState.currentRange.limitRange.start;
+  await updateChartTimeRange(start);
+  let startIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime >= start;
+  });
+  let endIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime > end;
+  });
+  startIndex = startIndex === -1 ? 0 : startIndex;
+  endIndex = endIndex === -1 ? myChart.data.labels.length - 1 : endIndex;
+
+  myChart.options.scales.x = {
+    ...myChart.options.scales.x,
+    min: startIndex,
+    max: endIndex,
+  };
+  myChart.update();
+  updateDataRangeText();
+});
+dataRangeRightBtn.addEventListener('click', async (e) => {
+  const { minLabel, maxLabel } = getMinMaxLabels();
+  let start = new Date(minLabel);
+  let end = new Date(maxLabel);
+
+  start = start - (-24 * 60 * 60 * 1000);
+  end = end - (-24 * 60 * 60 * 1000);
+
+  if (start > chartState.currentRange.limitRange.end) return;
+  if (end > chartState.currentRange.limitRange.end)
+    end = chartState.currentRange.limitRange.end;
+  await updateChartTimeRange(start);
+  let startIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime >= start;
+  });
+  let endIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime > end;
+  });
+  startIndex = startIndex === -1 ? 0 : startIndex;
+  endIndex = endIndex === -1 ? myChart.data.labels.length - 1 : endIndex;
+
+  myChart.options.scales.x = {
+    ...myChart.options.scales.x,
+    min: startIndex,
+    max: endIndex,
+  };
+  myChart.update();
+  updateDataRangeText();
+});

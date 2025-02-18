@@ -1849,6 +1849,38 @@ body.ios-padding .page_name.home_index{
 	background: #13204e;
 	padding: 5.556vw 2.778vw;
 }
+.page_name.data_tendency .status_area{
+	background: #374371;
+	color: #fff;
+	padding: 4.167vw 4.167vw;
+	padding-bottom: 0;
+}
+.page_name.data_tendency .status_area .line{
+	background-color: #13204E;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+    border-radius: 6vw;
+}
+.page_name.data_tendency .status_area .line .btn{
+    width: 10vw;
+    height: 10vw;
+	overflow: hidden;
+}
+.page_name.data_tendency .status_area .line .btn img{
+	transform: translateY(0.7vw) scale(1.4);
+}
+.page_name.data_tendency .status_area .line .date{
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	font-size: 3.8vw;
+	padding: 2vw 0;
+}
+@media screen and (max-width: 390px){
+
+}
+
 /* 장비 데이터 경향 end */
 
 
