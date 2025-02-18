@@ -31,13 +31,14 @@
 								<!-- 재부팅 -->
 							</button>
 					<% } %>
-					<button type="button" class="box setting" title="설정">
+					<button type="button" class="box setting" title="설정" aria-label="설정 레이어 팝업 실행버튼">
 						<img src="/images/desktop/icon_setting_btn_white.svg" alt="설정 레이어 팝업 실행버튼">
 					</button>
 					<a 
 						<%-prevDevice ? `href="/list/${prevDevice.type_name}/${prevDevice.srn}"` : ''%>
 						class="box left_btn <%=prevDevice ? '' : 'disabled'%>"
 						title="<%=prevDevice ? prevDevice.address : '더이상 장치가 존재하지 않습니다.'%>"
+						aria-label="이전글 이동 버튼"
 					>
 						<img src="/images/desktop/icon_big_arrow_left.svg" alt="이전글 이동 버튼">
 					</a>
@@ -45,18 +46,19 @@
 						<%-nextDevice ? `href="/list/${nextDevice.type_name}/${nextDevice.srn}"` : ''%> 
 						class="box right_btn <%=nextDevice ? '' : 'disabled'%>"
 						title="<%=nextDevice ? nextDevice.address : '더이상 장치가 존재하지 않습니다.'%>"
+						aria-label="다음글 이동 버튼"
 					>
 						<img src="/images/desktop/icon_big_arrow_right.svg" alt="다음글 이동 버튼">
 					</a>
-					<a href="/main" class="box list" title="목록">
+					<a href="/main" class="box list" title="목록" aria-label="목록 이동 버튼">
 						<img src="/images/desktop/icon_list_active.svg" alt="목록 이동 버튼">
 					</a>
 				</div>
 			</div>
 			<div class="floor floor02">
-				<div class="date">
-					<span key="di-update-date">0000-00-00</span> 
-					<span key="di-update-time" class="time">00:00:00</span>
+				<div class="date" title="마지막 데이터 수신 일시">
+					<span key="di-update-date" aria-label="마지막 갱신 일자">0000-00-00</span> 
+					<span key="di-update-time" class="time" aria-label="마지막 갱신 일시">00:00:00</span>
 				</div>
 				<div class="fixed_bottom_state">
 					<div class="item item_01"><img src="/images/desktop/icon_bottomstate_img02.svg" alt=""></div>
@@ -83,49 +85,49 @@
 							<div class="item">
 								<div class="title">탁도</div>
 								<div class="info">
-									<div key="i5_tu_val" class="num">--</div>
+									<div key="i5_tu_val" class="num" aria-label="탁도">--</div>
 									<div class="unit">NTU</div>
 								</div>
 							</div>
 							<div class="item">
 								<div class="title">잔류염소</div>
 								<div class="info">
-									<div key="i5_cl_val" class="num">--</div>
+									<div key="i5_cl_val" class="num" aria-label="잔류염소">--</div>
 									<div class="unit">mg/L</div>
 								</div>
 							</div>
 							<div class="item">
 								<div class="title">수소이온</div>
 								<div class="info">
-									<div key="i5_ph_val" class="num">--</div>
+									<div key="i5_ph_val" class="num" aria-label="수소이온">--</div>
 									<div class="unit">pH</div>
 								</div>
 							</div>
 							<div class="item">
 								<div class="title">수온</div>
 								<div class="info">
-									<div key="i5_water_temp_val" class="num">--</div>
+									<div key="i5_water_temp_val" class="num" aria-label="수온">--</div>
 									<div class="unit">℃</div>
 								</div>
 							</div>
 							<div class="item">
 								<div class="title">전기전도도</div>
 								<div class="info">
-									<div key="i5_ec_val" class="num">--</div>
+									<div key="i5_ec_val" class="num" aria-label="전기전도도">--</div>
 									<div class="unit">μS/cm</div>
 								</div>
 							</div>
 							<div class="item">
 								<div class="title">유량</div>
 								<div class="info center">
-									<div key="i5_sample_water_stts" class="cnter_text">
+									<div key="i5_sample_water_stts" class="cnter_text" aria-label="유량">
 										--
 									</div>
 								</div>
 							</div>
 						</div>
 						<div class="btn_refresh_box">
-							<button id="data-refresh-btn" type="button" class="btn_refresh" title="최신 데이터 요청 버튼">
+							<button id="data-refresh-btn" type="button" class="btn_refresh" title="최신 데이터 요청" aria-label="최신 데이터 요청 버튼">
 								<img src="/images/desktop/icon_refresh.svg" alt="" style="animation: none;">
 								<span class="text">새로고침</span>
 							</button>
@@ -164,9 +166,33 @@
 								<div class="left">전동벨브 원격제어</div>
 							</div>
 							<div class="btn_zone">
-								<button id="remote-control-automatic-btn" type="button" class="automatic">자동</button>
-								<button id="remote-control-manual-btn" type="button" class="manual">수동</button>
-								<button id="remote-control-gaedo-btn" type="button" class="gaedo">개도</button>
+								<button 
+									id="remote-control-automatic-btn"
+									type="button" 
+									class="automatic"
+									title="전동벨브 자동제어 운전"
+									aria-label="전동벨브 자동제어 운전실행 버튼"
+								>
+									자동
+								</button>
+								<button 
+									id="remote-control-manual-btn"
+									type="button" 
+									class="manual"
+									title="전동벨브 수동제어 운전"
+									aria-label="전동벨브 수동제어 운전실행 버튼"
+								>
+									수동
+								</button>
+								<button 
+									id="remote-control-gaedo-btn"
+									type="button" 
+									class="gaedo"
+									title="전동벨브 개도제어 운전"
+									aria-label="전동벨브 개도제어 운전실행 버튼"
+								>
+									개도
+								</button>
 							</div>
 							<div class="cont_zone">
 								<div id="remote-control-automatic" class="box automatic" style="display: none;">
@@ -177,20 +203,56 @@
 									<div class="in_btn">
 										<div class="text">벨브</div>
 										<div class="btn">
-											<button id="remote-control-manual-open" type="button">열림</button>
-											<button id="remote-control-manual-stop" type="button">정지</button>
-											<button id="remote-control-manual-close" type="button">닫힘</button>
+											<button 
+												id="remote-control-manual-open" 
+												type="button"
+												title="전동벨브 열림"
+												aria-label="전동벨브 열기 버튼"
+											>
+												열림
+											</button>
+											<button 
+												id="remote-control-manual-stop" 
+												type="button"
+												title="전동벨브 정지"
+												aria-label="전동벨브 정지 버튼"
+											>
+												정지
+											</button>
+											<button 
+												id="remote-control-manual-close" 
+												type="button"
+												title="전동벨브 닫힘"
+												aria-label="전동벨브 닫힘 버튼"
+											>
+												닫힘
+											</button>
 										</div>
 									</div>
 								</div>
 								<div id="remote-control-gaedo" class="box gaedo">
 									<form class="in_wrap">
 										<div class="in_input">
-											<input id="remote-control-gaedo-apply-value" key="manual_openrate_set" type="number" class="no-spinner">
+											<input 
+												id="remote-control-gaedo-apply-value" 
+												key="manual_openrate_set" 
+												type="number" 
+												class="no-spinner"
+												step="0.01"
+												aria-label="전동밸브 개도운전 설정값"
+												title="전동밸브 개도운전 설정값"
+											/>
 											<span>%</span>
 										</div>
 										<div class="in_btn">
-											<button id="remote-control-gaedo-apply-btn" type="submit" title="개도율 적용하기">적용</button>
+											<button 
+												id="remote-control-gaedo-apply-btn" 
+												type="submit" 
+												title="개도율 적용하기"
+												aria-label="개도율 적용하기 버튼"
+											>
+												적용
+											</button>
 										</div>
 									</form>
 								</div>
@@ -210,31 +272,31 @@
 										<div class="box">
 											<div class="title_st">배출량</div>
 											<div class="con_st">
-												<div key="driving_emission_val" class="num">--</div>
+												<div key="driving_emission_val" class="num" aria-label="배출량">--</div>
 												<div class="t">㎥</div>
 											</div>
 											<div class="title_st">개도율</div>
 											<div class="con_st">
-												<div key="evalve_openrate_val" class="num">--</div>
+												<div key="evalve_openrate_val" class="num" aria-label="개도율">--</div>
 												<div class="t">%</div>
 											</div>
 										</div>
 										<div class="box">
 											<div class="title_st">관압</div>
 											<div class="con_st">
-												<div key="pipe_pressure_val" class="num">--</div>
+												<div key="pipe_pressure_val" class="num" aria-label="관압">--</div>
 												<div class="t">kgf/㎠</div>
 											</div>
 										</div>
 										<div class="box">
 											<div class="title_st">순시유량</div>
 											<div class="con_st">
-												<div key="flowmeter_inst_val" class="num">--</div>
+												<div key="flowmeter_inst_val" class="num" aria-label="순시유량">--</div>
 												<div class="t">㎥/h</div>
 											</div>
 											<div class="title_st">적산유량</div>
 											<div class="con_st">
-												<div key="flowmeter_accum_val" class="num">--</div>
+												<div key="flowmeter_accum_val" class="num" aria-label="적산유량">--</div>
 												<div class="t">㎥</div>
 											</div>
 										</div>
@@ -247,7 +309,7 @@
 												</div>
 											</div>
 											<div class="con_st">
-												<div key="ctrlbox_temp_val" class="num">--</div>
+												<div key="ctrlbox_temp_val" class="num" aria-label="내부온도">--</div>
 												<div class="t">℃</div>
 											</div>
 										</div>
@@ -274,6 +336,8 @@
 										max="80"
 										step="0.01"
 										onblur="this.reportValidity();"
+										aria-label="제어반 팬 온도 설정"
+										title="제어반 팬 온도 설정"
 									/>
 									<div class="type">℃</div>
 								</div>
@@ -289,6 +353,8 @@
 										max="80"
 										step="0.01"
 										onblur="this.reportValidity();"
+										aria-label="제어반 히터 온도 설정"
+										title="제어반 히터 온도 설정"
 									/>
 									<div class="type">℃</div>
 								</div>
@@ -301,7 +367,7 @@
 	</div>
 	<div class="right_area">
 		<div class="canvas_wrap">
-			<div class="full_screen_btn">
+			<div class="full_screen_btn" title="전체 화면으로 보기" aria-label="전체 화면으로 보기 실행 버튼">
 				<button type="button"><img src="/images/desktop/icon_full_screen.svg" alt="차트 전체화면으로 보기 버튼"></button>
 			</div>
 			<div class="full_screen_area">
@@ -313,11 +379,11 @@
 		<div class="category_wrap">
 			<div class="select_area">
 				<div class="watch">
-					<label>
+					<label title="실시간 감시하기" aria-label="실시간 감시하기 버튼">
 						<input type="radio" class="visually_hidden real_time" name="watch_name" checked="">
 						<div class="box real_time">실시간 감시 중</div>
 					</label>
-					<label>
+					<label title="경향 감시하기" aria-label="경향 감시하기 버튼">
 						<input type="radio" class="visually_hidden tendency" name="watch_name">
 						<div class="box tendency">경향 감시</div>
 					</label>
@@ -325,165 +391,218 @@
 				</div>
 				<div class="wc_item disable">
 					<div class="time">
-						<label>
-							<input type="radio" key="1H" class="visually_hidden" name="ex_time_input" checked="">
+						<label
+							title="1시간 범위로 표시"
+							aria-label="1시간 범위로 표시하기 버튼"
+						>
+							<input
+								type="radio" 
+								key="1H" 
+								class="visually_hidden" 
+								name="ex_time_input"
+								checked=""
+							/>
 							<div class="box">1H</div>
 						</label>
-						<label>
-							<input type="radio" key="6H" class="visually_hidden" name="ex_time_input">
+						<label
+							title="6시간 범위로 표시"
+								aria-label="6시간 범위로 표시하기 버튼"
+						>
+							<input 
+								type="radio" 
+								key="6H" 
+								class="visually_hidden" 
+								name="ex_time_input"
+							/>
 							<div class="box">6H</div>
 						</label>
-						<label>
-							<input type="radio" key="12H" class="visually_hidden" name="ex_time_input">
+						<label
+							title="12시간 범위로 표시"
+							aria-label="12시간 범위로 표시하기 버튼"
+						>
+							<input 
+								type="radio" 
+								key="12H" 
+								class="visually_hidden" 
+								name="ex_time_input"
+							/>
 							<div class="box">12H</div>
 						</label>
-						<label>
-							<input type="radio" key="24H" class="visually_hidden" name="ex_time_input">
+						<label
+							title="24시간 범위로 표시"
+								aria-label="24시간 범위로 표시하기 버튼"
+						>
+							<input 
+								type="radio" 
+								key="24H" 
+								class="visually_hidden" 
+								name="ex_time_input"
+							/>
 							<div class="box">24H</div>
 						</label>
-						<label>
-							<input type="radio" key="48H" class="visually_hidden" name="ex_time_input">
+						<label
+							title="48시간 범위로 표시"
+								aria-label="48시간 범위로 표시하기 버튼"
+						>
+							<input 
+								type="radio" 
+								key="48H" 
+								class="visually_hidden" 
+								name="ex_time_input"
+							/>
 							<div class="box">48H</div>
 						</label>
-						<label>
-							<input type="radio" key="240H" class="visually_hidden" name="ex_time_input">
+						<label
+							title="240시간 범위로 표시"
+								aria-label="240시간 범위로 표시하기 버튼"
+						>
+							<input 
+								type="radio" 
+								key="240H" 
+								class="visually_hidden" 
+								name="ex_time_input"
+							/>
 							<div class="box">240H</div>
 						</label>
 					</div>
 					<div class="direction">
-						<button type="button" class="arrow left_arrow"><img src="/images/desktop/icon_date_left_blue.svg" alt=""></button>
+						<button type="button" class="arrow left_arrow" title="이전 데이터 범위 보기" aria-label="이전 데이터 범위 보기 버튼">
+							<img src="/images/desktop/icon_date_left_blue.svg" alt="">
+						</button>
 						<div class="date">
-							<span class="front">00/00/00 00:00:00</span>
+							<span class="front" title="선택된 데이터의 시간" aria-label="선택된 데이터의 시간 표시">00/00/00 00:00:00</span>
 							<!-- <i>-</i>
 							<span class="back">00/00/00 00:00:00</span> -->
 							<i></i>
 							<span class="back"></span>
 						</div>
-						<button type="button" class="arrow right_arrow"><img src="/images/desktop/icon_date_right_blue.svg" alt=""></button>
+						<button type="button" class="arrow right_arrow" title="다음 데이터 범위 보기" aria-label="다음 데이터 범위 보기 버튼">
+							<img src="/images/desktop/icon_date_right_blue.svg" alt="">
+						</button>
 					</div>
 				</div>
 
 			</div>
 			<div class="info_area">
 				<label key="i5_ph_val" class="box type1">
-					<div class="left">
+					<div class="left" title="그래프에서 수소이온 표시 켜기/끄기" aria-label="그래프에서 수소이온 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">수소이온</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 수소이온 값" aria-label="선택된 수소이온 값 표시"></span>
 					</div>
 			
 				</label>
 				<label key="i5_cl_val" class="box type2">
-					<div class="left">
+					<div class="left" title="그래프에서 잔류염소 표시 켜기/끄기" aria-label="그래프에서 잔류염소 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">잔류염소</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 잔류염소 값" aria-label="선택된 잔류염소 값 표시"></span>
 					</div>
 				</label>
 				<label key="pipe_pressure_val" class="box type3">
-					<div class="left">
+					<div class="left" title="그래프에서 관압 표시 켜기/끄기" aria-label="그래프에서 관압 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">관압</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 관압 값" aria-label="선택된 관압 값 표시"></span>
 					</div>
 				</label>
 				<label key="i5_tu_val" class="box type4">
-					<div class="left">
+					<div class="left" title="그래프에서 탁도 표시 켜기/끄기" aria-label="그래프에서 탁도 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">탁도</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 탁도 값" aria-label="선택된 탁도 값 표시"></span>
 					</div>
 				</label>
 				<label key="i5_ec_val" class="box type5">
-					<div class="left">
+					<div class="left" title="그래프에서 전기전도도 표시 켜기/끄기" aria-label="그래프에서 전기전도도 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">전기전도도</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 전기전도도 값" aria-label="선택된 전기전도도 값 표시"></span>
 					</div>
 				</label>
 				<label key="i5_water_temp_val" class="box type6">
-					<div class="left">
+					<div class="left" title="그래프에서 수온 표시 켜기/끄기" aria-label="그래프에서 수온 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">수온</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 수온 값" aria-label="선택된 수온 값 표시"></span>
 					</div>
 				</label>
 				<label key="flowmeter_inst_val" class="box type7">
-					<div class="left">
+					<div class="left" title="그래프에서 유량 표시 켜기/끄기" aria-label="그래프에서 유량 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">유량</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 유량 값" aria-label="선택된 유량 값 표시"></span>
 					</div>
 				</label>
 				<label key="evalve_openrate_val" class="box type8">
-					<div class="left">
+					<div class="left" title="그래프에서 개도율 표시 켜기/끄기" aria-label="그래프에서 개도율 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
-						<span class="tit">전동밸브</span>
+						<span class="tit">개도율</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 개도율 값" aria-label="선택된 개도율 값 표시"></span>
 					</div>
 				</label>
 				<label key="ctrlbox_temp_val" class="box type9">
-					<div class="left">
+					<div class="left" title="그래프에서 내부 온도 표시 켜기/끄기" aria-label="그래프에서 내부 온도 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">내부 온도</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 내부 온도 값" aria-label="선택된 내부 온도 값 표시"></span>
 					</div>
 				</label>
 				<label key="i5_sample_water_stts" class="box type10">
-					<div class="left">
+					<div class="left" title="그래프에서 FLOW 표시 켜기/끄기" aria-label="그래프에서 FLOW 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">FLOW</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 FLOW 값" aria-label="선택된 FLOW 값 표시"></span>
 					</div>
 				</label>
 				<label key="i5_tu_cleaning_stts" class="box type11">
-					<div class="left">
+					<div class="left" title="그래프에서 탁도세정 표시 켜기/끄기" aria-label="그래프에서 탁도세정 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">탁도세정</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 탁도세정 값" aria-label="선택된 탁도세정 값 표시"></span>
 					</div>
 				</label>
 				<label key="i5_cl_cleaning_stts" class="box type12">
-					<div class="left">
+					<div class="left" title="그래프에서 염소세정 표시 켜기/끄기" aria-label="그래프에서 염소세정 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
 						<span class="tit">염소세정</span>
 					</div>
 					<div class="right">
-						<span class="val"></span>
+						<span class="val" title="선택된 염소세정 값" aria-label="선택된 염소세정 값 표시"></span>
 					</div>
 				</label>
 			</div>

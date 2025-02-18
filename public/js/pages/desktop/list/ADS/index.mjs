@@ -37,9 +37,9 @@ const tdType = [
 const isLoadedData = { ai: false, di: false, ao: false };
 const loadingState = {};
 
-const PIPE_HEATER_HTML = `<img src="/images/desktop/icon_orange_up.svg" alt="">`;
-const PIPE_FAN_HTML = `<img src="/images/desktop/icon_blue_down.svg" alt="">`;
-const PIPE_NONE_HTML = `<img src="/images/desktop/icon_gray_mid.svg" alt="">`;
+const PIPE_HEATER_HTML = `<img src="/images/desktop/icon_orange_up.svg" alt="" title="히터 작동 중" aria-label="히터 작동 중">`;
+const PIPE_FAN_HTML = `<img src="/images/desktop/icon_blue_down.svg" alt="" title="팬 작동 중" aria-label="팬 작동 중">`;
+const PIPE_NONE_HTML = `<img src="/images/desktop/icon_gray_mid.svg" alt="" title="팬/히터 작동 안함" aria-label="팬/히터 작동 안함">`;
 
 const SETTING_LAYER_POPOUP_TEMPLATE = document.getElementById('setting-layer-popup-template').cloneNode(true);
 
@@ -304,6 +304,8 @@ const _createCleaningAction = async (element, startKey, stopKey) => {
         element.disabled = false;
         element.nextCleaning = 'stop';
         element.textContent = '세정종료';
+        element.title = `${titleEle.textContent} 종료하기`;
+        element.setAttribute('aria-label', `${titleEle.textContent} 종료 실행 버튼`);
         return `"${titleEle.textContent}-세정종료"`;
       },
       () => {
@@ -322,6 +324,8 @@ const _createCleaningAction = async (element, startKey, stopKey) => {
         element.disabled = false;
         element.nextCleaning = 'start';
         element.textContent = '세정시작';
+        element.title = `${titleEle.textContent} 시작하기`;
+        element.setAttribute('aria-label', `${titleEle.textContent} 시작 실행 버튼`);
         return `"${titleEle.textContent}-세정시작"`;
       },
       () => {
@@ -463,17 +467,22 @@ const updateDigitalData = (data, dt) => {
     for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
       const targetElements = mainElement.querySelectorAll(`[key="${key}"].state`);
       for (const targetElement of targetElements) {
+        const titleEle = targetElement.previousElementSibling;
         const button = targetElement.querySelector('button');
-        if (button && !isLoadedData.di) {
+        if (titleEle && button && !isLoadedData.di) {
           targetElement.classList.remove('ing');
           button.disabled = false;
           if (value) {
             button.nextCleaning = 'stop';
             button.textContent = '세정중지';
+            button.title = `${titleEle.textContent} 종료하기`;
+            button.setAttribute('aria-label', `${titleEle.textContent} 종료 실행 버튼`);
           }
           else {
             button.nextCleaning = 'start';
             button.textContent = '세정시작';
+            button.title = `${titleEle.textContent} 종료하기`;
+            button.setAttribute('aria-label', `${titleEle.textContent} 종료 실행 버튼`);
           }
         }
       }
