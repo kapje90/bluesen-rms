@@ -287,6 +287,7 @@
 						<button 
 							type="button" 
 							class="arrow left_move <%= users.page <= 1 ? 'disable' : '' %>"
+							title="이전 페이지로 이동" aria-label="이전 페이지로 이동 버튼"
 							<%= users.page <= 1 ? 'disabled' : '' %>
 						>
 							<img src="/images/desktop/icon_pagination_arrow_white.svg" alt="이전">
@@ -298,9 +299,11 @@
 							min="1" 
 							max="<%= users.totalPages %>" 
 							value="<%=users.page%>"
+							title="특정 페이지로 이동" aria-label="특정 페이지를 입력하여 페이지 이동하는 입력 박스"
 						/>
 						<button 
 							type="button" 
+							title="다음 페이지로 이동" aria-label="다음 페이지로 이동 버튼"
 							class="arrow right_move <%= users.page >= users.totalPages ? 'disable' : '' %>"
 							<%= users.page >= users.totalPages ? 'disabled' : '' %>
 						>

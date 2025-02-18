@@ -327,6 +327,7 @@
 					<div class="left">
 						<button 
 							type="button" 
+							title="이전 페이지로 이동" aria-label="이전 페이지로 이동 버튼"
 							class="arrow left_move <%= alarmList.page <= 1 ? 'disable' : '' %>"
 							<%= alarmList.page <= 1 ? 'disabled' : '' %>
 						>
@@ -339,9 +340,11 @@
 							min="1" 
 							max="<%=alarmList.totalPages%>" 
 							value="<%=alarmList.page%>"
+							title="특정 페이지로 이동" aria-label="특정 페이지를 입력하여 페이지 이동하는 입력 박스"
 						/>
 						<button 
 							type="button" 
+							title="다음 페이지로 이동" aria-label="다음 페이지로 이동 버튼"
 							class="arrow right_move <%= alarmList.page >= alarmList.totalPages ? 'disable' : '' %>"
 							<%= alarmList.page >= alarmList.totalPages ? 'disabled' : '' %>
 						>
