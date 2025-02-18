@@ -34,22 +34,24 @@
           <div class="box"></div>
           <span>ADS</span>
         </label>
-        <label>
+        <label style="filter: grayscale(1);">
           <input 
             key="type-filter-dispenser"
             type="checkbox"
             name="wrap01"
             class="visually_hidden"
+            disabled
             <%-checkedDeviceType.has('DISPENSER') && 'checked'%>></input>
           <div class="box"></div>
           <span>음수기</span>
         </label>
-        <label>
+        <label style="filter: grayscale(1);">
           <input 
             key="type-filter-aqua"
             type="checkbox"
             name="wrap01"
             class="visually_hidden"
+            disabled
             <%-checkedDeviceType.has('AQUA2000-5X') && 'checked'%>></input>
           <div class="box"></div>
           <span>계측기</span>
