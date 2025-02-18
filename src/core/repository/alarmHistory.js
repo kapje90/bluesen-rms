@@ -303,8 +303,8 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       address,
       startDate,
       endDate,
-      page = 1,
-      pageSize = 10,
+      page,
+      pageSize,
       sort = [{ column: 'occ_time', direction: 'desc' }]
     } = options;
 
@@ -313,7 +313,7 @@ class RmsAlarmHistoryRepository extends BaseRepository {
     const whereConditions = ['du.u_idx = ?', 'ah.is_alarm = 1'];
     const params = [uIdx];
 
-    if(!levels.length || !items.length) return { page, pageSize, total: 0, rows: [], totalPages: 1 };
+    if (!levels.length || !items.length) return { page, pageSize, total: 0, rows: [], totalPages: 1 };
 
     if (levels.length) {
       whereConditions.push(`ah.alarm_level IN (${levels.map(_ => '?').join(', ')})`);
@@ -387,7 +387,7 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       ${pageClause}`;
 
     const [[countResult], [rows]] = await Promise.all([
-      this._getConn().execute(countQuery, params.slice(0, -2)),
+      this._getConn().execute(countQuery, pageClause ? params.slice(0, -2) : params),
       this._getConn().execute(dataQuery, params)
     ]);
 
