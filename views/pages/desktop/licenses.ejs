@@ -107,9 +107,6 @@
                             <code>v<%= package.version %></code>
                         <% } %>
                     </h3>
-                    <% if (sound.HTML) { %>
-                      <%-sound.HTML%>
-                    <% } %>
                     <% if (package.license) { %>
                         <div class="meta-item">
                             <strong>라이센스:</strong> <%= package.license %>
@@ -117,9 +114,12 @@
                     <% } %>
                     <% if (package.resourceUrl) { %>
                       <div class="meta-item">
-                          <strong>리소스 경로:</strong> <%= package.resourceUrl %>
+                          <strong>리소스 경로:</strong> <a href="<%= package.resourceUrl %>"><%= package.resourceUrl %></a>
                       </div>
                     <% } %>
+                    <% if (package.HTML) { %>
+                        <%-package.HTML%>
+                      <% } %>
                     <% if (package.repository) { %>
                         <div class="meta-item">
                             <strong>저장소:</strong> 
@@ -154,9 +154,6 @@
                             <strong>제작자/회사:</strong> <%= font.author %>
                         </div>
                     <% } %>
-                    <% if (sound.HTML) { %>
-                      <%-sound.HTML%>
-                    <% } %>
                     <% if (font.license) { %>
                         <div class="meta-item">
                             <strong>라이센스:</strong> <%= font.license %>
@@ -164,8 +161,11 @@
                     <% } %>
                     <% if (font.resourceUrl) { %>
                         <div class="meta-item">
-                            <strong>리소스 경로:</strong> <%= font.resourceUrl %>
+                            <strong>리소스 경로:</strong> <a href="<%= font.resourceUrl %>"><%= font.resourceUrl %></a>
                         </div>
+                      <% } %>
+                    <% if (font.HTML) { %>
+                        <%-font.HTML%>
                     <% } %>
                     <% if (font.licenseUrl) { %>
                         <div class="meta-item">
@@ -215,9 +215,6 @@
                     <% if (image.thumbnail) { %>
                         <img src="<%= image.thumbnail %>" alt="이미지 미리보기" class="license-image">
                     <% } %>
-                    <% if (image.HTML) { %>
-                      <%-image.HTML%>
-                    <% } %>
                     <% if (image.source) { %>
                         <div class="meta-item">
                             <strong>출처:</strong> 
@@ -241,9 +238,12 @@
                         </div>
                     <% } %>
                     <% if (image.resourceUrl) { %>
-                      <div class="meta-item">
-                          <strong>리소스 경로:</strong> <%= image.resourceUrl %>
-                      </div>
+                        <div class="meta-item">
+                            <strong>리소스 경로:</strong> <a href="<%= image.resourceUrl %>"><%= image.resourceUrl %></a>
+                        </div>
+                    <% } %>
+                    <% if (image.HTML) { %>
+                        <%-image.HTML%>
                     <% } %>
                     <% if (image.copyright) { %>
                         <div class="meta-item">
@@ -273,18 +273,18 @@
                             <strong>아티스트/제작자:</strong> <%= sound.artist %>
                         </div>
                     <% } %>
-                    <% if (sound.HTML) { %>
-                      <%-sound.HTML%>
-                    <% } %>
                     <% if (sound.license) { %>
                         <div class="meta-item">
                             <strong>라이센스:</strong> <%= sound.license %>
                         </div>
                     <% } %>
                     <% if (sound.resourceUrl) { %>
-                      <div class="meta-item">
-                          <strong>리소스 경로:</strong> <%= sound.resourceUrl %>
-                      </div>
+                        <div class="meta-item">
+                            <strong>리소스 경로:</strong> <a href="<%= sound.resourceUrl %>"><%= sound.resourceUrl %></a>
+                        </div>
+                    <% } %>
+                    <% if (sound.HTML) { %>
+                        <%-sound.HTML%>
                     <% } %>
                     <% if (sound.sourceUrl) { %>
                         <div class="meta-item">

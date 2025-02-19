@@ -9,6 +9,7 @@ module.exports = wrapAsyncDBController(async (req, res, next) => {
       author: v.licenseJSON.author,
       name: v.name,
       HTML: v.licenseJSON.attribution_html,
+      resourceUrl: v.url
     });
   });
 
