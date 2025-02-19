@@ -11,7 +11,7 @@ class RmsAlarmSoundRepository extends BaseRepository {
    * @type {Array<{
    *  url: string, 
    *  name: string, 
-   *  description: string, l
+   *  description: string,
    *  licenseJSON:{
    *    author: string,
    *    copyright_year: number,
