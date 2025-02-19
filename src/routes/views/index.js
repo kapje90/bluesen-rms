@@ -98,4 +98,9 @@ router.get(
   DesktopViewController.privacyPolicy
 );
 
+router.get(
+  '/licenses',
+  DesktopViewController.licenses
+);
+
 module.exports = router;

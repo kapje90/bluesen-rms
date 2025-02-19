@@ -7,4 +7,5 @@ module.exports = {
   list: require('./list'),
   auth: require('./auth'),
   privacyPolicy: require('./privacyPolicy'),
+  licenses: require('./licenses')
 };

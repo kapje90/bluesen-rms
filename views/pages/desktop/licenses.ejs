@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>라이센스 및 저작권 정보</title>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h1, h2, h3 {
+            color: #333;
+        }
+
+        .license-section {
+            margin-bottom: 40px;
+        }
+
+        .license-item {
+            padding: 20px;
+            border: 1px solid #eee;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .license-image {
+            max-width: 200px;
+            margin: 10px 0;
+        }
+
+        .resource-type {
+            display: inline-block;
+            padding: 4px 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin-right: 8px;
+            font-size: 0.9em;
+        }
+
+        .copyright {
+            font-style: italic;
+            color: #666;
+        }
+
+        code {
+            background-color: #f8f9fa;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .no-content {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .source-link {
+            color: #007bff;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .source-link:hover {
+            text-decoration: underline;
+        }
+
+        .source-link svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .meta-item {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>라이센스 및 저작권 정보</h1>
+
+        <% if (typeof packages !== 'undefined' && packages && packages.length > 0) { %>
+        <!-- NPM 패키지 섹션 -->
+        <section class="license-section">
+            <h2>NPM 패키지</h2>
+            <% packages.forEach(function(package) { %>
+                <div class="license-item">
+                    <h3>
+                        <%= package.name %>
+                        <% if (package.version) { %>
+                            <code>v<%= package.version %></code>
+                        <% } %>
+                    </h3>
+                    <% if (sound.HTML) { %>
+                      <%-sound.HTML%>
+                    <% } %>
+                    <% if (package.license) { %>
+                        <div class="meta-item">
+                            <strong>라이센스:</strong> <%= package.license %>
+                        </div>
+                    <% } %>
+                    <% if (package.resourceUrl) { %>
+                      <div class="meta-item">
+                          <strong>리소스 경로:</strong> <%= package.resourceUrl %>
+                      </div>
+                    <% } %>
+                    <% if (package.repository) { %>
+                        <div class="meta-item">
+                            <strong>저장소:</strong> 
+                            <a href="<%= package.repository %>" class="source-link" target="_blank" rel="noopener noreferrer">
+                                <%= package.repository %>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                    <polyline points="15 3 21 3 21 9"></polyline>
+                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                </svg>
+                            </a>
+                        </div>
+                    <% } %>
+                    <% if (package.licenseText) { %>
+                        <pre><code><%= package.licenseText %></code></pre>
+                    <% } %>
+                </div>
+            <% }); %>
+        </section>
+        <% } %>
+
+        <% if (typeof fonts !== 'undefined' && fonts && fonts.length > 0) { %>
+        <!-- 폰트 리소스 섹션 -->
+        <section class="license-section">
+            <h2>폰트</h2>
+            <% fonts.forEach(function(font) { %>
+                <div class="license-item">
+                    <span class="resource-type">폰트</span>
+                    <h3><%= font.name %></h3>
+                    <% if (font.author) { %>
+                        <div class="meta-item">
+                            <strong>제작자/회사:</strong> <%= font.author %>
+                        </div>
+                    <% } %>
+                    <% if (sound.HTML) { %>
+                      <%-sound.HTML%>
+                    <% } %>
+                    <% if (font.license) { %>
+                        <div class="meta-item">
+                            <strong>라이센스:</strong> <%= font.license %>
+                        </div>
+                    <% } %>
+                    <% if (font.resourceUrl) { %>
+                        <div class="meta-item">
+                            <strong>리소스 경로:</strong> <%= font.resourceUrl %>
+                        </div>
+                    <% } %>
+                    <% if (font.licenseUrl) { %>
+                        <div class="meta-item">
+                            <strong>라이센스 상세정보:</strong> 
+                            <a href="<%= font.licenseUrl %>" class="source-link" target="_blank" rel="noopener noreferrer">
+                                라이센스 보기
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                    <polyline points="15 3 21 3 21 9"></polyline>
+                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                </svg>
+                            </a>
+                        </div>
+                    <% } %>
+                    <% if (font.sourceUrl) { %>
+                        <div class="meta-item">
+                            <strong>원본 출처:</strong> 
+                            <a href="<%= font.sourceUrl %>" class="source-link" target="_blank" rel="noopener noreferrer">
+                                <%= font.sourceUrl %>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                    <polyline points="15 3 21 3 21 9"></polyline>
+                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                </svg>
+                            </a>
+                        </div>
+                    <% } %>
+                    <% if (font.licenseImage) { %>
+                        <img src="<%= font.licenseImage %>" alt="라이센스 이미지" class="license-image">
+                    <% } %>
+                    <% if (font.copyright) { %>
+                        <p class="copyright">© <%= font.copyright %></p>
+                    <% } %>
+                </div>
+            <% }); %>
+        </section>
+        <% } %>
+
+        <% if (typeof images !== 'undefined' && images && images.length > 0) { %>
+        <!-- 이미지 리소스 섹션 -->
+        <section class="license-section">
+            <h2>이미지</h2>
+            <% images.forEach(function(image) { %>
+                <div class="license-item">
+                    <span class="resource-type">이미지</span>
+                    <h3><%= image.name %></h3>
+                    <% if (image.thumbnail) { %>
+                        <img src="<%= image.thumbnail %>" alt="이미지 미리보기" class="license-image">
+                    <% } %>
+                    <% if (image.HTML) { %>
+                      <%-image.HTML%>
+                    <% } %>
+                    <% if (image.source) { %>
+                        <div class="meta-item">
+                            <strong>출처:</strong> 
+                            <% if (image.sourceUrl) { %>
+                                <a href="<%= image.sourceUrl %>" class="source-link" target="_blank" rel="noopener noreferrer">
+                                    <%= image.source %>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                        <polyline points="15 3 21 3 21 9"></polyline>
+                                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                                    </svg>
+                                </a>
+                            <% } else { %>
+                                <%= image.source %>
+                            <% } %>
+                        </div>
+                    <% } %>
+                    <% if (image.license) { %>
+                        <div class="meta-item">
+                            <strong>라이센스:</strong> <%= image.license %>
+                        </div>
+                    <% } %>
+                    <% if (image.resourceUrl) { %>
+                      <div class="meta-item">
+                          <strong>리소스 경로:</strong> <%= image.resourceUrl %>
+                      </div>
+                    <% } %>
+                    <% if (image.copyright) { %>
+                        <div class="meta-item">
+                            <strong>저작권자:</strong> <%= image.copyright %>
+                        </div>
+                    <% } %>
+                    <% if (image.attribution) { %>
+                        <div class="meta-item">
+                            <strong>저작자 표기:</strong> <%= image.attribution %>
+                        </div>
+                    <% } %>
+                </div>
+            <% }); %>
+        </section>
+        <% } %>
+
+        <% if (typeof sounds !== 'undefined' && sounds && sounds.length > 0) { %>
+        <!-- 음원 리소스 섹션 -->
+        <section class="license-section">
+            <h2>음원</h2>
+            <% sounds.forEach(function(sound) { %>
+                <div class="license-item">
+                    <span class="resource-type">음원</span>
+                    <h3><%= sound.name %></h3>
+                    <% if (sound.artist) { %>
+                        <div class="meta-item">
+                            <strong>아티스트/제작자:</strong> <%= sound.artist %>
+                        </div>
+                    <% } %>
+                    <% if (sound.HTML) { %>
+                      <%-sound.HTML%>
+                    <% } %>
+                    <% if (sound.license) { %>
+                        <div class="meta-item">
+                            <strong>라이센스:</strong> <%= sound.license %>
+                        </div>
+                    <% } %>
+                    <% if (sound.resourceUrl) { %>
+                      <div class="meta-item">
+                          <strong>리소스 경로:</strong> <%= sound.resourceUrl %>
+                      </div>
+                    <% } %>
+                    <% if (sound.sourceUrl) { %>
+                        <div class="meta-item">
+                            <strong>원본 출처:</strong> 
+                            <a href="<%= sound.sourceUrl %>" class="source-link" target="_blank" rel="noopener noreferrer">
+                                <%= sound.sourceUrl %>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                    <polyline points="15 3 21 3 21 9"></polyline>
+                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                </svg>
+                            </a>
+                        </div>
+                    <% } %>
+                    <% if (sound.purchaseInfo) { %>
+                        <div class="meta-item">
+                            <strong>구매/라이센스 정보:</strong> <%= sound.purchaseInfo %>
+                        </div>
+                    <% } %>
+                    <% if (sound.copyright) { %>
+                        <p class="copyright">© <%= sound.copyright %></p>
+                    <% } %>
+                </div>
+            <% }); %>
+        </section>
+        <% } %>
+
+        <% if ((typeof packages === 'undefined' || (packages && packages.length === 0)) && 
+               (typeof fonts === 'undefined' || (fonts && fonts.length === 0)) && 
+               (typeof images === 'undefined' || (images && images.length === 0)) && 
+               (typeof sounds === 'undefined' || (sounds && sounds.length === 0))) { %>
+            <div class="no-content">
+                <p>표시할 라이센스 정보가 없습니다.</p>
+            </div>
+        <% } %>
+    </div>
+</body>
+</html>
