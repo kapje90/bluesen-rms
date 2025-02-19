@@ -2,6 +2,7 @@ const PermissionsRepository = require('./core/repository/permissions');
 const AlarmItemsRepository = require('./core/repository/alarmItems');
 const AlarmItemTypeRepository = require('./core/repository/alarmItemType');
 const AlarmLevelRepository = require('./core/repository/alarmLevel');
+const AlarmSoundRepository = require('./core/repository/alarmSound');
 const AlarmTypeRepository = require('./core/repository/alarmType');
 const AlarmDataTypeRepository = require('./core/repository/alarmDataType');
 const DeviceTypeRepository = require('./core/repository/deviceType');
@@ -18,6 +19,7 @@ module.exports = async () => {
     AlarmItemsRepository.init(),
     AlarmItemTypeRepository.init(),
     AlarmLevelRepository.init(),
+    AlarmSoundRepository.init(),
     AlarmTypeRepository.init(),
     AlarmDataTypeRepository.init(),
     DeviceTypeRepository.init(),
