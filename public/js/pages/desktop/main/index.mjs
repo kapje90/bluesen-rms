@@ -859,10 +859,12 @@ socket.on("deviceData", (data) => {
     const rn = data.event.replace('Alarm/Monitor/', '').replace('/recog', '');
     if (data.event.endsWith('/recog')) {
       const srn = data.srn;
-      if (!currentAlarmRecogObj[srn]) currentAlarmRecogObj[srn] = new Set();
-
-      currentAlarmRecogObj[srn].add(rn);
-      countAllAlarm();
+      if(currentAlarmObj[srn]) {
+        if (!currentAlarmRecogObj[srn]) currentAlarmRecogObj[srn] = new Set();
+  
+        currentAlarmRecogObj[srn].add(rn);
+        countAllAlarm();
+      }
     }
     // else if (data.data && data.data.alarm_state === 0) {
     //   if (currentAlarmObj[data.srn]) {
