@@ -226,7 +226,10 @@ const processFCMNotification = async (conn, device, body, cntRn) => {
       title: `경보발생: ${body.con.alarm_occ_string}`,
       body: `지역: ${device.address}\n장치타입: ${device.type_name}\n레벨: ${body.con.alarm_level}`,
       imageUrl: faviconUrl,
-      color: AlarmLevelRepository.levelToData[body.con.alarm_level]?.color ?? AlarmLevelRepository.DEFAULT_COLOR
+      color: AlarmLevelRepository.levelToData[body.con.alarm_level]?.color ?? AlarmLevelRepository.DEFAULT_COLOR,
+      sound: {
+        url: AlarmLevelRepository.levelToData[body.con.alarm_level]?.sound,
+      }
     },
     tokens
   );

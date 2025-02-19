@@ -12,7 +12,7 @@ class RmsAlarmLevelRepository extends BaseRepository {
    */
   static list = [];
   /**
-   * @type {Object<number, {color: string, sound: string}>}
+   * @type {Object<number, {color: string, sound: string|undefined}>}
    */
   static levelToData = {};
 
@@ -34,7 +34,7 @@ class RmsAlarmLevelRepository extends BaseRepository {
           RmsAlarmLevelRepository.list.push(value);
         RmsAlarmLevelRepository.levelToData[value.level] = {
           color: value.color,
-          sound: value.cound
+          sound: value.cound ? value.cound : undefined, 
         };
       });
     });
