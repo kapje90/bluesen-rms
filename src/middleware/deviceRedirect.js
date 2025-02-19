@@ -1,6 +1,23 @@
 const url = require('url');
 
-const passRegex = /^(\/docs|\/api\/|\/plugins\/|\/actions\/|\/m\/|\/css\/|\/fonts\/|\/images\/|\/js\/|\/favicon.ico|\/firebase-messaging-sw.js)|\/json\/|\/privacy-policy\//
+const passRegex = new RegExp([
+  '^(',
+  '\/docs', '|',
+  '\/api\/', '|',
+  '\/plugins\/', '|',
+  '\/actions\/', '|',
+  '\/m\/', '|',
+  '\/css\/', '|',
+  '\/fonts\/', '|',
+  '\/images\/', '|',
+  '\/js\/', '|',
+  '\/favicon.ico', '|',
+  '\/firebase-messaging-sw.js', '|',
+  '\/json\/', '|',
+  '\/privacy-policy\/', '|',
+  '\/sounds\/',
+  ')'
+].join(''));
 
 /**
  * 
