@@ -240,9 +240,9 @@ class Device {
     const img = div.querySelector('img');
     img.src = isConnected ? '/images/desktop/icon_spread_green.svg' : '/images/desktop/icon_spread_gray.svg';
 
-    document.querySelector('.tab_control div:nth-child(1) .con.type02').textContent =
-      countAllRenderedDevices();
     document.querySelector('.tab_control div:nth-child(1) .con.type01').textContent =
+      countAllRenderedDevices();
+    document.querySelector('.tab_control div:nth-child(1) .con.type02').textContent =
       countAllRenderedFaultDevices();
   }
 
@@ -777,9 +777,9 @@ const createMap = () => {
 
     countAllAlarm();
 
-    document.querySelector('.tab_control div:nth-child(1) .con.type02').textContent =
-      countAllRenderedDevices();
     document.querySelector('.tab_control div:nth-child(1) .con.type01').textContent =
+      countAllRenderedDevices();
+    document.querySelector('.tab_control div:nth-child(1) .con.type02').textContent =
       countAllRenderedFaultDevices();
   };
 
