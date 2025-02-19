@@ -35,6 +35,7 @@ app.use(helmet({
         "https://dapi.kakao.com", 
         "https://t1.daumcdn.net",
         "https://firebaseinstallations.googleapis.com",
+        "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js",
       ],
       connectSrc: [
         "'self'",
@@ -50,7 +51,12 @@ app.use(helmet({
       childSrc: ["'self'", "blob:"],
       imgSrc: ["'self'", "data:", "https:", "blob:"],
       fontSrc: ["'self'", "data:", "https:"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      styleSrc: [
+        "'self'", 
+        "'unsafe-inline'",
+         "https://fonts.googleapis.com", 
+         "https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css"
+      ],
       upgradeInsecureRequests: []
     },
   }
