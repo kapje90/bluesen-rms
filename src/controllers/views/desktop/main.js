@@ -42,7 +42,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const alarmService = new AlarmService(req.dbConn);
 
   const alarmList = {};
-  const { alarmList: result } = await alarmService.findAlarms(req.user.id);
+  const { alarmList: result, start: startDate } = await alarmService.findAlarms(req.user.id);
   let recogCount = 0;
   for (const item of result.rows) {
     // if (item.alarm_state === 0) continue;
@@ -63,6 +63,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       checkedDeviceTypeTitle: checkedDeviceTypeTitle.join(', ') || '없음',
       alarmList,
       recogCount,
+      startDate,
     }
   );
 });

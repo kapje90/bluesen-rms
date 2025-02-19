@@ -2,6 +2,7 @@ import {
   socket,
   TargetDataType,
   isValid,
+  parseDt
 } from "/js/common/socketClient.mjs";
 import "/js/common/firebase.mjs";
 import "/js/common/customSelect.mjs";
@@ -94,6 +95,9 @@ Object.entries(currentAlarmObj).forEach(([key, value]) => {
   currentAlarmObj[key] = new Set(value);
 });
 const currentAlarmRecogObj = {};
+
+const alarmStartDateEle = document.getElementById('alarm-start-date');
+const alarmStartDate = new Date(JSON.parse(alarmStartDateEle.getAttribute('value')));
 
 // 디바운스 유틸리티 함수
 const debounce = (fn, delay = 300) => {
@@ -707,7 +711,8 @@ socket.on("deviceData", (data) => {
     const rn = data.event.replace('Alarm/Monitor/', '').replace('/recog', '');
     if (data.event.endsWith('/recog')) {
       const srn = data.srn;
-      if(currentAlarmObj[srn]) {
+      const dataDt = parseDt(data.dt);
+      if (currentAlarmObj[srn] && alarmStartDate <= dataDt) {
         if (!currentAlarmRecogObj[srn]) currentAlarmRecogObj[srn] = new Set();
   
         currentAlarmRecogObj[srn].add(rn);

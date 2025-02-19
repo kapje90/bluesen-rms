@@ -6,6 +6,7 @@ import {
   socket,
   TargetDataType,
   isValid,
+  parseDt
 } from "/js/common/socketClient.mjs";
 
 const urlManager = {
@@ -98,6 +99,9 @@ const debounce = (fn, delay = 300) => {
   };
 };
 
+const alarmStartDateEle = document.getElementById('alarm-start-date');
+const alarmStartDate = new Date(JSON.parse(alarmStartDateEle.getAttribute('value')));
+
 const updateAlarmCount = () => {
   const srns = getFillterdDeviceSrns();
   const all = Object.entries(currentAlarmObj)
@@ -109,8 +113,8 @@ const updateAlarmCount = () => {
     .map(([_, value]) => value.size)
     .reduce((a, v) => a + v, 0);
 
-  document.querySelector('.tab_control div:nth-child(2) .con.type01').textContent = all;
-  document.querySelector('.tab_control div:nth-child(2) .con.type02').textContent = recog;
+  document.querySelector('.tab_control div:nth-child(2) .con.type02').textContent = all;
+  document.querySelector('.tab_control div:nth-child(2) .con.type01').textContent = recog;
 };
 
 const countAllAlarm = debounce(updateAlarmCount, 300);
@@ -236,9 +240,9 @@ class Device {
     const img = div.querySelector('img');
     img.src = isConnected ? '/images/desktop/icon_spread_green.svg' : '/images/desktop/icon_spread_gray.svg';
 
-    document.querySelector('.tab_control div:nth-child(1) .con.type01').textContent =
-      countAllRenderedDevices();
     document.querySelector('.tab_control div:nth-child(1) .con.type02').textContent =
+      countAllRenderedDevices();
+    document.querySelector('.tab_control div:nth-child(1) .con.type01').textContent =
       countAllRenderedFaultDevices();
   }
 
@@ -773,9 +777,9 @@ const createMap = () => {
 
     countAllAlarm();
 
-    document.querySelector('.tab_control div:nth-child(1) .con.type01').textContent =
-      countAllRenderedDevices();
     document.querySelector('.tab_control div:nth-child(1) .con.type02').textContent =
+      countAllRenderedDevices();
+    document.querySelector('.tab_control div:nth-child(1) .con.type01').textContent =
       countAllRenderedFaultDevices();
   };
 
@@ -859,9 +863,10 @@ socket.on("deviceData", (data) => {
     const rn = data.event.replace('Alarm/Monitor/', '').replace('/recog', '');
     if (data.event.endsWith('/recog')) {
       const srn = data.srn;
-      if(currentAlarmObj[srn]) {
+      const dataDt = parseDt(data.dt);
+      if (currentAlarmObj[srn] && alarmStartDate <= dataDt) {
         if (!currentAlarmRecogObj[srn]) currentAlarmRecogObj[srn] = new Set();
-  
+
         currentAlarmRecogObj[srn].add(rn);
         countAllAlarm();
       }
