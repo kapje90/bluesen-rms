@@ -35,7 +35,7 @@ class RmsAlarmLevelRepository extends BaseRepository {
           RmsAlarmLevelRepository.list.push(value);
         RmsAlarmLevelRepository.levelToData[value.level] = {
           color: value.color,
-          sound: value.cound ? value.cound : undefined,
+          sound: value.sound ? value.sound : undefined,
         };
       });
     });
