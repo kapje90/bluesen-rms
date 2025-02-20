@@ -26,6 +26,15 @@ if (alarmDefaultFilterEle) {
   }
 }
 
+const alarmPageSizeEle = document.getElementById('alarm-page-size');
+const alarmPageSize = Number(alarmPageSizeEle.getAttribute('value'));
+
+const alarmTotalCountEle = document.querySelector('.circle span[key="alarm-total-count"]');
+let alarmTotalCount = Number(alarmTotalCountEle.textContent);
+
+const alarmTotalPagesEle = document.querySelector('div[key="alarm-total-pages"]');
+let alarmTotalPages = Number(alarmTotalPagesEle.textContent);
+
 socket.on('connect', () => {
   socket.emit(TargetDataType.ALARM_MONITORING, 'sub');
 
@@ -291,6 +300,25 @@ const insertItemInOrder = (newItemElement) => {
   }
 };
 
+/**
+ * pageSize를 초과하는 가장 오래된 아이템들을 삭제하는 함수
+ * @param {number} pageSize 유지할 최대 아이템 개수
+ */
+const removeOldItems = (pageSize) => {
+  const itemsContainer = document.querySelector('.table_wrap tbody');
+  const existingItems = Array.from(itemsContainer.querySelectorAll('tr'));
+
+  if (existingItems.length <= pageSize) {
+    return;
+  }
+
+  const itemsToRemove = existingItems.length - pageSize;
+
+  for (let i = existingItems.length - 1; i >= existingItems.length - itemsToRemove; i--) {
+    existingItems[i].remove();
+  }
+};
+
 const formatStringDate = (s) => {
   const year = s.slice(2, 4);
   const month = s.slice(4, 6);
@@ -373,6 +401,14 @@ const createAlarm = (data) => {
 
   const recogBtn = alarmItem.querySelector(`[key="recog_btn"] button:not(.opacity)`);
   recogBtn && recogBtn.addEventListener('click', alarmRecognitionAction);
+
+  alarmItem.addEventListener('click', () => {
+    const haveToToggle = !alarmItem.classList.contains('highlighted');
+    document.querySelectorAll('.table_wrap tbody tr[key]')
+      .forEach(item => item.classList.remove('highlighted'));
+
+    if (haveToToggle) alarmItem.classList.toggle('highlighted');
+  });
   new Alarm(alarmItem).update(data);
 
   insertItemInOrder(alarmItem);
@@ -591,8 +627,14 @@ socket.on(TargetDataType.ALARM_MONITORING, (recive) => {
       if (page === 1) {
         createAlarm(item); // TODO : 페이지가 1이 아닐때 다른 방법으로 알려줘야할듯
       }
+
+      alarmTotalCount = alarmTotalCount + 1;
     }
 
+    alarmTotalPages = parseInt((alarmTotalCount - 1) / alarmPageSize) + 1;
+    alarmTotalPagesEle.textContent = alarmTotalPages;
+    alarmTotalCountEle.textContent = alarmTotalCount;
+    removeOldItems(alarmPageSize);
 
     const method = 'DELETE';
     const url = '/api/devices/history/alarm/count';
@@ -659,9 +701,9 @@ document.querySelectorAll('.page_name.alarm .box.level input[key][type="checkbox
   });
 
 document.querySelectorAll('button.title.menu_toggle_btn')
-.forEach(element => {
-  element.addEventListener('click', (e) => element.classList.toggle('fold'))
-})
+  .forEach(element => {
+    element.addEventListener('click', (e) => element.classList.toggle('fold'));
+  });
 
 const currentURL = new URL(location.href);
 

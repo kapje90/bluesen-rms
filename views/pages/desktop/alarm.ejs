@@ -20,6 +20,7 @@
 			<div level="<%=key%>" color="<%=value.color%>"></div>
 		<% } %>
 	</div>
+	<div id="alarm-page-size" value="<%=pageSize%>"></div>
 	<div class="left_area">
 		<div class="top_title">
 			<div class="text">검색 필터</div>
@@ -204,7 +205,7 @@
 				</div>
 				<div class="circle">
 					전체
-					<span class="color"><%=alarmList.total%></span>
+					<span key="alarm-total-count" class="color"><%=alarmList.total%></span>
 					건
 				</div>
 			</div>
@@ -353,7 +354,9 @@
 					</div>
 					<div class="right">
 						<i class="icon">/</i>
-						<div class="total"><%=alarmList.totalPages%></div>
+						<div key="alarm-total-pages" class="total">
+							<%=alarmList.totalPages%>
+						</div>
 					</div>
 				</div>
 			</div>

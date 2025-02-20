@@ -84,6 +84,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       alarmCount,
       alarmQuery,
       start, end,
+      pageSize,
     }
   );
 });
