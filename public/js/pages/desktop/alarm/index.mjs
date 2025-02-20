@@ -753,3 +753,6 @@ pageRightBtn.addEventListener('click', () => {
 
   redirect(currentURL.toString());
 });
+
+
+document.querySelector('.turn_off_alarm').addEventListener('click', () => alert('기능 준비 중 입니다.'));
