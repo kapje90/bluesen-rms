@@ -1855,6 +1855,25 @@ body.ios-padding .page_name.home_index{
 	padding: 4.167vw 4.167vw;
 	padding-bottom: 0;
 }
+.page_name.data_tendency .select_btn{
+	display: flex;
+	gap: 1vw;
+	width: 100%;
+	margin-bottom: 2vw;
+}
+.page_name.data_tendency .select_btn .btn{
+	flex: 1;
+	border: 1px solid #13204E;
+	border-radius: 10px;
+	padding: 2vw 1vw;
+	background-color: #13204E;
+}
+.page_name.data_tendency .select_btn .btn.active{
+	background-color: #aec5e7;
+	border: 1px solid #fff;
+	color: #222;
+    font-weight: 600;
+}
 .page_name.data_tendency .status_area .line{
 	background-color: #13204E;
 	display: flex;
@@ -3328,6 +3347,22 @@ body.login-bg::after{
 	display: flex;
 	align-items: safe center;
 	justify-content: center;
+}
+.fail_pop.warning .in{
+	background-color: red;
+}
+.fail_pop.warning .in p{
+	color: #fff;
+}
+.fail_pop.warning .in .text{
+	color: #fff;
+}
+.fail_pop.warning .in .btn{
+	background-color: #000;
+}
+.fail_pop.warning .in .button_wrap .btn.white{
+	color: #000;
+	border: 1px solid #000;
 }
 .fail_pop .in{
 	max-width: 767px;
