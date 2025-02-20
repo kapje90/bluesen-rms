@@ -136,6 +136,7 @@ remoteControlAutomaticBtn.addEventListener("click", async (e) => {
   const okAction = () => {
     onAutomaticRemoteController();
     endRemoteBtnDisabled(loadingId);
+    openFailPop('"자동제어" 명령을 올바르게 실행하였습니다.');
   };
   requestValve('evalve_auto_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
@@ -152,6 +153,7 @@ remoteControlManualBtn.addEventListener("click", async (e) => {
     const isStop = lastData.di.evalve_stop_stts;
     onManualRemoteController(isStop, isClose, isOpen);
     endRemoteBtnDisabled(loadingId);
+    openFailPop('"수동제어" 명령을 올바르게 실행하였습니다.');
   };
   requestValve('evalve_manual_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
@@ -165,6 +167,7 @@ remoteControlManualStop.addEventListener('click', async (e) => {
     resetManualRemoteController();
     remoteControlManualStop.classList.add('active');
     endRemoteBtnDisabled(loadingId);
+    openFailPop('"정지제어" 명령을 올바르게 실행하였습니다.');
   };
   requestValve('evalve_stop_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
@@ -178,6 +181,7 @@ remoteControlManualClose.addEventListener('click', async (e) => {
     resetManualRemoteController();
     remoteControlManualClose.classList.add('active');
     endRemoteBtnDisabled(loadingId);
+    openFailPop('"닫힘제어" 명령을 올바르게 실행하였습니다.');
   };
   requestValve('evalve_close_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
@@ -191,6 +195,7 @@ remoteControlManualOpen.addEventListener('click', async (e) => {
     resetManualRemoteController();
     remoteControlManualOpen.classList.add('active');
     endRemoteBtnDisabled(loadingId);
+    openFailPop('"열림제어" 명령을 올바르게 실행하였습니다.');
   };
   requestValve('evalve_open_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
@@ -204,6 +209,7 @@ remoteControlGaedoBtn.addEventListener("click", async (e) => {
   const okAction = () => {
     onGaedoRemoteController();
     endRemoteBtnDisabled(loadingId);
+    openFailPop('"개도제어" 명령을 올바르게 실행하였습니다.');
   };
   requestValve('evalve_step_manual_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
 });
@@ -223,7 +229,7 @@ remoteControlGaedoApplyBtn.addEventListener("click", async (e) => {
   startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
   const okAction = () => {
     const okAction = () => {
-      openFailPop('성공적으로 설정 되었습니다.');
+      openFailPop('"개도율적용" 명령을 올바르게 실행하였습니다.');
       endRemoteBtnDisabled(loadingId);
     };
     requestValve('evalve_step_apply_ctrl', okAction, () => endRemoteBtnDisabled(loadingId));
@@ -241,7 +247,7 @@ deviceRemoteRebootBtn && deviceRemoteRebootBtn.addEventListener('click', async (
   const restoreAction = () => { img.style.animation = ''; };
   const okAction = () => {
     restoreAction();
-    openFailPop('리부팅 요청을 성공적으로 전송하였습니다.');
+    openFailPop('"장치재부팅" 명령을 올바르게 실행하였습니다.');
   };
   requestDeviceReboot(
     okAction,
@@ -270,11 +276,11 @@ const requestValve = (key, okAction, restoreAction) => {
   let name = '';
   if (key === 'evalve_auto_ctrl') name = '"자동제어" ';
   else if (key === 'evalve_manual_ctrl') name = '"수동제어" ';
-  else if (key === 'evalve_step_manual_ctrl') name = '개도제어" ';
+  else if (key === 'evalve_step_manual_ctrl') name = '"개도제어" ';
   else if (key === 'evalve_open_ctrl') name = '"열림제어" ';
   else if (key === 'evalve_stop_ctrl') name = '"정지제어" ';
   else if (key === 'evalve_close_ctrl') name = '"닫힘제어" ';
-  else if (key === 'evalve_step_apply_ctrl') name = '"게도적용" ';
+  else if (key === 'evalve_step_apply_ctrl') name = '"개도율적용" ';
 
   authenticatedFetch(url, {
     method,
@@ -294,7 +300,7 @@ const requestValve = (key, okAction, restoreAction) => {
           name, okAction, restoreAction, timeoutId: setTimeout(() => {
             if (loadingState[data.data.request_time]) {
               restoreAction && restoreAction();
-              openFailPop(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+              openFailPop(`수신이 지연되어 ${name}명령의 실행여부를 확인할 수 없습니다.`);
               loadingState[data.data.request_time];
             }
           }, 10000)
@@ -345,7 +351,7 @@ const requestValveSetting = (value, okAction, restoreAction) => {
           name: '"개도운전설정값" ', okAction, restoreAction, timeoutId: setTimeout(() => {
             if (loadingState[data.data.request_time]) {
               restoreAction && restoreAction();
-              openFailPop(`"개도운전설정값" 작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+              openFailPop(`수신이 지연되어 "개도운전설정값" 명령의 실행여부를 확인할 수 없습니다.`);
               loadingState[data.data.request_time];
             }
           }, 10000)
@@ -390,7 +396,7 @@ const requestDeviceReboot = (okAction, restoreAction) => {
           name: '"장치재부팅" ', okAction, restoreAction, timeoutId: setTimeout(() => {
             if (loadingState[data.data.request_time]) {
               restoreAction && restoreAction();
-              openFailPop(`"장치재부팅" 작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+              openFailPop(`수신이 지연되어 "장치재부팅" 명령의 실행여부를 확인할 수 없습니다.`);
               loadingState[data.data.request_time];
             }
           }, 10000)

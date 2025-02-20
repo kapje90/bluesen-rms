@@ -187,7 +187,7 @@ const requestCleaning = (key, okAction, restoreAction) => {
           okAction, restoreAction, timeoutId: setTimeout(() => {
             if (loadingState[data.data.request_time]) {
               const name = restoreAction ? restoreAction() + ' ' : '';
-              openFailPop(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+              openFailPop(`수신이 지연되어 ${name}명령의 실행여부를 확인할 수 없습니다.`);
               loadingState[data.data.request_time];
             }
           }, 10000)
@@ -233,7 +233,7 @@ const requestDatRefresh = (img, okAction, restoreAction) => {
           okAction, restoreAction, timeoutId: setTimeout(() => {
             if (loadingState[data.data.request_time]) {
               const name = restoreAction ? restoreAction() + ' ' : '';
-              openFailPop(`${name}작업이 너무 오래 걸려서 로딩을 중단했습니다.`);
+              openFailPop(`수신이 지연되어 ${name}명령의 실행여부를 확인할 수 없습니다.`);
               loadingState[data.data.request_time];
             }
           }, 10000)
@@ -260,7 +260,6 @@ const requestDatRefresh = (img, okAction, restoreAction) => {
 const _createCleaningAction = async (element, startKey, stopKey) => {
   if(!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
   const parent = element.closest('div.state');
-  console.log(parent)
   const titleEle = parent.previousElementSibling;
   parent.classList.add('ing');
   element.disabled = true;
@@ -273,7 +272,7 @@ const _createCleaningAction = async (element, startKey, stopKey) => {
         element.disabled = false;
         element.nextCleaning = 'stop';
         element.textContent = '세정종료';
-        return `"${titleEle.textContent}-세정종료"`;
+        return `"${titleEle.textContent}-세정시작"`;
       },
       () => {
         parent.classList.remove('ing');
@@ -291,7 +290,7 @@ const _createCleaningAction = async (element, startKey, stopKey) => {
         element.disabled = false;
         element.nextCleaning = 'start';
         element.textContent = '세정시작';
-        return `"${titleEle.textContent}-세정시작"`;
+        return `"${titleEle.textContent}-세정종료"`;
       },
       () => {
         parent.classList.remove('ing');
@@ -349,7 +348,10 @@ socket.on("deviceData", (data) => {
     const actions = loadingState[requestTime];
     if (actions) {
       if (actions.timeoutId) clearTimeout(actions.timeoutId);
-      if (data.data === 'success') actions.okAction();
+      if (data.data === 'success') {
+        const actionName = actions.okAction();
+        openFailPop(actionName + ' 명령을 올바르게 실행하였습니다.');
+      }
       else {
         const actionName = actions.restoreAction();
         openFailPop(actionName + ' 요청 처리가 실패하였습니다. 잠시 후 다시 시도해 주세요.');
