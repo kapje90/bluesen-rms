@@ -359,8 +359,8 @@ const createAlarm = (data) => {
     <td key="alarm_item">${data.alarm_occ_string}</td>
     <td key="alarm_datetime">${formatStringDate(data.alarm_occ_time)}</td>
     <td key="alarm_duration">${data.alarm_duration_time ? data.alarm_duration_time : '-'}</td>
-    <td key="alarm_state" class="${tag}">${tagText}</td>
-    <td key="alarm_level">${data.alarm_level}</td>
+    <td key="alarm_state" class="${tag}"><span>${tagText}</span></td>
+    <td key="alarm_level"><span>${data.alarm_level}</span></td>
     <td key="alarm_type">${data.alarm_type_description} </td>
     <td key="alarm_value">${data.alarm_value}</td>
     <td key="alarm_origin">${data.alarm_origin}</td>
