@@ -183,7 +183,7 @@ remoteControlManualClose.addEventListener('click', async (e) => {
 });
 remoteControlManualOpen.addEventListener('click', async (e) => {
   if (remoteControlManualOpen.classList.contains('active')) return;
-  if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
+  if (!await openFailPop('밸브열림 제어를 정말로 실행하시겠습니까?', true, true)) return;
 
   const loadingId = ++currentRemoteID;
   startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
