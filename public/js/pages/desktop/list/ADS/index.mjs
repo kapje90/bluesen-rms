@@ -21,11 +21,14 @@ const srn = getDesktopDeviceSrnByUrl();
 
 let currentRemoteID = 0;
 const startRemoteBtnDisabled = () => {
+  document.querySelector('.data_control:has(.in_control.type01)').classList.add('loading_status');
   document.querySelector('.in_control.type01').classList.add('disabled');
 };
 const endRemoteBtnDisabled = (id) => {
-  if (id === currentRemoteID)
+  if (id === currentRemoteID) {
+    document.querySelector('.data_control:has(.in_control.type01)').classList.remove('loading_status');;
     document.querySelector('.in_control.type01').classList.remove('disabled');;
+  }
 };
 
 const tdType = [

@@ -3992,7 +3992,7 @@ tr.highlighted td:first-child {
 
 .table_st01 tbody tr td.occurrence_1 span{
     border: 1px solid #e85500;
-    background-color: #ff5e00;
+    background-color: #FF0000;
 	padding: 5px 10px;
 	font-size: 14px;
 	font-weight: 400;
@@ -4010,7 +4010,7 @@ tr.highlighted td:first-child {
 
 .table_st01 tbody tr td.clear span{
     border: 1px solid #219e09;
-    background-color: #26b70a;
+    background-color: #00B050;
 	padding: 5px 10px;
 	font-size: 14px;
 	font-weight: 400;
@@ -4018,8 +4018,8 @@ tr.highlighted td:first-child {
 }
 
 .table_st01 tbody tr td.recognition span{
-    border: 1px solid #dccd00;
-    background-color: #fe0;
+    border: 1px solid #d8a200;
+    background-color: #FFC000;
     color: #0a2db7;
 	padding: 5px 10px;
 	font-size: 14px;
