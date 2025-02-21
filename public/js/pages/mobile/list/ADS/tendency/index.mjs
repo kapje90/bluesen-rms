@@ -411,7 +411,7 @@ const myChart = new Chart(ctx, {
   plugins: [linePlugin]
 });
 
-const updateChartTimeRange = async (end, hours = 24) => {
+const updateChartTimeRange = async (end) => {
   if (chartState.isLoading) return false;
   chartState.isLoading = true;
 
@@ -421,7 +421,7 @@ const updateChartTimeRange = async (end, hours = 24) => {
   });
   myChart.update('none');
 
-  const start = new Date(end - hours * 60 * 60 * 1000);
+  const start = getDateByPeriod(end, currentSelectedPeriod);
 
   if (start < chartState.currentRange.start) {
     const minDate = new Date(start);
@@ -723,13 +723,13 @@ dataRangeLeftBtn.addEventListener('click', async (e) => {
   let start = new Date(minLabel);
   let end = new Date(maxLabel);
 
-  start = start - 24 * 60 * 60 * 1000;
-  end = end - 24 * 60 * 60 * 1000;
+  start = getDateByPeriod(start, currentSelectedPeriod);
+  end = getDateByPeriod(end, currentSelectedPeriod);
 
   if (end < chartState.currentRange.limitRange.start) return;
   if (start < chartState.currentRange.limitRange.start)
     start = chartState.currentRange.limitRange.start;
-  await updateChartTimeRange(start);
+  await updateChartTimeRange(end);
   let startIndex = myChart.data.labels.findIndex(label => {
     const labelTime = new Date(label).getTime();
     return labelTime >= start;
@@ -754,13 +754,13 @@ dataRangeRightBtn.addEventListener('click', async (e) => {
   let start = new Date(minLabel);
   let end = new Date(maxLabel);
 
-  start = start - (-24 * 60 * 60 * 1000);
-  end = end - (-24 * 60 * 60 * 1000);
+  start = getDateByPeriod(start, currentSelectedPeriod, -1);
+  end = getDateByPeriod(end, currentSelectedPeriod, -1);
 
   if (start > chartState.currentRange.limitRange.end) return;
   if (end > chartState.currentRange.limitRange.end)
     end = chartState.currentRange.limitRange.end;
-  await updateChartTimeRange(start);
+  await updateChartTimeRange(end);
   let startIndex = myChart.data.labels.findIndex(label => {
     const labelTime = new Date(label).getTime();
     return labelTime >= start;
@@ -779,4 +779,83 @@ dataRangeRightBtn.addEventListener('click', async (e) => {
   };
   myChart.update();
   updateDataRangeText();
+});
+
+const getDateByPeriod = (date, period, direction = 1) => {
+  if (!date || !(date instanceof Date)) {
+    date = new Date(date);
+    if (isNaN(date)) date = new Date();
+  }
+
+  if (!period || typeof period !== 'object') {
+    period = { days: 1 };
+  }
+
+  const dateCopy = new Date(date);
+  dateCopy.setHours(0, 0, 0, 0);
+
+  if ('months' in period) {
+    dateCopy.setMonth(date.getMonth() - (direction * period.months));
+  }
+
+  if ('days' in period) {
+    dateCopy.setDate(date.getDate() - (direction * period.days));
+  }
+
+  return dateCopy;
+};
+
+let currentSelectedPeriod = null;
+const dataSelectButtonList = document.querySelectorAll('.page_name.data_tendency .select_btn .btn');
+dataSelectButtonList.forEach(btn => {
+  const period = {};
+  const btnText = btn.textContent;
+
+  if (btnText.endsWith('개월')) {
+    const valueTxt = btnText.replace('개월', '');
+    const value = isNaN(valueTxt) ? 1 : parseInt(valueTxt);
+    period.months = value;
+  }
+  else if (btnText.endsWith('일')) {
+    const valueTxt = btnText.replace('일', '');
+    const value = isNaN(valueTxt) ? 1 : parseInt(valueTxt);
+    period.days = value;
+  }
+  else period.days = 1;
+
+  if (btn.classList.contains('active')) {
+    currentSelectedPeriod = period;
+  }
+
+  btn.addEventListener('click', async (e) => {
+    dataSelectButtonList.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    currentSelectedPeriod = period;
+
+    const { maxLabel } = getMinMaxLabels();
+    let end = new Date(maxLabel);
+    const start = getDateByPeriod(end, currentSelectedPeriod);
+
+    await updateChartTimeRange(new Date(end));
+    let startIndex = myChart.data.labels.findIndex(label => {
+      const labelTime = new Date(label).getTime();
+      return labelTime >= start;
+    });
+    let endIndex = myChart.data.labels.findIndex(label => {
+      const labelTime = new Date(label).getTime();
+      return labelTime > end;
+    });
+    startIndex = startIndex === -1 ? 0 : startIndex;
+    endIndex = endIndex === -1 ? myChart.data.labels.length - 1 : endIndex;
+
+    myChart.options.scales.x = {
+      ...myChart.options.scales.x,
+      min: startIndex,
+      max: endIndex,
+    };
+
+    myChart.update();
+    updateDataRangeText();
+  });
 });
