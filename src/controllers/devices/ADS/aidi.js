@@ -103,34 +103,38 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
     const ms = start ? onem2m.stringfyDateTime(start) : undefined;
     const us = end ? onem2m.stringfyDateTime(end) : undefined;
 
-    const [recive, firstRecive, lastRecive] = await Promise.all([
-      onem2m.core.get(
+    const [aiResponse, firstRecive, lastRecive] = await Promise.all([
+      onem2m.fetchAllOnem2mData(
         `${deviceSrn}/AI`,
         {
           rcn: 4,
           ty: 4,
-          ms, us
+          ms,
+          us
+        },
+        (response) => {
+          return response['m2m:rsp']?.['m2m:cin'] ?? [];
+        },
+        (accumulated, cinList) => {
+          const parsed = cinList.map(cin => ({
+            dt: onem2m.parseDateTime(cin.lt),
+            data: bluesen.parseAnalogHexString(
+              cin.con,
+              bluesen.ADS.define.ValidateSchema.AI.rawSchema
+            )
+          }));
+          return [...accumulated, ...parsed];
         }
       ),
       onem2m.core.get(`${deviceSrn}/AI/ol`),
       onem2m.core.get(`${deviceSrn}/AI/la`),
     ]);
-    if (recive.err || firstRecive.err || lastRecive.err) throw ERROR_CODES.GET_LIST_AI_FAIL;
-    const parsedList = [];
-    const cinList = recive['m2m:rsp']?.['m2m:cin'] ?? [];
-
-    cinList.forEach(cin => {
-      const parsed = bluesen.parseAnalogHexString(cin.con, bluesen.ADS.define.ValidateSchema.AI.rawSchema);
-      parsedList.push({
-        dt: onem2m.parseDateTime(cin.lt),
-        data: parsed
-      });
-    });
+    if (aiResponse.err || firstRecive.err || lastRecive.err) throw ERROR_CODES.GET_LIST_AI_FAIL;
 
     return res.success(
       SUCCESS_CODE.LIST_AI,
       {
-        data: parsedList,
+        data: aiResponse,
         limitRange: {
           start: onem2m.parseDateTime(firstRecive['m2m:cin'].lt),
           end: onem2m.parseDateTime(lastRecive['m2m:cin'].lt),
@@ -161,34 +165,39 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
     const ms = start ? onem2m.stringfyDateTime(start) : undefined;
     const us = end ? onem2m.stringfyDateTime(end) : undefined;
 
-    const [recive, firstRecive, lastRecive] = await Promise.all([
-      onem2m.core.get(
-        `${deviceSrn}/DI`,
+    const [aiResponse, firstRecive, lastRecive] = await Promise.all([
+      onem2m.fetchAllOnem2mData(
+        `${deviceSrn}/AI`,
         {
           rcn: 4,
           ty: 4,
-          ms, us
+          ms,
+          us
+        },
+        (response) => {
+          return response['m2m:rsp']?.['m2m:cin'] ?? [];
+        },
+        (accumulated, cinList) => {
+          const parsed = cinList.map(cin => ({
+            dt: onem2m.parseDateTime(cin.lt),
+            data: bluesen.parseAnalogHexString(
+              cin.con,
+              bluesen.ADS.define.ValidateSchema.AI.rawSchema
+            )
+          }));
+          return [...accumulated, ...parsed];
         }
       ),
       onem2m.core.get(`${deviceSrn}/DI/ol`),
       onem2m.core.get(`${deviceSrn}/DI/la`),
     ]);
-    if (recive.err || firstRecive.err) throw ERROR_CODES.GET_LIST_DI_FAIL;
-    const parsedList = [];
-    const cinList = recive['m2m:rsp']?.['m2m:cin'] ?? [];
-
-    cinList.forEach(cin => {
-      const parsed = bluesen.parseDigitalHexString(cin.con, bluesen.ADS.define.ValidateSchema.DI.rawSchema);
-      parsedList.push({
-        dt: onem2m.parseDateTime(cin.lt),
-        data: parsed
-      });
-    });
+    if (aiResponse.err || firstRecive.err || lastRecive.err)
+      throw ERROR_CODES.GET_LIST_DI_FAIL;
 
     return res.success(
       SUCCESS_CODE.LIST_DI,
       {
-        data: parsedList,
+        data: aiResponse,
         limitRange: {
           start: onem2m.parseDateTime(firstRecive['m2m:cin'].lt),
           end: onem2m.parseDateTime(lastRecive['m2m:cin'].lt),

@@ -33,7 +33,7 @@ const createAE = async (newResourceName, option = {}, origin = undefined) => {
  * @param {{et: string}} [cntOptions]
  * @returns {Promise<{err: Object}|{cnt:Object, cin:Object}>}
  */
-const createContainerAndContent = async (baseResource, newResourceName, content, cntOptions={}) => {
+const createContainerAndContent = async (baseResource, newResourceName, content, cntOptions = {}) => {
   const ae = `${baseResource}/${newResourceName}`;
 
   // cnt 생성
@@ -108,7 +108,7 @@ const createContainerAndContentAndSub = async (baseResource, newResourceName, su
  * @param {{et: string}} [cntOptions]
  * @returns {Promise<{err: Object}|{cnt:Object, cin:Object}>}
  */
-const createContainerWithLblAndContent = async (baseResource, newResourceName, lbl, content, cntOptions={}) => {
+const createContainerWithLblAndContent = async (baseResource, newResourceName, lbl, content, cntOptions = {}) => {
   const ae = `${baseResource}/${newResourceName}`;
 
   // cnt 생성
@@ -390,6 +390,54 @@ const parseDateTime = s => new Date(s.replace(/^(\d{4})(\d{2})(\d{2})[T]?(\d{2})
  */
 const stringfyDateTime = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, '');
 
+/**
+ * onem2m.core.get을 사용하여 페이지네이션된 데이터를 모두 가져오는 유틸리티 함수
+ * @param {string} path - API 경로
+ * @param {Object} params - onem2m.core.get 파라미터
+ * @param {Function} processData - (response) => processedData
+ * @param {Function} mergeData - (accumulated, newData) => mergedData
+ * @returns {Promise<any>}
+ */
+const fetchAllOnem2mData = async (
+  path,
+  params = {},
+  processData,
+  mergeData
+) => {
+  let allData = [];
+  let currentOffset = 0;
+
+  while (true) {
+    // offset 파라미터 추가
+    const response = await onem2m.get(path, {
+      ...params,
+      ofst: currentOffset
+    });
+
+    // 에러 체크
+    if (response.err) {
+      return response;
+    }
+
+    // 데이터 처리
+    const processedData = processData(response);
+    allData = mergeData(allData, processedData);
+
+    // 다음 페이지 체크 (기본 2000개 기준)
+    const dataCount = Array.isArray(processedData) ? processedData.length : 0;
+    if (dataCount < 2000) {
+      break;
+    }
+
+    currentOffset += 2000;
+
+    // 레이트 리밋 방지를 위한 짧은 대기
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+
+  return allData;
+};
+
 module.exports = {
   createAE,
   createContainerAndContent,
@@ -406,4 +454,5 @@ module.exports = {
   stringfyDateTime,
   createContainerAndContentAndSub,
   createContainerWithLblAndContentAndSub,
+  fetchAllOnem2mData
 };
