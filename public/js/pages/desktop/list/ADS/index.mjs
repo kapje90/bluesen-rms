@@ -361,7 +361,7 @@ document.getElementById('data-refresh-btn').addEventListener('click', (e) => {
     () => {
       element.disabled = false;
       img.style.animation = 'none';
-      alert('"새로고침" 명령을 올바르게 실행하였습니다.');
+      // alert('"새로고침" 명령을 올바르게 실행하였습니다.');
     },
     () => {
       element.disabled = false;

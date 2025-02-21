@@ -321,7 +321,7 @@ document.getElementById('data-refresh-btn').addEventListener('click', (e) => {
     () => {
       element.disabled = false;
       img.style.animation = 'none';
-      return '"새로고침"';
+      // return '"새로고침"';
     },
     () => {
       element.disabled = false;
@@ -350,7 +350,7 @@ socket.on("deviceData", (data) => {
       if (actions.timeoutId) clearTimeout(actions.timeoutId);
       if (data.data === 'success') {
         const actionName = actions.okAction();
-        openFailPop(actionName + ' 명령을 올바르게 실행하였습니다.');
+        actionName && openFailPop(actionName + ' 명령을 올바르게 실행하였습니다.');
       }
       else {
         const actionName = actions.restoreAction();
