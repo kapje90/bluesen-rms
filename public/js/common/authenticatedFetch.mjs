@@ -1,3 +1,9 @@
+let refreshTokenPromise = null;
+
+const clearRefreshTokenPromise = () => {
+  refreshTokenPromise = null;
+};
+
 export const getCsrfToken = (tokenName) => {
   const cookies = document.cookie.split(';');
   for (let cookie of cookies) {
@@ -31,39 +37,51 @@ const fetchWithRetry = async (url, options, maxRetries = 3) => {
   }
 };
 
-export const refreshToken = async () => {
+export const refreshToken = () => {
+  if (refreshTokenPromise) {
+    return refreshTokenPromise;
+  }
+
   const csrfToken = getCsrfToken('csrf_refresh_token');
   if (!csrfToken) {
     throw new Error('CSRF token not found');
   }
 
-  try {
-    const response = await fetchWithRetry('/api/auth/token/refresh', {
-      method: 'POST',
-      headers: {
-        'X-Csrf-Token': csrfToken,
-      },
-    });
-
-    const data = await response.json();
-
-    if (!response.ok && data.code === 'ERR_SRV_AUTH_011' || data.state === 'success') {
-      const tmp = await fetchWithRetry('/api/auth/token/ok', {
+  refreshTokenPromise = new Promise(async (resolve, reject) => {
+    try {
+      const response = await fetchWithRetry('/api/auth/token/refresh', {
         method: 'POST',
         headers: {
-          'X-Csrf-Token': getCsrfToken('csrf_refresh_token'),
+          'X-Csrf-Token': csrfToken,
         },
       });
 
-      await tmp.json();
+      const data = await response.json();
+
+      if (!response.ok && data.code === 'ERR_SRV_AUTH_011' || data.state === 'success') {
+        const tmp = await fetchWithRetry('/api/auth/token/ok', {
+          method: 'POST',
+          headers: {
+            'X-Csrf-Token': getCsrfToken('csrf_refresh_token'),
+          },
+        });
+
+        await tmp.json();
+        resolve()
+      }
+      else {
+        throw new Error('Token refresh was not successful');
+      }
+    } catch (error) {
+      console.error('Token refresh failed:', error);
+      reject(error);
     }
-    else {
-      throw new Error('Token refresh was not successful');
+    finally {
+      clearRefreshTokenPromise();
     }
-  } catch (error) {
-    console.error('Token refresh failed:', error);
-    throw error;
-  }
+  })
+
+  return refreshTokenPromise;
 };
 
 export const authenticatedFetch = async (url, options = {}) => {
