@@ -402,7 +402,11 @@ const createAlarm = (data) => {
   </div>`;
 
   // alarmItem.addEventListener('click', alarmItemClick);
-  alarmItem.querySelector('.tag.occurrence_0, .tag.occurrence_1').addEventListener('click', alarmRecognitionAction);
+  const recogBtn = alarmItem.querySelector('.tag.occurrence_0, .tag.occurrence_1')
+  if(recogBtn) {
+    recogBtn.addEventListener('click', alarmRecognitionAction);
+    recogBtn.click();
+  }
   new Alarm(alarmItem).update(data);
 
   insertItemInOrder(alarmItem);
