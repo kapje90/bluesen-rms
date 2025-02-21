@@ -408,6 +408,33 @@ const createAlarm = (data) => {
   insertItemInOrder(alarmItem);
 };
 
+const autoAalarmRecognitionAction = (element) => {
+  const alarm = new Alarm(element);
+  const alarmState = alarm.getAlarmState();
+  if (alarmState === 0 || alarmState === 3) return;
+
+  const url = `/api/devices/${alarm.getDeviceType()}/${alarm.getSrn()}/Alarm/${alarm.getKey()}/recog`;
+  const method = 'POST';
+  authenticatedFetch(url, {
+    method,
+    headers: {
+      'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+    }
+  })
+    .then(response => {
+      return response.json();
+    })
+    .then(data => {
+      if (data.data) {
+        alarm.element.classList.remove('active');
+        alarm.setAlarmState(3);
+      }
+    })
+    .catch(err => {
+      // openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+    });
+};
+
 const alarmRecognitionAction = (e) => {
   const element = e.srcElement.closest('.item');
   const alarm = new Alarm(element);
@@ -593,6 +620,7 @@ document.querySelectorAll('.contents .item_wrap .item').forEach(item => {
 
   const recogBtn = item.querySelector('.tag.occurrence_0, .tag.occurrence_1');
   if (recogBtn) {
+    autoAalarmRecognitionAction(item);
     recogBtn.addEventListener('click', alarmRecognitionAction);
   }
 });
