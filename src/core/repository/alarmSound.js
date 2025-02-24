@@ -6,7 +6,6 @@ const Joi = require('joi');
  * @extends {BaseRepository<import("../model/schema/alarmSound").RmsAlarmSound>}
  */
 class RmsAlarmSoundRepository extends BaseRepository {
-  static DEFAULT_COLOR = '#344a9a';
   /**
    * @type {Array<{
    *  url: string, 

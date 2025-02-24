@@ -6,6 +6,7 @@ const { validateSchema } =require('../../middleware/validate')
 const authRouter = require('./auth');
 const devicesRouter = require('./devices');
 const usersRouter = require('./users')
+const settingsRouter = require('./settings')
 
 router.get('/ping',
   validateSchema({
@@ -24,5 +25,6 @@ router.get('/ping',
 router.use('/auth', authRouter);
 router.use('/devices', devicesRouter);
 router.use('/users', usersRouter);
+router.use('/settings', settingsRouter);
 
 module.exports = router;

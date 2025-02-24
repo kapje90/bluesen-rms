@@ -75,7 +75,7 @@ class RmsAlarmLevelRepository extends BaseRepository {
   updateColor(level, color) {
     Joi.assert(color, this.colorSchema, `"color" must be a hex string`);
 
-    const query = `UPDATE rms_alarm_level SET color = ? WHERE level = ?`
+    const query = `UPDATE rms_alarm_level SET color = ? WHERE level = ?`;
     const params = [color, level];
 
     return this.executeUpdate(query, params);
@@ -87,10 +87,51 @@ class RmsAlarmLevelRepository extends BaseRepository {
    * @param {string} sound 
    */
   updateSound(level, sound) {
-    const query = `UPDATE rms_alarm_level SET sound = ? WHERE level = ?`
+    const query = `UPDATE rms_alarm_level SET sound = ? WHERE level = ?`;
     const params = [sound, level];
 
     return this.executeUpdate(query, params);
+  }
+
+  /**
+   * 
+   * @param {Object<number, {sound?: string, color?: string}>} updates
+   */
+  async updateAlarmLevels(updates) {
+    const queries = [];
+    const validUpdates = Object.entries(updates).filter(([_, update]) => {
+      return update.color != null || update.sound != null;
+    });
+
+    for (const [level, update] of validUpdates) {
+      const setClauses = [];
+      const params = [];
+
+      if (update.color) {
+        Joi.assert(update.color, this.colorSchema, `"color" must be a hex string`);
+        setClauses.push('color = ?');
+        params.push(update.color);
+      }
+
+      if (update.sound) {
+        setClauses.push('sound = ?');
+        params.push(update.sound);
+      }
+
+      if (setClauses.length > 0) {
+        const query = `UPDATE rms_alarm_level SET ${setClauses.join(', ')} WHERE level = ?`;
+        params.push(level);
+        queries.push({ query, params });
+      }
+    }
+
+    if (queries.length > 0) {
+      for (const { query, params } of queries) {
+        await this.executeUpdate(query, params);
+      }
+
+      RmsAlarmLevelRepository.reset();
+    }
   }
 }
 
