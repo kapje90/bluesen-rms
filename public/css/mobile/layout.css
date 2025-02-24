@@ -1407,40 +1407,102 @@ body.ios-padding .page_name.home_index{
 
 /* disabled style start */
 .page_name.data_control .contents .in_control.type01.disabled .btn_zone button.active{
-	opacity: 0.4;
+	
 }
+.page_name.data_control .contents .in_control.type01.disabled .btn_zone button.btn_loading{
+	position: relative;
+	background-color: #575F80 !important;
+	border: 1px solid #4B526E !important;
+}
+.page_name.data_control .contents .in_control.type01.disabled .btn_zone button.btn_loading .txt{
+	display: none;
+}
+.page_name.data_control .contents .in_control.type01.disabled .btn_zone button .loading_svg{
+	display: none;
+}
+.page_name.data_control .contents .in_control.type01.disabled .btn_zone button.btn_loading .loading_svg{
+	display: block;
+}
+.btn_loading{
+	position: relative;
+}
+.btn_loading .loading_svg{
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 100%;
+	height: 100%;
+	transform: translate(-50%,-50%);
+}
+
+
+
+
+
+
+
+
+
 .page_name.data_control .contents .in_control.type01.disabled .btn_zone button:not(.active){
-	border: 1px solid #B7C3DB;
-	background-color: #EEF4FE;
+	border: 1px solid #C8D4EB;
+	background-color: #F5F8FF;
 	color: #B7C3DB;
 }
+.page_name.data_control .contents .in_control.type01.disabled .cont_zone{
+	/* display: none; */
+}
 .page_name.data_control .contents .in_control.type01.disabled .cont_zone .box.manual .in_btn{
-    background-color: rgba(56, 67, 113, 0.2);
+    /* background-color: rgba(56, 67, 113, 0.2); */
 }
 .page_name.data_control .contents .in_control.type01.disabled .cont_zone .box.manual .in_btn .btn{
-	opacity: 0.4;
+	/* opacity: 0.4; */
 }
 .page_name.data_control .contents .in_control.type01.disabled .cont_zone .box.manual .in_btn .btn button{
-    color: #8189a89c;
+    /* color: #8189a89c; */
 }
 .page_name.data_control .contents .in_control.type01.disabled .cont_zone .box.manual .in_btn .btn button.active{
-    color: #22222269;
+    /* color: #22222269; */
 }
-.page_name.data_control .contents .in_control.type01.disabled .cont_zone .box.automatic{
-	opacity: 0.4;
+.page_name.data_control .contents .in_control.type01 .cont_zone.cont_loading .box .in_btn button.btn_loading{
+	position: relative;
+    background-color: #575F80 !important;
+    border: 1px solid #4B526E !important;
 }
-.page_name.data_control .contents .in_control.type01.disabled .cont_zone .box.gaedo .in_wrap{
-    background-color: rgba(56, 67, 113, 0.2);
+.page_name.data_control .contents .in_control.type01 .cont_zone.cont_loading .box .in_btn button.btn_loading .txt{
+	display: none;
 }
-.page_name.data_control .contents .in_control.type01.disabled .cont_zone .box.gaedo .in_wrap .in_input{
-	opacity: 0.4;
+.page_name.data_control .contents .in_control.type01 .cont_zone.cont_loading .box .in_btn button.btn_loading .txt{
+	display: none;
 }
-.page_name.data_control .contents .in_control.type01.disabled .cont_zone .box.gaedo .in_wrap .in_btn{
-	opacity: 0.4;
+.page_name.data_control .contents .in_control.type01 .cont_zone .box .in_btn button .loading_svg{
+	display: none;
+}	
+.page_name.data_control .contents .in_control.type01 .cont_zone.cont_loading .box .in_btn button.btn_loading .loading_svg{
+	display: block;
 }
-.page_name.data_control .contents .in_control.type01.disabled .cont_zone .box.gaedo .in_wrap .in_btn button{
-    opacity: 0.5;
+.page_name.data_control .contents .in_control.type01 .cont_zone .box.automatic{
+	
 }
+.page_name.data_control .contents .in_control.type01 .cont_zone .box.gaedo .in_wrap{
+    /* background-color: rgba(56, 67, 113, 0.2); */
+}
+.page_name.data_control .contents .in_control.type01 .cont_zone .box.gaedo .in_wrap .in_input{
+	/* opacity: 0.4; */
+	background-color: #D8E2F3;
+}
+.page_name.data_control .contents .in_control.type01 .cont_zone .box.gaedo .in_wrap .in_input input{
+	color: #8189A8;
+}
+.page_name.data_control .contents .in_control.type01 .cont_zone .box.gaedo .in_wrap .in_input span{
+
+}
+.page_name.data_control .contents .in_control.type01 .cont_zone .box.gaedo .in_wrap .in_btn{
+	/* opacity: 0.4; */
+}
+.page_name.data_control .contents .in_control.type01 .cont_zone .box.gaedo .in_wrap .in_btn button{
+    /* opacity: 0.5; */
+}
+
 /* disabled style end */
 
 
@@ -1617,6 +1679,10 @@ body.ios-padding .page_name.home_index{
 	justify-content: center;
 }
 
+
+
+
+
 .page_name.data_control .contents .btn_booting_box {
 	display: flex;
     justify-content: center;
@@ -1704,6 +1770,9 @@ body.ios-padding .page_name.home_index{
 	font-weight: 500;
 	height: 8.889vw;
 }
+.page_name.data_control .contents .in_control .cont_zone .box.manual .in_btn .btn button .text{
+	width: 100%;
+}
 .page_name.data_control .contents .in_control .cont_zone .box.manual .in_btn .btn button.active{
 	background-color: #FF6600;
 	color: #ffffff;
@@ -1753,14 +1822,13 @@ body.ios-padding .page_name.home_index{
     transform: translateY(-50%);
     font-size: 3.611vw;
     font-family: "Pretendard";
+	color: #374371;
 }
 .page_name.data_control .contents .in_control .cont_zone .box.gaedo .in_wrap .in_btn{
 	width: 20.833vw;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background-color: #9CF339;
-	border-radius: 0.833vw;
 	box-shadow: 0px 3px 1.944vw #00000014;
 }
 .page_name.data_control .contents .in_control .cont_zone .box.gaedo .in_wrap .in_btn button {
@@ -1768,6 +1836,8 @@ body.ios-padding .page_name.home_index{
 	height: 100%;
 	font-weight: 500;
 	font-size: 3.611vw;
+	background-color: #9CF339;
+	border-radius: 0.833vw;
 }
 /* 장비 데이터 제어 end */
 
@@ -1849,17 +1919,10 @@ body.ios-padding .page_name.home_index{
 	background: #13204e;
 	padding: 5.556vw 2.778vw;
 }
-.page_name.data_tendency .status_area{
-	background: #374371;
-	color: #fff;
-	padding: 4.167vw 4.167vw;
-	padding-bottom: 0;
-}
 .page_name.data_tendency .select_btn{
 	display: flex;
 	gap: 1vw;
 	width: 100%;
-	margin-bottom: 2vw;
 }
 .page_name.data_tendency .select_btn .btn{
 	flex: 1;
@@ -1874,12 +1937,19 @@ body.ios-padding .page_name.home_index{
 	color: #222;
     font-weight: 600;
 }
+.page_name.data_tendency .status_area{
+	background: #374371;
+	color: #fff;
+	padding: 4.167vw 4.167vw;
+	padding-top: 0;
+}
 .page_name.data_tendency .status_area .line{
 	background-color: #13204E;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
     border-radius: 6vw;
+	display: none;
 }
 .page_name.data_tendency .status_area .line .btn{
     width: 10vw;
@@ -3722,19 +3792,3 @@ body.login-bg::after{
 
 
 /* 로딩 */
-.page_name.data_control .contents .in_control.type01.disabled{
-	position: relative;
-}
-.page_name.data_control .contents .in_control.type01 .loading_svg{
-	display: none;
-}
-.page_name.data_control .contents .in_control.type01.disabled .loading_svg{
-	display: block;
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	width: 100%;
-	height: 100%;
-	transform: translate(-50%,-50%);
-	background-color: rgba(0, 0, 0, 0.438);
-}
