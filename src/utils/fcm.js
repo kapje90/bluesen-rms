@@ -1,4 +1,4 @@
-const  { firebase } = require('../../config/firebase');
+const { firebase } = require('../../config/firebase');
 const { chunk, delay, cleanObj } = require('../utils/data');
 
 const messaging = firebase.messaging();
@@ -14,14 +14,14 @@ const getFileName = (url) => {
   if (typeof url !== 'string') return undefined;
   const fileName = url.split('/').pop();
   return fileName || undefined;
-}
+};
 
 const getFileNameWithoutExt = (url) => {
   const fullFileName = getFileName(url);
   if (!fullFileName) return undefined;
   const nameWithoutExt = fullFileName.split('.').slice(0, -1).join('.');
   return nameWithoutExt || fullFileName;
-}
+};
 
 /**
  * 통합된 FCM 알림 전송 함수
@@ -61,16 +61,18 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
         const result = await messaging.sendEachForMulticast({
           notification: cleanObj({ title, body }),
           android: {
-            notification: cleanObj({ 
-              color, 
-              sound: sound?.android ?? getFileNameWithoutExt(sound?.url), 
-              channel_id: "com.bluesen.bpcs" 
+            notification: cleanObj({
+              color,
+              // sound: sound?.android ?? getFileNameWithoutExt(sound?.url), 
+              sound: 'alert',
+              channel_id: "com.bluesen.bpcs"
             })
           },
           apns: {
             payload: {
               aps: cleanObj({
-                sound: sound?.apns ?? getFileName(sound?.url),
+                // sound: sound?.apns ?? getFileName(sound?.url),
+                sound: 'alert.wav',
                 'mutable-content': 1,
                 'content-available': 1
               })
@@ -80,11 +82,16 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
             notification: cleanObj({
               icon: imageUrl,
               image: imageUrl,
-              badge: '/badge.png',
-              vibrate: [100, 50, 100]
+              data: {
+                color, sound: sound?.url
+              }
             }),
           },
-          data: cleanObj({ sound: sound?.url, color }),
+          data: cleanObj({
+            // sound: sound?.url, 
+            sound: 'alert',
+            color
+          }),
           tokens: batch.map(t => t.token)
         });
         results.push({ ...result, tokens: batch });

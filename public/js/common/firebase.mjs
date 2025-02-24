@@ -75,9 +75,86 @@ const init = () => {
 
 };
 
+const alarmManager = {
+  audio: null,
+  isPlaying: false,
+  channel: new BroadcastChannel('alarm-channel'),
+
+  init() {
+    this.channel.onmessage = (event) => {
+      const { type, soundUrl } = event.data;
+      
+      if (type === 'START_ALARM' && !this.isPlaying) {
+        this.startAlarm(soundUrl);
+      } else if (type === 'STOP_ALARM') {
+        this.stopAlarm();
+      }
+    };
+
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('turn_off_alarm')) {
+        this.stopAlarm();
+        this.channel.postMessage({ type: 'STOP_ALARM' });
+      }
+    });
+
+    this.checkSavedAlarm();
+  },
+
+  startAlarm(soundUrl) {
+    this.stopAlarm();
+    
+    this.audio = new Audio(soundUrl);
+    this.audio.loop = true;
+    
+    const playPromise = this.audio.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        this.isPlaying = true;
+        localStorage.setItem('alarmState', JSON.stringify({
+          soundUrl,
+          timestamp: Date.now()
+        }));
+      }).catch(err => {
+        console.error('알람 재생 실패:', err);
+      });
+    }
+  },
+
+  stopAlarm() {
+    if (this.audio && this.isPlaying) {
+      this.audio.pause();
+      this.audio.currentTime = 0;
+      this.isPlaying = false;
+      localStorage.removeItem('alarmState');
+    }
+  },
+
+  checkSavedAlarm() {
+    const savedAlarm = localStorage.getItem('alarmState');
+    if (savedAlarm) {
+      const { soundUrl, timestamp } = JSON.parse(savedAlarm);
+      // 8시간 이내의 알람만 복원
+      if (Date.now() - timestamp < 8 * 60 * 60 * 1000) {
+        this.startAlarm(soundUrl);
+      } else {
+        localStorage.removeItem('alarmState');
+      }
+    }
+  }
+};
+
 messaging && onMessage(messaging, (payload) => {
   // TODO: UI에 표시되도록 수정 필요
   console.log('Message received. ', payload);
+
+  if (payload.data && payload.data.sound) {
+    alarmManager.startAlarm(payload.data.sound);
+    alarmManager.channel.postMessage({
+      type: 'START_ALARM',
+      soundUrl: payload.data.sound
+    });
+  }
 });
 
 const registerFcmToken = async (currentToken) => {
@@ -144,3 +221,13 @@ try {
 catch (err) {
   console.error(`Unable to get permission to notify. :`, err);
 }
+
+// 페이지 로드시 알람 매니저 초기화
+document.addEventListener('DOMContentLoaded', () => {
+  alarmManager.init();
+});
+
+// 페이지 언로드시 채널 정리
+window.addEventListener('beforeunload', () => {
+  alarmManager.channel.close();
+});

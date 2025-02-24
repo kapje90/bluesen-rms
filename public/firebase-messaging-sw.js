@@ -6,19 +6,15 @@ const firebaseConfig = JSON.parse(`{{FIREBASE_WEB_CONFIG}}`);
 firebase.initializeApp(firebaseConfig);
 const messaging = firebase.messaging();
 
-messaging.onMessage((payload) => {
-  console.log('Message received. ', payload);
-  // ...
-});
+const alarmChannel = new BroadcastChannel('alarm-channel');
 
 messaging.onBackgroundMessage((payload) => {
   console.log('[firebase-messaging-sw.js] Received background message ', payload);
 
-  const notificationTitle = payload.notification.title;
-  const notificationOptions = {
-    body: payload.notification.body,
-    icon: '/path/to/icon.png'
-  };
-
-  // self.registration.showNotification(notificationTitle, notificationOptions);
+  if (payload.data && payload.data.sound) {
+    alarmChannel.postMessage({
+      type: 'START_ALARM',
+      soundUrl: payload.data.sound
+    });
+  }
 });
