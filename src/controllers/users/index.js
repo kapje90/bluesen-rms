@@ -300,7 +300,7 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
     const userPermissionsRep = new RmsUserPermissionsRepository(req.dbConn);
     await userPermissionsRep.delete(targetUser.idx);
     if (permissions.length) {
-      if (!(await userPermissionsRep.create(targetUser.idx, targetUser.r_idx, permissions)))
+      if (!(await userPermissionsRep.create(targetUser.idx, r_idx, permissions)))
         throw ERROR_CODES.INVALID_PERMISSIONS;
     }
 
