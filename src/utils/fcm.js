@@ -59,7 +59,7 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
     for (const batch of batches) {
       try {
         const result = await messaging.sendEachForMulticast({
-          notification: cleanObj({ title, body, sound: sound?.url }),
+          notification: cleanObj({ title, body }),
           android: {
             notification: cleanObj({ 
               color, 
