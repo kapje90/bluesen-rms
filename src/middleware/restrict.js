@@ -1,3 +1,5 @@
+const logger = require('../../logger');
+
 const { wrapResponse, NewExpressResponse } = require('./asyncWrapper');
 const { parseClientIpAndNormalized, parseIpAndPort } = require('../utils/ip');
 
@@ -22,7 +24,7 @@ function allowOnly(...allowedInputs) {
     wrapResponse(res);
     const clientIp = parseClientIpAndNormalized(req);
     const clientPort = req.socket.remotePort;
-    console.log({clientIp, clientPort})
+    logger.info({clientIp, clientPort})
 
     const isAllowed = allowedList.some(({ ip, port }) =>
       (ip === '*' || ip === clientIp) && (port === '*' || port === clientPort)
@@ -31,7 +33,7 @@ function allowOnly(...allowedInputs) {
     if (isAllowed) {
       next();
     } else {
-      console.log("등장")
+      logger.info("등장")
       res.status(403).error("ERR_MDD_RST_001", `Unacceptable IP:PORT: ${clientIp}:${clientPort}`);
     }
   };

@@ -1,3 +1,5 @@
+const logger = require('../../../logger');
+
 const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
 
 const RmsUserRepository = require('../../core/repository/user');
@@ -111,7 +113,7 @@ const getUsers = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -157,7 +159,7 @@ const createUser = wrapAsyncDBController(async (req, res) => {
         sendEmail(createMailFormat(user.email, req, token.token));
       }
     }
-    catch (err) { console.error('create fail rgstToken', err); }
+    catch (err) { logger.error('create fail rgstToken', err); }
 
 
     return res.status(201).success(SUCCESS_CODES.CREATE_USER, true);
@@ -166,7 +168,7 @@ const createUser = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -200,7 +202,7 @@ const deleteUsers = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -250,7 +252,7 @@ const getUser = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -310,7 +312,7 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -339,7 +341,7 @@ const deleteUser = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });

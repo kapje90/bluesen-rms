@@ -1,3 +1,4 @@
+const logger = require('../../logger');
 const { firebase } = require('../../config/firebase');
 const { chunk, delay, cleanObj } = require('../utils/data');
 
@@ -96,7 +97,7 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
         });
         results.push({ ...result, tokens: batch });
       } catch (error) {
-        console.error('Error in sendNotification:', error);
+        logger.error('Error in sendNotification:', error);
       }
     }
 
@@ -136,7 +137,7 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
               }
               break;
             default:
-              console.error(`Unhandled error for token ${tokenInfo.token}:`, response.error);
+              logger.error(`Unhandled error for token ${tokenInfo.token}:`, response.error);
           }
         }
       });

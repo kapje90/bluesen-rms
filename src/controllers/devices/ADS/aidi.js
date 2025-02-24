@@ -1,3 +1,5 @@
+const logger = require('../../../../logger');
+
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 
 const onem2m = require('../../../utils/onem2m');
@@ -60,7 +62,7 @@ const getLastAI = wrapAsyncDBController(async (req, res, next) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -84,7 +86,7 @@ const getLastDI = wrapAsyncDBController(async (req, res, next) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -146,7 +148,7 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -209,7 +211,7 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });

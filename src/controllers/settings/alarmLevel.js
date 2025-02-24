@@ -1,3 +1,5 @@
+const logger = require('../../../logger');
+
 const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
 
 const AlarmSoundRepository = require('../../core/repository/alarmSound');
@@ -30,7 +32,7 @@ const levelInfo = wrapAsyncDBController(async (req, res, next) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -47,7 +49,7 @@ const updateLevel = wrapAsyncDBController(async (req, res, next) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -75,7 +77,7 @@ const resetLevel = wrapAsyncDBController(async (req, res, next) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -88,7 +90,7 @@ const soundInfo = wrapAsyncDBController(async (req, res, next) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -101,7 +103,7 @@ const colorInfo = wrapAsyncDBController(async (req, res, next) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });

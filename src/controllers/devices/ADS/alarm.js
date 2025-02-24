@@ -1,3 +1,5 @@
+const logger = require('../../../../logger');
+
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 
 const Joi = require('joi');
@@ -147,7 +149,7 @@ const createSetting = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -212,7 +214,7 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -236,7 +238,7 @@ const deleteSetting = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -312,7 +314,7 @@ const makeRecog = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -355,7 +357,7 @@ const makeAlarmBySetting = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });

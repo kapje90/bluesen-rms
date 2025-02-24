@@ -1,5 +1,6 @@
 const { v4: uuidv4 } = require('uuid');
 const config = require('../../../../config');
+const logger = require('../../../../logger');
 
 class SlowDownStore {
   constructor(options = {}) {
@@ -22,7 +23,7 @@ class SlowDownStore {
     await new Promise((resolve, reject) => {
       this.mqtt.subscribe(`${this.BASE_TOPIC}/#`, (err) => {
         if (err) {
-          console.error('SlowDown subscription error:', err);
+          logger.error('SlowDown subscription error:', err);
           reject(err);
           return;
         }
@@ -40,7 +41,7 @@ class SlowDownStore {
 
         this.handleMessage(data);
       } catch (error) {
-        console.error('Error processing slowdown message:', error);
+        logger.error('Error processing slowdown message:', error);
       }
     });
   }

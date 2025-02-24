@@ -10,7 +10,8 @@ const AlarmItemTypeRepository = require('../src/core/repository/alarmItemType');
 const AlarmTypeRepository = require('../src/core/repository/alarmType');
 const { aeRn, mqtt } = require('../config/onem2m');
 const { withTransaction } = require('../config/db');
-const { faviconUrl, devConsoleLog } = require('../config');
+const { faviconUrl } = require('../config');
+const logger = require('../logger');
 const {
   getDeviceRoomId,
   getAlarmCountRoomId,
@@ -40,12 +41,12 @@ module.exports = {
   subscribe: (client) => {
     client.subscribe(OMEN2M_TOPIC, { qos: mqtt.qos }, (err) => {
       if (err) {
-        console.error(`MQTT bluesen ${OMEN2M_TOPIC} subscript fail :`, err);
+        logger.error(`MQTT bluesen ${OMEN2M_TOPIC} subscript fail :`, err);
       }
       else {
         this.connected = true;
         this.mqtt = client;
-        console.log(`MQTT bluesen ${OMEN2M_TOPIC} subscribe successful`);
+        logger.info(`MQTT bluesen ${OMEN2M_TOPIC} subscribe successful`);
       }
     });
   },
@@ -59,7 +60,7 @@ module.exports = {
     try {
       const msgJSON = JSON.parse(message.toString());
       const noti = parseNotification(topic, msgJSON);
-      devConsoleLog(noti);
+      logger.debug(noti);
       await withTransaction(async (conn) => {
         try {
           const deviceRep = new DeviceRepository(conn);
@@ -84,7 +85,7 @@ module.exports = {
                 await dataUtils.delay(500);
                 const sub = await processContainerSubscription(noti.aeId, noti.cnt, noti.rn);
                 if (sub.err && sub.err.status !== 409) {
-                  console.log('subscript failed : ', sub.err);
+                  logger.info('subscript failed : ', sub.err);
                 }
 
                 // if (!(sub.err && sub.err.status === 409)) {
@@ -101,12 +102,12 @@ module.exports = {
             }
           }
         } catch (error) {
-          console.error(error);
+          logger.error(error);
         }
       });
     }
     catch (err) {
-      console.error(err);
+      logger.error(err);
     }
   }
 };
@@ -179,7 +180,7 @@ const processFindDataAfterContainerSubscription = async (conn, cache, noti, devi
   const recive = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
   if (recive.err) return;
   const cinContent = recive["m2m:cin"];
-  devConsoleLog('cinContent', cinContent);
+  logger.debug('cinContent', cinContent);
   const newNoti = {
     aeId: noti.aeId,
     sur: `${noti.sur.split('/')[0]}/${noti.aeId}/${noti.cnt}/${noti.rn}/${bluesen.SUB_NAME}`,
@@ -239,7 +240,7 @@ const processFCMNotification = async (conn, device, body, cntRn) => {
   }
 
   const sendCount = sendResults.initialResults?.map(value => value.tokens.length).reduce((acc, curr) => acc + curr, 0) || 0;
-  devConsoleLog(`${device.type_name} ${device.srn} send:${sendCount} fail:${sendResults.finalFailedTokens?.length} deleted:${sendResults.tokensToDelete?.length}`);
+  logger.debug(`${device.type_name} ${device.srn} send:${sendCount} fail:${sendResults.finalFailedTokens?.length} deleted:${sendResults.tokensToDelete?.length}`);
 
   let is_event = false;
   if (AlarmItemsRepository.nameToData[body.con.alarm_item]?.type === AlarmItemTypeRepository.nameToIdx['Event']) {
@@ -315,7 +316,7 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
         const createdDt = new Date(subParts[subParts.length - 2]);
         await AlarmService.recog(device.srn, createdDt, data);
       }
-      catch (err) { console.error(err); }
+      catch (err) { logger.error(err); }
     }
     else {
       if (data.alarm_state) {
@@ -330,11 +331,11 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
           try {
             await processFCMNotification(conn, device, body, cntRn ?? body.rn);
           }
-          catch (err) { console.error('processFCMNotification fail', err); }
+          catch (err) { logger.error('processFCMNotification fail', err); }
           try {
             await processAlarmCounting(conn, device.srn, body, cntRn ?? body.rn, onem2m.parseDateTime(body.lt));
           }
-          catch (err) { console.error('processAlarmCounting fail', err); }
+          catch (err) { logger.error('processAlarmCounting fail', err); }
         }
       }
 
@@ -343,7 +344,7 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
         const createdDt = new Date(subParts[subParts.length - 1]);
         await AlarmService.create(device, createdDt, body.con);
       }
-      catch (err) { console.error('AlarmService.create fail', err); }
+      catch (err) { logger.error('AlarmService.create fail', err); }
     }
   }
   else if (sub.startsWith('Info/')) {
@@ -362,16 +363,16 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
     const response = createDataResponse(sub, device.srn, data, body.lt, body.st);
     socketRoomEmit(roomIds, SEND_EVENT_NAME, [response])
       .then(() => {
-        devConsoleLog(`NOIP - WS emit ${roomIds[0]} true`);
+        logger.debug(`NOIP - WS emit ${roomIds[0]} true`);
       })
       .catch(() => {
-        console.log(`NOIP - WS emit ${roomIds[0]} false`);
+        logger.info(`NOIP - WS emit ${roomIds[0]} false`);
       });
 
     return response;
   }
   else
-    console.log(`NOIP - WS emitFail ${roomIds[0]} ${data}`);
+    logger.info(`NOIP - WS emitFail ${roomIds[0]} ${data}`);
 
   return null;
 };

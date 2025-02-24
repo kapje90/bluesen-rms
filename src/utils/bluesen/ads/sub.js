@@ -1,4 +1,5 @@
 const config = require('../../../../config');
+const logger = require('../../../../logger');
 const onem2m = require('../../onem2m/core');
 
 const { REQUIRED_SUBSCRIPTION_LIST } = require('./define');
@@ -24,7 +25,7 @@ const _getCntList = async (deviceSrn) => {
     return allUrl.flat();
   }
   catch (err) {
-    console.error(err);
+    logger.error(err);
     return [];
   }
 };
@@ -66,7 +67,7 @@ const _getCntWithoutSubList = async (deviceSrn) => {
 
               return null;
             } catch (err) {
-              console.error(`Error checking subscription for ${cntUrl}:`, err);
+              logger.error(`Error checking subscription for ${cntUrl}:`, err);
               return null;
             }
           })
@@ -79,7 +80,7 @@ const _getCntWithoutSubList = async (deviceSrn) => {
     return allUrl.flat();
   }
   catch (err) {
-    console.error('Error in _getCntList:', err);
+    logger.error('Error in _getCntList:', err);
     return [];
   }
 };
@@ -93,7 +94,7 @@ const deleteSub = async (deviceSrn) => {
     return responses.every((response) => response.status === "fulfilled" && response.value ? true : false);
   }
   catch (err) {
-    console.error(err);
+    logger.error(err);
     return false;
   }
 };
@@ -111,7 +112,7 @@ const hasSub = async (deviceSrn) => {
     return responses.every((response) => response.status === "fulfilled" && !response.value.err ? true : false);
   }
   catch (err) {
-    console.error(err);
+    logger.error(err);
     return false;
   }
 };
@@ -140,7 +141,7 @@ const createSub = async (deviceSrn) => {
     return responses.every((response) => response.status === "fulfilled" && response.value ? true : false);
   }
   catch (err) {
-    console.error(err);
+    logger.error(err);
     return false;
   }
 };
@@ -169,7 +170,7 @@ const syncSub = async (deviceSrn) => {
     return responses.every((response) => response.status === "fulfilled" && response.value ? true : false);
   }
   catch (err) {
-    console.error(err);
+    logger.error(err);
     return false;
   }
 };

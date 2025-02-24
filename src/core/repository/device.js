@@ -1,3 +1,4 @@
+const logger = require('../../../logger');
 const BaseRepository = require('../model/base/repository');
 const { RmsDevice, RmsDeviceObject } = require('../model/schema/device');
 const Joi = require('joi');
@@ -549,7 +550,7 @@ class RmsDeviceRepository extends BaseRepository {
       try {
         users = JSON.parse(value.users).filter(user => user !== null);
       } catch (error) {
-        console.error('Error parsing users JSON:', error);
+        logger.error('Error parsing users JSON:', error);
       }
 
       return {

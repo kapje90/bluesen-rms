@@ -1,3 +1,5 @@
+const logger = require('../logger');
+
 const PermissionsRepository = require('./core/repository/permissions');
 const AlarmItemsRepository = require('./core/repository/alarmItems');
 const AlarmItemTypeRepository = require('./core/repository/alarmItemType');
@@ -32,5 +34,5 @@ module.exports = async () => {
     RolePermissionsRepository.init(),
     RmsPermissionsGroupRepository.init(),
   ]);
-  console.log('server db constant value loaded successfully');
-}
+  logger.info('server db constant value loaded successfully');
+};

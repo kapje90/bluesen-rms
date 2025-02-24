@@ -1,3 +1,5 @@
+const logger = require('../../../logger');
+
 const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
 
 const AuthService = require('../../core/service/auth');
@@ -126,7 +128,7 @@ const sessionInfo = wrapAsyncDBController(async (req, res) => {
           };
         }
         catch (err) {
-          console.error(err);
+          logger.error(err);
           resData.detail = { isRefreshable: false };
         }
       }
@@ -138,7 +140,7 @@ const sessionInfo = wrapAsyncDBController(async (req, res) => {
     );
   }
   catch (error) {
-    console.error(error);
+    logger.error(error);
     throw ERROR_CODES.SESSION.UNEXPECTED_SESSION_ERROR;
   }
 });
@@ -186,7 +188,7 @@ const login = wrapAsyncDBController(async (req, res) => {
     if (error instanceof errors.BaseCustomError) {
       throw error;
     }
-    console.error(error);
+    logger.error(error);
     throw ERROR_CODES.LOGIN.UNEXPECTED_LOGIN_ERROR;
   }
 });
@@ -230,7 +232,7 @@ const logout = wrapAsyncDBController(async (req, res) => {
     //     alarmItem: "LOGOUT",
     //     additionalMessage: `• ${user?.name}(#${rClaims.sub}) • @로그아웃(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
     //   });
-    // } catch (err) { console.error(err); }
+    // } catch (err) { logger.error(err); }
   }
   catch (error) {
     if (error instanceof errors.BaseCustomError) {
@@ -245,7 +247,7 @@ const logout = wrapAsyncDBController(async (req, res) => {
       }
       throw error;
     }
-    console.error(error);
+    logger.error(error);
     throw ERROR_CODES.LOGOUT.UNEXPECTED_TKNFR_ERROR;
   }
 });
@@ -326,7 +328,7 @@ const tokenRefresh = wrapAsyncDBController(async (req, res, next) => {
       else
         throw error;
     }
-    console.error(error);
+    logger.error(error);
     throw ERROR_CODES.TOKEN_REFRESH.UNEXPECTED_TKNFR_ERROR;
   }
 });
@@ -411,7 +413,7 @@ const freshTokenRefresh = wrapAsyncDBController(async (req, res, next) => {
       else
         throw error;
     }
-    console.error(error);
+    logger.error(error);
     throw ERROR_CODES.TOKEN_REFRESH.UNEXPECTED_TKNFR_ERROR;
   }
 });
@@ -446,7 +448,7 @@ const tokenOk = wrapAsyncDBController(async (req, res) => {
     if (error instanceof errors.BaseCustomError) {
       throw error;
     }
-    console.error(error);
+    logger.error(error);
     throw ERROR_CODES.TOKNE_OK.UNEXPECTED_TKNOK_ERROR;
   }
 });

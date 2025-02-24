@@ -42,7 +42,7 @@ async function sendEmail(config) {
     return info;
 
   } catch (error) {
-    console.error(error);
+    require('../logger').error(error);
     return error;
   }
 }

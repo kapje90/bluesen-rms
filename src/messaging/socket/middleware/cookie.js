@@ -1,4 +1,5 @@
 const cookie = require('cookie');
+const logger = require('../../../../logger');
 
 /**
  * @param {import("socket.io").Socket} socket
@@ -9,8 +10,8 @@ module.exports = (socket, next) => {
     socket.cookies = cookie.parse(socket.handshake.headers.cookie);
   }
   catch (err) {
-    console.log('socket cookie', socket.handshake.headers.cookie)
-    console.error(err)
+    logger.info('socket cookie', socket.handshake.headers.cookie)
+    logger.error(err)
   }
 
   next();

@@ -1,6 +1,7 @@
 const express = require('express');
 const { wrapResponse, NewExpressResponse } = require('./asyncWrapper');
 const response = require('../utils/response');
+const logger = require('../../logger');
 
 const apiErrorHandlers = {
   /**
@@ -30,7 +31,7 @@ const apiErrorHandlers = {
       );
     }
     else {
-      console.error(err.stack);
+      logger.error(err.stack);
       res.status(500).error(
         'ERR_MDD_RES_002',
         'The server encountered an unexpected error. Please contact your server administrator.',
@@ -91,7 +92,7 @@ const viewsErrorHandlers = {
       });
     }
     else {
-      console.error(err.stack);
+      logger.error(err.stack);
       res.status(500).render('pages/error', {
         title: 500,
         summary: "서버 오류",

@@ -1,6 +1,7 @@
 const Joi = require('joi');
 
 const config = require('../../../config');
+const logger = require('../../../logger');
 const ADS = require('./ads');
 
 const OMEN2M_TOPIC = `/oneM2M/req/+/${config.onem2m.aeRn}/json`;
@@ -20,7 +21,7 @@ const REQUIRED_SUBSCRIPTION_LIST = {
 const parseDigitalHexString = (hexString, FIELD_ORDER) => {
   const result = {};
   if (hexString.length !== FIELD_ORDER.length * 2) {
-    console.error('Invalid hex string length : ', hexString.length, FIELD_ORDER.length * 2);
+    logger.error('Invalid hex string length : ', hexString.length, FIELD_ORDER.length * 2);
     return result;
   }
 
@@ -69,7 +70,7 @@ const serializeDigitalHexString = (object, FIELD_ORDER) => {
 const parseAnalogHexString = (hexString, FIELD_ORDER) => {
   const result = {};
   if (hexString.length !== FIELD_ORDER.stringLength) {
-    console.error('Invalid hex string length : ', hexString.length, FIELD_ORDER.stringLength);
+    logger.error('Invalid hex string length : ', hexString.length, FIELD_ORDER.stringLength);
     return result;
   }
 
@@ -219,14 +220,14 @@ const parseHexString = (deviceType, sub, con) => {
       try {
         Joi.assert(tmp, validation.humanSchema);
         data = tmp;
-      } catch (err) { console.error(err); }
+      } catch (err) { logger.error(err); }
 
     }
     else {
       try {
         Joi.assert(con, validation);
         data = con;
-      } catch (err) { console.error(err); }
+      } catch (err) { logger.error(err); }
     }
   }
 

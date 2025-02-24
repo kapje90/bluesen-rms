@@ -1,5 +1,6 @@
 const mqtt = require('mqtt');
 const config = require('../../../config');
+const logger = require('../../../logger');
 
 const mqttSubscribe = require('./sub');
 
@@ -15,7 +16,7 @@ module.exports = (io) => {
   });
   
   mqttClient.on('connect', () => {
-    console.log('MQTT broker connect successful');
+    logger.info('MQTT broker connect successful');
     
     mqttSubscribe(mqttClient, io);
   });

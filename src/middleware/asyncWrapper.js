@@ -3,6 +3,7 @@ const express = require('express');
 const { withTransaction } = require('../../config/db');
 const response = require('../utils/response');
 const config = require('../../config');
+const logger = require('../../logger');
 
 /**
  * 
@@ -109,7 +110,7 @@ const wrapAsyncDBController = (fn) => {
         req.dbConn = undefined;
       }
     }).catch(error => {
-      console.error('Transaction error:', error);
+      logger.error('Transaction error:', error);
       if (!res.headersSent && !res.finished) {
         next(error);
       }

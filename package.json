@@ -52,7 +52,9 @@
     "swagger-ui-express": "^5.0.1",
     "system-monitoring": "^0.0.17",
     "uglify-js": "^3.19.3",
-    "uuid": "^9.0.1"
+    "uuid": "^9.0.1",
+    "winston": "^3.17.0",
+    "winston-daily-rotate-file": "^5.0.0"
   },
   "overrides": {
     "lodash.merge": "^4.6.2"

@@ -1,4 +1,5 @@
 const Joi = require('joi');
+const logger = require('../../../logger');
 
 const BaseRepository = require('../model/base/repository');
 const { RmsSession, RmsSessionObject } = require('../model/schema/session');
@@ -108,7 +109,7 @@ class RmsSessionRepository extends BaseRepository {
         [info, token, id]
       );
     } catch (err) {
-      console.error('registFCMToken', err);
+      logger.error('registFCMToken', err);
     }
 
     return await this.executeUpdate(

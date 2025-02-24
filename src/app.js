@@ -6,8 +6,8 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const useragent = require('express-useragent');
 const helmet = require('helmet');
-const slowDown = require('express-slow-down')
-
+const slowDown = require('express-slow-down');
+const winston = require('winston');
 const deviceRedirect = require('./middleware/deviceRedirect');
 const { minifyStatic } = require('./middleware/minify');
 
@@ -29,10 +29,10 @@ app.use(helmet({
     directives: {
       defaultSrc: ["'self'"],
       scriptSrc: [
-        "'self'", 
-        "'unsafe-inline'", 
+        "'self'",
+        "'unsafe-inline'",
         "https://www.gstatic.com",
-        "https://dapi.kakao.com", 
+        "https://dapi.kakao.com",
         "https://t1.daumcdn.net",
         "https://firebaseinstallations.googleapis.com",
         "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js",
@@ -52,10 +52,10 @@ app.use(helmet({
       imgSrc: ["'self'", "data:", "https:", "blob:"],
       fontSrc: ["'self'", "data:", "https:"],
       styleSrc: [
-        "'self'", 
+        "'self'",
         "'unsafe-inline'",
-         "https://fonts.googleapis.com", 
-         "https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css"
+        "https://fonts.googleapis.com",
+        "https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css"
       ],
       upgradeInsecureRequests: []
     },
@@ -67,13 +67,24 @@ app.use(useragent.express());
 app.use(minifyStatic(express.static(path.join(__dirname, '../public'))));
 app.use(deviceRedirect);
 
-morgan.token('remote-user', (req, res) => req.user && req.user.id ? req.user.id : '-');
-if (config.runEnv === 'development') app.use(morgan('short'));
-else if (config.runEnv === 'production') {
-  app.use(morgan('combined', {
-    skip: function (req, res) { return res.statusCode < 400; }
+const logger = require('../logger');
+
+if (config.runEnv === 'development') {
+  logger.add(new winston.transports.Console({
+    format: winston.format.combine(
+      winston.format.colorize(),
+      winston.format.simple()
+    )
   }));
 }
+
+morgan.token('remote-user', (req, res) => req.user && req.user.id ? req.user.id : '-');
+app.use(morgan('combined', {
+  stream: {
+    write: (message) => logger.info(message.trim())
+  },
+  skip: (req, res) => config.runEnv === 'production' && res.statusCode < 400
+}));
 
 app.set('views', path.join(__dirname, '../views'));
 app.set('view engine', 'ejs');
@@ -83,16 +94,38 @@ app.use(slowDown.slowDown({
   delayAfter: config.slowDownDelayAfter,
   delayMs: (hits) => hits * 5,
   store: require('./messaging/mqtt/sub/slowDownStore'),
-}))
+  // onLimitReached: (req) => {
+  //   logger.warn('Rate limit reached:', {
+  //     ip: req.ip,
+  //     user: req.user?.id,
+  //     path: req.path
+  //   });
+  // },
+}));
 app.use('/', routes);
 
 process.on('SIGINT', () => {
-  console.log('Server shutting down...');
+  logger.info('Server shutting down...');
   process.exit(0);
 });
 process.on('SIGTERM', () => {
-  console.log('Server shutting down...');
+  logger.info('Server shutting down...');
   process.exit(0);
+});
+
+process.on('uncaughtException', (error) => {
+  logger.error('Uncaught Exception:', {
+    error: error.message,
+    stack: error.stack
+  });
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  logger.error('Unhandled Rejection:', {
+    reason,
+    promise
+  });
 });
 
 module.exports = app;

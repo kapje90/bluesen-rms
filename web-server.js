@@ -5,20 +5,21 @@ const axios = require('axios');
 const axiosRetry = require('axios-retry').default;
 
 const config = require('./config');
+const logger = require('./logger');
 
 const dbConstInit = require('./src/dbConstInit');
 const DeviceService = require('./src/core/service/device');
 
 const createServers = async () => {
-  console.log('server static init start');
+  logger.info('server static init start');
 
   axiosRetry(axios);
-  console.log('server axios retry setting success');
+  logger.info('server axios retry setting success');
 
   await dbConstInit();
 
-  console.log('is cluster primary? :', cluster.isPrimary);
-  console.log('process.env.pm_id :', process.env.pm_id);
+  logger.info('is cluster primary? :', cluster.isPrimary);
+  logger.info('process.env.pm_id :', process.env.pm_id);
 
   const app = require('./src/app');
   const messaging = require('./src/messaging');
@@ -29,14 +30,14 @@ const createServers = async () => {
       cert: fs.readFileSync(config.cert)
     };
     server = https.createServer(httpsOptions, app);
-    console.log('HTTPS server created');
+    logger.info('HTTPS server created');
   } else {
     server = http.createServer(app);
-    console.log('HTTP server created');
+    logger.info('HTTP server created');
   }
   const messagingServers = messaging(server);
   await DeviceService.bind(messagingServers.io);
-  console.log('mqtt, socketio, cache init success');
+  logger.info('mqtt, socketio, cache init success');
 
   return {
     http: server,
@@ -47,12 +48,12 @@ const createServers = async () => {
 createServers()
   .then((servers) => {
     servers.http.listen(config.port, () => {
-      console.log(`Environment: ${process.env.NODE_ENV}, PID: ${process.pid}`);
-      console.log(`Server is running on port : ${config.port}`);
+      logger.info(`Environment: ${process.env.NODE_ENV}, PID: ${process.pid}`);
+      logger.info(`Server is running on port : ${config.port}`);
       process.send('ready');
     });
   })
   .catch((err) => {
-    console.error(err);
+    logger.error(err);
     process.exit(1);
   });

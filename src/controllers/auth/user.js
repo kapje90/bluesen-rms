@@ -1,3 +1,5 @@
+const logger = require('../../../logger');
+
 const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
 
 const AuthService = require('../../core/service/auth');
@@ -98,7 +100,7 @@ const getUserInfo = wrapAsyncDBController(async (req, res) => {
     if (error instanceof errors.BaseCustomError) {
       throw error;
     }
-    console.error(error);
+    logger.error(error);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -124,7 +126,7 @@ const updateUserInfo = wrapAsyncDBController(async (req, res) => {
     if (error instanceof errors.BaseCustomError) {
       throw error;
     }
-    console.error(error);
+    logger.error(error);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -156,7 +158,7 @@ const withdrawalUserInfo = wrapAsyncDBController(async (req, res) => {
     if (error instanceof errors.BaseCustomError) {
       throw error;
     }
-    console.error(error);
+    logger.error(error);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -193,7 +195,7 @@ const createPassword = wrapAsyncDBController(async (req, res) => {
     if (error instanceof errors.BaseCustomError) {
       throw error;
     }
-    console.error(error);
+    logger.error(error);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -205,7 +207,7 @@ createPassword.registrationTokenValidator = async (req, conn) => {
     return token?.token?.toString('hex') ?? '';
   }
   catch (error) {
-    console.error('Failed to validate registration token:', error);
+    logger.error('Failed to validate registration token:', error);
     return '';
   }
 };
@@ -230,7 +232,7 @@ const updatePassword = wrapAsyncDBController(async (req, res) => {
     if (error instanceof errors.BaseCustomError) {
       throw error;
     }
-    console.error(error);
+    logger.error(error);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -250,7 +252,7 @@ const createAlarmSetting = wrapAsyncDBController(async (req, res, next) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -266,7 +268,7 @@ const getAlarmSetting = wrapAsyncDBController(async (req, res, next) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });

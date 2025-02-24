@@ -1,4 +1,5 @@
 const config = require('../../../config/onem2m');
+const logger = require('../../../logger');
 const onem2m = require('./core');
 const { dateUtil } = require('../data');
 
@@ -368,11 +369,11 @@ const getDataByTempGroup = async (someKey, inputMid) => {
 
   const groupRecive = await getGroupDataWithContent(`${resourceName}/fopt`);
   if (createRecive.err) {
-    deleteResource(resourceName).catch(err => console.error('getDataByTempGroup delete fail1', err));
+    deleteResource(resourceName).catch(err => logger.error('getDataByTempGroup delete fail1', err));
     return groupRecive;
   }
 
-  deleteResource(resourceName).catch(err => console.error('getDataByTempGroup delete fail2', err));
+  deleteResource(resourceName).catch(err => logger.error('getDataByTempGroup delete fail2', err));
   return groupRecive;
 };
 

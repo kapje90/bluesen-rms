@@ -1,6 +1,6 @@
 const Joi = require('joi');
 
-const { devConsoleLog } = require('../../../../config');
+const logger = require('../../../../logger');
 
 const bluesen = require('../../../utils/bluesen');
 const onem2m = require('../../../utils/onem2m/core');
@@ -137,7 +137,7 @@ const onSubDevice = (socket) => {
       };
 
       const errEmit = (err) => {
-        console.log(`${socket.ip} ${socket.user.id || '-'} WS ERR ${EVENT_SUB_DEVICE_NAME} ${err.code} ${socket.user.founder}`);
+        logger.info(`${socket.ip} ${socket.user.id || '-'} WS ERR ${EVENT_SUB_DEVICE_NAME} ${err.code} ${socket.user.founder}`);
         socket.emit("error", {
           ...baseResponse,
           err
@@ -177,7 +177,7 @@ const onSubDevice = (socket) => {
       const roomIdList = getDeviceRoomId(sub);
       roomIdList.map(roomId => {
         socket.join(roomId);
-        devConsoleLog(`${socket.ip} ${socket.user.id || '-'} WS ${EVENT_SUB_DEVICE_NAME} ${roomId} ${socket.user.founder}`);
+        logger.debug(`${socket.ip} ${socket.user.id || '-'} WS ${EVENT_SUB_DEVICE_NAME} ${roomId} ${socket.user.founder}`);
       });
       socket.emit("success", baseResponse);
     }
@@ -201,7 +201,7 @@ const onUnsubDevice = (socket) => {
       };
 
       const errEmit = (err) => {
-        console.log(`${socket.ip} ${socket.user.id || '-'} WS ERR ${EVENT_UNSUB_DEVICE_NAME} ${err.code} ${socket.user.founder}`);
+        logger.info(`${socket.ip} ${socket.user.id || '-'} WS ERR ${EVENT_UNSUB_DEVICE_NAME} ${err.code} ${socket.user.founder}`);
         socket.emit("error", {
           ...baseResponse,
           err
@@ -217,7 +217,7 @@ const onUnsubDevice = (socket) => {
       const roomIdList = getDeviceRoomId(unsub);
       roomIdList.map(roomId => {
         socket.join(roomId);
-        devConsoleLog(`${socket.ip} ${socket.user.id || '-'} WS ${EVENT_UNSUB_DEVICE_NAME} ${roomId} ${socket.user.founder}`);
+        logger.debug(`${socket.ip} ${socket.user.id || '-'} WS ${EVENT_UNSUB_DEVICE_NAME} ${roomId} ${socket.user.founder}`);
       });
 
       socket.emit("success", baseResponse);
@@ -324,7 +324,7 @@ const onAlarmCount = (socket) => {
       const roomId = getAlarmCountRoomId(socket.user.id);
       if (sub) {
         socket.join(roomId);
-        devConsoleLog(`${socket.ip} ${socket.user.id || '-'} WS ${EVENT_ALARN_COUNT_NAME}/${sub} ${roomId} ${socket.user.founder}`);
+        logger.debug(`${socket.ip} ${socket.user.id || '-'} WS ${EVENT_ALARN_COUNT_NAME}/${sub} ${roomId} ${socket.user.founder}`);
 
         const alarmCount = await withTransaction(async (conn) => {
           const alarmCountRep = new AlarmCountRepository(conn);
@@ -335,7 +335,7 @@ const onAlarmCount = (socket) => {
       }
       else {
         socket.leave(roomId);
-        devConsoleLog(`${socket.ip} ${socket.user.id || '-'} WS ${EVENT_SUB_DEVICE_NAME}/${sub} ${roomId} ${socket.user.founder}`);
+        logger.debug(`${socket.ip} ${socket.user.id || '-'} WS ${EVENT_SUB_DEVICE_NAME}/${sub} ${roomId} ${socket.user.founder}`);
       }
     }
   );
@@ -360,7 +360,7 @@ const onAlarmMonitoring = (socket) => {
           type: 'sub',
           data: true
         });
-        devConsoleLog(`${socket.ip} ${socket.user.id || '-'} WS ${SEND_ALARM_MONITORING_NAME}/${sub} ${roomId} ${socket.user.founder}`);
+        logger.debug(`${socket.ip} ${socket.user.id || '-'} WS ${SEND_ALARM_MONITORING_NAME}/${sub} ${roomId} ${socket.user.founder}`);
       }
       else if (sub === 'unsub') {
         socket.leave(roomId);
@@ -368,7 +368,7 @@ const onAlarmMonitoring = (socket) => {
           type: 'unsub',
           data: true
         });
-        devConsoleLog(`${socket.ip} ${socket.user.id || '-'} WS ${SEND_ALARM_MONITORING_NAME}/${sub} ${roomId} ${socket.user.founder}`);
+        logger.debug(`${socket.ip} ${socket.user.id || '-'} WS ${SEND_ALARM_MONITORING_NAME}/${sub} ${roomId} ${socket.user.founder}`);
       }
       else if (sub === 'newAlarm') {
         const date = new Date(sub.date);
@@ -428,7 +428,7 @@ const onAlarmMonitoring = (socket) => {
               }
             );
           }
-          devConsoleLog(`${socket.ip} ${socket.user.id || '-'} WS ${SEND_ALARM_MONITORING_NAME}/${sub} ${roomId} ${socket.user.founder}`);
+          logger.debug(`${socket.ip} ${socket.user.id || '-'} WS ${SEND_ALARM_MONITORING_NAME}/${sub} ${roomId} ${socket.user.founder}`);
         }
       }
     }

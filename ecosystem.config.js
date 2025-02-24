@@ -12,9 +12,11 @@ module.exports = {
       watch: true,
       ignore_watch: ["node_modules", "public", "views", "logs/*.log", '.git'],
       max_memory_restart: '500M',
-      log_file: path.join(projectRoot, "logs/dev.log"),
+      out_file: "/dev/null",
+      error_file: "/dev/null",
       env_development: {
-        NODE_ENV: "development"
+        NODE_ENV: "development",
+        PM2_SERVE_LOG_PATH: false,
       }
     },
     {
@@ -27,9 +29,11 @@ module.exports = {
       wait_ready: true,
       ignore_watch: ["node_modules", "public", "views", "logs/*.log", '.git'],
       max_memory_restart: '500M',
-      log_file: path.join(projectRoot, "logs/dev.log"),
+      out_file: "/dev/null",
+      error_file: "/dev/null",
       env_development: {
-        NODE_ENV: "development"
+        NODE_ENV: "development",
+        PM2_SERVE_LOG_PATH: false,
       }
     },
     {
@@ -41,7 +45,8 @@ module.exports = {
       watch: false,
       max_memory_restart: '500M',
       env_production: {
-        NODE_ENV: "production"
+        NODE_ENV: "production",
+        PM2_SERVE_LOG_PATH: false,
       }
     },
     {
@@ -54,7 +59,8 @@ module.exports = {
       max_memory_restart: '500M',
       wait_ready: true,
       env_production: {
-        NODE_ENV: "production"
+        NODE_ENV: "production",
+        PM2_SERVE_LOG_PATH: false,
       }
     }
   ]

@@ -1,6 +1,7 @@
 const { v4: uuidv4 } = require('uuid');
 
-const config = require('../../../../config')
+const config = require('../../../../config');
+const logger = require('../../../../logger');
 
 const BASE_TOPIC = `${config.onem2m.aeRn}/cache`;
 
@@ -21,11 +22,11 @@ class CacheClient {
 
   setupEventHandlers() {
     this.client.subscribe(`${BASE_TOPIC}/response/${this.clientId}/#`, (err) => {
-      if (err) console.error('Subscription error:', err);
+      if (err) logger.error('Subscription error:', err);
     });
 
     this.client.on('message', (topic, message) => {
-      if(!topic.startsWith(`${BASE_TOPIC}/response`)) return;
+      if (!topic.startsWith(`${BASE_TOPIC}/response`)) return;
 
       const requestId = topic.split('/').pop();
       const resolver = this.requestMap.get(requestId);

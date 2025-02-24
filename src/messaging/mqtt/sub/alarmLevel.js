@@ -3,6 +3,7 @@ const RmsAlarmLevelRepository = require('../../../core/repository/alarmLevel');
 
 const { v4: uuidv4 } = require('uuid');
 const config = require('../../../../config');
+const logger = require('../../../../logger');
 
 class AlarmLevelClient {
   constructor() {
@@ -21,7 +22,7 @@ class AlarmLevelClient {
     await new Promise((resolve, reject) => {
       this.mqtt.subscribe(`${this.BASE_TOPIC}/#`, (err) => {
         if (err) {
-          console.error('AlarmlevelClient subscription error:', err);
+          logger.error('AlarmlevelClient subscription error:', err);
           reject(err);
           return;
         }
@@ -39,7 +40,7 @@ class AlarmLevelClient {
 
         RmsAlarmLevelRepository.reset();
       } catch (error) {
-        console.error('Error processing AlarmlevelClient message:', error);
+        logger.error('Error processing AlarmlevelClient message:', error);
       }
     });
   }

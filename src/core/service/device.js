@@ -1,3 +1,5 @@
+const logger = require('../../../logger');
+
 const DeviceRepository = require('../repository/device');
 const { withTransaction } = require('../../../config/db');
 const bluesen = require('../../utils/bluesen');
@@ -56,7 +58,7 @@ class DeviceService {
       for (const device of devices) {
         const sub = bluesen[device.type_name]?.sub;
         const result = await sub.createSub(device.srn);
-        console.log(`${device.type_name} ${device.srn} sync subscriptions result :`, result);
+        logger.info(`${device.type_name} ${device.srn} sync subscriptions result :`, result);
       }
     });
   };

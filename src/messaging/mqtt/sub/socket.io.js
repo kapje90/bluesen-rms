@@ -1,6 +1,7 @@
 const { v4: uuidv4 } = require('uuid');
 
 const config = require('../../../../config');
+const logger = require('../../../../logger');
 const socketJwt = require('../../socket/middleware/jwt');
 
 class SocketBroadcastClient {
@@ -24,7 +25,7 @@ class SocketBroadcastClient {
     // 브로드캐스트 메시지 구독
     this.mqtt.subscribe(`${this.BASE_TOPIC}/#`, (err) => {
       if (err) {
-        console.error('Broadcast subscription error:', err);
+        logger.error('Broadcast subscription error:', err);
         return;
       }
       this.connected = true;
@@ -44,7 +45,7 @@ class SocketBroadcastClient {
         // 브로드캐스트 메시지 처리
         this.handleBroadcast(broadcast);
       } catch (error) {
-        console.error('Error processing broadcast message:', error);
+        logger.error('Error processing broadcast message:', error);
       }
     });
   }
@@ -83,7 +84,7 @@ class SocketBroadcastClient {
             console.warn(`Unknown broadcast type: ${type}`);
         }
       } catch (error) {
-        console.error('Error in broadcast:', error);
+        logger.error('Error in broadcast:', error);
       }
     })();
   }

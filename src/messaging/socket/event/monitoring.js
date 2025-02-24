@@ -7,8 +7,7 @@ const {
   getProcessInfo,
   getLoadAverage,
 } = require('system-monitoring');
-
-const { devConsoleLog } = require('../../../../config');
+const logger = require('../../../../logger');
 
 class MonitoringSubscriptionManager {
   constructor() {
@@ -57,7 +56,7 @@ class MonitoringSubscriptionManager {
         socket.emit('metrics', metrics);
       }
     } catch (error) {
-      console.error('Error collecting metrics:', error);
+      logger.error('Error collecting metrics:', error);
       for (const socket of this.subscribers) {
         socket.emit('metrics_error', { message: 'Failed to collect metrics' });
       }
@@ -90,7 +89,7 @@ const subscriptionManager = new MonitoringSubscriptionManager();
  */
 const onMonitoring = (socket) => {
   socket.on('subscribe-monitoring', () => {
-    console.log(`${socket.ip} - WS subscribe-monitoring ${socket.user.founder} ${socket.user.id}`);
+    logger.info(`${socket.ip} - WS subscribe-monitoring ${socket.user.founder} ${socket.user.id}`);
     subscriptionManager.addSubscriber(socket);
 
     socket.emit('subscription_success', {
@@ -100,7 +99,7 @@ const onMonitoring = (socket) => {
 
 
   socket.on('unsubscribe-monitoring', () => {
-    devConsoleLog(`${socket.ip} - WS unsubscribe-monitoring ${socket.user.founder} ${socket.user.id}`);
+    logger.debug(`${socket.ip} - WS unsubscribe-monitoring ${socket.user.founder} ${socket.user.id}`);
     subscriptionManager.removeSubscriber(socket);
   });
 

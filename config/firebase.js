@@ -22,7 +22,7 @@ const loadAndProcessFile = async (filename, replacements) => {
     
     return content;
   } catch (error) {
-    console.error(`Error loading file ${filename}:`, error);
+    require('../logger').error(`Error loading file ${filename}:`, error);
     throw error;
   }
 };

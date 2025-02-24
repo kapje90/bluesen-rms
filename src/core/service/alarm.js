@@ -1,4 +1,5 @@
 const config = require('../../../config');
+const logger = require('../../../logger');
 const { getAlarmCountRoomId, SEND_ALARM_COUND_NAME } = require('../../messaging/socket/event/device');
 const socketIo = require('../../messaging/mqtt/sub/socket.io');
 const bluesen = require('../../utils/bluesen');
@@ -317,7 +318,7 @@ class AlarmService {
         let getRecive = await onem2m.core.get(alarmSettingRn);
         if (getRecive.err) {
           if (getRecive.err.status !== 404)
-            console.error('userAlarmGenerate1 fail', deviceSrn, getRecive);
+            logger.error('userAlarmGenerate1 fail', deviceSrn, getRecive);
           getRecive = {
             "m2m:cin": {
               con: {
@@ -364,12 +365,12 @@ class AlarmService {
           con
         );
         if (createRecive.err) {
-          console.error('userAlarmGenerate2 fail', deviceSrn, createRecive);
+          logger.error('userAlarmGenerate2 fail', deviceSrn, createRecive);
         }
       }
     }
     catch (err) {
-      console.error(err);
+      logger.error(err);
     }
   }
 

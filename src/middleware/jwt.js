@@ -8,6 +8,7 @@ const UserRepository = require('../core/repository/user');
 const errors = require('../utils/response/errors');
 const jwt = require('../utils/jwt');
 const { withTransaction } = require('../../config/db');
+const logger = require('../../logger');
 
 
 const ERROR_CODES = {
@@ -94,7 +95,7 @@ const requireAccessToken = (options = {}) => {
                   const decoded = jwt.decodedToken(target._raw);
                   target._parsed = jwt.utils.decompressArray(decoded.permissions);
                 } catch (err) {
-                  console.error('Failed to parse permissions:', err);
+                  logger.error('Failed to parse permissions:', err);
                   target._parsed = [];
                 }
               }

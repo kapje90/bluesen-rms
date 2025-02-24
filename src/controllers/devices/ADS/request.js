@@ -1,3 +1,5 @@
+const logger = require('../../../../logger');
+
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 
 const onem2m = require('../../../utils/onem2m');
@@ -92,7 +94,7 @@ const requestNewData = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });
@@ -156,7 +158,7 @@ const requestRemoteBoot = wrapAsyncDBController(async (req, res) => {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
-    console.error(err);
+    logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
 });

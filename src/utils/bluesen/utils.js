@@ -1,4 +1,5 @@
 const config = require('../../../config');
+const logger = require('../../../logger');
 
 /**
  *
@@ -68,7 +69,7 @@ const parseNotification = (topic, message) => {
     return result;
 
   } catch (error) {
-    console.error('Error parsing notification:', {
+    logger.error('Error parsing notification:', {
       errorMessage: error.message,
       errorStack: error.stack,
       topic,

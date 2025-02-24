@@ -2,6 +2,7 @@ const { PoolConnection } = require('mysql2/promise');
 const { JsonWebTokenError } = require('jsonwebtoken');
 const useragent = require('express-useragent');
 const Joi = require('joi');
+const logger = require('../../../logger');
 
 const UserRepository = require('../repository/user');
 const UserCredentialRepository = require('../repository/userCredential');
@@ -129,7 +130,7 @@ class AuthService {
       return permissions || [];
     }
     catch (error) {
-      console.error(error);
+      logger.error(error);
       throw ERROR_CODES.FAILED_TO_GET_PERMISSIONS;
     }
   }
@@ -164,7 +165,7 @@ class AuthService {
         }
       );
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       throw ERROR_CODES.FAILED_TO_CREATE_SESSION;
     }
   }
@@ -196,7 +197,7 @@ class AuthService {
       );
     }
     catch (error) {
-      console.error(error);
+      logger.error(error);
       throw ERROR_CODES.SESSION_HIJACKING;
     }
 
@@ -325,7 +326,7 @@ class AuthService {
             if (error.message === 'jwt must be provided')
               throw ERROR_CODES.REQUIRED_PERMISSION_TOKEN;
           }
-          console.error(error);
+          logger.error(error);
           throw ERROR_CODES.INVALID_PERMISSION_TOKEN;
         }
       }
@@ -341,7 +342,7 @@ class AuthService {
         else if (error.message === 'jwt expired')
           throw ERROR_CODES.EXPIRES_TOKEN;
       }
-      console.error(error);
+      logger.error(error);
       throw ERROR_CODES.INVALID_TOKEN;
     }
   }
@@ -835,7 +836,7 @@ class AuthService {
         else if (error.message === 'jwt expired')
           throw ERROR_CODES.EXPIRES_TOKEN;
       }
-      console.error(error);
+      logger.error(error);
       throw ERROR_CODES.INVALID_SIMPLE_TOKEN;
     }
   }

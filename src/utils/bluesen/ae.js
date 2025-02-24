@@ -1,4 +1,5 @@
 const config = require('../../../config/onem2m');
+const logger = require('../../../logger');
 const onem2m = require('../onem2m');
 
 const createBluesenAE = async () => {
@@ -12,7 +13,7 @@ const createBluesenAE = async () => {
     return true;
   }
   catch (err) {
-    console.error(err);
+    logger.error(err);
     return false;
   }
 };
@@ -23,7 +24,7 @@ const deleteBluesenAE = async () => {
     return recive;
   }
   catch (err) {
-    console.error(err);
+    logger.error(err);
     return false;
   }
 };
@@ -35,7 +36,7 @@ const hasBluesenAE = async () => {
     return true;
   }
   catch (err) {
-    console.error(err);
+    logger.error(err);
     return false;
   }
 };
@@ -56,7 +57,7 @@ const createBluesenCNT = async () => {
     return responses.every((response) => response.status === "fulfilled" && response.value ? true : false);
   }
   catch (err) {
-    console.error(err);
+    logger.error(err);
     return false;
   }
 };
@@ -69,7 +70,7 @@ const deleteBluesenCNT = async () => {
     return responses.every((response) => response.status === "fulfilled" && response.value ? true : false);
   }
   catch (err) {
-    console.error(err);
+    logger.error(err);
     return false;
   }
 };
@@ -81,7 +82,7 @@ const hasBluesenCNT = async () => {
     return responses.every((response) => response.status === "fulfilled" && !response.value.err ? true : false);
   }
   catch (err) {
-    console.error(err);
+    logger.error(err);
     return false;
   }
 };
