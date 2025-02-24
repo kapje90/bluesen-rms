@@ -9,6 +9,20 @@ const DEFAULT_OPTIONS = {
   RETRY_DELAY: 300
 };
 
+const getFileName = (url) => {
+  if (!url) return undefined;
+  if (typeof url !== 'string') return undefined;
+  const fileName = url.split('/').pop();
+  return fileName || undefined;
+}
+
+const getFileNameWithoutExt = (url) => {
+  const fullFileName = getFileName(url);
+  if (!fullFileName) return undefined;
+  const nameWithoutExt = fullFileName.split('.').slice(0, -1).join('.');
+  return nameWithoutExt || fullFileName;
+}
+
 /**
  * 통합된 FCM 알림 전송 함수
  * @param {Object} notification - 알림 내용
@@ -45,14 +59,18 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
     for (const batch of batches) {
       try {
         const result = await messaging.sendEachForMulticast({
-          notification: cleanObj({ title, body, sound: sound?.rul }),
+          notification: cleanObj({ title, body, sound: sound?.url }),
           android: {
-            notification: cleanObj({ color, sound: sound?.android ?? sound?.rul })
+            notification: cleanObj({ 
+              color, 
+              sound: sound?.android ?? getFileNameWithoutExt(sound?.url), 
+              channel_id: "com.bluesen.bpcs" 
+            })
           },
           apns: {
             payload: {
               aps: cleanObj({
-                sound: sound?.apns ?? sound?.rul,
+                sound: sound?.apns ?? getFileName(sound?.url),
                 'mutable-content': 1,
                 'content-available': 1
               })
