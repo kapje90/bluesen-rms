@@ -18,12 +18,21 @@ import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 const contents = document.getElementById('contents');
 const srn = getMobileDeviceSrnByUrl();
 let currentRemoteID = 0;
-const startRemoteBtnDisabled = () => {
+const startRemoteBtnDisabled = (btn) => {
+  btn.classList.add('btn_loading');
   document.querySelector('.in_control.type01').classList.add('disabled');
+  document.querySelector('.in_control.type01 .cont_zone').classList.add('cont_loading');
 };
 const endRemoteBtnDisabled = (id) => {
-  if (id === currentRemoteID)
-    document.querySelector('.in_control.type01').classList.remove('disabled');;
+  if (id === currentRemoteID) {
+    document.querySelector('.in_control.type01').classList.remove('disabled');
+    document.querySelector('.in_control.type01 .cont_zone').classList.remove('cont_loading');
+    document.querySelector('.in_control.type01')
+      .querySelectorAll('button')
+      .forEach(e => {
+        e.classList.remove('btn_loading');
+      });
+  }
 };
 
 const tdType = [
@@ -132,7 +141,7 @@ remoteControlAutomaticBtn.addEventListener("click", async (e) => {
   if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlAutomaticBtn);
   const okAction = () => {
     onAutomaticRemoteController();
     endRemoteBtnDisabled(loadingId);
@@ -146,7 +155,7 @@ remoteControlManualBtn.addEventListener("click", async (e) => {
   if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlManualBtn);
   const okAction = () => {
     const isClose = lastData.di.evalve_fclose_stts || lastData.di.evalve_closing_stts;
     const isOpen = lastData.di.evalve_fopen_stts || lastData.di.evalve_opening_stts;
@@ -162,7 +171,7 @@ remoteControlManualStop.addEventListener('click', async (e) => {
   if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlManualStop);
   const okAction = () => {
     resetManualRemoteController();
     remoteControlManualStop.classList.add('active');
@@ -176,7 +185,7 @@ remoteControlManualClose.addEventListener('click', async (e) => {
   if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlManualClose);
   const okAction = () => {
     resetManualRemoteController();
     remoteControlManualClose.classList.add('active');
@@ -190,7 +199,7 @@ remoteControlManualOpen.addEventListener('click', async (e) => {
   if (!await openFailPop('밸브열림 제어를 정말로 실행하시겠습니까?', true, true)) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlManualOpen);
   const okAction = () => {
     resetManualRemoteController();
     remoteControlManualOpen.classList.add('active');
@@ -205,7 +214,7 @@ remoteControlGaedoBtn.addEventListener("click", async (e) => {
   if (!await openFailPop('제어명령을 실행하시겠습니까?', true)) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlGaedoBtn);
   const okAction = () => {
     onGaedoRemoteController();
     endRemoteBtnDisabled(loadingId);
@@ -226,7 +235,7 @@ remoteControlGaedoApplyBtn.addEventListener("click", async (e) => {
   }
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlGaedoApplyBtn);
   const okAction = () => {
     const okAction = () => {
       openFailPop('"개도율적용" 명령을 올바르게 실행하였습니다.');

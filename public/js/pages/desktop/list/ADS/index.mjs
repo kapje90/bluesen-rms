@@ -20,14 +20,23 @@ const dashboardView = document.querySelector('.page_name.dashboard_view');
 const srn = getDesktopDeviceSrnByUrl();
 
 let currentRemoteID = 0;
-const startRemoteBtnDisabled = () => {
+const startRemoteBtnDisabled = (btn) => {
+  btn.classList.add('btn_loading');
   document.querySelector('.data_control:has(.in_control.type01)').classList.add('loading_status');
   document.querySelector('.in_control.type01').classList.add('disabled');
+  document.querySelector('.in_control.type01 .cont_zone').classList.add('cont_loading');
 };
 const endRemoteBtnDisabled = (id) => {
   if (id === currentRemoteID) {
-    document.querySelector('.data_control:has(.in_control.type01)').classList.remove('loading_status');;
-    document.querySelector('.in_control.type01').classList.remove('disabled');;
+    document.querySelector('.data_control:has(.in_control.type01)').classList.remove('loading_status');
+    document.querySelector('.in_control.type01').classList.remove('disabled');
+    document.querySelector('.in_control.type01 .cont_zone').classList.remove('cont_loading');
+
+    document.querySelector('.in_control.type01')
+      .querySelectorAll('button')
+      .forEach(e => {
+        e.classList.remove('btn_loading');
+      });
   }
 };
 
@@ -751,7 +760,7 @@ remoteControlAutomaticBtn.addEventListener("click", async (e) => {
   if (!confirm('제어명령을 실행하시겠습니까?')) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlAutomaticBtn);
   const okAction = () => {
     onAutomaticRemoteController();
     endRemoteBtnDisabled(loadingId);
@@ -765,7 +774,7 @@ remoteControlManualBtn.addEventListener("click", async (e) => {
   if (!confirm('제어명령을 실행하시겠습니까?')) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlManualBtn);
   const okAction = () => {
     const isClose = DI_CACHE.evalve_fclose_stts || DI_CACHE.evalve_closing_stts;
     const isOpen = DI_CACHE.evalve_fopen_stts || DI_CACHE.evalve_opening_stts;
@@ -781,7 +790,7 @@ remoteControlManualStop.addEventListener('click', async (e) => {
   if (!confirm('제어명령을 실행하시겠습니까?')) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlManualStop);
   const okAction = () => {
     resetManualRemoteController();
     remoteControlManualStop.classList.add('active');
@@ -795,7 +804,7 @@ remoteControlManualClose.addEventListener('click', async (e) => {
   if (!confirm('제어명령을 실행하시겠습니까?')) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlManualClose);
   const okAction = () => {
     resetManualRemoteController();
     remoteControlManualClose.classList.add('active');
@@ -809,7 +818,7 @@ remoteControlManualOpen.addEventListener('click', async (e) => {
   if (!confirm('제어명령을 실행하시겠습니까?')) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlManualOpen);
   const okAction = () => {
     resetManualRemoteController();
     remoteControlManualOpen.classList.add('active');
@@ -824,7 +833,7 @@ remoteControlGaedoBtn.addEventListener("click", async (e) => {
   if (!confirm('제어명령을 실행하시겠습니까?')) return;
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlGaedoBtn);
   const okAction = () => {
     onGaedoRemoteController();
     endRemoteBtnDisabled(loadingId);
@@ -845,7 +854,7 @@ remoteControlGaedoApplyBtn.addEventListener("click", async (e) => {
   }
 
   const loadingId = ++currentRemoteID;
-  startRemoteBtnDisabled('요청을 전송 중 입니다.', '닫기');
+  startRemoteBtnDisabled(remoteControlGaedoApplyBtn);
   const okAction = () => {
     const okAction = () => {
       endRemoteBtnDisabled(loadingId);
