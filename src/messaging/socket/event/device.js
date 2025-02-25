@@ -428,7 +428,7 @@ const onAlarmMonitoring = (socket) => {
               }
             );
           }
-          logger.debug(`${socket.ip} ${socket.user.id || '-'} WS ${SEND_ALARM_MONITORING_NAME}/${sub} ${roomId} ${socket.user.founder}`);
+          logger.debug(`${socket.ip} ${socket.user.id || '-'} WS ${SEND_ALARM_MONITORING_NAME}/${sub} ${roomId} ${socket.user.founder}`, newData);
         }
       }
     }
