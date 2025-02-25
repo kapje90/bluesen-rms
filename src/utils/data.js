@@ -176,6 +176,8 @@ const isEmail = (string) => {
 };
 
 /**
+ * 두 객체의 차이점을 추적하여 변경된 값을 반환하는 함수
+ * 배열의 경우 내용을 비교하여 실제로 값이 다를 때만 변경된 것으로 간주
  * 
  * @param {Object} oldObj 
  * @param {Object} newObj 
@@ -187,7 +189,8 @@ const isEmail = (string) => {
  *     address: {
  *         street: "123 Main St",
  *         city: "Boston"
- *     }
+ *     },
+ *     tags: ["user", "admin"]
  * };
  * 
  * const newData = {
@@ -196,7 +199,8 @@ const isEmail = (string) => {
  *     address: {
  *         street: "456 New St",
  *         city: "Boston"
- *     }
+ *     },
+ *     tags: ["user", "admin"] // 내용은 같지만 다른 배열 인스턴스
  * }
  * 
  * console.log(trackChanges(oldData, newData));
@@ -216,37 +220,65 @@ const isEmail = (string) => {
  */
 const trackChanges = (oldObj, newObj) => {
   const changes = {};
-  
+
   const allKeys = new Set([...Object.keys(oldObj), ...Object.keys(newObj)]);
-  
+
   for (const key of allKeys) {
-      const oldValue = oldObj[key];
-      const newValue = newObj[key];
-      
-      if (!Object.is(oldValue, newValue)) {
-          if (
-              typeof oldValue === 'object' && 
-              typeof newValue === 'object' && 
-              oldValue !== null && 
-              newValue !== null &&
-              !Array.isArray(oldValue) && 
-              !Array.isArray(newValue)
-          ) {
-              const nestedChanges = trackChanges(oldValue, newValue);
-              if (Object.keys(nestedChanges).length > 0) {
-                  changes[key] = nestedChanges;
-              }
-          } else {
-              changes[key] = {
-                  oldValue: oldValue,
-                  newValue: newValue
-              };
-          }
+    const oldValue = oldObj[key];
+    const newValue = newObj[key];
+
+    // 값이 같은지 확인 (배열은 내용 비교)
+    if (!areValuesEqual(oldValue, newValue)) {
+      if (
+        typeof oldValue === 'object' &&
+        typeof newValue === 'object' &&
+        oldValue !== null &&
+        newValue !== null &&
+        !Array.isArray(oldValue) &&
+        !Array.isArray(newValue)
+      ) {
+        // 두 값이 모두 객체인 경우 재귀적으로 비교
+        const nestedChanges = trackChanges(oldValue, newValue);
+        if (Object.keys(nestedChanges).length > 0) {
+          changes[key] = nestedChanges;
+        }
+      } else {
+        changes[key] = {
+          oldValue: oldValue,
+          newValue: newValue
+        };
       }
+    }
   }
-  
+
   return changes;
-}
+};
+
+/**
+ * 두 값이 동일한지 비교하는 함수
+ * 배열의 경우 내용을 비교함
+ * 
+ * @param {any} a 첫 번째 값
+ * @param {any} b 두 번째 값
+ * @returns {boolean} 값이 동일한지 여부
+ */
+const areValuesEqual = (a, b) => {
+  // 두 값이 모두 배열인 경우
+  if (Array.isArray(a) && Array.isArray(b)) {
+    // 길이가 다르면 다른 배열
+    if (a.length !== b.length) return false;
+
+    // 모든 요소 비교
+    for (let i = 0; i < a.length; i++) {
+      if (!areValuesEqual(a[i], b[i])) return false;
+    }
+
+    return true;
+  }
+
+  // 배열이 아닌 경우 Object.is로 비교
+  return Object.is(a, b);
+};
 
 module.exports = {
   chunk,
