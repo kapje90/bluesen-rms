@@ -60,7 +60,7 @@ module.exports = {
     try {
       const msgJSON = JSON.parse(message.toString());
       const noti = parseNotification(topic, msgJSON);
-      logger.debug(noti);
+      logger.debug('noti', noti);
       await withTransaction(async (conn) => {
         try {
           const deviceRep = new DeviceRepository(conn);
@@ -178,7 +178,10 @@ const processContainerSubscription = async (srn, cnt, rn) => {
 
 const processFindDataAfterContainerSubscription = async (conn, cache, noti, device, cntRn) => {
   const recive = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
-  if (recive.err) return;
+  if (recive.err) {
+    logger.debug('processFindDataAfterContainerSubscription not found', `${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
+    return;
+  }
   const cinContent = recive["m2m:cin"];
   logger.debug('cinContent', cinContent);
   const newNoti = {
@@ -316,7 +319,7 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
         const createdDt = new Date(subParts[subParts.length - 2]);
         await AlarmService.recog(device.srn, createdDt, data);
       }
-      catch (err) { logger.error(err); }
+      catch (err) { logger.error('recog fail', err); }
     }
     else {
       if (data.alarm_state) {
