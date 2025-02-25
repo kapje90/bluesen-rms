@@ -4,11 +4,19 @@ const util = require('util');
 const winston = require('winston');
 const DailyRotateFile = require('winston-daily-rotate-file');
 
+const PM2_ID = process.env.pm_id || 'standalone';
+const PROCESS_ID = process.pid;
+
 const logger = winston.createLogger({
   level: config.runEnv === 'development' ? 'debug' : 'info',
   format: winston.format.combine(
     winston.format.timestamp(),
     winston.format.errors({ stack: true }),
+    winston.format((info) => {
+      info.pm_id = PM2_ID;
+      info.process_id = PROCESS_ID;
+      return info;
+    })(),
     winston.format.json()
   ),
   transports: [
