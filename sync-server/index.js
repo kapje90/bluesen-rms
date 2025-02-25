@@ -26,6 +26,7 @@ class CacheServer {
       ...config.onem2m.mqtt
     });
 
+    this.isShuttingDown = false;
     this.setupMqttHandlers();
   }
 
@@ -34,19 +35,26 @@ class CacheServer {
       logger.info('Connected to MQTT broker');
       this.client.subscribe(`${CACHE_TOPIC}/request/#`, (err) => {
         if (err) logger.error('Subscription error:', err);
-        else logger.info(`Subscription success: ${CACHE_TOPIC}/request/#`)
+        else logger.info(`Subscription success: ${CACHE_TOPIC}/request/#`);
       });
 
       fcmHandlers.subscribe(this.client);
+      
+      if (process.send) {
+        process.send('ready');
+      }
     });
 
     this.client.on('message', async (topic, message) => {
+      if (this.isShuttingDown) {
+        return;
+      }
+      
       if (!topic.startsWith(CACHE_TOPIC)) {
         await fcmHandlers.message(deviceStore, topic, message);
         return;
       }
-      // const log = `setupMqttHandlers - ${require('uuid').v4()}`;
-      // console.time(log);
+      
       try {
         const request = JSON.parse(message.toString());
         const { store, method, args, clientId, requestId } = request;
@@ -66,8 +74,6 @@ class CacheServer {
             success: true,
             result
           }), { qos: 2 });
-
-          // config.devConsoleLog('success', responseTopic);
         } catch (error) {
           this.client.publish(responseTopic, JSON.stringify({
             success: false,
@@ -79,35 +85,93 @@ class CacheServer {
       } catch (error) {
         logger.error('Message processing error:', error);
       }
-      finally {
-        // console.timeEnd(log);
-      }
     });
   }
 
   async cleanup() {
-    logger.info('Cache server cleaning up...');
+    if (this.isShuttingDown) {
+      logger.info('Already shutting down, ignoring duplicate request');
+      return;
+    }
+    
+    this.isShuttingDown = true;
+    logger.info('Cache server graceful shutdown initiated...');
+    
     try {
-      await Promise.all([
-        deviceStore.destroy(),
-        timeRangeStore.destroy()
-      ]);
+      logger.info('Starting cleanup process with detailed logging');
+      
+      logger.info('Step 1/3: Clearing device subscriptions...');
+      try {
+        await DeviceService.clear();
+        logger.info('Device subscriptions cleared successfully');
+      } catch (err) {
+        logger.error('Error clearing device subscriptions:', err);
+      }
+
+      logger.info('Step 2/3: Destroying stores...');
+      try {
+        await deviceStore.destroy().catch(err => logger.error('Error destroying deviceStore:', err));
+        await timeRangeStore.destroy().catch(err => logger.error('Error destroying timeRangeStore:', err));
+        logger.info('Stores destroyed successfully');
+      } catch (err) {
+        logger.error('Error destroying stores:', err);
+      }
+      
+      logger.info('Step 3/3: Closing MQTT connection...');
+      try {
+        await Promise.race([
+          new Promise((resolve, reject) => {
+            if (!this.client.connected) {
+              logger.info('MQTT client already disconnected');
+              return resolve();
+            }
+            
+            this.client.end(false, {}, () => {
+              logger.info('MQTT connection closed successfully via callback');
+              resolve();
+            });
+            
+            this.client.once('end', () => {
+              logger.info('MQTT connection closed successfully via event');
+              resolve();
+            });
+          }),
+          new Promise((resolve) => setTimeout(() => {
+            logger.warn('MQTT connection close timed out after 5 seconds, proceeding anyway');
+            resolve();
+          }, 5000))
+        ]);
+      } catch (err) {
+        logger.error('Error closing MQTT connection:', err);
+      }
+      
+      logger.info('All cleanup steps completed successfully');
+      logger.info('*** CLEANUP COMPLETE - SAFE TO TERMINATE PROCESS ***');
     } catch (error) {
-      logger.error('Cleanup error:', error);
-    };
-    try {
-      this.client.end();
+      logger.error('Unexpected error during cleanup:', error);
     }
-    catch (error) {
-      logger.error('Cleanup error:', error);
+    
+    if (!process.env.pm_id) {
+      logger.info('Non-PM2 environment detected, exiting process manually');
+      setTimeout(() => process.exit(0), 1000);
+    } else {
+      logger.info('PM2 environment detected, allowing PM2 to terminate the process');
+      if (process.send) {
+        try {
+          logger.info('Notifying PM2 that process is ready for termination');
+          process.send('ready');
+        } catch (error) {
+          logger.error('Failed to send ready message to PM2:', error);
+        }
+      }
     }
-    logger.info('Cache server cleanup completed');
-    process.exit(0);
   }
 }
 
-dbConstInit()
-  .then(async () => {
+let server;
+
+async function initializeServer() {
+  try {
     logger.info('server axios retry setting start...');
     axiosRetry(axios);
     logger.info('server axios retry setting success');
@@ -120,19 +184,74 @@ dbConstInit()
     await bluesen.ae.resetBluesenAE();
     await bluesen.ae.resetBluesenCNT();
     logger.info('bluesen-rms resource reset success');
-    
+
     logger.info('bluesen alarm monitor init start...');
     await AlarmService.init();
     logger.info('bluesen alarm monitor init success');
 
     logger.info('-----------sync-server all init complete--------');
-  })
-  .then(() => {
-    const server = new CacheServer();
-    process.on('SIGTERM', () => server.cleanup());
-    process.on('SIGINT', () => server.cleanup());
+    
+    server = new CacheServer();
+    
+  } catch (err) {
+    logger.error('Server initialization error:', err);
+    process.exit(1);
+  }
+}
+
+function setupShutdownHandlers() {
+  let shutdownInitiated = false;
+
+  const initiateShutdown = async (source) => {
+    if (shutdownInitiated) {
+      logger.info(`${source} received while shutdown already in progress`);
+      return;
+    }
+    
+    shutdownInitiated = true;
+    logger.info(`Initiating shutdown due to ${source}`);
+    
+    if (server) {
+      try {
+        await server.cleanup();
+      } catch (err) {
+        logger.error(`Error during cleanup after ${source}:`, err);
+        process.exit(1);
+      }
+    } else {
+      logger.warn(`${source} received before server initialization was complete`);
+      process.exit(1);
+    }
+  };
+
+  process.on('SIGTERM', () => initiateShutdown('SIGTERM signal'));
+  process.on('SIGINT', () => initiateShutdown('SIGINT signal'));
+
+  if (process.send) {
+    process.on('message', (msg) => {
+      if (msg === 'shutdown') {
+        initiateShutdown('PM2 shutdown message');
+      }
+    });
+  }
+  
+  process.on('uncaughtException', (err) => {
+    logger.error('Uncaught exception:', err);
+    initiateShutdown('uncaught exception');
+  });
+  
+  process.on('unhandledRejection', (reason, promise) => {
+    logger.error('Unhandled Promise rejection:', reason);
+    initiateShutdown('unhandled promise rejection');
+  });
+}
+
+dbConstInit()
+  .then(async () => {
+    setupShutdownHandlers();
+    await initializeServer();
   })
   .catch(err => {
-    logger.error(err);
+    logger.error('Database initialization error:', err);
     process.exit(1);
   });

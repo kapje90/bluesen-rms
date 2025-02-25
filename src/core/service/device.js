@@ -62,6 +62,18 @@ class DeviceService {
       }
     });
   };
+
+  static async clear() {
+    await withTransaction(async (conn) => {
+      const deviceRep = new DeviceRepository(conn);
+      const devices = await deviceRep.findAllDeviceSrn();
+      for (const device of devices) {
+        const sub = bluesen[device.type_name]?.sub;
+        const result = await sub.deleteSub(device.srn);
+        logger.info(`${device.type_name} ${device.srn} subscriptions delete result :`, result);
+      }
+    });
+  };
 }
 
 module.exports = DeviceService;
