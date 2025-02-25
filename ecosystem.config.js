@@ -1,3 +1,4 @@
+const config = require('./config');
 const path = require('path');
 const projectRoot = path.resolve(__dirname);
 
@@ -12,8 +13,8 @@ module.exports = {
       watch: true,
       wait_ready: true,
       shutdown_with_message: true,
-      kill_timeout: 30000,
-      ignore_watch: ["node_modules", "public", "views", "logs/*.log", '.git'],
+      kill_timeout: config.SYNC_SERVER_KILL_TIMEOUT,
+      ignore_watch: ["node_modules", "public", "views", "logs/*.log", '.git', '*.sql', '*.md', '*.example'],
       max_memory_restart: '500M',
       out_file: "/dev/null",
       error_file: "/dev/null",
@@ -30,7 +31,7 @@ module.exports = {
       exec_mode: "cluster",
       watch: true,
       wait_ready: true,
-      ignore_watch: ["node_modules", "public", "views", "logs/*.log", '.git'],
+      ignore_watch: ["node_modules", "public", "views", "logs/*.log", '.git', '*.sql', '*.md', '*.example'],
       max_memory_restart: '500M',
       out_file: "/dev/null",
       error_file: "/dev/null",
@@ -47,7 +48,7 @@ module.exports = {
       exec_mode: "fork",
       watch: false,
       shutdown_with_message: true,
-      kill_timeout: 30000,
+      kill_timeout: config.SYNC_SERVER_KILL_TIMEOUT,
       max_memory_restart: '500M',
       env_production: {
         NODE_ENV: "production",

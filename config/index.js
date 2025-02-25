@@ -17,7 +17,8 @@ const onem2m = require('./onem2m');
 const faviconUrl = process.env.FAVICON_URL;
 if (!faviconUrl) throw new Error('Please set FAVICON_URL in your environment variables.');
 
-const slowDownDelayAfter = isNaN(process.env.SLOW_DOWN_DELAY_AFTER) ? 100 : parseInt(process.env.SLOW_DOWN_DELAY_AFTER);
+const SLOW_DOWN_DELAY_AFTER = isNaN(process.env.SLOW_DOWN_DELAY_AFTER) ? 100 : parseInt(process.env.SLOW_DOWN_DELAY_AFTER);
+const SYNC_SERVER_KILL_TIMEOUT = isNaN(process.env.SYNC_SERVER_KILL_TIMEOUT) ? 30000 : parseInt(process.env.SYNC_SERVER_KILL_TIMEOUT);
 
 module.exports = {
   runEnv,
@@ -33,5 +34,6 @@ module.exports = {
   jwt,
   onem2m,
   faviconUrl,
-  slowDownDelayAfter,
+  SLOW_DOWN_DELAY_AFTER,
+  SYNC_SERVER_KILL_TIMEOUT
 };

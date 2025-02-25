@@ -91,7 +91,7 @@ app.set('view engine', 'ejs');
 
 app.use(slowDown.slowDown({
   windowMs: 60000,
-  delayAfter: config.slowDownDelayAfter,
+  delayAfter: config.SLOW_DOWN_DELAY_AFTER,
   delayMs: (hits) => hits * 5,
   store: require('./messaging/mqtt/sub/slowDownStore'),
   // onLimitReached: (req) => {

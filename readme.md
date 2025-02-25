@@ -69,6 +69,7 @@
         |--------|----------|---------|------|
         | FAVICON_URL | **필수** | - | FCM 푸시 알림 전송시 포함될 아이콘 경로(웹에서만 필요) |
         | SLOW_DOWN_DELAY_AFTER | 선택 | 100 | 1분에 몇개의 요청을 최대 속도로 받을지 정합니다. |
+        | SYNC_SERVER_KILL_TIMEOUT | 선택 | 30000 | 동기화 서버의 클린 작업을 얼마나 기다릴지 정합니다(기본값 30초) |
 
 2. Firebase sdk config 설정
     1. admin adk config 설정
