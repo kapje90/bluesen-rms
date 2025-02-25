@@ -63,6 +63,10 @@ const ERROR_CODES = {
     'ERR_CTR_USRS_009',
     'Permissions that do not qualify for user ratings'
   ),
+  NOT_FOUND_USER: new errors.BadRequestError(
+    'ERR_CTR_USRS_010',
+    'Parent account not found'
+  ),
 };
 
 const getUsers = wrapAsyncDBController(async (req, res) => {
@@ -73,7 +77,6 @@ const getUsers = wrapAsyncDBController(async (req, res) => {
 
     const authSerivce = new AuthService(req.dbConn);
     const result = await authSerivce.findAllPaginated({
-      isDeleted: false,
       role: r,
       organization: org,
       address: da,
@@ -121,7 +124,7 @@ const getUsers = wrapAsyncDBController(async (req, res) => {
 const createUser = wrapAsyncDBController(async (req, res) => {
   try {
     const {
-      name, organization, role, email, phone, permissions
+      name, organization, role, email, phone, permissions, parentIdx
     } = req.body;
 
     let r_idx = null;
@@ -139,9 +142,23 @@ const createUser = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.FORBIDDEN_USER_ROLE;
 
     const authService = new AuthService(req.dbConn);
-    const user = await authService.registUser({
-      name, organization, r_idx, email, phone
-    });
+    let user = null;
+    if (parentIdx) {
+      const userRep = new RmsUserRepository(req.dbConn);
+      const parentUser = await userRep.findByIdx(parentIdx);
+
+      if (!parentUser) {
+        throw ERROR_CODES.NOT_FOUND_USER;
+      }
+
+      user = await authService.registSubUser({
+        name, organization, r_idx, phone, parentIdx
+      });
+    } else {
+      user = await authService.registUser({
+        name, organization, r_idx, email, phone
+      });
+    }
     if (!user) throw ERROR_CODES.CREATE_USER_FAILED;
 
     if (permissions.length) {

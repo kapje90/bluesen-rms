@@ -67,7 +67,7 @@ class RmsRegistrationTokenRepository extends BaseRepository {
       `SELECT rt.*, (rt.expires_at <= NOW() OR rt.is_used = 1) as isExpired
         FROM rms_registration_token rt
         LEFT JOIN rms_user u ON rt.u_idx = u.idx
-        WHERE rt.token = ? AND u.is_deleted = 0`,
+        WHERE rt.token = ?`,
       [token]
     );
 
@@ -84,8 +84,7 @@ class RmsRegistrationTokenRepository extends BaseRepository {
         LEFT JOIN rms_user u ON rt.u_idx = u.idx
         WHERE rt.email = ? 
           AND rt.is_used = 0 
-          AND rt.expires_at > NOW()
-          AND u.is_deleted = 0`,
+          AND rt.expires_at > NOW()`,
       [email]
     );
   }

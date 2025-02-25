@@ -96,7 +96,7 @@ class AuthService {
     }
 
     const dbUser = await this.#user.findByIdx(dbCredential.u_idx);
-    if (!dbUser || dbUser.is_deleted) {
+    if (!dbUser) {
       throw ERROR_CODES.USER_NOT_FOUND;
     }
 
@@ -449,8 +449,7 @@ class AuthService {
         rms_user u
         LEFT JOIN rms_roles r ON u.r_idx = r.idx
     WHERE 
-        u.idx = ?
-        AND u.is_deleted = 0;`;
+        u.idx = ?;`;
     const params = [uIdx, uIdx, uIdx, uIdx];
     const [rows] = await this.#conn.execute(query, params);
 
@@ -512,8 +511,7 @@ class AuthService {
       LEFT JOIN rms_role_permissions rp ON up.rp_idx = rp.idx
       LEFT JOIN rms_permissions p ON rp.p_idx = p.idx
     WHERE 
-        u.idx = ?
-        AND u.is_deleted = 0;`;
+        u.idx = ?;`;
     const params = [uIdx, uIdx, uIdx, uIdx];
     const [rows] = await this.#conn.execute(query, params);
 
@@ -526,7 +524,6 @@ class AuthService {
    * @param {string} [target.name] - 이름으로 검색 (부분일치)
    * @param {string} [target.organization] - 조직으로 검색 (부분일치)
    * @param {string} [target.phone] - 전화번호로 검색 (부분일치)
-   * @param {boolean} [target.isDeleted] - 삭제된 계정 포함 여부
    * @param {string|number} [target.role] - 사용자 역할로 검색(역할명 or idx)
    * @param {string|number} [target.ignoreRole] - 특정 사용자 역할 제외(역할명 or idx)
    * @param {string} [target.address] - 사용자와 연동된 장치의 주소로 검색
@@ -543,7 +540,6 @@ class AuthService {
    *     phone: string,
    *     r_idx: number,
    *     role_name: string,
-   *     is_deleted: boolean,
    *     created_dt: string,
    *     updated_dt: string
    *     last_login_dt: string,
@@ -574,11 +570,6 @@ class AuthService {
     if (target.phone) {
       conditions.push('u.phone LIKE ?');
       params.push(`%${target.phone}%`);
-    }
-
-    if (target.isDeleted !== undefined) {
-      conditions.push('u.is_deleted = ?');
-      params.push(target.isDeleted);
     }
 
     if (target.role) {
@@ -648,7 +639,6 @@ class AuthService {
        u.phone,
        u.r_idx,
        r.name as role_name,
-       u.is_deleted,
        u.created_dt,
        u.updated_dt,
        COALESCE(s.last_login_dt, NULL) as last_login_time,
@@ -716,7 +706,6 @@ class AuthService {
       phone: value.phone,
       r_idx: value.r_idx,
       role_name: value.role_name,
-      is_deleted: Boolean(value.is_deleted),
       created_dt: value.created_dt,
       updated_dt: value.updated_dt,
       last_login_time: value.last_login_time,
@@ -763,7 +752,7 @@ class AuthService {
             WHERE up.u_idx = u.idx AND p.name = ?
         ) THEN true ELSE false END as has_user_management
     FROM rms_user u
-    WHERE u.is_deleted = 0
+    WHERE 1 = 1
     ${additionalWhere}`;
 
     const params = uIdxList !== undefined ?
@@ -778,24 +767,43 @@ class AuthService {
    * @param {{name: string, organization: string, r_idx: number, email: string, phone: string}} userInfo 
    */
   async registUser(userInfo) {
-    let result = false;
+    const result = await this.#user.createUser(userInfo);
+    if (!result.success) return null;
+
+    return await this.#user.findByIdx(result.insertId);
+  }
+
+  /**
+   * 
+   * @param {{name: string, organization: string, r_idx: number, email: string, phone: string, parentIdx: number}} userData 
+   */
+  async registSubUser(userData) {
     try {
-      result = await this.#user.createUser(userInfo);
-    }
-    catch (err) {
-      if (err.code === 'ER_DUP_ENTRY') {
-        result = await this.#user.reactivate(userInfo.email);
-        if (result)
-          await this.#user.updateByEmail(userInfo.email, userInfo);
+      const { name, organization, r_idx, phone, parentIdx } = userData;
+
+      const parentUser = await this.#user.findByIdx(parentIdx);
+      if (!parentUser) {
+        throw new Error(`NotFoundError Parent account not found: ${parentIdx}`);
       }
-      else throw err;
-    }
 
-    if (result) {
-      return await this.#user.findByEmail(userInfo.email) ?? null;
-    }
+      const user = {
+        name,
+        organization,
+        r_idx,
+        email: parentUser.email,
+        phone,
+        parent_idx: parentIdx
+      };
 
-    return null;
+      const result = await this.#user.createUser(user);
+      if (!result.success) return null;
+
+      return await this.#user.findByIdx(result.insertId);
+    }
+    catch (error) {
+      logger.error('registSubUser ERROR:', error);
+      return null;
+    }
   }
 
   /**

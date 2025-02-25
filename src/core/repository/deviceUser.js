@@ -48,7 +48,6 @@ class RmsDeviceUserRepository extends BaseRepository {
         INNER JOIN rms_user u ON du.u_idx = u.idx
       WHERE 
         d.srn = ? 
-        AND u.is_deleted = 0
       ORDER BY 
         u.name ASC;`;
 
@@ -65,7 +64,6 @@ class RmsDeviceUserRepository extends BaseRepository {
           INNER JOIN rms_device d ON du.d_idx = d.idx
       WHERE 
         u.idx = ? 
-        AND u.is_deleted = 0
       ORDER BY 
         d.created_dt DESC;`;
     const params = [uIdx];

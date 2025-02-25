@@ -48,7 +48,7 @@ class RmsUserCredentialRepository extends BaseRepository {
     const query = `SELECT c.*
       FROM rms_user_credential c
       JOIN rms_user u ON u.idx = c.u_idx
-      WHERE u.email = ? AND u.is_deleted = 0;`;
+      WHERE u.email = ?;`;
 
     const [rows] = await this._getConn().execute(query, [email]);
     return rows[0] ? new RmsUserCredential(rows[0]) : null;

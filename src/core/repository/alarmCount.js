@@ -99,7 +99,7 @@ class RmsAlarmCountRepository extends BaseRepository {
     INNER JOIN rms_device_user du ON d.idx = du.d_idx
     INNER JOIN rms_user u ON du.u_idx = u.idx
     LEFT JOIN rms_alarm_count ac ON u.idx = ac.u_idx
-    WHERE d.srn = ? AND u.is_deleted = false AND ac.dt > ?
+    WHERE d.srn = ? AND ac.dt > ?
     GROUP BY u.idx`;
 
     const [rows] = await this._getConn().execute(query, [deviceSrn, now]);

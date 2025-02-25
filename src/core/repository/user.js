@@ -19,11 +19,42 @@ class RmsUserRepository extends BaseRepository {
    */
   async createUser(user) {
     const query = `INSERT INTO rms_user 
-      (name, organization, r_idx, email, phone)
+      (name, organization, r_idx, email, phone, parent_idx)
       VALUES 
-      (?, ?, ?, ?, ?);`;
-    const params = [user.name, user.organization, user.r_idx, user.email, user.phone];
-    return this.executeUpdate(query, params);
+      (?, ?, ?, ?, ?, ?);`;
+    const params = [user.name, user.organization, user.r_idx, user.email, user.phone, user.parent_idx || null];
+
+    try {
+      const [result] = await this._getConn().execute(query, params);
+      return {
+        success: result.affectedRows > 0,
+        insertId: result.insertId
+      };
+    } catch (error) {
+      logger.error('[RmsUserRepository] createUser ERROR:', error);
+      return { success: false, insertId: null };
+    }
+  }
+
+  /**
+   * @param {import('../model/schema/user').RmsUserObject} user 
+   * @param {number} parentIdx 상위계정 인덱스
+   */
+  async createSubAccount(user, parentIdx) {
+    this.validatePositiveInteger(parentIdx, 'parentIdx');
+
+    const parentUser = await this.findByIdx(parentIdx);
+    if (!parentUser) {
+      throw new Error(`NotFoundError Parent account not found: ${parentIdx}`);
+    }
+
+    const subUser = {
+      ...user,
+      email: parentUser.email,
+      parent_idx: parentIdx
+    };
+
+    return this.createUser(subUser);
   }
 
   /**
@@ -38,6 +69,50 @@ class RmsUserRepository extends BaseRepository {
 
   /**
    * 
+   * @param {number} parentIdx 상위계정 인덱스
+   * @returns {Promise<Array<import('../model/schema/user').RmsUserObject>>}
+   */
+  async findSubAccountsByParentIdx(parentIdx) {
+    this.validatePositiveInteger(parentIdx, 'parentIdx');
+    const query = 'SELECT * FROM rms_user WHERE parent_idx = ?';
+    const [rows] = await this._getConn().execute(query, [parentIdx]);
+    return rows;
+  }
+
+  /**
+   * 
+   * @param {number} idx 
+   * @returns {Promise<boolean>}
+   */
+  async hasSubAccounts(idx) {
+    this.validatePositiveInteger(idx, 'idx');
+    const query = 'SELECT COUNT(*) as count FROM rms_user WHERE parent_idx = ?';
+    const [rows] = await this._getConn().execute(query, [idx]);
+    return rows[0].count > 0;
+  }
+
+  /**
+   * 계정 유형 확인
+   * @param {number} idx 
+   * @returns {Promise<'sub'|'parent'|'normal'>}
+   */
+  async getAccountType(idx) {
+    this.validatePositiveInteger(idx, 'idx');
+
+    const user = await this.findByIdx(idx);
+    if (!user) return null;
+
+    if (user.parent_idx) {
+      return 'sub'; // 하위계정
+    }
+
+    const hasSubAccounts = await this.hasSubAccounts(idx);
+    return hasSubAccounts ? 'parent' : 'normal';
+  }
+
+
+  /**
+   * 
    * @param {number} idx 
    * @returns {Promise<undefined| {
    *  idx: string
@@ -46,7 +121,7 @@ class RmsUserRepository extends BaseRepository {
    *  r_idx: number
    *  email: string
    *  phone: string
-   *  is_deleted: number
+   *  parent_idx: number
    *  created_dt: Date
    *  updated_dt: Date
    *  permissions: string
@@ -62,7 +137,7 @@ class RmsUserRepository extends BaseRepository {
         u.r_idx,
         u.email,
         u.phone,
-        u.is_deleted,
+        u.parent_idx,
         u.created_dt,
         u.updated_dt,
         COALESCE(
@@ -79,14 +154,14 @@ class RmsUserRepository extends BaseRepository {
     LEFT JOIN rms_user_permissions up ON u.idx = up.u_idx
     LEFT JOIN rms_role_permissions rp ON up.rp_idx = rp.idx
     LEFT JOIN rms_permissions p ON rp.p_idx = p.idx
-    WHERE u.idx = ? AND u.is_deleted = 0
+    WHERE u.idx = ?
     GROUP BY 
         u.idx,
         u.name,
         u.organization,
         u.email,
         u.phone,
-        u.is_deleted,
+        u.parent_idx,
         u.created_dt,
         u.updated_dt;`;
     const [rows] = await this._getConn().execute(query, [idx]);
@@ -96,26 +171,40 @@ class RmsUserRepository extends BaseRepository {
   /**
    * 
    * @param {string} email 
-   * @param {boolean} [isDeleted=false] 
    * @returns 
    */
-  async findByEmail(email, isDeleted = false) {
+  async findByEmail(email) {
     const { error, value } = this.emailSchema.validate(email);
     if (error) {
       throw new TypeError('Invalid email format.');
     }
-    if (typeof isDeleted !== 'boolean') throw new TypeError('Invalid isDeleted format.');
 
-    return await this.findOne('SELECT * FROM rms_user WHERE email = ? AND is_deleted = ?', [value, isDeleted]);
+    return await this.findOne('SELECT * FROM rms_user WHERE email = ? AND parent_idx IS NULL', [value]);
+  }
+
+  /**
+   * 이메일로 모든 사용자 조회 (상위계정 및 하위계정)
+   * @param {string} email 
+   * @returns {Promise<Array<import('../model/schema/user').RmsUserObject>>}
+   */
+  async findAllByEmail(email) {
+    const { error, value } = this.emailSchema.validate(email);
+    if (error) {
+      throw new TypeError('Invalid email format.');
+    }
+
+    const query = 'SELECT * FROM rms_user WHERE email = ?';
+    const [rows] = await this._getConn().execute(query, [value]);
+    return rows;
   }
 
   async findAllDefaultInfo() {
-    const [rows] = await this._getConn().execute('SELECT idx, name, r_idx, email FROM rms_user WHERE is_deleted = 0');
+    const [rows] = await this._getConn().execute('SELECT idx, name, r_idx, email, parent_idx FROM rms_user');
     return rows;
   }
 
   async findALLOrganization() {
-    const [rows] = await this._getConn().execute('SELECT DISTINCT `organization` FROM rms_user WHERE is_deleted = 0');
+    const [rows] = await this._getConn().execute('SELECT DISTINCT `organization` FROM rms_user');
     return rows;
   }
 
@@ -165,35 +254,6 @@ class RmsUserRepository extends BaseRepository {
     return this.executeUpdate(query, params);
   }
 
-
-  /**
-   * 
-   * @param {number|Array<number>} idx 
-   * @returns 
-   */
-  withdrawal(idx) {
-    if (Array.isArray(idx)) {
-      this.validatePositiveIntegerArray(idx, 'idx');
-
-      const query = `UPDATE rms_user
-      SET is_deleted = 1
-      WHERE idx IN (${idx.map(_ => '?').join(', ')}) 
-        AND is_deleted = 0`;
-
-      return this.executeUpdate(query, idx);
-    }
-    else {
-      this.validatePositiveInteger(idx, 'idx');
-
-      const query = `UPDATE rms_user
-      SET is_deleted = 1
-      WHERE idx = ? AND is_deleted = 0`;
-      const parmas = [idx];
-
-      return this.executeUpdate(query, parmas);
-    }
-  }
-
   /**
    * 사용자 삭제
    * @param {number|Array<number>} idx
@@ -217,34 +277,6 @@ class RmsUserRepository extends BaseRepository {
 
       return this.executeUpdate(query, params);
     }
-  }
-
-  /**
-   * 
-   * @param {number|string} idxOrEmail
-   */
-  reactivate(idxOrEmail) {
-    if (typeof idxOrEmail === 'number') {
-      this.validatePositiveInteger(idxOrEmail, 'idxOrEmail');
-
-      const query = `UPDATE rms_user
-        SET is_deleted = 0
-        WHERE idx = ? AND is_deleted = 1`;
-      const parmas = [idx];
-
-      return this.executeUpdate(query, parmas);
-    }
-    else if (typeof idxOrEmail === 'string') {
-      this.validateRequiredString(idxOrEmail, 'idxOrEmail');
-
-      const query = `UPDATE rms_user
-        SET is_deleted = 0
-        WHERE email = ? AND is_deleted = 1`;
-      const parmas = [idxOrEmail];
-
-      return this.executeUpdate(query, parmas);
-    }
-
   }
 }
 

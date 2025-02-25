@@ -516,12 +516,12 @@ class RmsDeviceRepository extends BaseRepository {
         FROM rms_device d
         JOIN rms_device_type t ON d.type = t.idx
         LEFT JOIN rms_device_user du ON d.idx = du.d_idx
-        LEFT JOIN rms_user u ON du.u_idx = u.idx AND u.is_deleted = 0
+        LEFT JOIN rms_user u ON du.u_idx = u.idx
         ${whereClause}
       ) d
       JOIN rms_device_type t ON d.type = t.idx
       LEFT JOIN rms_device_user du ON d.idx = du.d_idx
-      LEFT JOIN rms_user u ON du.u_idx = u.idx AND u.is_deleted = 0
+      LEFT JOIN rms_user u ON du.u_idx = u.idx
       GROUP BY d.idx, d.srn, d.city, d.address, d.lat, d.lng, d.install_dt, t.name, t.description
       ${orderClause}
       LIMIT ? OFFSET ?`;
@@ -533,7 +533,7 @@ class RmsDeviceRepository extends BaseRepository {
         FROM rms_device d
         JOIN rms_device_type t ON d.type = t.idx
         LEFT JOIN rms_device_user du ON d.idx = du.d_idx
-        LEFT JOIN rms_user u ON du.u_idx = u.idx AND u.is_deleted = 0
+        LEFT JOIN rms_user u ON du.u_idx = u.idx
         ${whereClause}
       ) d`;
 
