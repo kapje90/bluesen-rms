@@ -110,8 +110,8 @@ class CacheServer {
 
       logger.info('Step 2/3: Destroying stores...');
       try {
-        await deviceStore.destroy().catch(err => logger.error('Error destroying deviceStore:', err));
-        await timeRangeStore.destroy().catch(err => logger.error('Error destroying timeRangeStore:', err));
+        deviceStore.destroy();
+        timeRangeStore.destroy();
         logger.info('Stores destroyed successfully');
       } catch (err) {
         logger.error('Error destroying stores:', err);
