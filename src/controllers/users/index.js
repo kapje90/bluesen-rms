@@ -67,6 +67,10 @@ const ERROR_CODES = {
     'ERR_CTR_USRS_010',
     'Parent account not found'
   ),
+  ALREADY_CREATED_USER: new errors.BadRequestError(
+    'ERR_CTR_USRS_011',
+    'an e-mail that is already registered'
+  ),
 };
 
 const getUsers = wrapAsyncDBController(async (req, res) => {
@@ -142,9 +146,9 @@ const createUser = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.FORBIDDEN_USER_ROLE;
 
     const authService = new AuthService(req.dbConn);
+    const userRep = new RmsUserRepository(req.dbConn);
     let user = null;
     if (parentIdx) {
-      const userRep = new RmsUserRepository(req.dbConn);
       const parentUser = await userRep.findByIdx(parentIdx);
 
       if (!parentUser) {
@@ -155,6 +159,9 @@ const createUser = wrapAsyncDBController(async (req, res) => {
         name, organization, r_idx, phone, parentIdx
       });
     } else {
+      if (await userRep.findByEmail(email))
+        throw ERROR_CODES.ALREADY_CREATED_USER;
+
       user = await authService.registUser({
         name, organization, r_idx, email, phone
       });
