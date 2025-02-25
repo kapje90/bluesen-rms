@@ -220,14 +220,14 @@ const parseHexString = (deviceType, sub, con) => {
       try {
         Joi.assert(tmp, validation.humanSchema);
         data = tmp;
-      } catch (err) { logger.error(err); }
+      } catch (err) { logger.error('parseHexStringError1', { deviceType, sub, msg: err.message, err: err.stack }); }
 
     }
     else {
       try {
         Joi.assert(con, validation);
         data = con;
-      } catch (err) { logger.error(err); }
+      } catch (err) { logger.error('parseHexStringError2', { deviceType, sub, msg: err.message, err: err.stack }); }
     }
   }
 
