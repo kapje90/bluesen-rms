@@ -1646,7 +1646,7 @@ const updateAlarmSetting = (popup, alarm, staleData) => {
         staleData.high_value = data.high_value ?? 0;
         staleData.low_value = data.low_value ?? 0;
         staleData.lolo_value = data.lolo_value ?? 0;
-        
+
         for (const ele of [templateAlarm, alarm]) {
           ele.setAttribute('rn', staleData.rn);
           ele.setAttribute('lt', staleData.lt);
@@ -1767,6 +1767,41 @@ const ALARM_SETTING_AUTO_STD_BTN = `
 const ALARM_SETTING_EDIT_BTN = `<button key="edit-btn" type="button" class="btn blue">수정</button>`;
 const ALARM_SETTING_DELT_BTN = `<button key="delete-btn" type="button" class="btn black">삭제</button>`;
 const ALARM_SETTING_REGI_BTN = `<button key="regist-btn" type="button" class="btn blue">등록</button>`;
+const ALARM_SETTINGS_INPUT_AO_OBJECT = {
+  i5_ph_val: {
+    "hihi-value": () => AO_CACHE.ph_hith_set,
+    "high-value": () => AO_CACHE.ph_hith_set,
+    "low-value": () => AO_CACHE.ph_loth_set,
+    "lolo-value": () => AO_CACHE.ph_loth_set,
+  },
+  i5_cl_val: {
+    "hihi-value": () => AO_CACHE.cl_th_set,
+    "high-value": () => AO_CACHE.cl_th_set,
+    "low-value": () => AO_CACHE.cl_th_set,
+    "lolo-value": () => AO_CACHE.cl_th_set,
+  },
+  i5_tu_val: {
+    "hihi-value": () => AO_CACHE.tu_th_set,
+    "high-value": () => AO_CACHE.tu_th_set,
+    "low-value": () => AO_CACHE.tu_th_set,
+    "lolo-value": () => AO_CACHE.tu_th_set,
+  },
+  i5_ec_val: {
+    "hihi-value": () => AO_CACHE.ec_hith_set,
+    "high-value": () => AO_CACHE.ec_hith_set,
+    "low-value": () => AO_CACHE.ec_loth_set,
+    "lolo-value": () => AO_CACHE.ec_loth_set,
+  },
+};
+const ALARM_SETTINGS_INPUT_AI_LIST = [
+  'i5_water_temp_val',
+  'flowmeter_inst_val',
+  'flowmeter_accum_val',
+  'evalve_openrate_val',
+  'pipe_pressure_val',
+  'ctrlbox_temp_val',
+  'driving_emission_val',
+];
 /**
  * 
  * @param {Element} popup 
@@ -1835,6 +1870,23 @@ const adjustPopupAlarmEvent = (popup) => {
       optionInfo.atype = option.value;
     }
 
+    const autoStdAction = (input, alarmItem) => {
+      const getData = () => {
+        if (ALARM_SETTINGS_INPUT_AI_LIST.includes(alarmItem)) {
+          return AI_CACHE[alarmItem];
+        }
+        else if (ALARM_SETTINGS_INPUT_AO_OBJECT[alarmItem]) {
+          const key = input.getAttribute('key');
+          return ALARM_SETTINGS_INPUT_AO_OBJECT[alarmItem][key]?.();
+        }
+
+        return 0;
+      };
+
+      const data = getData();
+      input.value = data;
+    };
+
     alarmInfoForm.querySelectorAll('input[dtype]').forEach(optionEle => {
       const dtype = optionEle.getAttribute('dtype');
       const atypes = optionEle.getAttribute('atypes');
@@ -1843,6 +1895,10 @@ const adjustPopupAlarmEvent = (popup) => {
         optionEle.disabled = false;
         optionEle.parentElement.classList.add('outer');
         optionEle.insertAdjacentHTML('afterend', ALARM_SETTING_AUTO_STD_BTN);
+
+        optionEle.nextElementSibling?.addEventListener('click', (e) => {
+          autoStdAction(optionEle, alarm_item_ele.value);
+        });
       }
       else {
         optionEle.disabled = true;
