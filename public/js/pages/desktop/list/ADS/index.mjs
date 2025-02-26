@@ -1210,7 +1210,7 @@ const adjustPopupOperationEvent = (popup) => {
       isAOSuccess: isAOChanged ? false : true,
       isDOSuccess: isDOChanged ? false : true,
     };
-    console.log(state)
+    console.log(state);
     return;
     const okAction = () => {
       if (state.isAOSuccess && state.isDOSuccess) {
@@ -1602,7 +1602,7 @@ const createAlarmSetting = (popup, alarmListButtonClick) => {
     });
 };
 
-const updateAlarmSetting = (popup, alarm) => {
+const updateAlarmSetting = (popup, alarm, staleData) => {
   const { data, err } = parsePopupDataForAlarmSetting(popup);
   if (err) {
     alert(err);
@@ -1632,21 +1632,35 @@ const updateAlarmSetting = (popup, alarm) => {
         const templateAlarm = SETTING_LAYER_POPOUP_TEMPLATE.querySelector(
           `.tab_con.con04 .left button.alarm_box[rn="${alarm.getAttribute('rn')}"]`
         );
-        const newRn = `${data.alarm_item}:${data.alarm_type}`
+        const newRn = `${data.alarm_item}:${data.alarm_type}`;
+        staleData.rn = newRn;
+        staleData.lt = res.data.lt;
+        staleData.alarm_item = data.alarm_item;
+        staleData.alarm_enable = data.alarm_enable;
+        staleData.alarm_level = data.alarm_level;
+        staleData.alarm_occ_string = data.alarm_occ_string;
+        staleData.alarm_type = data.alarm_type;
+        staleData.alarm_delay = data.alarm_delay;
+        staleData.alarm_free_string = data.alarm_free_string;
+        staleData.hihi_value = data.hihi_value ?? 0;
+        staleData.high_value = data.high_value ?? 0;
+        staleData.low_value = data.low_value ?? 0;
+        staleData.lolo_value = data.lolo_value ?? 0;
+        
         for (const ele of [templateAlarm, alarm]) {
-          ele.setAttribute('rn', newRn);
-          ele.setAttribute('lt', res.data.lt);
-          ele.setAttribute('alarm_item', data.alarm_item);
-          ele.setAttribute('alarm_enable', data.alarm_enable);
-          ele.setAttribute('alarm_level', data.alarm_level);
-          ele.setAttribute('alarm_occ_string', data.alarm_occ_string);
-          ele.setAttribute('alarm_type', data.alarm_type);
-          ele.setAttribute('alarm_delay', data.alarm_delay);
-          ele.setAttribute('alarm_free_string', data.alarm_free_string);
-          ele.setAttribute('hihi_value', data.hihi_value ?? 0);
-          ele.setAttribute('high_value', data.high_value ?? 0);
-          ele.setAttribute('low_value', data.low_value ?? 0);
-          ele.setAttribute('lolo_value', data.lolo_value ?? 0);
+          ele.setAttribute('rn', staleData.rn);
+          ele.setAttribute('lt', staleData.lt);
+          ele.setAttribute('alarm_item', staleData.alarm_item);
+          ele.setAttribute('alarm_enable', staleData.alarm_enable);
+          ele.setAttribute('alarm_level', staleData.alarm_level);
+          ele.setAttribute('alarm_occ_string', staleData.alarm_occ_string);
+          ele.setAttribute('alarm_type', staleData.alarm_type);
+          ele.setAttribute('alarm_delay', staleData.alarm_delay);
+          ele.setAttribute('alarm_free_string', staleData.alarm_free_string);
+          ele.setAttribute('hihi_value', staleData.hihi_value);
+          ele.setAttribute('high_value', staleData.high_value);
+          ele.setAttribute('low_value', staleData.low_value);
+          ele.setAttribute('lolo_value', staleData.lolo_value);
 
           ele.querySelector('div[key="alarm-item"]').textContent =
             popup.querySelector(`select[name="alarm-item"] option[value="${data.alarm_item}"]`).textContent;
@@ -1885,7 +1899,7 @@ const adjustPopupAlarmEvent = (popup) => {
 
     settingControlForm.querySelector('button[key="edit-btn"]').addEventListener('click', (e) => {
       if (!confirm('수정하시겠습니까?')) return;
-      updateAlarmSetting(popup, alarm);
+      updateAlarmSetting(popup, alarm, data);
     });
     settingControlForm.querySelector('button[key="delete-btn"]').addEventListener('click', (e) => {
       if (!confirm('삭제하시겠습니까??')) return;
