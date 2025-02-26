@@ -146,7 +146,7 @@ const processContainerCreation = async (conn, deviceStore, device, noti) => {
   // CNT 목록을 한 번에 조회
   const cntListResponse = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}`, { rcn: 4, ty: 3 });
   if (cntListResponse.err) {
-    logger.debug('processContainerCreation cntListResponse fail', `${noti.aeId}/${noti.cnt}/${noti.rn}`, { rcn: 4, ty: 3 })
+    logger.debug('processContainerCreation cntListResponse fail', `${noti.aeId}/${noti.cnt}/${noti.rn}`, { rcn: 4, ty: 3 });
     return;
   }
 
@@ -181,8 +181,8 @@ const processContainerSubscription = async (srn, cnt, rn) => {
 
 const processFindDataAfterContainerSubscription = async (conn, cache, noti, device, cntRn) => {
   const recive = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
+  logger.debug('processFindDataAfterContainerSubscription recive', `${noti.aeId}/${noti.cnt}/${noti.rn}/la`, recive);
   if (recive.err) {
-    logger.debug('processFindDataAfterContainerSubscription recive fail', `${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
     return;
   }
   const cinContent = recive["m2m:cin"];
