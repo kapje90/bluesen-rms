@@ -1512,58 +1512,73 @@ const createAlarmSetting = (popup, alarmListButtonClick) => {
     })
     .then(res => {
       if (res.data) {
-        const rn = data.alarm_item + ':' + data.alarm_level;
+        const rn = data.alarm_item + ':' + data.alarm_type;
+        const newData = {
+          rn,
+          lt: res.data.lt,
+          alarm_item: data.alarm_item,
+          alarm_enable: data.alarm_enable,
+          alarm_level: data.alarm_level,
+          alarm_occ_string: data.alarm_occ_string,
+          alarm_type: data.alarm_type,
+          alarm_delay: data.alarm_delay,
+          alarm_free_string: data.alarm_free_string,
+          hihi_value: data.hihi_value ?? 0,
+          high_value: data.hihi_value ?? 0,
+          low_value: data.hihi_value ?? 0,
+          lolo_value: data.hihi_value ?? 0,
+        };
         const buttonHTML = `
           <button 
             class="alarm_box" 
             type="button" 
             aria-label="등록된 경보 수정"
-            rn="${rn}" 
-            lt="${res.data.lt}" 
-            alarm_item="${data.alarm_item}" 
-            alarm_enable="${data.alarm_enable}" 
-            alarm_level="${data.alarm_level}" 
-            alarm_occ_string="${data.alarm_occ_string}" 
-            alarm_type="${data.alarm_type}" 
-            alarm_delay="${data.alarm_delay}" 
-            alarm_free_string="${data.alarm_free_string}" 
-            hihi_value="${data.hihi_value ?? 0}" 
-            high_value="${data.hihi_value ?? 0}" 
-            low_value="${data.hihi_value ?? 0}" 
-            lolo_value="${data.hihi_value ?? 0}"
+            rn="${newData.rn}" 
+            lt="${newData.lt}" 
+            alarm_item="${newData.alarm_item}" 
+            alarm_enable="${newData.alarm_enable}" 
+            alarm_level="${newData.alarm_level}" 
+            alarm_occ_string="${newData.alarm_occ_string}" 
+            alarm_type="${newData.alarm_type}" 
+            alarm_delay="${newData.alarm_delay}" 
+            alarm_free_string="${newData.alarm_free_string}" 
+            hihi_value="${newData.hihi_value}" 
+            high_value="${newData.hihi_value}" 
+            low_value="${newData.hihi_value}" 
+            lolo_value="${newData.hihi_value}"
           >
             <div class="floor title">
               <div key="NO" class="num">0</div>
               <div key="alarm-item" class="tit">
-                ${popup?.querySelector(`select[name="alarm-item"] option[value="${data.alarm_item}"]`).textContent ?? ''
+                ${popup?.querySelector(`select[name="alarm-item"] option[value="${newData.alarm_item}"]`).textContent ?? ''
           }
               </div>
             </div>
             <div class="floor info row">
               <dl>
                 <dt>경보여부</dt>
-                <dd key="alarm-enable">${data.alarm_enable ? "Y" : "N"}</dd>
+                <dd key="alarm-enable">${newData.alarm_enable ? "Y" : "N"}</dd>
               </dl>
               <dl>
                 <dt>경보종류</dt>
                 <dd key="alarm-type">
-                  ${popup.querySelector(`select[name="alarm-type"] option[value="${data.alarm_type}"]`).textContent
+                  ${popup.querySelector(`select[name="alarm-type"] option[value="${newData.alarm_type}"]`).textContent
           }
                 </dd>
               </dl>
               <dl>
                 <dt>경보레벨</dt>
-                <dd key="alarm-level">${data.alarm_level}</dd>
+                <dd key="alarm-level">${newData.alarm_level}</dd>
               </dl>
               <dl>
                 <dt>경보지연</dt>
-                <dd key="alarm-delay">${data.alarm_delay}</dd>
+                <dd key="alarm-delay">${newData.alarm_delay}</dd>
               </dl>
             </div>
             <div class="floor info">
               <dl>
                 <dt>경보 문자열</dt>
-                <dd key="alarm-occ-string">${data.alarm_occ_string}</dd>
+                <dd key="alarm-occ-string">${newData.alarm_occ_string}</dd>
               </dl>
             </div>
           </button>`;
@@ -1581,7 +1596,7 @@ const createAlarmSetting = (popup, alarmListButtonClick) => {
         }
 
         const alarm = popup.querySelector(`.tab_con.con04 .left .wrap_con button.alarm_box[rn="${rn}"]`);
-        alarm.addEventListener('click', (e) => alarmListButtonClick(alarm, data));
+        alarm.addEventListener('click', (e) => alarmListButtonClick(alarm, newData));
         alert('등록되었습니다.');
       }
       else {
@@ -2048,7 +2063,7 @@ const openSettingPopup = () => {
 
   popup.querySelectorAll('.custom-select').forEach((select) => {
     new CustomSelect(select);
-  })
+  });
 
   const tabList = popup.querySelectorAll('.tab_zone .btn');
   const tabConList = popup.querySelectorAll('.bottom_cont .tab_con');
