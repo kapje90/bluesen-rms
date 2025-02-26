@@ -65,15 +65,12 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
             notification: cleanObj({
               color,
               // sound: sound?.android ?? getFileNameWithoutExt(sound?.url), 
-              sound: 'alert',
-              channel_id: "com.bluesen.bpcs"
             })
           },
           apns: {
             payload: {
               aps: cleanObj({
                 // sound: sound?.apns ?? getFileName(sound?.url),
-                sound: 'alert.wav',
                 'mutable-content': 1,
                 'content-available': 1
               })
@@ -89,8 +86,7 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
             }),
           },
           data: cleanObj({
-            // sound: sound?.url, 
-            sound: 'alert',
+            sound: sound?.url, 
             color
           }),
           tokens: batch.map(t => t.token)
