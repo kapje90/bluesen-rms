@@ -1208,8 +1208,10 @@ const adjustPopupOperationEvent = (popup) => {
     tab.classList.add('disabled');
     let state = {
       isAOSuccess: isAOChanged ? false : true,
-      isDOSuccess: isAOChanged ? false : true,
+      isDOSuccess: isDOChanged ? false : true,
     };
+    console.log(state)
+    return;
     const okAction = () => {
       if (state.isAOSuccess && state.isDOSuccess) {
         tab.classList.remove('disabled');
@@ -1275,7 +1277,7 @@ const adjustPopupPhaseEvent = (popup) => {
     tab.classList.add('disabled');
     let state = {
       isAOSuccess: isAOChanged ? false : true,
-      isDOSuccess: isAOChanged ? false : true,
+      isDOSuccess: isDOChanged ? false : true,
     };
     const okAction = () => {
       if (state.isAOSuccess && state.isDOSuccess) {
@@ -1345,7 +1347,7 @@ const adjustPopupForceeEvent = (popup) => {
     tab.classList.add('disabled');
     let state = {
       isAOSuccess: isAOChanged ? false : true,
-      isDOSuccess: isAOChanged ? false : true,
+      isDOSuccess: isDOChanged ? false : true,
     };
     const okAction = () => {
       if (state.isAOSuccess && state.isDOSuccess) {
