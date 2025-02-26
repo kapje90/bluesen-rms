@@ -148,8 +148,8 @@ const socketRoomEmit = (room, event, args) => {
 const processContainerCreation = async (conn, deviceStore, device, noti) => {
   // CNT 목록을 한 번에 조회
   const cntListResponse = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}`, { rcn: 4, ty: 3 });
+  logger.debug('processContainerCreation cntListResponse', `${noti.aeId}/${noti.cnt}/${noti.rn}`, { rcn: 4, ty: 3 }, cntListResponse);
   if (cntListResponse.err) {
-    logger.debug('processContainerCreation cntListResponse fail', `${noti.aeId}/${noti.cnt}/${noti.rn}`, { rcn: 4, ty: 3 });
     return;
   }
 
