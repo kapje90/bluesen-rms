@@ -101,6 +101,9 @@ module.exports = {
               // 사용안함
             }
           }
+          else {
+            logger.debug('device not found: ', noti);
+          }
         } catch (error) {
           logger.error(error);
         }
