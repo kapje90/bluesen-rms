@@ -1632,9 +1632,10 @@ const updateAlarmSetting = (popup, alarm) => {
         const templateAlarm = SETTING_LAYER_POPOUP_TEMPLATE.querySelector(
           `.tab_con.con04 .left button.alarm_box[rn="${alarm.getAttribute('rn')}"]`
         );
+        const newRn = `${data.alarm_item}:${data.alarm_type}`
         for (const ele of [templateAlarm, alarm]) {
-          ele.setAttribute('rn', data.rn);
-          ele.setAttribute('lt', data.lt);
+          ele.setAttribute('rn', newRn);
+          ele.setAttribute('lt', res.data.lt);
           ele.setAttribute('alarm_item', data.alarm_item);
           ele.setAttribute('alarm_enable', data.alarm_enable);
           ele.setAttribute('alarm_level', data.alarm_level);
