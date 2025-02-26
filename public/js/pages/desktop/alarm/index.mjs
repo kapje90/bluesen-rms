@@ -755,4 +755,4 @@ pageRightBtn.addEventListener('click', () => {
 });
 
 
-document.querySelector('.turn_off_alarm').addEventListener('click', () => alert('기능 준비 중 입니다.'));
+// document.querySelector('.turn_off_alarm').addEventListener('click', () => alert('기능 준비 중 입니다.'));

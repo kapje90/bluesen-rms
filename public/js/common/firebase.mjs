@@ -83,7 +83,7 @@ const alarmManager = {
   init() {
     this.channel.onmessage = (event) => {
       const { type, soundUrl } = event.data;
-      
+
       if (type === 'START_ALARM' && !this.isPlaying) {
         this.startAlarm(soundUrl);
       } else if (type === 'STOP_ALARM') {
@@ -91,11 +91,10 @@ const alarmManager = {
       }
     };
 
-    document.addEventListener('click', (e) => {
-      if (e.target.classList.contains('turn_off_alarm')) {
-        this.stopAlarm();
-        this.channel.postMessage({ type: 'STOP_ALARM' });
-      }
+    document.querySelector('button.btn.turn_off_alarm')?.addEventListener('click', () => {
+      this.stopAlarm();
+      this.channel.postMessage({ type: 'STOP_ALARM' });
+      alert('경보음을 해제하였습니다.');
     });
 
     this.checkSavedAlarm();
@@ -103,10 +102,10 @@ const alarmManager = {
 
   startAlarm(soundUrl) {
     this.stopAlarm();
-    
+
     this.audio = new Audio(soundUrl);
     this.audio.loop = true;
-    
+
     const playPromise = this.audio.play();
     if (playPromise !== undefined) {
       playPromise.then(() => {
