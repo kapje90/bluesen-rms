@@ -1215,110 +1215,24 @@
 									<div class="tit">경보레벨</div>
 									<div class="con">
 										<div class="input_outer">
-											<select name="alarm-level">
-												<% for(const item of alarmLevel) { %>
-														<option type="<%=item.ai_type%>" value="<%=item.level%>"><%=item.level%></option>
-												<% } %>
-											</select>
-										</div>
-										<div class="select_layer_wrap color">
-											<button key="color-select-btn" type="button" class="select_btn" onclick="alert('기능 준비 중 입니다.')">
-
-											</button>
-											<div class="list">
-												<div class="button_wrapper">
-													<label>
-														<input type="radio" name="wrap01" class="visually_hidden" checked="">
-														<div class="inner_box color01"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap01" class="visually_hidden">
-														<div class="inner_box color02"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap01" class="visually_hidden">
-														<div class="inner_box color03"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap01" class="visually_hidden">
-														<div class="inner_box color04"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap01" class="visually_hidden">
-														<div class="inner_box color05"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap01" class="visually_hidden">
-														<div class="inner_box color06"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap01" class="visually_hidden">
-														<div class="inner_box color07"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap01" class="visually_hidden">
-														<div class="inner_box color08"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap01" class="visually_hidden">
-														<div class="inner_box color09"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap01" class="visually_hidden">
-														<div class="inner_box color10"></div>
-													</label>
+											<div class="custom-select">
+												<div class="selected-option" data-value="<%=alarmLevel[0].level%>">
+													<div class="text">경보레벨 <%=alarmLevel[0].level%></div>
+													<div class="color" <%-`style="background-color: ${alarmLevel[0].color};"`%>></div>
 												</div>
-												<button type="button" class="close_btn">닫기</button>
-											</div>
-										</div>
-										<div class="select_layer_wrap sound">
-											<button key="cound-select-btn" type="button" class="select_btn" onclick="alert('기능 준비 중 입니다.')">
-												<div class="box"><img src="/images/desktop/icon_sound_blue.svg" alt=""></div>
-											</button>
-											<div class="list">
-												<div class="button_wrapper">
-													<label>
-														<input type="radio" name="wrap02" class="visually_hidden">
-														<div class="inner_img_wrap"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap02" class="visually_hidden">
-														<div class="inner_img_wrap"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap02" class="visually_hidden">
-														<div class="inner_img_wrap"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap02" class="visually_hidden">
-														<div class="inner_img_wrap"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap02" class="visually_hidden">
-														<div class="inner_img_wrap"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap02" class="visually_hidden">
-														<div class="inner_img_wrap"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap02" class="visually_hidden">
-														<div class="inner_img_wrap"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap02" class="visually_hidden">
-														<div class="inner_img_wrap"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap02" class="visually_hidden">
-														<div class="inner_img_wrap"></div>
-													</label>
-													<label>
-														<input type="radio" name="wrap02" class="visually_hidden">
-														<div class="inner_img_wrap"></div>
-													</label>
+												<div class="options-container color_plate_select" style="display: none;">
+													<% for(const item of alarmLevel.slice(1)) { %>
+														<button type="button" class="option" data-value="<%=item.level%>">
+															<div class="text">경보레벨 <%=item.level%></div>
+															<div class="color" <%-`style="background-color: ${item.color};"`%>></div>
+														</button>
+													<% } %>
 												</div>
-												<button type="button" class="close_btn">닫기</button>
+												<select name="alarm-level" hidden>
+													<% for(const item of alarmLevel) { %>
+															<option type="<%=item.ai_type%>" color="<%=item.color%>" value="<%=item.level%>"><%=item.level%></option>
+													<% } %>
+												</select>
 											</div>
 										</div>
 									</div>

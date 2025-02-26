@@ -1,5 +1,5 @@
 import "/js/common/firebase.mjs";
-import "/js/common/customSelect.mjs";
+import { CustomSelect } from "/js/common/customSelect.mjs";
 import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
 import {
   socket,
@@ -1983,7 +1983,7 @@ const adjustPopupAlarmEvent = (popup) => {
   }
 
   const newSettingBtn = tab.querySelector('button[key="new-setting-btn"]');
-  const newSeetingBtnClick = (e) => {
+  const newSettingBtnClick = (e) => {
     alarmList.forEach(a => a.classList.remove('active'));
     title.textContent = '경보 등록';
 
@@ -2015,10 +2015,10 @@ const adjustPopupAlarmEvent = (popup) => {
       createAlarmSetting(popup, alarmListButtonClick);
     });
   };
-  newSettingBtn.addEventListener('click', newSeetingBtnClick);
+  newSettingBtn.addEventListener('click', newSettingBtnClick);
 
   // 초기설정
-  newSeetingBtnClick();
+  newSettingBtnClick();
 };
 
 const openSettingPopup = () => {
@@ -2045,6 +2045,10 @@ const openSettingPopup = () => {
     popup.style.display = 'none';
     popup.remove();
   });
+
+  popup.querySelectorAll('.custom-select').forEach((select) => {
+    new CustomSelect(select);
+  })
 
   const tabList = popup.querySelectorAll('.tab_zone .btn');
   const tabConList = popup.querySelectorAll('.bottom_cont .tab_con');
