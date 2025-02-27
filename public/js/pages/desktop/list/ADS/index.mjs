@@ -1210,8 +1210,7 @@ const adjustPopupOperationEvent = (popup) => {
       isAOSuccess: isAOChanged ? false : true,
       isDOSuccess: isDOChanged ? false : true,
     };
-    console.log(state);
-    return;
+
     const okAction = () => {
       if (state.isAOSuccess && state.isDOSuccess) {
         tab.classList.remove('disabled');
@@ -1264,12 +1263,12 @@ const adjustPopupPhaseEvent = (popup) => {
 
   const saveBtn = tab.querySelector('.save_btn button[type=submit]');
   saveBtn && saveBtn.addEventListener('click', async (e) => {
-    const newData = parsePopupDataForOperSetting(popup);
+    const newData = parsePopupDataForPhaseSetting(popup);
 
-    const aoBody = findChangedValues(popup.orgOpData.AO, newData.AO);
-    const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
-    const isAOChanged = Object.keys(aoBody) ? true : false;
-    const isDOChanged = Object.keys(doBody) ? true : false;
+    const aoBody = findChangedValues(popup.orgPhData.AO, newData.AO);
+    const doBody = findChangedValues(popup.orgPhData.DO, newData.DO);
+    const isAOChanged = Object.keys(aoBody).length ? true : false;
+    const isDOChanged = Object.keys(doBody).length ? true : false;
     if (!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
     if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
       return;
@@ -1334,12 +1333,12 @@ const adjustPopupForceeEvent = (popup) => {
 
   const saveBtn = tab.querySelector('.save_btn button[type=submit]');
   saveBtn && saveBtn.addEventListener('click', async (e) => {
-    const newData = parsePopupDataForOperSetting(popup);
+    const newData = parsePopupDataForForceSetting(popup);
 
-    const aoBody = findChangedValues(popup.orgOpData.AO, newData.AO);
-    const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
-    const isAOChanged = Object.keys(aoBody) ? true : false;
-    const isDOChanged = Object.keys(doBody) ? true : false;
+    const aoBody = findChangedValues(popup.orgFoData.AO, newData.AO);
+    const doBody = findChangedValues(popup.orgFoData.DO, newData.DO);
+    const isAOChanged = Object.keys(aoBody).length ? true : false;
+    const isDOChanged = Object.keys(doBody).length ? true : false;
     if (!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
     if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
       return;
