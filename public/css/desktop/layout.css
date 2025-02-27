@@ -2643,6 +2643,7 @@ input:-webkit-autofill:active {
 }
 .layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap{
 	/* height: 100%; */
+	height: calc(100% - 35px);
 	overflow: auto;
 	border-top: 2px solid #222222;
 }
@@ -2757,6 +2758,11 @@ input:-webkit-autofill:active {
     border: 0;
     padding: 7px 10px;
 } 
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .input_outer input:disabled{
+	opacity: 0.4;
+    background-color: #EEF4FE;
+    color: #626f89;
+}
 .layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .input_outer.outer input{
 	background-color: #EEF4FE;
 }
@@ -2912,6 +2918,14 @@ input:-webkit-autofill:active {
 	font-size: 15px;
 	font-weight: 400;
 	color: #222;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .input_outer .selected-option.disabled{
+    opacity: 0.4;
+    background-color: #EEF4FE;
+    color: #626f89;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .input_outer .selected-option.disabled .color{
+
 }
 .layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .input_outer .selected-option .color{
 	width: 20px;
@@ -3176,6 +3190,9 @@ input:-webkit-autofill:active {
 	.layer_popup .bottom_cont .tab_con.con04 .divide_top > .right{
 		width: 100%;
         padding-top: 55px;
+	}
+	.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap{
+		height: auto;
 	}
 }
 /* 설정 레이어팝업 end */

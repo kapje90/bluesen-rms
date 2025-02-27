@@ -5,10 +5,10 @@ export class CustomSelect {
     this.selectedOption = this.container.querySelector('.selected-option');
     this.optionsContainer = this.container.querySelector('.options-container');
     this.options = this.container.querySelectorAll('.option');
-    
+
     // Detect if we have the new complex structure with text/color elements
     this.hasComplexStructure = this.selectedOption.querySelector('.text') !== null;
-    
+
     // Detect display method (hidden attribute or display style)
     this.usesHiddenAttribute = this.optionsContainer.hasAttribute('hidden');
 
@@ -87,7 +87,7 @@ export class CustomSelect {
         // 복합 구조(text + color)인 경우 처리
         const textElement = this.selectedOption.querySelector('.text');
         const colorElement = this.selectedOption.querySelector('.color');
-        
+
         if (textElement) {
           // 경보레벨용 텍스트 포맷 처리
           if (selectedOption.getAttribute('type') === '1') {
@@ -96,7 +96,7 @@ export class CustomSelect {
             textElement.textContent = selectedOption.textContent;
           }
         }
-        
+
         if (colorElement) {
           // 색상 설정
           const color = selectedOption.getAttribute('color');
@@ -108,7 +108,7 @@ export class CustomSelect {
         // 단순 구조인 경우 텍스트만 설정
         this.selectedOption.textContent = selectedOption.textContent;
       }
-      
+
       // data-value 속성은 두 구조 모두 설정
       this.selectedOption.dataset.value = selectedOption.value;
     }
@@ -117,6 +117,7 @@ export class CustomSelect {
   syncDisabledState() {
     const isDisabled = this.select.disabled;
     this.container.classList.toggle('disabled', isDisabled);
+    this.selectedOption.classList.toggle('disabled', isDisabled);
 
     // disabled 상태일 때는 클릭 이벤트 방지
     if (isDisabled) {
@@ -157,7 +158,7 @@ export class CustomSelect {
         // 클릭된 요소 또는 부모 요소에서 option 클래스를 가진 요소 찾기
         const optionElement = e.target.closest('.option');
         if (!optionElement) return;
-        
+
         // disabled된 옵션이면 선택 불가
         if (optionElement.classList.contains('disabled')) return;
 
@@ -208,7 +209,7 @@ export class CustomSelect {
   toggleOptions() {
     const isExpanded = this.container.getAttribute('aria-expanded') === 'true';
     this.container.setAttribute('aria-expanded', !isExpanded);
-    
+
     if (this.usesHiddenAttribute) {
       // hidden 속성 사용하는 경우 (기존 구조)
       this.optionsContainer.hidden = isExpanded;
@@ -217,9 +218,9 @@ export class CustomSelect {
       // 새 구조에서는 display: flex로 설정해야 함
       this.optionsContainer.style.display = isExpanded ? 'none' : 'flex';
     }
-    
+
     this.updateScrollbar();
-    
+
     if (!isExpanded) {
       if ('scrollBehavior' in document.documentElement.style) {
         this.optionsContainer.scrollIntoView({
@@ -237,13 +238,13 @@ export class CustomSelect {
 
   closeOptions() {
     this.container.setAttribute('aria-expanded', 'false');
-    
+
     if (this.usesHiddenAttribute) {
       this.optionsContainer.hidden = true;
     } else {
       this.optionsContainer.style.display = 'none';
     }
-    
+
     this.updateScrollbar();
   }
 
@@ -255,10 +256,10 @@ export class CustomSelect {
     const scrollbarHeight = (visibleHeight / contentHeight) * visibleHeight;
 
     // 표시 방식에 따라 가시성 확인
-    const isVisible = this.usesHiddenAttribute ? 
-                     !this.optionsContainer.hidden : 
-                     this.optionsContainer.style.display !== 'none';
-    
+    const isVisible = this.usesHiddenAttribute ?
+      !this.optionsContainer.hidden :
+      this.optionsContainer.style.display !== 'none';
+
     if (isVisible && contentHeight > visibleHeight) {
       this.scrollbar.style.height = `${scrollbarHeight}px`; // 비율을 픽셀로 변환
       this.scrollbar.style.display = 'block'; // display가 block일 때만 스크롤바 표시
