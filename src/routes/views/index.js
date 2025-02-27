@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
+const config = require('../../../config');
 const actionsRouter = require('./actions');
 const mobileRouter = require('./mobile');
 const { minifyHtml } = require('../../middleware/minify');
@@ -9,7 +10,7 @@ const {
   checkAccessTokenAndRedirect,
 } = require('../../middleware/jwt');
 
-const DesktopViewController = require('../../controllers/views/desktop')
+const DesktopViewController = require('../../controllers/views/desktop');
 
 router.use(minifyHtml);
 router.use('/actions', actionsRouter);
@@ -98,9 +99,11 @@ router.get(
   DesktopViewController.privacyPolicy
 );
 
-router.get(
-  '/licenses',
-  DesktopViewController.licenses
-);
+if (config.runEnv === 'development') { // 임시여서 개발환경에서만 보이도록
+  router.get(
+    '/licenses',
+    DesktopViewController.licenses
+  );
+}
 
 module.exports = router;

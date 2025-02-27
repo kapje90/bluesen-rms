@@ -1,4 +1,4 @@
-const config = require('../../config')
+const config = require('../../config');
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const { generateOpenApiSpec } = require('../middleware/validate');
@@ -12,9 +12,9 @@ const getSwaggerHandler = () => {
   const specs = generateOpenApiSpec(apiRouter, {
     title: 'Bluesen Remote Manage System API Docs',
     version: config.version,
-    servers: [{ url: '/api', description: 'API Server'}],
+    servers: [{ url: '/api', description: 'API Server' }],
   });
-  
+
   return [
     swaggerUi.serve,
     swaggerUi.setup(specs),
@@ -27,7 +27,9 @@ const viewsRouter = require('./views');
 apiRouter.use(errorHandlers.apiErrorHandlers.errorHandler);
 viewsRouter.use(errorHandlers.viewsErrorHandlers.errorHandler);
 
-router.use('/docs', getSwaggerHandler()); // TODO: 개발 환경에서만
+if (config.runEnv === 'development') {
+  router.use('/docs', getSwaggerHandler());
+}
 
 router.use(
   '/api',
