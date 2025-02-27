@@ -1605,6 +1605,7 @@ const createAlarmSetting = (popup, alarmListButtonClick) => {
         else if (res.code === 'ERR_CTR_DVCS_ALRM_008') alert('알수없는 경보 레벨');
         else if (res.code === 'ERR_CTR_DVCS_ALRM_011') alert('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다.');
         else if (res.code === 'ERR_CTR_DVCS_ALRM_012') alert('선택한 경보 종류는 무조건 경보 레밸이 9이어야 합니다.');
+        else if (res.code === 'ERR_CTR_DVCS_ALRM_014') alert('이미 등록된 경보 설정입니다.');
         else if (res.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
         else if (res.msg && res.msg.body) alert('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
         else
@@ -1696,6 +1697,7 @@ const updateAlarmSetting = (popup, alarm, staleData) => {
         else if (res.code === 'ERR_CTR_DVCS_ALRM_008') alert('알수없는 경보 레벨');
         else if (res.code === 'ERR_CTR_DVCS_ALRM_011') alert('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다.');
         else if (res.code === 'ERR_CTR_DVCS_ALRM_012') alert('선택한 경보 종류는 무조건 경보 레밸이 9이어야 합니다.');
+        else if (res.code === 'ERR_CTR_DVCS_ALRM_014') alert('이미 등록된 경보 설정입니다.');
         else if (res.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
         else if (res.msg && res.msg.body) alert('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
         else

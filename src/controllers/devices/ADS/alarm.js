@@ -79,6 +79,10 @@ const ERROR_CODES = {
     'ERR_CTR_DVCS_ALRM_013',
     'Invalid boundary value for this alarm item'
   ),
+  DUPLICATE_ALARM: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_014',
+    'Duplicate alarms'
+  )
 };
 
 const _validateSetting = (data) => {
@@ -134,8 +138,10 @@ const createSetting = wrapAsyncDBController(async (req, res) => {
       req.body
     );
 
-    if (recive.err)
+    if (recive.err) {
+      if (recive.err.status === 409) throw ERROR_CODES.DUPLICATE_ALARM;
       throw ERROR_CODES.CREATE_FAIL;
+    }
 
     const cin = recive.cin['m2m:cin'] || {};
 
@@ -179,8 +185,10 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
         req.body
       );
 
-      if (createRecive.err)
+      if (createRecive.err) {
+        if (createRecive.err.status === 409) throw ERROR_CODES.DUPLICATE_ALARM;
         throw ERROR_CODES.UPDATE_FAIL;
+      }
 
       const deleteRecive = await onem2m.deleteResource(`${baseRn}/${rn}`);
       if (deleteRecive.err)
