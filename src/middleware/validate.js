@@ -1,5 +1,6 @@
 const express = require('express');
 const Joi = require('joi');
+const logger = require('../../logger');
 const errors = require('../utils/response/errors');
 
 /**
@@ -109,6 +110,7 @@ const validateSchema = (options = {}) => {
     }
 
     if (Object.keys(validationResults).length > 0) {
+      logger.error("ERR_MDD_VLD_001", validationResults);
       return next(new errors.BadRequestError(
         "ERR_MDD_VLD_001",
         validationResults
