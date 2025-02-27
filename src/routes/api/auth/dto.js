@@ -235,7 +235,7 @@ const PasswordCreateRequestDTO = {
   tags: ['내정보관리'],
   ...createCsrfSimpleTokenDTO('registration'),
   params: Joi.object({
-    email: Joi.string().email().required(),
+    idx: Joi.number().positive().required(),
   }).required(),
   body: Joi.object({
     id: Joi.string().min(6).max(255).required()

@@ -21,7 +21,7 @@
 				<img src="/images/desktop/icon_bluesen_mark_big.svg" alt="">
 			</div>
 		</div>
-		<div key="email" value="<%=user.email%>"></div>
+		<div key="index" value="<%=user.idx%>"></div>
 		<div class="right_area">
 			<div class="in">
 				<div class="in">
@@ -37,7 +37,7 @@
 								id="regist-id" 
 								type="text" 
 								placeholder="아이디 입력"
-								value="<%=user.email%>"
+								value="<%=user.parent_idx ? '' : user.email%>"
 								class="has_value"
 							>
 							<button type="button" class="btn" title="아아디 입력칸 지우기" tabindex="-1">

@@ -27,17 +27,31 @@ const UserCreateRequestDTO = {
   description: '사용자를 생성합니다. 이름, 조직, 역할, 이메일, 폰번호, 권한들을 설정할 수 있습니다.',
   tags: ['사용자관리'],
   ...CsrfAccessTokenDTO,
-  body: Joi.object({
-    name: Joi.string().required(), 
-    organization: Joi.string().required(), 
-    role: Joi.alternatives().try(
-      Joi.string().max(50),
-      Joi.number().integer().positive()
-    ).required(), 
-    email: Joi.string().required(), 
-    phone: Joi.string().required(), 
-    permissions: Joi.array().items(Joi.number().integer().positive()).required()
-  }).required()
+  body: Joi.alternatives().try(
+    Joi.object({
+      name: Joi.string().required(),
+      organization: Joi.string().required(),
+      email: Joi.string().required(),
+      role: Joi.alternatives().try(
+        Joi.string().max(50),
+        Joi.number().integer().positive()
+      ).required(),
+      phone: Joi.string().required(),
+      permissions: Joi.array().items(Joi.number().integer().positive()).required(),
+    }),
+
+    Joi.object({
+      name: Joi.string().required(),
+      organization: Joi.string().required(),
+      parentIdx: Joi.number().positive().required(),
+      role: Joi.alternatives().try(
+        Joi.string().max(50),
+        Joi.number().integer().positive()
+      ).required(),
+      phone: Joi.string().required(),
+      permissions: Joi.array().items(Joi.number().integer().positive()).required(),
+    })
+  ).required()
 };
 
 const UsersDeleteRequestDTO = {
@@ -68,17 +82,31 @@ const UserUpdateRequestDTO = {
   params: Joi.object({
     userIdx: Joi.number().integer().positive().description('사용자 인덱스').required()
   }).required(),
-  body: Joi.object({
-    name: Joi.string().required(), 
-    organization: Joi.string().required(), 
-    role: Joi.alternatives().try(
-      Joi.string().max(50),
-      Joi.number().integer().positive()
-    ).required(), 
-    email: Joi.string().required(), 
-    phone: Joi.string().required(), 
-    permissions: Joi.array().items(Joi.number().integer().positive()).required()
-  }).required()
+  body: Joi.alternatives().try(
+    Joi.object({
+      name: Joi.string().required(),
+      organization: Joi.string().required(),
+      email: Joi.string().required(),
+      role: Joi.alternatives().try(
+        Joi.string().max(50),
+        Joi.number().integer().positive()
+      ).required(),
+      phone: Joi.string().required(),
+      permissions: Joi.array().items(Joi.number().integer().positive()).required(),
+    }),
+
+    Joi.object({
+      name: Joi.string().required(),
+      organization: Joi.string().required(),
+      parentIdx: Joi.number().positive().required(),
+      role: Joi.alternatives().try(
+        Joi.string().max(50),
+        Joi.number().integer().positive()
+      ).required(),
+      phone: Joi.string().required(),
+      permissions: Joi.array().items(Joi.number().integer().positive()).required(),
+    })
+  ).required()
 };
 
 const UserDeleteRequestDTO = {
@@ -98,4 +126,4 @@ module.exports = {
   UserRequestDTO,
   UserUpdateRequestDTO,
   UserDeleteRequestDTO,
-}
+};

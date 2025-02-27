@@ -46,7 +46,27 @@
 						<input key="organization" type="text">
 					</div>
 				</li>
-				<li>
+				<li key="subAccountStatus" class="sub_account_status">
+					<div class="left_zone">하위계정여부</div>
+					<div class="right_zone">
+						<label class="chk_label">
+							<input key="accountStatus" type="checkbox" class="">
+							<div class="box"></div>
+						</label>
+					</div>
+				</li>
+				<li key="higherAccountsStatus" class="higher_account_status" style="display: none;">
+					<div class="left_zone">상위계정선택</div>
+					<div class="right_zone">
+						<select name="higherAccounts" class="half">
+							<option value="" hidden disabled selected>선택</option>
+							<% for(higherAbleUser of higherAbleUsers) { %>
+								<option value="<%=higherAbleUser.idx%>"><%=higherAbleUser.name%></option>
+							<% } %>
+						</select>
+					</div>
+				</li>
+				<li key="email">
 					<div class="left_zone">E-mail</div>
 					<div class="right_zone email">
 						<input key="emailFirst" type="text">
@@ -257,7 +277,12 @@
                 <td key="r_idx" value="<%=user.r_idx%>">
 									<%=userRoles[user.r_idx]%>
 								</td>
-                <td key="email" value="<%=user.email%>" class="textAL">
+                <td 
+									key="email" 
+									value="<%=user.email%>" 
+									<%-user.parent_idx ? `parent-idx="${user.parent_idx}"` : ''%> 
+									class="textAL"
+								>
 									<%=user.email%>
 								</td>
                 <td key="phone" value="<%=user.phone%>">

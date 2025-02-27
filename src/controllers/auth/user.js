@@ -47,6 +47,10 @@ const ERROR_CODES = {
     'ERR_CTR_AUTH_USER_005',
     'Invalid ID'
   ),
+  INVALID_ID_NO_EMAIL: new errors.BadRequestError(
+    'ERR_CTR_AUTH_USER_006',
+    'Child accounts cannot use ID by email'
+  ),
 };
 
 const _cleanUserAgent = (data) => { // TODO: 세션을 생성할 때에도 사용...
@@ -165,9 +169,9 @@ const withdrawalUserInfo = wrapAsyncDBController(async (req, res) => {
 
 const createPassword = wrapAsyncDBController(async (req, res) => {
   try {
-    const { email } = req.params;
+    const { idx } = req.params;
     const userRep = new RmsUserRepository(req.dbConn);
-    const user = await userRep.findByEmail(email);
+    const user = await userRep.findByIdx(idx);
     const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
     const usercredential = await userCredentialRep.findByUIdx(user.idx);
 
@@ -176,7 +180,8 @@ const createPassword = wrapAsyncDBController(async (req, res) => {
     const { id, password } = req.body;
 
     if (isEmail(id)) {
-      if (email !== id) throw ERROR_CODES.INVALID_ID;
+      if(user.parent_idx) throw ERROR_CODES.INVALID_ID_NO_EMAIL;
+      if (user.email !== id) throw ERROR_CODES.INVALID_ID;
     }
 
     const isSuccess = await userCredentialRep.create({
@@ -203,7 +208,7 @@ createPassword.registrationTokenValidator = async (req, conn) => {
   try {
     const rep = new RmsRegistrationTokenRepository(conn);
     // TODO: idx와 email 중 뭘로? 일단 email
-    const token = await rep.findByEmail(req.params.email ?? '');
+    const token = await rep.findByUIdx(req.params.idx ?? '');
     return token?.token?.toString('hex') ?? '';
   }
   catch (error) {

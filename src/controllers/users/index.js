@@ -149,7 +149,7 @@ const createUser = wrapAsyncDBController(async (req, res) => {
     const userRep = new RmsUserRepository(req.dbConn);
     let user = null;
     if (parentIdx) {
-      const parentUser = await userRep.findByIdx(parentIdx);
+      const parentUser = await userRep.findUserByIdxAndPermission(parentIdx, 'USER_MANAGEMENT');
 
       if (!parentUser) {
         throw ERROR_CODES.NOT_FOUND_USER;
@@ -287,7 +287,7 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
     const targetUserIdx = parseInt(userIdx);
 
     const {
-      name, organization, role, email, phone, permissions
+      name, organization, role, email, phone, permissions, parentIdx
     } = req.body;
 
     if (targetUserIdx === SUPERADMIN_ROLE_IDX) throw ERROR_CODES.FORBIDDEN_USER;
@@ -318,11 +318,28 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
     if (r_idx === SUPERADMIN_ROLE_IDX)
       throw ERROR_CODES.FORBIDDEN_USER_ROLE;
 
-    const result = await userRep.update(targetUserIdx, {
-      name, organization, r_idx, email, phone
-    });
+    if (!targetUser.parent_idx && targetUser.email !== email && (await userRep.findByEmail(email))) {
+      throw ERROR_CODES.ALREADY_CREATED_USER;
+    }
+
+    if (targetUser.parent_idx && parentIdx && !(await userRep.findUserByIdxAndPermission(parentIdx, 'USER_MANAGEMENT'))) {
+      throw ERROR_CODES.NOT_FOUND_USER;
+    }
+
+    let result = null;
+    if (targetUser.parent_idx && parentIdx) {
+      result = await userRep.updateSub(targetUserIdx, {
+        name, organization, r_idx, phone, parent_idx: parentIdx
+      });
+    }
+    else {
+      result = await userRep.update(targetUserIdx, {
+        name, organization, r_idx, email, phone
+      });
+    }
 
     if (!result) throw ERROR_CODES.UPDATE_USER_FAILED;
+
     const userPermissionsRep = new RmsUserPermissionsRepository(req.dbConn);
     await userPermissionsRep.delete(targetUser.idx);
     if (permissions.length) {

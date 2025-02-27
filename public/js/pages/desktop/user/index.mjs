@@ -16,6 +16,7 @@ class UserModal {
    *    organization: string,
    *    r_idx: number,
    *    email: string,
+   *    parent_idx: number,
    *    phone: string,
    *    permissionList: Array<number>, 
    *  } | undefined
@@ -39,6 +40,11 @@ class UserModal {
     this.infoWrapEle = this.modal.querySelector('.info_wrap');
     this.userNameEle = this.infoWrapEle.querySelector('input[key=name]');
     this.userOrganizationEle = this.infoWrapEle.querySelector('input[key=organization]');
+    this.userSubAccountStatusEle = this.infoWrapEle.querySelector('li[key="subAccountStatus"]');
+    this.userAccountStatusEle = this.infoWrapEle.querySelector('input[key="accountStatus"]');
+    this.userHigherAccountStatusEle = this.infoWrapEle.querySelector('li[key="higherAccountsStatus"]');
+    this.userHigherAccountsEle = this.infoWrapEle.querySelector('select[name="higherAccounts"]');
+    this.userEmailRowEle = this.infoWrapEle.querySelector('li[key="email"]');
     this.userEmailFirstEle = this.infoWrapEle.querySelector('input[key=emailFirst]');
     this.userEmailLastEle = this.infoWrapEle.querySelector('input[key=emailLast]');
     this.userPhoneFirstEle = this.infoWrapEle.querySelector('input[key=phoneFirst]');
@@ -61,12 +67,19 @@ class UserModal {
 
       this.userNameEle.value = this.config.data.name;
       this.userOrganizationEle.value = this.config.data.organization;
+      this.userAccountStatusEle.checked = this.config.data.parent_idx ? true : false;
       this.userEmailFirstEle.value = emailPartials[0];
       this.userEmailLastEle.value = emailPartials[1];
       this.userPhoneFirstEle.value = phonePartials[0];
       this.userPhoneMiddleEle.value = phonePartials[1];
       this.userPhoneLastEle.value = phonePartials[2];
       this.userRoleEle.value = this.config.data.r_idx;
+
+      if (this.config.data.parent_idx) {
+        this.userHigherAccountsEle.value = this.config.data.parent_idx;
+        this.userEmailRowEle.style.display = 'none';
+        this.userHigherAccountStatusEle.style.display = 'flex';
+      }
 
       const targetPermissionIdxList = this.config.data.permissionList.map(key => `input[key="${key}"]`).join(', ');
       this.userPermissionListEle.querySelectorAll(targetPermissionIdxList).forEach(value => (value.checked = true));
@@ -109,10 +122,23 @@ class UserModal {
     this.closeBtnEle.addEventListener('click', () => this.close());
 
     if (this.config.modalType === 'regist') {
+      this.userAccountStatusEle.addEventListener('change', () => {
+        if (this.userAccountStatusEle.checked) {
+          this.userEmailRowEle.style.display = 'none';
+          this.userHigherAccountStatusEle.style.display = 'flex';
+        }
+        else {
+          this.userEmailRowEle.style.display = '';
+          this.userHigherAccountStatusEle.style.display = 'none';
+        }
+      });
+
       this.saveBtnEle.addEventListener('click', () => this.regist());
       this.saveBtnEle.textContent = '등록';
     }
     else if (this.config.modalType === 'edit') {
+      this.userAccountStatusEle.disabled = true;
+
       this.saveBtnEle.addEventListener('click', () => this.save());
       this.saveBtnEle.textContent = '저장';
     }
@@ -134,20 +160,22 @@ class UserModal {
 
     const url = `/api/users/${this.config.data.idx}`;
     const method = 'PUT';
+    const body = {
+      name: data.name,
+      organization: data.organization,
+      phone: data.phone,
+      role: data.role,
+      permissions: data.permissionList,
+    };
+    if (data.email) body.email = data.email;
+    if (data.parentIdx) body.parentIdx = data.parentIdx;
     authenticatedFetch(url, {
       method,
       headers: {
         'Content-Type': 'application/json',
         'X-Csrf-Token': getCsrfToken('csrf_access_token'),
       },
-      body: JSON.stringify({
-        name: data.name,
-        organization: data.organization,
-        email: data.email,
-        phone: data.phone,
-        role: data.role,
-        permissions: data.permissionList,
-      }),
+      body: JSON.stringify(body),
     })
       .then(response => {
         return response.json();
@@ -159,8 +187,12 @@ class UserModal {
         else {
           if (data.code === 'ERR_CTR_USRS_006') alert('사용자 관리 권한이 있는 관리자는 수정할 수 없습니다. 최고 관리자 권한으로 시도해 주세요.');
           else if (data.code === 'ERR_CTR_USRS_002') alert('사용자 등급을 찾을 수 없어 실패하였습니다.');
+          else if (data.code === 'ERR_CTR_USRS_004') alert('최고 관리자 등급은 수정할 수 없습니다.');
+          else if (data.code === 'ERR_CTR_USRS_006') alert('수정할 수 없는 사용자 입니다.');
           else if (data.code === 'ERR_CTR_USRS_007') alert('서버의 오류로 실패하였습니다. 다시 시도해 주세요.');
           else if (data.code === 'ERR_CTR_USRS_009') alert('사용자 등급에 맞지 않는 권한 설정 또는 서버와의 오류로 실패했습니다. 다시 시도해 주세요.');
+          else if (data.code === 'ERR_CTR_USRS_010') alert('올바르지 않은 상위계정을 선택하였습니다. 다시 시도해 주세요.');
+          else if (data.code === 'ERR_CTR_USRS_011') alert('이미 등록된 이메일 입니다. 다른 이메일로 다시 시도해 주세요.');
           else if (data.code === 'ERR_CTR_USRS_001') alert('예상치 못한 이유로 실패하였습니다. 관리자에게 문의해 주세요.');
           else alert('실패하였습니다');
         }
@@ -179,20 +211,22 @@ class UserModal {
 
     const url = `/api/users/`;
     const method = 'POST';
+    const body = {
+      name: data.name,
+      organization: data.organization,
+      phone: data.phone,
+      role: data.role,
+      permissions: data.permissionList,
+    };
+    if (data.email) body.email = data.email;
+    if (data.parentIdx) body.parentIdx = data.parentIdx;
     authenticatedFetch(url, {
       method,
       headers: {
         'Content-Type': 'application/json',
         'X-Csrf-Token': getCsrfToken('csrf_access_token'),
       },
-      body: JSON.stringify({
-        name: data.name,
-        organization: data.organization,
-        email: data.email,
-        phone: data.phone,
-        role: data.role,
-        permissions: data.permissionList,
-      }),
+      body: JSON.stringify(body),
     })
       .then(response => {
         return response.json();
@@ -203,8 +237,11 @@ class UserModal {
         }
         else {
           if (data.code === 'ERR_CTR_USRS_002') alert('사용자 등급을 찾을 수 없어 실패하였습니다.');
+          else if (data.code === 'ERR_CTR_USRS_004') alert('최고관리자는 등록할 수 없습니다.');
           else if (data.code === 'ERR_CTR_USRS_007') alert('서버의 오류로 실패하였습니다. 다시 시도해 주세요.');
           else if (data.code === 'ERR_CTR_USRS_009') alert('사용자 등급에 맞지 않는 권한 설정 또는 서버와의 오류로 실패했습니다. 다시 시도해 주세요.');
+          else if (data.code === 'ERR_CTR_USRS_010') alert('올바르지 않은 상위계정을 선택하였습니다. 다시 시도해 주세요.');
+          else if (data.code === 'ERR_CTR_USRS_011') alert('이미 등록된 이메일 입니다. 다른 이메일로 다시 시도해 주세요.');
           else if (data.code === 'ERR_CTR_USRS_001') alert('예상치 못한 이유로 실패하였습니다. 관리자에게 문의해 주세요.');
           else alert('실패하였습니다');
         }
@@ -256,6 +293,7 @@ class UserModal {
     const phoneMiddle = this.userPhoneMiddleEle.value.trim();
     const phoneLast = this.userPhoneLastEle.value.trim();
     const role = Number(this.userRoleEle.value);
+    const parentIdx = this.userHigherAccountsEle.value;
 
     const permissionList = [];
     this.userPermissionListEle.querySelectorAll('input[type=checkbox]:checked').forEach(
@@ -264,12 +302,20 @@ class UserModal {
 
     if (!name) return createErr('사용자 성함을 입력해 주세요.');
     if (!organization) return createErr('조직의 명칭을 입력해 주세요.');
-    if (!emailFirst) return createErr('이메일 앞부분을 입력해 주세요');
-    if (!/^[a-zA-Z0-9._-]+$/.test(emailFirst))
-      return createErr('올바른 형식의 이메일 앞부분을 입력해 주세요');
-    if (!emailLast) return createErr('이메일 뒷부분을 입력해 주세요.');
-    if (!/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(emailLast))
-      return createErr('올바른 형식의 이메일 뒷부분을 입력해 주세요');
+    if (this.config.modalType === 'regist') {
+      if (this.userAccountStatusEle.checked) {
+        if (!parentIdx) return createErr('상위 계정을 선택해 주세요.');
+        if (isNaN(parentIdx)) return createErr('올바른 상위 계정을 선택해 주세요.');
+      }
+    }
+    if (!this.userAccountStatusEle.checked) {
+      if (!emailFirst) return createErr('이메일 앞부분을 입력해 주세요');
+      if (!/^[a-zA-Z0-9._-]+$/.test(emailFirst))
+        return createErr('올바른 형식의 이메일 앞부분을 입력해 주세요');
+      if (!emailLast) return createErr('이메일 뒷부분을 입력해 주세요.');
+      if (!/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(emailLast))
+        return createErr('올바른 형식의 이메일 뒷부분을 입력해 주세요');
+    }
     if (!phoneFirst) return createErr('휴대폰 앞자리를 입력해 주세요.');
     if (!/^[0-9]{3}$/.test(phoneFirst))
       return createErr('올바른 형식의 휴대폰 앞자리를 입력해 주세요.');
@@ -284,9 +330,12 @@ class UserModal {
     return {
       err: null,
       data: {
-        name, organization, email: `${emailFirst}@${emailLast}`,
+        name, organization,
+        email: this.userAccountStatusEle.checked ? null : `${emailFirst}@${emailLast}`,
         phone: `${phoneFirst}-${phoneMiddle}-${phoneLast}`,
-        role, permissionList
+        role,
+        permissionList,
+        parentIdx: this.userAccountStatusEle.checked ? Number(parentIdx) : null,
       }
     };
   }
@@ -302,9 +351,11 @@ userRegistBtn.addEventListener('click', (e) => {
 
 const userListItems = document.querySelectorAll('tbody[key=user-list] tr[key=user-list-item]');
 const getUserValue = (element, key) => element.querySelector(`td[key=${key}]`).getAttribute('value');
+const getUserParentIdx = (element) => element.querySelector('td[parent-idx]')?.getAttribute('parent-idx');
 for (const userListItem of userListItems) {
   const userEditBtn = userListItem.querySelector('.edit_btn');
   const userRemoveBtn = userListItem.querySelector('.remove_btn');
+  const parent_idx = getUserParentIdx(userListItem);
 
   const data = {
     idx: Number(getUserValue(userListItem, 'idx')),
@@ -312,6 +363,7 @@ for (const userListItem of userListItems) {
     organization: getUserValue(userListItem, 'organization'),
     r_idx: Number(getUserValue(userListItem, 'r_idx')),
     email: getUserValue(userListItem, 'email'),
+    parent_idx: parent_idx ? Number(parent_idx) : undefined,
     phone: getUserValue(userListItem, 'phone'),
     permissionList: getUserValue(userListItem, 'permissionList').split(', ').map(value => Number(value)),
   };

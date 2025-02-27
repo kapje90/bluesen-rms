@@ -90,6 +90,21 @@ class RmsRegistrationTokenRepository extends BaseRepository {
   }
 
   /**
+   *  사용자 인덱스로 정보 조회
+   * @param {number} uIdx 사용자 인덱스
+   */
+  async findByUIdx(uIdx) {
+    return await this.findOne(
+      `SELECT rt.* FROM rms_registration_token rt
+        LEFT JOIN rms_user u ON rt.u_idx = u.idx
+        WHERE rt.u_idx = ? 
+          AND rt.is_used = 0 
+          AND rt.expires_at > NOW()`,
+      [uIdx]
+    );
+  }
+
+  /**
    * 토큰 사용 완료 처리
    * @param {string} hexToken hex 문자열 토큰
    * @returns {Promise<boolean>}

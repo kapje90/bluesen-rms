@@ -77,7 +77,7 @@ router.put(
 
 // password
 router.post(
-  '/password/:email',
+  '/password/:idx',
   requireSimpleToken({
     name: 'registration',
     code: AuthControllers.createPassword.registrationTokenValidator,

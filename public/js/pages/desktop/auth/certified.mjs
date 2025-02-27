@@ -11,7 +11,7 @@ const CONSTANTS = {
   }
 };
 
-const email = document.querySelector('div[key="email"]').getAttribute('value');
+const index = document.querySelector('div[key="index"]').getAttribute('value');
 
 // 모든 입력 필드에 대한 값 변경 감지
 document.querySelectorAll('.input_wrap input').forEach(input => {
@@ -53,7 +53,7 @@ document.querySelector('.page_common.login .right_area .input_wrap .in.in01 .btn
 });
 
 const registAPI = (id, pw) => {
-  const url = `/api/auth/password/${email}`;
+  const url = `/api/auth/password/${index}`;
   const data = { id, password: pw };
 
   fetch(url, {
@@ -79,6 +79,7 @@ const registAPI = (id, pw) => {
           window.location.href = '/login';
         }
         else if (data.code === 'ERR_CTR_AUTH_USER_005') alert('ID를 이메일로 설정할 경우 본인의 이메일과 동일해야 합니다.');
+        else if (data.code === 'ERR_CTR_AUTH_USER_006') alert('하위 계정은 이메일로 ID를 설정할 수 없습니다.');
         else alert('잘못된 형식의 아이디 또는 패스워드 입니다. 수정 후 다시 시도해 주세요.');
       }
     })

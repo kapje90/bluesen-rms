@@ -32,14 +32,15 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     page: page,
     pageSize: pageSize,
   };
+  let higherAbleUsers = [];
   let organizations = [];
   const sort = [];
-  if(idSort === 'asc' || idSort === 'desc') sort.push({ column: 'user_id', direction: idSort });
-  if(nmSort === 'asc' || nmSort === 'desc') sort.push({ column: 'name', direction: nmSort });
-  if(ogSort === 'asc' || ogSort === 'desc') sort.push({ column: 'organization', direction: ogSort });
-  if(emSort === 'asc' || emSort === 'desc') sort.push({ column: 'email', direction: emSort });
-  if(phSort === 'asc' || phSort === 'desc') sort.push({ column: 'phone', direction: phSort });
-  if(lgSort === 'asc' || lgSort === 'desc') sort.push({ column: 'last_login_time', direction: lgSort });
+  if (idSort === 'asc' || idSort === 'desc') sort.push({ column: 'user_id', direction: idSort });
+  if (nmSort === 'asc' || nmSort === 'desc') sort.push({ column: 'name', direction: nmSort });
+  if (ogSort === 'asc' || ogSort === 'desc') sort.push({ column: 'organization', direction: ogSort });
+  if (emSort === 'asc' || emSort === 'desc') sort.push({ column: 'email', direction: emSort });
+  if (phSort === 'asc' || phSort === 'desc') sort.push({ column: 'phone', direction: phSort });
+  if (lgSort === 'asc' || lgSort === 'desc') sort.push({ column: 'last_login_time', direction: lgSort });
   try {
     const authService = new AuthService(req.dbConn);
     const userRep = new RmsUserRepository(req.dbConn);
@@ -57,6 +58,8 @@ module.exports = wrapAsyncDBController(async (req, res) => {
 
     organizations = await userRep.findALLOrganization() || [];
     organizations = organizations.map(org => org.organization);
+
+    higherAbleUsers = await userRep.findAllByPermission('USER_MANAGEMENT') || [];
   }
   catch (err) { console.error(err); }
 
@@ -75,6 +78,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       role,
       organization,
       deviceAddress,
+      higherAbleUsers,
       SUPERADMIN_ROLE_IDX
     }
   );

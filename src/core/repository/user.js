@@ -69,6 +69,38 @@ class RmsUserRepository extends BaseRepository {
 
   /**
    * 
+   * @param {number} userIdx - 사용자 인덱스
+   * @param {number|string} permission - 권한 이름 또는 인덱스
+   */
+  async findUserByIdxAndPermission(userIdx, permission) {
+    this.validatePositiveInteger(userIdx, 'userIdx');
+
+    let permissionCondition = '';
+    if (typeof permission === 'number') {
+      this.validatePositiveInteger(permission, 'permission');
+      permissionCondition = `rp.p_idx = ?`;
+    } else {
+      this.validateRequiredString(permission, 'permission');
+      permissionCondition = `p.name = ?`;
+    }
+
+    const sql = `SELECT u.*
+    FROM rms_user u
+      JOIN rms_user_permissions up ON u.idx = up.u_idx
+      JOIN rms_role_permissions rp ON up.rp_idx = rp.idx
+      ${typeof permission === 'string' ? 'JOIN rms_permissions p ON rp.p_idx = p.idx' : ''}
+    WHERE u.idx = ? AND ${permissionCondition}
+    LIMIT 1;`;
+
+    const params = typeof permission === 'string'
+      ? [userIdx, permission]
+      : [userIdx, permission];
+
+    return this.findOne(sql, params);
+  }
+
+  /**
+   * 
    * @param {number} parentIdx 상위계정 인덱스
    * @returns {Promise<Array<import('../model/schema/user').RmsUserObject>>}
    */
@@ -210,6 +242,33 @@ class RmsUserRepository extends BaseRepository {
 
   /**
    * 
+   * @param {number|string} permission 
+   * @returns {Promise<Array<import('../model/schema/user').RmsUserObject>>} 
+   */
+  async findAllByPermission(permission) {
+    let where = 'WHERE 1 = 0';
+    if (typeof permission === 'number') {
+      this.validatePositiveInteger(permission, 'permission');
+      where = `WHRER rp.p_idx = ?`;
+    }
+    else {
+      this.validateRequiredString(permission, 'permission');
+      where = `JOIN rms_permissions p ON rp.p_idx = p.idx WHERE p.name = ?`;
+    }
+
+    const sql = `SELECT DISTINCT u.*
+      FROM rms_user u
+        JOIN rms_user_permissions up ON u.idx = up.u_idx
+        JOIN rms_role_permissions rp ON up.rp_idx = rp.idx
+        ${where}
+      ORDER BY u.idx;`;
+
+    const [rows] = await this._getConn().execute(sql, [permission]);
+    return rows;
+  }
+
+  /**
+   * 
    * @param {number} idx
    * @param {import('../model/schema/user').RmsUserObject} data 
    */
@@ -225,6 +284,29 @@ class RmsUserRepository extends BaseRepository {
       data.r_idx,
       data.email,
       data.phone,
+      idx
+    ];
+
+    return this.executeUpdate(query, params);
+  }
+
+  /**
+   * 
+   * @param {number} idx
+   * @param {import('../model/schema/user').RmsUserObject} data 
+   */
+  updateSub(idx, data) {
+    this.validatePositiveInteger(idx, 'idx');
+
+    const query = `UPDATE rms_user 
+      SET name = ?, organization = ?, r_idx = ?, phone = ?, parent_idx = ?
+      WHERE idx = ?`;
+    const params = [
+      data.name,
+      data.organization,
+      data.r_idx,
+      data.phone,
+      data.parent_idx,
       idx
     ];
 
