@@ -9,7 +9,7 @@ const AlarmItemsRepository = require('../src/core/repository/alarmItems');
 const AlarmItemTypeRepository = require('../src/core/repository/alarmItemType');
 const AlarmTypeRepository = require('../src/core/repository/alarmType');
 const { aeRn, mqtt } = require('../config/onem2m');
-const { withTransaction } = require('../config/db');
+const { withConnection } = require('../config/db');
 const { faviconUrl } = require('../config');
 const logger = require('../logger');
 const {
@@ -61,53 +61,53 @@ module.exports = {
       const msgJSON = JSON.parse(message.toString());
       const noti = parseNotification(topic, msgJSON);
       logger.debug('noti', noti);
-      await withTransaction(async (conn) => {
-        try {
+      try {
+        const device = await withConnection(async (conn) => {
           const deviceRep = new DeviceRepository(conn);
-          const device = await deviceRep.findWithTypeNameBySrn(noti.aeId);
+          return await deviceRep.findWithTypeNameBySrn(noti.aeId);
+        });
 
-          if (device) {
-            if (noti.net === bluesen.NET.UPDATE) {
-              // 사용안함
+        if (device) {
+          if (noti.net === bluesen.NET.UPDATE) {
+            // 사용안함
+          }
+          else if (noti.net === bluesen.NET.DELETE) {
+            // 사용안함
+          }
+          else if (noti.net === bluesen.NET.CREATE_CHILD) {
+            // ContentInstance 생성일 경우
+            if (noti.resourceType === 'cin') {
+              const data = await processContentDataSend(device, noti.cnt, noti);
+              if (data)
+                deviceStore.update(noti.aeId, noti.cnt, data);
             }
-            else if (noti.net === bluesen.NET.DELETE) {
-              // 사용안함
-            }
-            else if (noti.net === bluesen.NET.CREATE_CHILD) {
-              // ContentInstance 생성일 경우
-              if (noti.resourceType === 'cin') {
-                const data = await processContentDataSend(conn, device, noti.cnt, noti);
-                if (data)
-                  deviceStore.update(noti.aeId, noti.cnt, data);
+            // Container 생성일 경우
+            else if (noti.resourceType === 'cnt') {
+              // await dataUtils.delay(500);
+              const sub = await processContainerSubscription(noti.aeId, noti.cnt, noti.rn);
+              if (sub.err && sub.err.status !== 409) {
+                logger.info('subscript failed : ', sub.err);
               }
-              // Container 생성일 경우
-              else if (noti.resourceType === 'cnt') {
-                // await dataUtils.delay(500);
-                const sub = await processContainerSubscription(noti.aeId, noti.cnt, noti.rn);
-                if (sub.err && sub.err.status !== 409) {
-                  logger.info('subscript failed : ', sub.err);
-                }
 
-                // if (!(sub.err && sub.err.status === 409)) {
-                // await dataUtils.delay(50);
-                await processFindDataAfterContainerSubscription(conn, deviceStore, noti, device, noti.rn);
+              // if (!(sub.err && sub.err.status === 409)) {
+              // await dataUtils.delay(50);
+              await processFindDataAfterContainerSubscription(deviceStore, noti, device, noti.rn);
 
-                // await dataUtils.delay(500);
-                await processContainerCreation(conn, deviceStore, device, noti);
-                // }
-              }
-            }
-            else if (noti.net === bluesen.NET.DELETE_CHILD) {
-              // 사용안함
+              // await dataUtils.delay(500);
+              await processContainerCreation(deviceStore, device, noti);
+              // }
             }
           }
-          else {
-            logger.debug('device not found: ', noti);
+          else if (noti.net === bluesen.NET.DELETE_CHILD) {
+            // 사용안함
           }
-        } catch (error) {
-          logger.error(error);
         }
-      });
+        else {
+          logger.debug('device not found: ', noti);
+        }
+      } catch (error) {
+        logger.error(error);
+      }
     }
     catch (err) {
       logger.error(err);
@@ -145,7 +145,7 @@ const socketRoomEmit = (room, event, args) => {
   });
 };
 
-const processContainerCreation = async (conn, deviceStore, device, noti) => {
+const processContainerCreation = async (deviceStore, device, noti) => {
   // CNT 목록을 한 번에 조회
   const cntListResponse = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}`, { rcn: 4, ty: 3 });
   logger.debug('processContainerCreation cntListResponse', `${noti.aeId}/${noti.cnt}/${noti.rn}`, { rcn: 4, ty: 3 }, cntListResponse);
@@ -162,7 +162,7 @@ const processContainerCreation = async (conn, deviceStore, device, noti) => {
     const sub = await processContainerSubscription(noti.aeId, cnt, container.rn);
     if (!(sub.err && sub.err.status === 409)) {
       const newNoti = { ...noti, cnt, rn: container.rn };
-      await processFindDataAfterContainerSubscription(conn, deviceStore, newNoti, device, newNoti.rn);
+      await processFindDataAfterContainerSubscription(deviceStore, newNoti, device, newNoti.rn);
     }
   }
 };
@@ -182,7 +182,7 @@ const processContainerSubscription = async (srn, cnt, rn) => {
   return sub;
 };
 
-const processFindDataAfterContainerSubscription = async (conn, cache, noti, device, cntRn) => {
+const processFindDataAfterContainerSubscription = async (cache, noti, device, cntRn) => {
   const recive = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
   logger.debug('processFindDataAfterContainerSubscription recive', `${noti.aeId}/${noti.cnt}/${noti.rn}/la`, recive);
   if (recive.err) {
@@ -204,7 +204,7 @@ const processFindDataAfterContainerSubscription = async (conn, cache, noti, devi
     resourceType: 'cin',
   };
 
-  const data = await processContentDataSend(conn, device, newNoti.cnt, newNoti, cntRn);
+  const data = await processContentDataSend(device, newNoti.cnt, newNoti, cntRn);
   if (data)
     cache.update(newNoti.aeId, newNoti.cnt, data);
 };
@@ -216,13 +216,15 @@ const processFindDataAfterContainerSubscription = async (conn, cache, noti, devi
  * @param {Object} body 
  * @param {string} cntRn 
  */
-const processFCMNotification = async (conn, device, body, cntRn) => {
-  const sessionRep = new SessionRepository(conn);
-  const tokenObjectList = await sessionRep.findFCMTokensByDeviceSrnAndAlarmConfig(
-    device.srn,
-    body.con.alarm_level,
-    body.con.alarm_item
-  );
+const processFCMNotification = async (device, body, cntRn) => {
+  const tokenObjectList = await withConnection(async (conn) => {
+    const sessionRep = new SessionRepository(conn);
+    return await sessionRep.findFCMTokensByDeviceSrnAndAlarmConfig(
+      device.srn,
+      body.con.alarm_level,
+      body.con.alarm_item
+    );
+  });
   const uIdxList = new Set();
   const tokens = tokenObjectList.reduce((filtered, option) => {
     if (option.fcm_token) {
@@ -245,7 +247,10 @@ const processFCMNotification = async (conn, device, body, cntRn) => {
   );
 
   if (sendResults.tokensToDelete?.length) {
-    sessionRep.removeFCMTokens(sendResults.tokensToDelete);
+    withConnection(async (conn) => {
+      const sessionRep = new SessionRepository(conn);
+      await sessionRep.removeFCMTokens(sendResults.tokensToDelete);
+    });
   }
 
   const sendCount = sendResults.initialResults?.map(value => value.tokens.length).reduce((acc, curr) => acc + curr, 0) || 0;
@@ -287,16 +292,19 @@ const processFCMNotification = async (conn, device, body, cntRn) => {
  * 
  * @param {import("mysql2/promise").PoolConnection} conn 
  */
-const processAlarmCounting = async (conn, deviceSrn, body, rn, dt) => {
-  const alarmCountRep = new AlarmCountRepository(conn);
-  await alarmCountRep.createByDeviceSrn(
-    deviceSrn,
-    rn,
-    dt,
-    body.con.alarm_level,
-    body.con.alarm_item
-  );
-  const alarmCountList = await alarmCountRep.getAllCountByDeviceSrn(deviceSrn);
+const processAlarmCounting = async (deviceSrn, body, rn, dt) => {
+  const alarmCountList = await withConnection(async (conn) => {
+    const alarmCountRep = new AlarmCountRepository(conn);
+    await alarmCountRep.createByDeviceSrn(
+      deviceSrn,
+      rn,
+      dt,
+      body.con.alarm_level,
+      body.con.alarm_item
+    );
+    return await alarmCountRep.getAllCountByDeviceSrn(deviceSrn);
+  });
+
   alarmCountList.forEach(value => {
     const roomId = getAlarmCountRoomId(value.idx);
     socketRoomEmit(roomId, SEND_ALARM_COUND_NAME, [value.alarmCount]);
@@ -312,7 +320,7 @@ const processAlarmCounting = async (conn, deviceSrn, body, rn, dt) => {
  * @param {string} [cntRn] 
  * @returns 
  */
-const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) => {
+const processADSDataSend = async (device, sub, body, cntRn = undefined) => {
   let data = null;
   if (sub.startsWith('Alarm/Setting')) {
     data = body.con;
@@ -337,21 +345,18 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
           data = undefined;
         }
         else {
-          try {
-            await processFCMNotification(conn, device, body, cntRn ?? body.rn);
-          }
-          catch (err) { logger.error('processFCMNotification fail', err); }
-          try {
-            await processAlarmCounting(conn, device.srn, body, cntRn ?? body.rn, onem2m.parseDateTime(body.lt));
-          }
-          catch (err) { logger.error('processAlarmCounting fail', err); }
+          processFCMNotification(device, body, cntRn ?? body.rn)
+            .catch(() => logger.error('processFCMNotification fail', err));
+          processAlarmCounting(device.srn, body, cntRn ?? body.rn, onem2m.parseDateTime(body.lt))
+            .then(() => logger.info('processAlarmCounting success', body.lt))
+            .catch(() => logger.error('processAlarmCounting fail', err));
         }
       }
 
       try {
         const subParts = sub.split('/');
         const createdDt = new Date(subParts[subParts.length - 1]);
-        await AlarmService.create(device, createdDt, body.con);
+        AlarmService.create(device, createdDt, body.con);
       }
       catch (err) { logger.error('AlarmService.create fail', err); }
     }
@@ -394,9 +399,9 @@ const processADSDataSend = async (conn, device, sub, body, cntRn = undefined) =>
    * @param {Object} body 
    * @param {string} cntRn 
    */
-const processContentDataSend = async (conn, device, sub, body, cntRn = undefined) => {
+const processContentDataSend = async (device, sub, body, cntRn = undefined) => {
   if (device.type_name === 'ADS') {
-    return await processADSDataSend(conn, device, sub, body, cntRn);
+    return await processADSDataSend(device, sub, body, cntRn);
   }
   else if (device.type_name === '') {
 

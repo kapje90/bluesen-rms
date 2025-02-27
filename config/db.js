@@ -45,9 +45,26 @@ const withTransaction = async (callback) => {
   }
 }
 
-
+/**
+ * 트랜잭션 없이 데이터베이스 연결을 사용하는 함수
+ * @param {((conn:mysql.PoolConnection) => Promise<any>) | ((conn:mysql.PoolConnection) => any)} callback 
+ * @returns {Promise<any>} 
+ */
+const withConnection = async (callback) => {
+  const connection = await promisePool.getConnection();
+  
+  try {
+    const result = await callback(connection);
+    return result;
+  } catch (error) {
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
 
 module.exports = {
   promisePool,
   withTransaction,
+  withConnection,
 };
