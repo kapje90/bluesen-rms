@@ -19,13 +19,14 @@ class RmsRolesRepository extends BaseRepository {
   }
 
   static async init() {
-    const { withTransaction } = require('../../../config/db');
-    await withTransaction(async (conn) => {
+    const { withConnection } = require('../../../config/db');
+    const rows = await withConnection(async (conn) => {
       const [rows] = await conn.execute('SELECT * FROM rms_roles');
-      rows.map(value => {
-        RmsRolesRepository.nameToIdx[value.name] = value.idx;
-        RmsRolesRepository.idxToDescription[value.idx] = value.description;
-      });
+      return rows;
+    });
+    rows.map(value => {
+      RmsRolesRepository.nameToIdx[value.name] = value.idx;
+      RmsRolesRepository.idxToDescription[value.idx] = value.description;
     });
   }
 }

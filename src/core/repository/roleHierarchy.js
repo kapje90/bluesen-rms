@@ -15,8 +15,8 @@ class RmsRoleHierarchyRepository extends BaseRepository {
   }
 
   static async init() {
-    const { withTransaction } = require('../../../config/db');
-    await withTransaction(async (conn) => {
+    const { withConnection } = require('../../../config/db');
+    const rows = await withConnection(async (conn) => {
       const query = `WITH RECURSIVE role_tree AS (
         SELECT 
           r.idx as parent_r_idx,
@@ -50,13 +50,13 @@ class RmsRoleHierarchyRepository extends BaseRepository {
       ORDER BY parent_r_idx, child_r_idx;`;
       const [rows] = await conn.execute(query);
 
-
-      rows.forEach(row => {
-        if (!RmsRoleHierarchyRepository.parentToChild[row.parent_r_idx]) {
-          RmsRoleHierarchyRepository.parentToChild[row.parent_r_idx] = new Set();
-        }
-        RmsRoleHierarchyRepository.parentToChild[row.parent_r_idx].add(row.child_r_idx);
-      });
+      return rows;
+    });
+    rows.forEach(row => {
+      if (!RmsRoleHierarchyRepository.parentToChild[row.parent_r_idx]) {
+        RmsRoleHierarchyRepository.parentToChild[row.parent_r_idx] = new Set();
+      }
+      RmsRoleHierarchyRepository.parentToChild[row.parent_r_idx].add(row.child_r_idx);
     });
   }
 }

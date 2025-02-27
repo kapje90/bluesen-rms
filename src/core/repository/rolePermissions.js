@@ -31,24 +31,25 @@ class RmsRolePermissionsRepository extends BaseRepository {
   }
 
   static async init() {
-    const { withTransaction } = require('../../../config/db');
-    await withTransaction(async (conn) => {
+    const { withConnection } = require('../../../config/db');
+    const rows = await withConnection(async (conn) => {
       const [rows] = await conn.execute('SELECT idx, r_idx, p_idx FROM rms_role_permissions');
-      rows.map(value => {
-        RmsRolePermissionsRepository.rIdxToIdx[value.r_idx] = value.idx;
+      return rows;
+    });
+    rows.map(value => {
+      RmsRolePermissionsRepository.rIdxToIdx[value.r_idx] = value.idx;
 
-        if (!RmsRolePermissionsRepository.rIdxToPIdxList[value.r_idx])
-          RmsRolePermissionsRepository.rIdxToPIdxList[value.r_idx] = [];
-        RmsRolePermissionsRepository.rIdxToPIdxList[value.r_idx].push(value.p_idx);
+      if (!RmsRolePermissionsRepository.rIdxToPIdxList[value.r_idx])
+        RmsRolePermissionsRepository.rIdxToPIdxList[value.r_idx] = [];
+      RmsRolePermissionsRepository.rIdxToPIdxList[value.r_idx].push(value.p_idx);
 
-        RmsRolePermissionsRepository.pIdxToIdx[value.p_idx] = value.idx;
+      RmsRolePermissionsRepository.pIdxToIdx[value.p_idx] = value.idx;
 
-        if (!RmsRolePermissionsRepository.pIdxToRIdxList[value.p_idx])
-          RmsRolePermissionsRepository.pIdxToRIdxList[value.p_idx] = [];
-        RmsRolePermissionsRepository.pIdxToRIdxList[value.p_idx].push(value.r_idx);
+      if (!RmsRolePermissionsRepository.pIdxToRIdxList[value.p_idx])
+        RmsRolePermissionsRepository.pIdxToRIdxList[value.p_idx] = [];
+      RmsRolePermissionsRepository.pIdxToRIdxList[value.p_idx].push(value.r_idx);
 
-        RmsRolePermissionsRepository.list.push(value);
-      });
+      RmsRolePermissionsRepository.list.push(value);
     });
   }
 }

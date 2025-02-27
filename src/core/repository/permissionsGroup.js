@@ -16,7 +16,8 @@ class RmsPermissionsGroupRepository extends BaseRepository {
    *     name: string,
    *     description: string
    *   }>
-   * }>} */
+   * }>} 
+   * */
   static permissionsByGroup = new Map();
   
   constructor(conn) {
@@ -28,8 +29,8 @@ class RmsPermissionsGroupRepository extends BaseRepository {
    * @returns {Promise<void>}
    */
   static async init() {
-    const { withTransaction } = require('../../../config/db');
-    await withTransaction(async (conn) => {
+    const { withConnection } = require('../../../config/db');
+    const rows = await withConnection(async (conn) => {
       const query = `
         SELECT 
           g.idx AS group_idx,
@@ -45,31 +46,32 @@ class RmsPermissionsGroupRepository extends BaseRepository {
       `;
 
       const [rows] = await conn.execute(query);
-      const groupMap = new Map();
-
-      // 그룹별로 데이터 구조화
-      rows.forEach(row => {
-        if (!groupMap.has(row.group_idx)) {
-          groupMap.set(row.group_idx, {
-            idx: row.group_idx,
-            name: row.group_name,
-            description: row.group_description,
-            permissions: []
-          });
-        }
-
-        if (row.permission_idx) {
-          const group = groupMap.get(row.group_idx);
-          group.permissions.push({
-            idx: row.permission_idx,
-            name: row.permission_name,
-            description: row.permission_description
-          });
-        }
-      });
-
-      RmsPermissionsGroupRepository.permissionsByGroup = groupMap;
+      return rows;
     });
+    const groupMap = new Map();
+
+    // 그룹별로 데이터 구조화
+    rows.forEach(row => {
+      if (!groupMap.has(row.group_idx)) {
+        groupMap.set(row.group_idx, {
+          idx: row.group_idx,
+          name: row.group_name,
+          description: row.group_description,
+          permissions: []
+        });
+      }
+
+      if (row.permission_idx) {
+        const group = groupMap.get(row.group_idx);
+        group.permissions.push({
+          idx: row.permission_idx,
+          name: row.permission_name,
+          description: row.permission_description
+        });
+      }
+    });
+
+    RmsPermissionsGroupRepository.permissionsByGroup = groupMap;
   }
 }
 

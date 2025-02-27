@@ -20,15 +20,16 @@ class RmsDeviceTypeRepository extends BaseRepository {
   }
 
   static async init() {
-    const { withTransaction } = require('../../../config/db');
-    await withTransaction(async (conn) => {
+    const { withConnection } = require('../../../config/db');
+    const rows = await withConnection(async (conn) => {
       const [rows] = await conn.execute(
         `SELECT * FROM rms_device_type`
       );
-      rows.forEach(value => {
-        RmsDeviceTypeRepository.list.push(value);
-        RmsDeviceTypeRepository.nameToIdx[value.name] = value.idx;
-      });
+      return rows;
+    });
+    rows.forEach(value => {
+      RmsDeviceTypeRepository.list.push(value);
+      RmsDeviceTypeRepository.nameToIdx[value.name] = value.idx;
     });
   }
 }

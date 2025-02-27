@@ -5,7 +5,7 @@ const logger = require('../../../../logger');
 const bluesen = require('../../../utils/bluesen');
 const onem2m = require('../../../utils/onem2m/core');
 const { REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/ads/define');
-const { withTransaction } = require('../../../../config/db');
+const { withConnection } = require('../../../../config/db');
 const DeviceRepository = require('../../../core/repository/device');
 const AlarmCountRepository = require('../../../core/repository/alarmCount');
 const AlarmItemsRepository = require('../../../core/repository/alarmItems');
@@ -150,7 +150,7 @@ const onSubDevice = (socket) => {
         return;
       }
 
-      const device = await withTransaction(async (conn) => {
+      const device = await withConnection(async (conn) => {
         const deviceRep = new DeviceRepository(conn);
         const device = deviceRep.findWithTypeNameBySrnAndUIdx(sub.srn, socket.user.id);
         return device;
@@ -276,7 +276,7 @@ const onDeviceData = (socket, cache) => {
       const err = validateSubRequestType(req);
       if (err) return;
 
-      const device = await withTransaction(async (conn) => {
+      const device = await withConnection(async (conn) => {
         const deviceRep = new DeviceRepository(conn);
         const device = deviceRep.findWithTypeNameBySrnAndUIdx(req.srn, socket.user.id);
         return device;
@@ -326,7 +326,7 @@ const onAlarmCount = (socket) => {
         socket.join(roomId);
         logger.debug(`${socket.ip} ${socket.user.id || '-'} WS ${EVENT_ALARN_COUNT_NAME}/${sub} ${roomId} ${socket.user.founder}`);
 
-        const alarmCount = await withTransaction(async (conn) => {
+        const alarmCount = await withConnection(async (conn) => {
           const alarmCountRep = new AlarmCountRepository(conn);
           return await alarmCountRep.getCount(socket.user.id);
         });
@@ -373,7 +373,7 @@ const onAlarmMonitoring = (socket) => {
       else if (sub === 'newAlarm') {
         const date = new Date(sub.date);
         if (!isNaN(date)) {
-          const srnToTypeObj = await withTransaction(async (conn) => {
+          const srnToTypeObj = await withConnection(async (conn) => {
             const DeviceService = require('../../../core/service/device'); // 순환참조 방지
             const deviceService = new DeviceService(conn);
             const { srnToTypeObj } = await deviceService.getDeviceListWithUtils(socket.user.id);

@@ -20,15 +20,16 @@ class RmsAlarmItemTypeRepository extends BaseRepository {
   }
 
   static async init() {
-    const { withTransaction } = require('../../../config/db');
-    await withTransaction(async (conn) => {
+    const { withConnection } = require('../../../config/db');
+    const rows = await withConnection(async (conn) => {
       const [rows] = await conn.execute(
         `SELECT idx, name, description FROM rms_alarm_item_type`
       );
-      rows.forEach(value => {
-        RmsAlarmItemTypeRepository.list.push(value);
-        RmsAlarmItemTypeRepository.nameToIdx[value.name] = value.idx;
-      });
+      return rows;
+    });
+    rows.forEach(value => {
+      RmsAlarmItemTypeRepository.list.push(value);
+      RmsAlarmItemTypeRepository.nameToIdx[value.name] = value.idx;
     });
   }
 }

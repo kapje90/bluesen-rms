@@ -23,13 +23,14 @@ class RmsGroupRepository extends BaseRepository {
    * 애플리케이션 시작 시 그룹 데이터를 메모리에 캐싱
    */
   static async init() {
-    const { withTransaction } = require('../../../config/db');
-    await withTransaction(async (conn) => {
+    const { withConnection } = require('../../../config/db');
+    const rows = await withConnection(async (conn) => {
       const [rows] = await conn.execute('SELECT * FROM rms_group');
-      rows.map(value => {
-        RmsGroupRepository.nameToIdx[value.name] = value.idx;
-        RmsGroupRepository.idxToDescription[value.idx] = value.description;
-      });
+      return rows;
+    });
+    rows.map(value => {
+      RmsGroupRepository.nameToIdx[value.name] = value.idx;
+      RmsGroupRepository.idxToDescription[value.idx] = value.description;
     });
   }
 }

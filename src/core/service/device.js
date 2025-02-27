@@ -1,7 +1,7 @@
 const logger = require('../../../logger');
 
 const DeviceRepository = require('../repository/device');
-const { withTransaction } = require('../../../config/db');
+const { withConnection } = require('../../../config/db');
 const bluesen = require('../../utils/bluesen');
 
 class DeviceService {
@@ -52,27 +52,27 @@ class DeviceService {
   };
 
   static async init() {
-    await withTransaction(async (conn) => {
+    const devices = await withConnection(async (conn) => {
       const deviceRep = new DeviceRepository(conn);
-      const devices = await deviceRep.findAllDeviceSrn();
-      for (const device of devices) {
-        const sub = bluesen[device.type_name]?.sub;
-        const result = await sub.createSub(device.srn);
-        logger.info(`${device.type_name} ${device.srn} sync subscriptions result :`, result);
-      }
+      return await deviceRep.findAllDeviceSrn();
     });
+    for (const device of devices) {
+      const sub = bluesen[device.type_name]?.sub;
+      const result = await sub.createSub(device.srn);
+      logger.info(`${device.type_name} ${device.srn} sync subscriptions result :`, result);
+    }
   };
 
   static async clear() {
-    await withTransaction(async (conn) => {
+    const devices = await withConnection(async (conn) => {
       const deviceRep = new DeviceRepository(conn);
-      const devices = await deviceRep.findAllDeviceSrn();
-      for (const device of devices) {
-        const sub = bluesen[device.type_name]?.sub;
-        const result = await sub.deleteSub(device.srn);
-        logger.info(`${device.type_name} ${device.srn} subscriptions delete result :`, result);
-      }
+      return await deviceRep.findAllDeviceSrn();
     });
+    for (const device of devices) {
+      const sub = bluesen[device.type_name]?.sub;
+      const result = await sub.deleteSub(device.srn);
+      logger.info(`${device.type_name} ${device.srn} subscriptions delete result :`, result);
+    }
   };
 }
 

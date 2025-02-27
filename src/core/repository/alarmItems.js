@@ -25,8 +25,8 @@ class RmsAlarmItemsRepository extends BaseRepository {
   }
 
   static async init() {
-    const { withTransaction } = require('../../../config/db');
-    await withTransaction(async (conn) => {
+    const { withConnection } = require('../../../config/db');
+    const rows = await withConnection(async (conn) => {
       const [rows] = await conn.execute(
         `SELECT ai.*, ait.name AS type_name 
         FROM rms_alarm_items ai 
@@ -34,15 +34,16 @@ class RmsAlarmItemsRepository extends BaseRepository {
           ON ai.type = ait.idx
         ORDER BY ai.description ASC`
       );
-      rows.forEach(value => {
-        if (value.activation)
-          RmsAlarmItemsRepository.list.push(value);
-        RmsAlarmItemsRepository.nameToData[value.name] = value;
+      return rows;
+    });
+    rows.forEach(value => {
+      if (value.activation)
+        RmsAlarmItemsRepository.list.push(value);
+      RmsAlarmItemsRepository.nameToData[value.name] = value;
 
-        if (!RmsAlarmItemsRepository.adtypeToName[value.ad_type])
-          RmsAlarmItemsRepository.adtypeToName[value.ad_type] = new Set();
-        RmsAlarmItemsRepository.adtypeToName[value.ad_type].add(value.name);
-      });
+      if (!RmsAlarmItemsRepository.adtypeToName[value.ad_type])
+        RmsAlarmItemsRepository.adtypeToName[value.ad_type] = new Set();
+      RmsAlarmItemsRepository.adtypeToName[value.ad_type].add(value.name);
     });
   }
 }

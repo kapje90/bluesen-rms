@@ -33,13 +33,14 @@ class RmsPermissionsRepository extends BaseRepository {
   }
 
   static async init() {
-    const { withTransaction } = require('../../../config/db');
-    await withTransaction(async (conn) => {
+    const { withConnection } = require('../../../config/db');
+    const rows = await withConnection(async (conn) => {
       const [rows] = await conn.execute('SELECT idx, name, description FROM rms_permissions');
-      rows.map(value => {
-        RmsPermissionsRepository.nameToIdx[value.name] = value.idx;
-        RmsPermissionsRepository.list.push(value);
-      });
+      return rows;
+    });
+    rows.map(value => {
+      RmsPermissionsRepository.nameToIdx[value.name] = value.idx;
+      RmsPermissionsRepository.list.push(value);
     });
   }
 

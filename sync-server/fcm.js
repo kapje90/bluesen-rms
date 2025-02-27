@@ -83,7 +83,7 @@ module.exports = {
             }
             // Container 생성일 경우
             else if (noti.resourceType === 'cnt') {
-              // await dataUtils.delay(500);
+              await dataUtils.delay(500);
               const sub = await processContainerSubscription(noti.aeId, noti.cnt, noti.rn);
               if (sub.err && sub.err.status !== 409) {
                 logger.info('subscript failed : ', sub.err);

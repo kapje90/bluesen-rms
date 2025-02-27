@@ -19,14 +19,15 @@ class RmsAlarmColorRepository extends BaseRepository {
   }
 
   static async init() {
-    const { withTransaction } = require('../../../config/db');
-    await withTransaction(async (conn) => {
+    const { withConnection } = require('../../../config/db');
+    const rows = await withConnection(async (conn) => {
       const [rows] = await conn.execute(
         `SELECT * FROM rms_alarm_color`
       );
-      rows.forEach(value => {
-        RmsAlarmColorRepository.list.push(value);
-      });
+      return rows
+    });
+    rows.forEach(value => {
+      RmsAlarmColorRepository.list.push(value);
     });
   }
 }

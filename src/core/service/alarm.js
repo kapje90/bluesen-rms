@@ -231,7 +231,7 @@ class AlarmService {
     return { mode, date, month, start, end, page, pageSize, total: result.totalPages, totalPages, data: result.data };
   }
 
-  async findAlarms(uIdx, options={}) {
+  async findAlarms(uIdx, options = {}) {
     const now = new Date();
     const start = new Date(now);
     start.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
@@ -374,34 +374,6 @@ class AlarmService {
     }
   }
 
-  /**
-   * 
-   * @param {Object} info 
-   * @param {number} info.uIdx
-   * @param {'LOGIN'|'LOGOUT'|'CONTROL'|'RECOGNITION'|'SETTING'} info.alarmItem 
-   * @param {string} [info.additionalMessage] 
-   */
-  static async userAlarmGenerateByUIdx(info) {
-    config.db.withTransaction(async (conn) => {
-      try {
-        const now = new Date();
-        const devices = await new RmsDeviceRepository(conn).findListWithTypeNameByUIdx(info.uIdx);
-        devices.forEach(async device => {
-          await AlarmService.userAlarmGenerate({
-            deviceType: device.type_name,
-            deviceSrn: device.srn,
-            alarmItem: info.alarmItem,
-            extraInfo: info.additionalMessage,
-            now,
-          });
-        });
-      }
-      catch (err) {
-        console.err(err);
-      }
-    });
-  }
-
   static async init() {
     /**
      * 1. 장치 테이블에서 모든 장치 일련번호 가져오기
@@ -514,53 +486,54 @@ class AlarmService {
   }
 
   static create(device, created_dt, alarm) {
-    return config.db.withTransaction(async (conn) => {
+    let occ_time = null;
+    if (alarm.alarm_occ_time) {
+      occ_time = bluesen.dateTimeStrToDateObj(alarm.alarm_occ_time);
+    }
+    let free_time = null;
+    if (alarm.alarm_free_time) {
+      free_time = bluesen.dateTimeStrToDateObj(alarm.alarm_free_time);
+    }
+    let duration_time = null;
+    if (alarm.alarm_duration_time) {
+      duration_time = alarm.alarm_duration_time;
+      duration_time = `${duration_time.slice(0, 2)}:${duration_time.slice(2, 4)}:${duration_time.slice(4, 6)}`;
+    }
+    let is_event = false;
+    let is_alarm = true;
+    if (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event']) {
+      is_event = true;
+      // 이벤트 타입이고 해제시간이 없지만 경보 상태가 0이면 경보발생 안함
+      if (!alarm.alarm_free_time && alarm.alarm_state === 0) is_alarm = false;
+    }
+    const data = {
+      device_srn: device.srn,
+      device_type: device.type_name,
+      alarm_origin: is_event ? device.city : (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type_name ?? ''),
+      alarm_item: alarm.alarm_item,
+      alarm_type: alarm.alarm_type,
+      alarm_level: alarm.alarm_level,
+      alarm_state: alarm.alarm_state,
+      alarm_value: alarm.alarm_value,
+      created_dt,
+      occ_time,
+      occ_string: alarm.alarm_occ_string,
+      free_time,
+      free_string: alarm.alarm_free_string,
+      duration_time,
+      is_alarm,
+      extra_info: alarm.extra_info
+    };
+
+    return config.db.withConnection(async (conn) => {
       const alarmHistoryRep = new RmsAlarmHistoryRepository(conn);
-      let occ_time = null;
-      if (alarm.alarm_occ_time) {
-        occ_time = bluesen.dateTimeStrToDateObj(alarm.alarm_occ_time);
-      }
-      let free_time = null;
-      if (alarm.alarm_free_time) {
-        free_time = bluesen.dateTimeStrToDateObj(alarm.alarm_free_time);
-      }
-      let duration_time = null;
-      if (alarm.alarm_duration_time) {
-        duration_time = alarm.alarm_duration_time;
-        duration_time = `${duration_time.slice(0, 2)}:${duration_time.slice(2, 4)}:${duration_time.slice(4, 6)}`;
-      }
-      let is_event = false;
-      let is_alarm = true;
-      if (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event']) {
-        is_event = true;
-        // 이벤트 타입이고 해제시간이 없지만 경보 상태가 0이면 경보발생 안함
-        if (!alarm.alarm_free_time && alarm.alarm_state === 0) is_alarm = false;
-      }
-      const data = {
-        device_srn: device.srn,
-        device_type: device.type_name,
-        alarm_origin: is_event ? device.city : (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type_name ?? ''),
-        alarm_item: alarm.alarm_item,
-        alarm_type: alarm.alarm_type,
-        alarm_level: alarm.alarm_level,
-        alarm_state: alarm.alarm_state,
-        alarm_value: alarm.alarm_value,
-        created_dt,
-        occ_time,
-        occ_string: alarm.alarm_occ_string,
-        free_time,
-        free_string: alarm.alarm_free_string,
-        duration_time,
-        is_alarm,
-        extra_info: alarm.extra_info
-      };
 
       return await alarmHistoryRep.creaetAlarm(data);
     });
   }
 
   static recog(srn, created_dt, email) {
-    return config.db.withTransaction(async (conn) => {
+    return config.db.withConnection(async (conn) => {
       const alarmHistoryRep = new RmsAlarmHistoryRepository(conn);
       return await alarmHistoryRep.processRecog(srn, created_dt, email);
     });

@@ -17,14 +17,15 @@ class RmsUserDefaultSettingRepository extends BaseRepository {
   }
 
   static async init() {
-    const { withTransaction } = require('../../../config/db');
-    await withTransaction(async (conn) => {
+    const { withConnection } = require('../../../config/db');
+    const rows = await withConnection(async (conn) => {
       const query = `SELECT * FROM rms_user_default_setting;`;
       const [rows] = await conn.execute(query);
-      for(const row of rows) {
-        RmsUserDefaultSettingRepository.keyToJson[row.key] = row.json
-      }
+      return rows;
     });
+    for(const row of rows) {
+      RmsUserDefaultSettingRepository.keyToJson[row.key] = row.json
+    }
   }
 }
 
