@@ -1221,7 +1221,7 @@
 													<div class="color" <%-`style="background-color: ${alarmLevel[0].color};"`%>></div>
 												</div>
 												<div class="options-container color_plate_select" style="display: none;">
-													<% for(const item of alarmLevel.slice(1)) { %>
+													<% for(const item of alarmLevel) { %>
 														<button type="button" class="option" data-value="<%=item.level%>">
 															<div class="text">경보레벨 <%=item.level%></div>
 															<div class="color" <%-`style="background-color: ${item.color};"`%>></div>
