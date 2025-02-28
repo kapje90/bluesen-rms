@@ -319,6 +319,13 @@ class AlarmService {
         if (getRecive.err) {
           if (getRecive.err.status !== 404)
             logger.error('userAlarmGenerate1 fail', deviceSrn, getRecive);
+          const ALARM_ITEM_STRING = {
+            LOGIN: '로그인',
+            LOGOUT: '로그아웃',
+            CONTROL: '장치제어',
+            RECOGNITION: '장치인식',
+            SETTING: '장치설정',
+          };
           getRecive = {
             "m2m:cin": {
               con: {
@@ -326,9 +333,9 @@ class AlarmService {
                 alarm_enable: false,
                 alarm_type: alarmType,
                 alarm_level: 9,
-                alarm_occ_string: "장치제어 이상",
+                alarm_occ_string: `${ALARM_ITEM_STRING[alarmItem] ?? ''} 이상`,
                 alarm_delay: 0,
-                alarm_free_string: "장치제어 해제"
+                alarm_free_string: `${ALARM_ITEM_STRING[alarmItem] ?? ''} 해제`
               }
             }
           };
