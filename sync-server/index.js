@@ -39,7 +39,7 @@ class CacheServer {
       });
 
       fcmHandlers.subscribe(this.client);
-      
+
       if (process.send) {
         process.send('ready');
       }
@@ -49,12 +49,12 @@ class CacheServer {
       if (this.isShuttingDown) {
         return;
       }
-      
+
       if (!topic.startsWith(CACHE_TOPIC)) {
         await fcmHandlers.message(deviceStore, topic, message);
         return;
       }
-      
+
       try {
         const request = JSON.parse(message.toString());
         const { store, method, args, clientId, requestId } = request;
@@ -93,13 +93,13 @@ class CacheServer {
       logger.info('Already shutting down, ignoring duplicate request');
       return;
     }
-    
+
     this.isShuttingDown = true;
     logger.info('Cache server graceful shutdown initiated...');
-    
+
     try {
       logger.info('Starting cleanup process with detailed logging');
-      
+
       logger.info('Step 1/3: Clearing device subscriptions...');
       try {
         await DeviceService.clear();
@@ -116,41 +116,47 @@ class CacheServer {
       } catch (err) {
         logger.error('Error destroying stores:', err);
       }
-      
+
       logger.info('Step 3/3: Closing MQTT connection...');
       try {
+        let disconnectCompleted = false;
         await Promise.race([
           new Promise((resolve, reject) => {
             if (!this.client.connected) {
               logger.info('MQTT client already disconnected');
+              disconnectCompleted = true;
               return resolve();
             }
-            
+
             this.client.end(false, {}, () => {
               logger.info('MQTT connection closed successfully via callback');
+              disconnectCompleted = true;
               resolve();
             });
-            
+
             this.client.once('end', () => {
               logger.info('MQTT connection closed successfully via event');
+              disconnectCompleted = true;
               resolve();
             });
           }),
           new Promise((resolve) => setTimeout(() => {
-            logger.warn('MQTT connection close timed out after 5 seconds, proceeding anyway');
+            if (!disconnectCompleted) {
+              logger.warn('MQTT connection close timed out after 5 seconds, proceeding anyway');
+            }
             resolve();
           }, 5000))
         ]);
       } catch (err) {
         logger.error('Error closing MQTT connection:', err);
       }
-      
+
       logger.info('All cleanup steps completed successfully');
       logger.info('*** CLEANUP COMPLETE - SAFE TO TERMINATE PROCESS ***');
     } catch (error) {
       logger.error('Unexpected error during cleanup:', error);
     }
-    
+
     if (!process.env.pm_id) {
       logger.info('Non-PM2 environment detected, exiting process manually');
       setTimeout(() => process.exit(0), 1000);
@@ -190,9 +196,9 @@ async function initializeServer() {
     logger.info('bluesen alarm monitor init success');
 
     logger.info('-----------sync-server all init complete--------');
-    
+
     server = new CacheServer();
-    
+
   } catch (err) {
     logger.error('Server initialization error:', err);
     process.exit(1);
@@ -207,10 +213,10 @@ function setupShutdownHandlers() {
       logger.info(`${source} received while shutdown already in progress`);
       return;
     }
-    
+
     shutdownInitiated = true;
     logger.info(`Initiating shutdown due to ${source}`);
-    
+
     if (server) {
       try {
         await server.cleanup();
@@ -234,12 +240,12 @@ function setupShutdownHandlers() {
       }
     });
   }
-  
+
   process.on('uncaughtException', (err) => {
     logger.error('Uncaught exception:', err);
     initiateShutdown('uncaught exception');
   });
-  
+
   process.on('unhandledRejection', (reason, promise) => {
     logger.error('Unhandled Promise rejection:', reason);
     initiateShutdown('unhandled promise rejection');
