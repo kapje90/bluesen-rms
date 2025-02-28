@@ -146,14 +146,21 @@ const alarmManager = {
 messaging && onMessage(messaging, (payload) => {
   // TODO: UI에 표시되도록 수정 필요
   console.log('Message received. ', payload);
-
-  if (payload.data && payload.data.sound) {
-    alarmManager.startAlarm(payload.data.sound);
-    alarmManager.channel.postMessage({
-      type: 'START_ALARM',
-      soundUrl: payload.data.sound
-    });
+  if (Notification.permission === "granted") {
+    new Notification(
+      payload.notification.title,
+      {
+        body: payload.notification.body
+      }
+    );
   }
+  // if (payload.data && payload.data.sound) {
+  //   alarmManager.startAlarm(payload.data.sound);
+  //   alarmManager.channel.postMessage({
+  //     type: 'START_ALARM',
+  //     soundUrl: payload.data.sound
+  //   });
+  // }
 });
 
 const registerFcmToken = async (currentToken) => {
@@ -222,11 +229,11 @@ catch (err) {
 }
 
 // 페이지 로드시 알람 매니저 초기화
-document.addEventListener('DOMContentLoaded', () => {
-  alarmManager.init();
-});
+// document.addEventListener('DOMContentLoaded', () => {
+//   alarmManager.init();
+// });
 
 // 페이지 언로드시 채널 정리
-window.addEventListener('beforeunload', () => {
-  alarmManager.channel.close();
-});
+// window.addEventListener('beforeunload', () => {
+//   alarmManager.channel.close();
+// });
