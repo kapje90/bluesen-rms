@@ -271,7 +271,13 @@
 				</div>
 			</div>
 			<div class="right">
-				<button type="button" class="btn excel" onclick="alert('기능 준비 중 입니다.')">
+				<button 
+					type="button" 
+					class="btn excel" 
+					onclick="alert('기능 준비 중 입니다.')"
+					title="기능 준비 중 입니다."
+					aria-label="기능 준비 중 입니다."
+				>
 					<i><img src="/images/desktop/icon_excel_white.svg" alt=""></i>
 					<span>엑셀로 받기</span>
 				</button>
@@ -371,7 +377,12 @@
 								<td><%=alarm_value%></td>
 								<td><%=alarm.alarm_origin%></td>
 								<td class="borderRN">
-									<a href="/list/<%=srnToTypeObj[alarm.device_srn].type%>/<%=alarm.device_srn%>" class="in_text device_view_move">
+									<a 
+										href="/list/<%=srnToTypeObj[alarm.device_srn].type%>/<%=alarm.device_srn%>" 
+										class="in_text device_view_move"
+										title="<%=srnToTypeObj[alarm.device_srn].address%> 장치 상세 보기"
+										aria-label="<%=srnToTypeObj[alarm.device_srn].address%> 장치 상세 보기 버튼"
+									>
 										<img src="/images/desktop/icon_arrow_right_small_sky.svg" alt="장치 보기 버튼">
 									</a>
 								</td>

@@ -314,7 +314,12 @@
 								<td key="alarm_value"><%=alarm_value%></td>
 								<td key="alarm_origin"><%=alarm.alarm_origin%></td>
 								<td key="recog_btn" class="borderRN">
-									<button type="button" class="confirem_btn <%=tagText === '발생' ? '' : 'opacity'%>">
+									<button 
+										type="button" 
+										class="confirem_btn <%=tagText === '발생' ? '' : 'opacity'%>"
+										title="<%=tagText === '발생' ? '경보 인식 처리' : ''%>"
+										aria-label="<%=tagText === '발생' ? '경보 인식 처리 버튼' : ''%>"
+									>
 										확인
 									</button>
 								</td>

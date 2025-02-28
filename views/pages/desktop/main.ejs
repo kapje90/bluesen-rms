@@ -172,7 +172,12 @@
               </td>
               <td key="evalve_openrate_val">--</td>
               <td class="borderRN">
-                <a href="/list/<%=device.type_name%>/<%=device.srn%>" class="in_text device_view_move">
+                <a 
+                  href="/list/<%=device.type_name%>/<%=device.srn%>" 
+                  class="in_text device_view_move"
+                  title="<%=device.address%> 장치 상세 보기" 
+                  aria-label="<%=device.address%> 장치 상세보기 버튼"
+                >
                   <img src="/images/desktop/icon_arrow_right_small_sky.svg" alt="장치 보기 버튼">
                 </a>
               </td>
