@@ -1,7 +1,7 @@
 # bluesen-rms: Bluesen Remote Management System
 
 - 블루센 원격 관리시스템.
-- oneM2M 표준의 keti에서 개발한 `Mobus` 서버 필요.
+- oneM2M 표준의 keti에서 개발한 [Mobius](https://github.com/IoTKETI/Mobius) 서버 필요.
 - mariadb >= 10.11.10 필요
 - [nvm](https://github.com/nvm-sh/nvm?tab=readme-ov-file#install--update-script) 필요.
 - Firbase admin sdk config 및 Firebase web sdk config 필요
@@ -15,7 +15,7 @@
     1. 프로젝트 루트의 `.env.example` 파일을 복사 및 `.env` 라는 파일 명으로 붙여 넣으세요.
     2. 주석이 되어 있는 부분은 옵션, 아닌 부분은 필수 값 입니다.
     3. 환경변수 설명
-        ## 애플리케이션 설정
+        #### 애플리케이션 설정
         | 변수명 | 필수여부 | 기본값 | 설명 |
         |--------|----------|---------|------|
         | NODE_ENV | 선택 | production | 실행 환경 설정 (development/production) |
@@ -24,7 +24,7 @@
         | KEY | 선택 | - | SSL 키 파일 경로 |
         | CERT | 선택 | - | SSL 인증서 파일 경로 |
 
-        ## 이메일 설정
+        #### 이메일 설정
         | 변수명 | 필수여부 | 기본값 | 설명 |
         |--------|----------|---------|------|
         | EMAIL_HOST | **필수** | - | smtp 호스트 명(ex: smtp.gmail.com) |
@@ -34,7 +34,7 @@
         | EMAIL_PASSWORD | **필수** | - | 사용자 비밀번호 |
         | EMAIL_SECURE | 선택 | - |  ssl 또는 tls 유무(true\|false) |
 
-        ## 데이터베이스 설정
+        #### 데이터베이스 설정
         | 변수명 | 필수여부 | 기본값 | 설명 |
         |--------|----------|---------|------|
         | DB_HOST | 선택 | localhost | 데이터베이스 호스트 주소 |
@@ -42,7 +42,7 @@
         | DB_PASSWORD | **필수** | - | 데이터베이스 비밀번호 |
         | DB_CONNECTION_LIMIT | 선택 | 10 | 최대 데이터베이스 연결 수 |
 
-        ## JWT 설정
+        #### JWT 설정
         | 변수명 | 필수여부 | 기본값 | 설명 |
         |--------|----------|---------|------|
         | JWT_ISSUER | 선택 | brigiten.co.kr | JWT 토큰 발행자 |
@@ -52,7 +52,7 @@
         | JWT_ACCESS_EXPIRE_DELTA | 선택 | 15m | Access 토큰 만료 시간 |
         | JWT_REFRESH_EXPIRE_DELTA | 선택 | 7d | Refresh 토큰 만료 시간 |
 
-        ## oneM2M 설정
+        #### oneM2M 설정
         | 변수명 | 필수여부 | 기본값 | 설명 |
         |--------|----------|---------|------|
         | ONEM2M_URL | **필수** | - | oneM2M 서버 URL |
@@ -64,7 +64,7 @@
         | ONEM2M_MQTT_HOST | **필수** | - | MQTT 브로커 호스트 주소 |
         | ONEM2M_MQTT_PORT | **필수** | - | MQTT 브로커 포트 |
 
-        ## 기타 설정
+        #### 기타 설정
         | 변수명 | 필수여부 | 기본값 | 설명 |
         |--------|----------|---------|------|
         | FAVICON_URL | **필수** | - | FCM 푸시 알림 전송시 포함될 아이콘 경로(웹에서만 필요) |
@@ -152,7 +152,130 @@
         npm run prod:logs
         ```
 
-### 참조 문서
+## 사이트 맵 (25.02.28 갱신)
+
+### 1. 웹 인터페이스
+- 1.1 데스크톱 뷰 `/`
+  - 1.1.1 로그인 페이지 `/login`
+  - 1.1.2 메인 대시보드 `/main`
+  - 1.1.3 장치 목록 - ADS `/list/ADS/:deviceSrn`
+  - 1.1.4 모니터링 `/monitoring`
+  - 1.1.5 알람 모니터링 `/alarm` 
+  - 1.1.6 알람 이력 조회 `/history`
+  - 1.1.7 장치 관리 `/device`
+  - 1.1.8 사용자 관리 `/user`
+  - 1.1.9 인증 관련 `/auth/certified/:token`
+  - 1.1.10 개인정보처리방침 `/privacy-policy/:version`
+  - 1.1.11 라이선스 정보 `/licenses` (개발 환경만)
+
+- 1.2 모바일 뷰 `/m`
+  - 1.2.1 로그인 페이지 `/m/login`
+  - 1.2.2 메인 대시보드 `/m/main`
+  - 1.2.3 장치 목록 - ADS `/m/list/ADS`
+  - 1.2.4 장치 상세 정보 
+    - 인덱스 페이지 `/m/list/ADS/:deviceSrn`
+    - 파이프라인 보기 `/m/list/ADS/:deviceSrn/pipeline`
+    - 제어 페이지 `/m/list/ADS/:deviceSrn/control`
+    - 동향 분석 `/m/list/ADS/:deviceSrn/tendency`
+    - 이력 조회 `/m/list/ADS/:deviceSrn/history`
+    - 설정 페이지 `/m/list/ADS/:deviceSrn/setting`
+  - 1.2.5 지도 보기 `/m/map`
+  - 1.2.6 알람 모니터링 `/m/alarm`
+  - 1.2.7 이력 조회 
+    - 필터 페이지 `/m/history`
+    - 결과 페이지 `/m/history/result`
+  - 1.2.8 로그아웃 `/m/logout`
+
+- 1.3 액션 페이지 `/actions`
+  - 1.3.1 새로고침 `/actions/refresh`
+  - 1.3.2 새로고침 완료 `/actions/refresh-ok`
+
+- 1.4 API 문서 `/docs` (개발 환경만)
+  
+### 2. API 엔드포인트
+- 2.1 기본 상태 확인 
+  - 2.1.1 네트워크 상태 확인 `GET /api/ping`
+
+- 2.2 인증 API `/api/auth`
+  - 2.2.1 세션 정보 `GET /api/auth`
+  - 2.2.2 로그인 `POST /api/auth/login`
+  - 2.2.3 로그아웃 `POST /api/auth/logout`
+  - 2.2.4 토큰 갱신 `POST /api/auth/token/refresh`
+  - 2.2.5 신규 토큰 갱신 `POST /api/auth/token/freshRefresh`
+  - 2.2.6 토큰 확인 `POST /api/auth/token/ok`
+  - 2.2.7 사용자 정보 관리
+    - 사용자 정보 조회 `GET /api/auth/user`
+    - 사용자 정보 수정 `PUT /api/auth/user`
+    - 회원 탈퇴 `DELETE /api/auth/user`
+    - 비밀번호 수정 `PUT /api/auth/user/password`
+    - 비밀번호 생성 `POST /api/auth/password/:idx`
+  - 2.2.8 FCM 토큰 관리
+    - FCM 토큰 조회 `GET /api/auth/fcm`
+    - FCM 토큰 생성 `POST /api/auth/fcm`
+    - FCM 토큰 수정 `PUT /api/auth/fcm`
+    - FCM 토큰 부분 수정 `PATCH /api/auth/fcm`
+  - 2.2.9 알람 설정
+    - 알람 설정 조회 `GET /api/auth/settings/alarm`
+    - 알람 설정 생성 `POST /api/auth/settings/alarm`
+
+- 2.3 장치 API `/api/devices`
+  - 2.3.1 장치 목록 조회 `GET /api/devices`
+  - 2.3.2 ADS 장치 관리
+    - ADS 장치 추가 `POST /api/devices/ADS`
+    - ADS 장치 목록 조회 `GET /api/devices/ADS`
+    - 특정 ADS 장치 정보 조회 `GET /api/devices/ADS/:deviceSrn`
+    - 특정 ADS 장치 정보 수정 `PUT /api/devices/ADS/:deviceSrn`
+    - 특정 ADS 장치 삭제 `DELETE /api/devices/ADS/:deviceSrn`
+  - 2.3.3 ADS 장치 알람 관리
+    - 알람 설정 추가 `POST /api/devices/ADS/:deviceSrn/Alarm/Setting`
+    - 알람 설정 수정 `PUT /api/devices/ADS/:deviceSrn/Alarm/Setting/:rn`
+    - 알람 설정 삭제 `DELETE /api/devices/ADS/:deviceSrn/Alarm/Setting/:rn`
+    - 알람 인식 처리 `POST /api/devices/ADS/:deviceSrn/Alarm/:rn/recog`
+  - 2.3.4 ADS 장치 제어
+    - 데이터 갱신 요청 `POST /api/devices/ADS/:deviceSrn/refresh`
+    - 원격 부팅 요청 `POST /api/devices/ADS/:deviceSrn/rebooting`
+    - DO 값 설정 `POST /api/devices/ADS/:deviceSrn/DO`
+    - AO 값 설정 `POST /api/devices/ADS/:deviceSrn/AO`
+  - 2.3.5 ADS 장치 데이터 조회
+    - AI 값 조회 `GET /api/devices/ADS/:deviceSrn/AI`
+    - 최근 AI 값 조회 `GET /api/devices/ADS/:deviceSrn/AI/last`
+    - DI 값 조회 `GET /api/devices/ADS/:deviceSrn/DI`
+    - 최근 DI 값 조회 `GET /api/devices/ADS/:deviceSrn/DI/last`
+  - 2.3.6 알람 이력 관리
+    - 알람 이력 조회 `GET /api/devices/history/alarm`
+    - 알람 카운트 리셋 `DELETE /api/devices/history/alarm/count`
+
+- 2.4 사용자 API `/api/users`
+  - 2.4.1 사용자 목록 조회 `GET /api/users`
+  - 2.4.2 사용자 추가 `POST /api/users`
+  - 2.4.3 여러 사용자 삭제 `DELETE /api/users`
+  - 2.4.4 특정 사용자 조회 `GET /api/users/:userIdx`
+  - 2.4.5 특정 사용자 정보 수정 `PUT /api/users/:userIdx`
+  - 2.4.6 특정 사용자 삭제 `DELETE /api/users/:userIdx`
+
+- 2.5 설정 API `/api/settings`
+  - 2.5.1 알람 레벨 관리
+    - 알람 레벨 정보 조회 `GET /api/settings/alarm/levels`
+    - 알람 레벨 정보 수정 `PATCH /api/settings/alarm/levels`
+    - 알람 레벨 초기화 `POST /api/settings/alarm/levels/reset`
+  - 2.5.2 알람 사운드 정보 조회 `GET /api/settings/alarm/sounds`
+  - 2.5.3 알람 색상 정보 조회 `GET /api/settings/alarm/colors`
+
+### 3. 주요 권한 체계
+- `ALARM_SETTINGS`: 알람 설정 관련 권한
+- `ALARM_MONITORING`: 알람 모니터링 관련 권한
+- `ALARM_HISTORY`: 알람 이력 조회 권한
+- `SENSOR_CLEANING`: 센서 세척 관련 권한
+- `VALVE_CONTROL`: 밸브 제어 관련 권한
+- `DEVICE_MANAGEMENT`: 장치 관리 관련 권한
+- `USER_MANAGEMENT`: 사용자 관리 관련 권한
+
+### 4. 사용자 역할
+- `SUPER_ADMIN`: 최고 관리자
+- `ADMIN`: 일반 관리자
+- `USER`: 일반 사용자
+
+## 참조 문서
 
 - [구글 드라이브](https://drive.google.com/drive/folders/1VtkdUqaUNxWOM0mLEjkU7sch0W2K6eEc)
 - api 문서 : 브라우저를 통해 실행시킨 웹 서버 경로 `/docs`으로 접속
