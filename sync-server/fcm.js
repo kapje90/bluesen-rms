@@ -1,3 +1,5 @@
+const NodeCache = require('node-cache');
+
 const DeviceRepository = require('../src/core/repository/device');
 const SessionRepository = require('../src/core/repository/session');
 const AlarmService = require('../src/core/service/alarm');
@@ -10,7 +12,7 @@ const AlarmItemTypeRepository = require('../src/core/repository/alarmItemType');
 const AlarmTypeRepository = require('../src/core/repository/alarmType');
 const { aeRn, mqtt } = require('../config/onem2m');
 const { withConnection } = require('../config/db');
-const { faviconUrl } = require('../config');
+const { faviconUrl, SYNC_SERVER_DUPLICATED_TTL, SYNC_SERVER_DUPLICATED_CLEAN_PERIOD } = require('../config');
 const logger = require('../logger');
 const {
   getDeviceRoomId,
@@ -32,9 +34,40 @@ const { OMEN2M_TOPIC, isOmem2mTopic } = require('../src/utils/bluesen');
 
 const SOCKET_TOPIC = `${aeRn}/socketio/broadcast`;
 
+const duplicateCheckCache = new NodeCache({
+  stdTTL: SYNC_SERVER_DUPLICATED_TTL,
+  checkperiod: SYNC_SERVER_DUPLICATED_CLEAN_PERIOD,
+  useClones: false
+});
+
+const pendingRequests = new Map();
+
+const executeOnce = (key, asyncFn) => {
+  if (pendingRequests.has(key)) {
+    logger.debug(`executeOnce reuse existing requests: ${key}`);
+    return pendingRequests.get(key);
+  }
+
+  logger.debug(`executeOnce start a new request: ${key}`);
+  const requestPromise = (async () => {
+    try {
+      const result = await asyncFn();
+      return result;
+    } finally {
+      pendingRequests.delete(key);
+    }
+  })();
+
+  pendingRequests.set(key, requestPromise);
+
+  return requestPromise;
+};
+
+
 module.exports = {
   connected: false,
   mqtt: null,
+  duplicateCheckCache,
   /**
    * @param {import('mqtt').MqttClient} client
    */
@@ -77,9 +110,11 @@ module.exports = {
           else if (noti.net === bluesen.NET.CREATE_CHILD) {
             // ContentInstance 생성일 경우
             if (noti.resourceType === 'cin') {
+
               const data = await processContentDataSend(device, noti.cnt, noti);
-              if (data)
+              if (data) {
                 deviceStore.update(noti.aeId, noti.cnt, data);
+              }
             }
             // Container 생성일 경우
             else if (noti.resourceType === 'cnt') {
@@ -201,6 +236,7 @@ const processFindDataAfterContainerSubscription = async (cache, noti, device, cn
     st: cinContent.st,
     ct: cinContent.ct,
     lt: cinContent.lt,
+    ri: cinContent.ri,
     resourceType: 'cin',
   };
 
@@ -328,12 +364,10 @@ const processADSDataSend = async (device, sub, body, cntRn = undefined) => {
   else if (sub.startsWith('Alarm/Monitor')) {
     data = body.con;
     if (sub.endsWith('/recog')) {
-      try {
-        const subParts = sub.split('/');
-        const createdDt = new Date(subParts[subParts.length - 2]);
-        await AlarmService.recog(device.srn, createdDt, data);
-      }
-      catch (err) { logger.error('recog fail', err); }
+      const subParts = sub.split('/');
+      const createdDt = new Date(subParts[subParts.length - 2]);
+      AlarmService.recog(device.srn, createdDt, data)
+        .catch((err) => logger.error('recog fail', err));
     }
     else {
       if (data.alarm_state) {
@@ -353,12 +387,10 @@ const processADSDataSend = async (device, sub, body, cntRn = undefined) => {
         }
       }
 
-      try {
-        const subParts = sub.split('/');
-        const createdDt = new Date(subParts[subParts.length - 1]);
-        AlarmService.create(device, createdDt, body.con);
-      }
-      catch (err) { logger.error('AlarmService.create fail', err); }
+      const subParts = sub.split('/');
+      const createdDt = new Date(subParts[subParts.length - 1]);
+      AlarmService.create(device, createdDt, body.con)
+        .catch((err) => logger.error('AlarmService.create fail', err));
     }
   }
   else if (sub.startsWith('Info/')) {
@@ -400,11 +432,17 @@ const processADSDataSend = async (device, sub, body, cntRn = undefined) => {
    * @param {string} cntRn 
    */
 const processContentDataSend = async (device, sub, body, cntRn = undefined) => {
-  if (device.type_name === 'ADS') {
-    return await processADSDataSend(device, sub, body, cntRn);
+  if (duplicateCheckCache.has(body.ri)) {
+    logger.debug('duplicate cin ri:', body.ri);
   }
-  else if (device.type_name === '') {
+  else {
+    duplicateCheckCache.set(body.ri, true);
+    if (device.type_name === 'ADS') {
+      return await executeOnce(body.ri, () => processADSDataSend(device, sub, body, cntRn));
+    }
+    else if (device.type_name === '') {
 
+    }
   }
 
   return null;

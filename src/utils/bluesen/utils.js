@@ -22,6 +22,21 @@ const parseAeAndCntFromSur = (sur) => {
  * @param {Object} message
  */
 const parseNotification = (topic, message) => {
+  const result = {
+    rqi: message.rqi,
+    ri: null,
+    aeId: null,
+    sur: null,
+    net: null,
+    cnt: null,
+    rn: null,
+    lbl: null,
+    con: null,
+    st: null,
+    ct: null,
+    lt: null,
+    resourceType: null,
+  };
   try {
     const notiContent = message.pc['m2m:sgn'];
     const sur = notiContent.sur;
@@ -30,24 +45,15 @@ const parseNotification = (topic, message) => {
     const nev = notiContent.nev;
     const net = nev.net;
 
-    const result = {
-      rqi: message.rqi,
-      aeId,
-      sur,
-      net,
-      cnt,
-      rn: null,
-      lbl: null,
-      con: null,
-      st: null,
-      ct: null,
-      lt: null,
-      resourceType: null,
-    };
+    result.aeId = aeId;
+    result.sur = sur;
+    result.net = net;
+    result.cnt = cnt;
 
     if (nev.rep) {
       if (nev.rep['m2m:cnt']) {
         const cntContent = nev.rep['m2m:cnt'];
+        result.ri = cntContent.ri;
         result.rn = cntContent.rn;
         result.lbl = cntContent.lbl ?? null;
         result.ct = cntContent.ct;
@@ -57,6 +63,7 @@ const parseNotification = (topic, message) => {
       }
       else if (nev.rep['m2m:cin']) {
         const cinContent = nev.rep['m2m:cin'];
+        result.ri = cinContent.ri;
         result.rn = cinContent.rn;
         result.con = cinContent.con;
         result.st = cinContent.st;
@@ -76,21 +83,8 @@ const parseNotification = (topic, message) => {
       messageStructure: message ? Object.keys(message) : null
     });
 
-    return {
-      rqi: message.rqi,
-      aeId: null,
-      sur: null,
-      net: null,
-      cnt: null,
-      rn: null,
-      lbl: null,
-      con: null,
-      st: null,
-      ct: null,
-      lt: null,
-      resourceType: null,
-      error: error.message
-    };
+    result.error = error.message;
+    return result;
   }
 };
 

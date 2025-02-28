@@ -19,6 +19,8 @@ if (!faviconUrl) throw new Error('Please set FAVICON_URL in your environment var
 
 const SLOW_DOWN_DELAY_AFTER = isNaN(process.env.SLOW_DOWN_DELAY_AFTER) ? 100 : parseInt(process.env.SLOW_DOWN_DELAY_AFTER);
 const SYNC_SERVER_KILL_TIMEOUT = isNaN(process.env.SYNC_SERVER_KILL_TIMEOUT) ? 30000 : parseInt(process.env.SYNC_SERVER_KILL_TIMEOUT);
+const SYNC_SERVER_DUPLICATED_TTL = isNaN(process.env.SYNC_SERVER_DUPLICATED_TTL) ? 20 : parseInt(process.env.SYNC_SERVER_DUPLICATED_TTL);
+const SYNC_SERVER_DUPLICATED_CLEAN_PERIOD = isNaN(process.env.SYNC_SERVER_DUPLICATED_CLEAN_PERIOD) ? 120 : parseInt(process.env.SYNC_SERVER_DUPLICATED_CLEAN_PERIOD);
 
 module.exports = {
   runEnv,
@@ -35,5 +37,7 @@ module.exports = {
   onem2m,
   faviconUrl,
   SLOW_DOWN_DELAY_AFTER,
-  SYNC_SERVER_KILL_TIMEOUT
+  SYNC_SERVER_KILL_TIMEOUT,
+  SYNC_SERVER_DUPLICATED_TTL,
+  SYNC_SERVER_DUPLICATED_CLEAN_PERIOD,
 };
