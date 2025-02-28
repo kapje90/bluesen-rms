@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /
+Allow: /login
+Allow: /privacy-policy/latest
+
+# Disallow mobile login page for crawlers
+Disallow: /m/login
