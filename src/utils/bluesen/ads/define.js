@@ -393,5 +393,7 @@ module.exports = {
    */
   RequiredSubscriptionType: null,
   ValidateSchema,
+  AO_FIELDS_DESCRIPTIONS,
+  DO_FIELDS_DESCRIPTIONS,
   enrichDeviceOutputs,
 };

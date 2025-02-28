@@ -34,6 +34,17 @@ const keyMappings = {
   'recog': '경보인식',
   'user_name': '사용자명',
   'recognition_time': '일시',
+  'alarm_item': '경보항목',
+  'alarm_enable': '경보여부',
+  'alarm_type': '경보종류',
+  'alarm_level': '경보레벨',
+  'alarm_delay': '경보지연',
+  'alarm_occ_string': '경보발생시 표시 문자열',
+  'alarm_free_string': '경보해제시 표시 문자열',
+  'hihi_value': 'HiHi 경계값',
+  'high_value': 'high 경계값',
+  'low_value': 'low 경계값',
+  'lolo_value': 'LoLo 경계값',
 };
 
 const parseISODate = (input) => {

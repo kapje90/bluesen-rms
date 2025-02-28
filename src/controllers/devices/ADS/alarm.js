@@ -6,6 +6,7 @@ const Joi = require('joi');
 
 const onem2m = require('../../../utils/onem2m');
 const bluesen = require('../../../utils/bluesen');
+const dataUtils = require('../../../utils/data');
 const DeviceRepository = require('../../../core/repository/device');
 const AlarmItemTypeRepository = require('../../../core/repository/alarmItemType');
 const AlarmItemsRepository = require('../../../core/repository/alarmItems');
@@ -145,6 +146,24 @@ const createSetting = wrapAsyncDBController(async (req, res) => {
 
     const cin = recive.cin['m2m:cin'] || {};
 
+    AlarmService.userAlarmGenerate({
+      deviceType: device.type_name,
+      deviceSrn: device.srn,
+      alarmItem: "SETTING",
+      extraInfo: {
+        user_idx: req.user.id,
+        user_name: (await req.user.data).name,
+        user_email: (await req.user.data).email,
+        target_device_idx: device.idx,
+        target_device_address: device.address,
+        type_description: '경보설정 추가',
+        action: {
+          ...req.body,
+          description: AlarmItemsRepository.nameToData[req.body.alarm_item]?.description ?? '알수없음'
+        }
+      }
+    });
+
     return res.status(201).success(SUCCESS_CODES.CREATE_SETTING, {
       lt: cin.lt,
       rn: cin.rn,
@@ -173,10 +192,12 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
 
     const [alarmItem, alarmType] = rn.split(':');
 
-    let cinRecive = null;
+    const baseRn = `${deviceSrn}/Alarm/Setting`;
+    const originRecive = await onem2m.core.get(`${baseRn}/${rn}/la`);
+    if (originRecive.err) throw ERROR_CODES.UPDATE_FAIL;
 
+    let cinRecive = null;
     if (alarmItem !== req.body.alarm_item || Number(alarmType) !== req.body.alarm_type) {
-      const baseRn = `${deviceSrn}/Alarm/Setting`;
       const newRn = `${req.body.alarm_item}:${req.body.alarm_type}`;
 
       const createRecive = await onem2m.createContainerAndContent(
@@ -212,6 +233,30 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
 
     const cin = cinRecive['m2m:cin'] || {};
 
+    AlarmService.userAlarmGenerate({
+      deviceType: device.type_name,
+      deviceSrn: device.srn,
+      alarmItem: "SETTING",
+      extraInfo: {
+        user_idx: req.user.id,
+        user_name: (await req.user.data).name,
+        user_email: (await req.user.data).email,
+        target_device_idx: device.idx,
+        target_device_address: device.address,
+        type_description: '경보설정 수정',
+        action: dataUtils.trackChanges(
+          {
+            ...originRecive['m2m:cin'].con,
+            description: AlarmItemsRepository.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음'
+          },
+          {
+            ...cin.con,
+            description: AlarmItemsRepository.nameToData[cin.con.alarm_item]?.description ?? '알수없음'
+          }
+        )
+      }
+    });
+
     res.success(SUCCESS_CODES.UPDATE_SETTING, {
       lt: cin.lt,
       rn: cin.rn,
@@ -236,10 +281,31 @@ const deleteSetting = wrapAsyncDBController(async (req, res) => {
     if (!(device && device.type_name === 'ADS'))
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
-    const recive = await onem2m.deleteResource(`${deviceSrn}/Alarm/Setting/${rn}`);
+    const baseRn = `${deviceSrn}/Alarm/Setting/${rn}`;
+    const originRecive = await onem2m.core.get(`${baseRn}/la`);
+    if (originRecive.err) throw ERROR_CODES.UPDATE_FAIL;
+
+    const recive = await onem2m.deleteResource(`${baseRn}`);
     if (recive.err)
       throw ERROR_CODES.DELETE_FAIL;
 
+    AlarmService.userAlarmGenerate({
+      deviceType: device.type_name,
+      deviceSrn: device.srn,
+      alarmItem: "SETTING",
+      extraInfo: {
+        user_idx: req.user.id,
+        user_name: (await req.user.data).name,
+        user_email: (await req.user.data).email,
+        target_device_idx: device.idx,
+        target_device_address: device.address,
+        type_description: '경보설정 삭제',
+        action: {
+          ...originRecive['m2m:cin'].con,
+          description: AlarmItemsRepository.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음'
+        }
+      }
+    });
     res.success(SUCCESS_CODES.DELETE_SETTING, true);
   }
   catch (err) {
