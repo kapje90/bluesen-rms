@@ -2159,7 +2159,8 @@ chartState = {
 async function fetchChartData(start, end) {
   if (start < chartState.currentRange.limitRange.start) {
     console.log('데이터 조회 기간 제한을 초과했습니다.');
-    return [];
+    start = chartState.currentRange.limitRange.start
+    // return [];
   }
 
   try {
