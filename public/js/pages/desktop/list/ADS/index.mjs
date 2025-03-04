@@ -1130,6 +1130,12 @@ const outputRequest = (
         loadingState[data.data.request_time] = {
           okAction,
           restoreAction,
+          timeoutId: setTimeout(() => {
+            if (loadingState[data.data.request_time]) {
+              const name = restoreAction ? restoreAction() : '';
+              alert(`수신이 지연되어 ${name}명령의 실행여부를 확인할 수 없습니다.`);
+            }
+          }, 10000),
         };
         socket.emit("subToDevice", {
           srn,
@@ -1351,12 +1357,12 @@ const adjustPopupForceeEvent = (popup) => {
     const okAction = () => {
       if (state.isAOSuccess && state.isDOSuccess) {
         tab.classList.remove('disabled');
-        alert('운전설정 정보가 저장되었습니다.');
+        alert('강제설정 정보가 저장되었습니다.');
       }
     };
     const restoreAction = () => {
       tab.classList.remove('disabled');
-      return '운전설정 정보 저장';
+      return '강제설정 정보 저장';
     };
     if (isAOChanged) {
       await outputRequest(
@@ -2159,7 +2165,7 @@ chartState = {
 async function fetchChartData(start, end) {
   if (start < chartState.currentRange.limitRange.start) {
     console.log('데이터 조회 기간 제한을 초과했습니다.');
-    start = chartState.currentRange.limitRange.start
+    start = chartState.currentRange.limitRange.start;
     // return [];
   }
 
