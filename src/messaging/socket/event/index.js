@@ -1,5 +1,6 @@
 const device = require('./device');
-const monitoring = require('./monitoring')
+const monitoring = require('./monitoring');
+const logger = require('./logger');
 
 /**
  * 
@@ -9,6 +10,7 @@ const monitoring = require('./monitoring')
 const onAllEvent = (socket, cache) => {
   device.onDevice(socket, cache);
   monitoring.onMonitoring(socket);
+  logger.onLoggerSocket(socket);
 };
 
 module.exports = {

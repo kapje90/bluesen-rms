@@ -47,6 +47,15 @@ router.get('/monitoring',
   }
 );
 
+router.get('/logger',
+  requireAccessTokenWithRefresh({
+    checkRole: 'SUPER_ADMIN'
+  }),
+  async (req, res) => {
+    res.render('pages/desktop/logger');
+  }
+);
+
 router.get(
   '/alarm',
   requireAccessTokenWithRefresh({
