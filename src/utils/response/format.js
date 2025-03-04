@@ -1,3 +1,5 @@
+const config = require('../../../config');
+
 /**
  * 성공 응답을 포맷팅하는 함수
  * @param {string} code 
@@ -7,7 +9,8 @@
 const formatSuccess = (code, data) => ({
   state: "success",
   code,
-  data
+  data,
+  version: config.version,
 });
 
 /**
@@ -19,10 +22,11 @@ const formatSuccess = (code, data) => ({
 const formatError = (code, msg) => ({
   state: "error",
   code,
-  msg
+  msg,
+  version: config.version,
 });
 
 module.exports = {
   formatSuccess,
   formatError,
-}
+};
