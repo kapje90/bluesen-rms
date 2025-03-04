@@ -193,6 +193,7 @@ class UserModal {
           else if (data.code === 'ERR_CTR_USRS_009') alert('사용자 등급에 맞지 않는 권한 설정 또는 서버와의 오류로 실패했습니다. 다시 시도해 주세요.');
           else if (data.code === 'ERR_CTR_USRS_010') alert('올바르지 않은 상위계정을 선택하였습니다. 다시 시도해 주세요.');
           else if (data.code === 'ERR_CTR_USRS_011') alert('이미 등록된 이메일 입니다. 다른 이메일로 다시 시도해 주세요.');
+          else if (data.code === 'ERR_CTR_USRS_012') alert('"사용자 관리" 권한은 하위계정에선 선택할 수 없습니다.');
           else if (data.code === 'ERR_CTR_USRS_001') alert('예상치 못한 이유로 실패하였습니다. 관리자에게 문의해 주세요.');
           else alert('실패하였습니다');
         }
@@ -242,6 +243,7 @@ class UserModal {
           else if (data.code === 'ERR_CTR_USRS_009') alert('사용자 등급에 맞지 않는 권한 설정 또는 서버와의 오류로 실패했습니다. 다시 시도해 주세요.');
           else if (data.code === 'ERR_CTR_USRS_010') alert('올바르지 않은 상위계정을 선택하였습니다. 다시 시도해 주세요.');
           else if (data.code === 'ERR_CTR_USRS_011') alert('이미 등록된 이메일 입니다. 다른 이메일로 다시 시도해 주세요.');
+          else if (data.code === 'ERR_CTR_USRS_012') alert('"사용자 관리" 권한은 하위계정에선 선택할 수 없습니다.');
           else if (data.code === 'ERR_CTR_USRS_001') alert('예상치 못한 이유로 실패하였습니다. 관리자에게 문의해 주세요.');
           else alert('실패하였습니다');
         }

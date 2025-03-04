@@ -4,6 +4,7 @@ const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
 
 const RmsUserRepository = require('../../core/repository/user');
 const RmsRolesRepository = require('../../core/repository/roles');
+const RmsPermissionsRepository = require('../../core/repository/permissions');
 const RmsUserCredentialRepository = require('../../core/repository/userCredential');
 const RmsUserPermissionsRepository = require('../../core/repository/userPermissions');
 const RmsRegistrationTokenRepository = require('../../core/repository/registrationToken');
@@ -70,6 +71,10 @@ const ERROR_CODES = {
   ALREADY_CREATED_USER: new errors.BadRequestError(
     'ERR_CTR_USRS_011',
     'an e-mail that is already registered'
+  ),
+  NOT_ALLOW_USER_MANAGEMENT: new errors.BadRequestError(
+    'ERR_CTR_USRS_012',
+    'User management privileges are not allowed.'
   ),
 };
 
@@ -154,6 +159,12 @@ const createUser = wrapAsyncDBController(async (req, res) => {
 
       if (!parentUser) {
         throw ERROR_CODES.NOT_FOUND_USER;
+      }
+
+      if (permissions.length) {
+        if (permissions.includes(RmsPermissionsRepository.nameToIdx['USER_MANAGEMENT'])) {
+          throw ERROR_CODES.NOT_ALLOW_USER_MANAGEMENT;
+        }
       }
 
       user = await authService.registSubUser({
@@ -325,6 +336,12 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
 
     if (targetUser.parent_idx && parentIdx && !(await userRep.findUserByIdxAndPermission(parentIdx, 'USER_MANAGEMENT'))) {
       throw ERROR_CODES.NOT_FOUND_USER;
+    }
+
+    if (targetUser.parent_idx) {
+      if (permissions.includes(RmsPermissionsRepository.nameToIdx['USER_MANAGEMENT'])) {
+        throw ERROR_CODES.NOT_ALLOW_USER_MANAGEMENT;
+      }
     }
 
     let result = null;
