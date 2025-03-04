@@ -148,8 +148,9 @@ const createUser = wrapAsyncDBController(async (req, res) => {
     const authService = new AuthService(req.dbConn);
     const userRep = new RmsUserRepository(req.dbConn);
     let user = null;
+    let parentUser = null;
     if (parentIdx) {
-      const parentUser = await userRep.findUserByIdxAndPermission(parentIdx, 'USER_MANAGEMENT');
+      parentUser = await userRep.findUserByIdxAndPermission(parentIdx, 'USER_MANAGEMENT');
 
       if (!parentUser) {
         throw ERROR_CODES.NOT_FOUND_USER;
@@ -180,7 +181,7 @@ const createUser = wrapAsyncDBController(async (req, res) => {
       await rgstTokenRep.expireTokens(user.idx);
       const token = await rgstTokenRep.createToken(user.idx, user.email);
       if (token.success) {
-        sendEmail(createMailFormat(user.email, req, token.token));
+        sendEmail(createMailFormat(user, req, token.token));
       }
     }
     catch (err) { logger.error('create fail rgstToken', err); }
