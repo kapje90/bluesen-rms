@@ -26,10 +26,18 @@
 			<div class="in">
 				<div class="in">
 					<div class="big_text">
-						반갑습니다 <%=user.name%> 님<br> 등록하신 메일이 확인되었습니다.
+						<% if (parentUser) { %>
+							반갑습니다. <%=parentUser.name%>님 등록하신 메일이 확인되었습니다.<br>
+						<% } else { %>
+							반갑습니다 <%=user.name%> 님<br> 등록하신 메일이 확인되었습니다.
+						<% } %>
 					</div>
 					<div class="small_text">
-						회원가입을 위해 아이디 및 비밀번호를 입력해 주세요.
+						<% if (parentUser) { %>
+							하위계정 <%=user.name%> 님의 회원가입을 위해 아이디 및 비밀번호를 입력해 주세요.
+						<% } else { %>
+							회원가입을 위해 아이디 및 비밀번호를 입력해 주세요.
+						<% } %>
 					</div>
 					<div class="input_wrap">
 						<div class="in in01">
@@ -37,7 +45,7 @@
 								id="regist-id" 
 								type="text" 
 								placeholder="아이디 입력"
-								value="<%=user.parent_idx ? '' : user.email%>"
+								value="<%=parentUser ? '' : user.email%>"
 								class="has_value"
 							>
 							<button type="button" class="btn" title="아아디 입력칸 지우기" tabindex="-1">
