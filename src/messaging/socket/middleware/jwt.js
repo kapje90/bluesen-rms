@@ -103,7 +103,7 @@ module.exports = async (socket, next) => {
 
     socket.user = {
       id: decodedToken.sub,
-      role: decodedToken.role,
+      role: permissionToken.role,
       founder: decodedToken.founder,
       permissions: userPermissions
     };

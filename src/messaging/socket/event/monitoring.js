@@ -8,6 +8,7 @@ const {
   getLoadAverage,
 } = require('system-monitoring');
 const logger = require('../../../../logger');
+const RmsRolesRepository = require('../../../core/repository/roles');
 
 class MonitoringSubscriptionManager {
   constructor() {
@@ -89,6 +90,11 @@ const subscriptionManager = new MonitoringSubscriptionManager();
  */
 const onMonitoring = (socket) => {
   socket.on('subscribe-monitoring', () => {
+    if (socket.user.role !== RmsRolesRepository.nameToIdx["SUPER_ADMIN"]) {
+      logger.error(`${socket.ip} - WS subscribe-monitoring-fail ${socket.user.founder} ${socket.user.id} ${socket.user.role}`);
+      return;
+    }
+
     logger.info(`${socket.ip} - WS subscribe-monitoring ${socket.user.founder} ${socket.user.id}`);
     subscriptionManager.addSubscriber(socket);
 
