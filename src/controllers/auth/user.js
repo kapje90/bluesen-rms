@@ -8,6 +8,7 @@ const TokenService = require('../../core/service/token');
 const RmsUserRepository = require('../../core/repository/user');
 const RmsUserCredentialRepository = require('../../core/repository/userCredential');
 const RmsRegistrationTokenRepository = require('../../core/repository/registrationToken');
+const RmsPasswordResetTokenRepository = require('../../core/repository/passwordResetToken');
 const RmsUserSettingRepository = require('../../core/repository/userSetting');
 
 const { RmsUserCredential } = require('../../core/model/schema/userCredential');
@@ -24,6 +25,7 @@ const SUCCESS_CODES = {
   UPDATE_PW: 'CTR_AUTH_USER_005',
   GET_ALARM_SETTING: 'CTR_AUTH_USER_005',
   CREATE_ALARM_SETTING: 'CTR_AUTH_USER_006',
+  UPDATE_PW_BY_FORGOT: 'CTR_AUTH_USER_007',
 };
 
 const ERROR_CODES = {
@@ -180,7 +182,7 @@ const createPassword = wrapAsyncDBController(async (req, res) => {
     const { id, password } = req.body;
 
     if (isEmail(id)) {
-      if(user.parent_idx) throw ERROR_CODES.INVALID_ID_NO_EMAIL;
+      if (user.parent_idx) throw ERROR_CODES.INVALID_ID_NO_EMAIL;
       if (user.email !== id) throw ERROR_CODES.INVALID_ID;
     }
 
@@ -242,6 +244,46 @@ const updatePassword = wrapAsyncDBController(async (req, res) => {
   }
 });
 
+const updatePasswordByForgot = wrapAsyncDBController(async (req, res) => {
+  try {
+    const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
+    const usercredential = await userCredentialRep.findByUIdx(req.user.id);
+
+    if (!usercredential) throw ERROR_CODES.NOT_EXISTED_PW;
+
+    const { password } = req.body;
+
+    const isSuccess = await userCredentialRep.updatePassword(
+      req.user.id,
+      await RmsUserCredential.hashPassword(password)
+    );
+
+    const rep = new RmsPasswordResetTokenRepository(req.dbConn);
+    await rep.markAsUsedByUIdx(user.idx);
+
+    new TokenService(req.headers, req.cookies, res).clearSimpleToken('passwordReset');
+    res.success(SUCCESS_CODES.UPDATE_PW_BY_FORGOT, isSuccess);
+  }
+  catch (error) {
+    if (error instanceof errors.BaseCustomError) {
+      throw error;
+    }
+    logger.error(error);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+updatePasswordByForgot.passwordResetTokenValidator = async (req, conn) => {
+  try {
+    const rep = new RmsPasswordResetTokenRepository(conn);
+    const token = await rep.findByUIdx(req.params.idx ?? '');
+    return token?.token?.toString('hex') ?? '';
+  }
+  catch (error) {
+    logger.error('Failed to validate password reset token:', error);
+    return '';
+  }
+};
+
 const createAlarmSetting = wrapAsyncDBController(async (req, res, next) => {
   const u_idx = req.user.id;
 
@@ -284,6 +326,7 @@ module.exports = {
   withdrawalUserInfo,
   createPassword,
   updatePassword,
+  updatePasswordByForgot,
   createAlarmSetting,
   getAlarmSetting,
 };

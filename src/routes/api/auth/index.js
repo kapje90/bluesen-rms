@@ -86,6 +86,16 @@ router.post(
   validateSchema(AuthDTO.user.PasswordCreateRequestDTO),
   AuthControllers.createPassword
 );
+router.post(
+  '/password-reset/:idx',
+  requireSimpleToken({
+    name: 'passwordReset',
+    code: AuthControllers.updatePasswordByForgot.passwordResetTokenValidator,
+    csrf: true
+  }),
+  validateSchema(AuthDTO.user.PasswordResetRequestDTO),
+  AuthControllers.updatePasswordByForgot
+);
 
 // FCM
 router.route('/fcm')

@@ -95,6 +95,15 @@ router.get(
 );
 
 router.get(
+  '/auth/certified/:token',
+  // requireAccessTokenWithRefresh({
+  //   checkRole: "ADMIN",
+  //   permissions: ["USER_MANAGEMENT"],
+  // }),
+  DesktopViewController.auth.resetAuth
+);
+
+router.get(
   '/privacy-policy/:version',
   DesktopViewController.privacyPolicy
 );

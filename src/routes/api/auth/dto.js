@@ -261,6 +261,28 @@ const PasswordCreateRequestDTO = {
   })
 };
 
+const PasswordResetRequestDTO = {
+  summary: '비밀번호 재설정',
+  description: '현재 적용된 비밀번호가 존재할 때 세션없이 재설정합니다.',
+  tags: ['내정보관리'],
+  ...createCsrfSimpleTokenDTO('passwordReset'),
+  params: Joi.object({
+    idx: Joi.number().positive().required(),
+  }).required(),
+  body: Joi.object({
+    password: Joi.string().min(8).max(20)
+      .pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[\S]{8,20}$/)
+      .required()
+      .description('사용자 Password')
+      .messages({
+        'string.pattern.base': 'Password must contain 8 to 20 characters including lowercase and uppercase letters, numbers, and special characters (@$!%*?&). Whitespace is not allowed.',
+        'string.empty': 'Password is required.',
+        'string.min': 'Password must be at least 8 characters long.',
+        'string.max': 'Password must be no more than 20 characters.'
+      }),
+  })
+};
+
 const UserAlarmSettingCreateRequestDTO = {
   summary: '사용자 계정의 경보 설정 생성',
   description: '사용자 계정에 경보 설정을 등록합니다. 이 설정은 이후 FCM 푸시를 보낼때 사용됩니다.',
@@ -297,6 +319,7 @@ module.exports = {
     UserWithDrawalRequestDTO,
     UserPasswordUpdateRequestDTO,
     PasswordCreateRequestDTO,
+    PasswordResetRequestDTO,
   },
   setting: {
     UserAlarmSettingCreateRequestDTO,
