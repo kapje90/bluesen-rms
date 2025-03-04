@@ -350,6 +350,7 @@ const myChart = new Chart(ctx, {
 
             if (min === 0) {
               await updateChartTimeRange(minDate);
+              myChart.update();
             }
 
             updateDataRangeText();
