@@ -1449,7 +1449,8 @@ body.ios-padding .page_name.home_index{
 	color: #B7C3DB;
 }
 .page_name.data_control .contents .in_control.type01.disabled .cont_zone{
-	/* display: none; */
+	opacity: 0;
+	pointer-events: none;
 }
 .page_name.data_control .contents .in_control.type01.disabled .cont_zone .box.manual .in_btn{
     /* background-color: rgba(56, 67, 113, 0.2); */
@@ -1665,6 +1666,9 @@ body.ios-padding .page_name.home_index{
 	border: 1px solid #DC5800;
 	color: #FFFFFF;
 	box-shadow: 0 3px 1.944vw rgba(0,0,0,0.2);
+}
+.page_name.data_control .contents .in_control .cont_zone{
+
 }
 .page_name.data_control .contents .in_control .cont_zone{
 
