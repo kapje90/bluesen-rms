@@ -13,8 +13,6 @@ const onem2m = require('../../../utils/onem2m');
 const bluesen = require('../../../utils/bluesen');
 const { dateUtil } = require('../../../utils/data');
 
-const SUPERADMIN_ROLE_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
-
 const _createADSController = (pageName) => {
   return wrapAsyncDBController(async (req, res, next) => {
     const { deviceSrn } = req.params;
@@ -62,7 +60,7 @@ const _createADSController = (pageName) => {
       other.alarmLevelToData = RmsAlarmLevelRepository.levelToData;
     }
     else if (pageName === 'control') {
-      other.isSuperAdmin = SUPERADMIN_ROLE_IDX === (await req.user.data).r_idx;
+      other.isSuperAdmin = RmsRolesRepository.SUPER_ADMIN_IDX === (await req.user.data).r_idx;
     }
 
     return res.render(`pages/mobile/list/ADS/${pageName}`, {

@@ -24,10 +24,6 @@ const ERROR_CODES = {
   )
 };
 
-const SUPERADMIN_ROLE_IDX = RolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
-const ADMIN_ROLE_IDX = RolesRepository.nameToIdx['ADMIN'] ?? 2;
-const USER_ROLE_IDX = RolesRepository.nameToIdx['USER'] ?? 3;
-
 /**
  * 액세스 토큰 요구 미들웨어
  * @param {Object} options
@@ -204,9 +200,9 @@ const requireRefreshToken = (options = {}) => {
           id: decodedToken.sub,
           role: decodedToken.role,
           founder: decodedToken.founder,
-          isSuperAdmin: SUPERADMIN_ROLE_IDX === decodedToken.role,
-          isAdmin: ADMIN_ROLE_IDX === decodedToken.role,
-          isUser: USER_ROLE_IDX === decodedToken.role,
+          isSuperAdmin: RolesRepository.SUPER_ADMIN_IDX === decodedToken.role,
+          isAdmin: RolesRepository.ADMIN_IDX === decodedToken.role,
+          isUser: RolesRepository.USER_IDX === decodedToken.role,
         };
 
         next();

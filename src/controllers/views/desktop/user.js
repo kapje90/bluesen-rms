@@ -10,8 +10,6 @@ const RmsRolePermissionsRepository = require('../../../core/repository/rolePermi
 const RmsDeviceRepository = require('../../../core/repository/device');
 const RmsDeviceTypeRepository = require('../../../core/repository/deviceType');
 
-const SUPERADMIN_ROLE_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
-
 module.exports = wrapAsyncDBController(async (req, res) => {
   let {
     page = 1, pageSize = 10, role, organization, deviceAddress,
@@ -51,7 +49,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
         organization,
         address: deviceAddress,
         // ignoreRole: user.r_idx !== SUPERADMIN_ROLE_IDX ? SUPERADMIN_ROLE_IDX : undefined,
-        ignoreRole: SUPERADMIN_ROLE_IDX,
+        ignoreRole: RmsRolesRepository.SUPER_ADMIN_IDX,
       },
       page, pageSize, sort
     );
@@ -79,7 +77,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       organization,
       deviceAddress,
       higherAbleUsers,
-      SUPERADMIN_ROLE_IDX
+      SUPERADMIN_ROLE_IDX: RmsRolesRepository.SUPER_ADMIN_IDX
     }
   );
 });

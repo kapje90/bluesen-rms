@@ -14,8 +14,6 @@ const { cleanUserAgent, createMailFormat } = require('./utils');
 
 const { sendEmail } = require('../../../config/email');
 
-const SUPERADMIN_ROLE_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
-
 const errors = require('../../utils/response/errors');
 
 const SUCCESS_CODES = {
@@ -147,7 +145,7 @@ const createUser = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.NOT_FOUND_ROLE;
     }
 
-    if (r_idx === SUPERADMIN_ROLE_IDX)
+    if (r_idx === RmsRolesRepository.SUPER_ADMIN_IDX)
       throw ERROR_CODES.FORBIDDEN_USER_ROLE;
 
     const authService = new AuthService(req.dbConn);
@@ -219,7 +217,7 @@ const deleteUsers = wrapAsyncDBController(async (req, res) => {
     const availableList = [];
     const failedList = [];
     for (const user of await authService.findAllByPermissionName('USER_MANAGEMENT', users)) {
-      if (user.r_idx !== SUPERADMIN_ROLE_IDX && !user.has_user_management) {
+      if (user.r_idx !== RmsRolesRepository.SUPER_ADMIN_IDX && !user.has_user_management) {
         availableList.push(user.idx);
       }
       else failedList.push(user.idx);
@@ -302,15 +300,15 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
       name, organization, role, email, phone, permissions, parentIdx
     } = req.body;
 
-    if (targetUserIdx === SUPERADMIN_ROLE_IDX) throw ERROR_CODES.FORBIDDEN_USER;
+    if (targetUserIdx === RmsRolesRepository.SUPER_ADMIN_IDX) throw ERROR_CODES.FORBIDDEN_USER;
 
     const user = await req.user.data;
     const userRep = new RmsUserRepository(req.dbConn);
     const targetUser = await userRep.findWithPermissionsByIdx(targetUserIdx);
-    if (user.r_idx !== SUPERADMIN_ROLE_IDX) {
+    if (user.r_idx !== RmsRolesRepository.SUPER_ADMIN_IDX) {
       if (targetUser.permissions) {
         for (const permission of JSON.parse(targetUser.permissions) || []) {
-          if (permission.name === 'USER_MANAGEMENT' && (await req.user.data).r_idx !== SUPERADMIN_ROLE_IDX)
+          if (permission.name === 'USER_MANAGEMENT' && (await req.user.data).r_idx !== RmsRolesRepository.SUPER_ADMIN_IDX)
             throw ERROR_CODES.FORBIDDEN_USER;
         }
       }
@@ -327,7 +325,7 @@ const updateUser = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.NOT_FOUND_ROLE;
     }
 
-    if (r_idx === SUPERADMIN_ROLE_IDX)
+    if (r_idx === RmsRolesRepository.SUPER_ADMIN_IDX)
       throw ERROR_CODES.FORBIDDEN_USER_ROLE;
 
     if (!targetUser.parent_idx && targetUser.email !== email && (await userRep.findByEmail(email))) {
@@ -381,13 +379,13 @@ const deleteUser = wrapAsyncDBController(async (req, res) => {
     let { userIdx } = req.params;
     userIdx = parseInt(userIdx);
 
-    if (userIdx === SUPERADMIN_ROLE_IDX) throw ERROR_CODES.FORBIDDEN_USER;
+    if (userIdx === RmsRolesRepository.SUPER_ADMIN_IDX) throw ERROR_CODES.FORBIDDEN_USER;
 
     const userRep = new RmsUserRepository(req.dbConn);
     const user = await userRep.findWithPermissionsByIdx(userIdx);
     if (user.permissions) {
       for (const permission of JSON.parse(user.permissions) || []) {
-        if (permission.name === 'USER_MANAGEMENT' && (await req.user.data).r_idx !== SUPERADMIN_ROLE_IDX)
+        if (permission.name === 'USER_MANAGEMENT' && (await req.user.data).r_idx !== RmsRolesRepository.SUPER_ADMIN_IDX)
           throw ERROR_CODES.FORBIDDEN_USER;
       }
     }

@@ -14,6 +14,32 @@ class RmsRolesRepository extends BaseRepository {
    * @type {Object<number, string>}
    */
   static idxToDescription = {};
+
+
+  static get SUPER_ADMIN() {
+    return 'SUPER_ADMIN';
+  }
+
+  static get ADMIN() {
+    return 'ADMIN';
+  }
+
+  static get USER() {
+    return 'USER';
+  }
+
+  static get SUPER_ADMIN_IDX() {
+    return RmsRolesRepository.nameToIdx[RmsRolesRepository.SUPER_ADMIN] ?? 1;
+  }
+
+  static get ADMIN_IDX() {
+    return RmsRolesRepository.nameToIdx[RmsRolesRepository.ADMIN] ?? 2;
+  }
+
+  static get USER_IDX() {
+    return RmsRolesRepository.nameToIdx[RmsRolesRepository.USER] ?? 3;
+  }
+
   constructor(conn) {
     super(conn, RmsRoles);
   }

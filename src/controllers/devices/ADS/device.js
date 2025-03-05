@@ -18,8 +18,6 @@ const AlarmService = require('../../../core/service/alarm');
 
 const errors = require('../../../utils/response/errors');
 
-const SUPERADMIN_ROLE_IDX = RolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
-
 const SUCCESS_CODES = {
   CREATE_DEVICE: 'CTR_DVCS_DVC_001',
   UPDATE_DEVICE: 'CTR_DVCS_DVC_002',
@@ -127,7 +125,7 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.CREATE_FAILED;
 
     const userRep = new UserRepository(req.dbConn);
-    const superAdminIdxList = await userRep.findAllByRIdx(SUPERADMIN_ROLE_IDX);
+    const superAdminIdxList = await userRep.findAllByRIdx(RolesRepository.SUPER_ADMIN_IDX);
     const userList = [...new Set([...user_list, ...superAdminIdxList.map(user => user.idx)])];
 
     const device = await deviceRep.findBySrn(serial_number);
@@ -218,7 +216,7 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.UPDATE_FAILED;
 
     const userRep = new UserRepository(req.dbConn);
-    const superAdminIdxList = await userRep.findAllByRIdx(SUPERADMIN_ROLE_IDX);
+    const superAdminIdxList = await userRep.findAllByRIdx(RolesRepository.SUPER_ADMIN_IDX);
     const userList = [...new Set([...user_list, ...superAdminIdxList.map(user => user.idx)])];
 
     const deviceUserRep = new DeviceUserRepository(req.dbConn);

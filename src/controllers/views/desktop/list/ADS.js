@@ -15,8 +15,6 @@ const AlarmService = require('../../../../core/service/alarm');
 
 const onem2m = require('../../../../utils/onem2m');
 
-const SUPERADMIN_ROLE_IDX = RmsRolesRepository.nameToIdx['SUPER_ADMIN'] ?? 1;
-
 module.exports = wrapAsyncDBController(async (req, res) => {
   const { deviceSrn } = req.params;
   const trimedDeviceSrn = deviceSrn.trim();
@@ -52,7 +50,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       alarmSettingList: items.err ? [] : items,
       permissionToIdx: RmsPermissionsRepository.nameToIdx,
       userPermissions: req.user.userPermissions,
-      isSuperAdmin: SUPERADMIN_ROLE_IDX === user.r_idx,
+      isSuperAdmin: RmsRolesRepository.SUPER_ADMIN_IDX === user.r_idx,
       prevDevice,
       device,
       nextDevice,
