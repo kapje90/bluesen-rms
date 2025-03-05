@@ -586,13 +586,16 @@ class PolygonManager {
             map.setLevel(5);
 
             // 모든 마커를 작은 이미지로 초기화
-            PolygonManager.areaMarkers[area.name].forEach(otherMarker => {
-              const smallMarkerImageSrc = this.markersData.find(data => data.name === area.name)
-                .markers.find(m => m.srn === otherMarker.srn).fault
-                ? "/images/desktop/icon_marker_orange.svg"
-                : "/images/desktop/icon_marker_green.svg";
-              const smallMarkerImage = new kakao.maps.MarkerImage(smallMarkerImageSrc, new kakao.maps.Size(30, 30));
-              otherMarker.setImage(smallMarkerImage);
+            this.markersData.forEach(areaData => {
+              areaData.markers.forEach(data => {
+                const smallMarkerImageSrc = data.fault
+                  ? "/images/desktop/icon_marker_orange.svg"
+                  : "/images/desktop/icon_marker_green.svg";
+                const smallMarkerImage = new kakao.maps.MarkerImage(smallMarkerImageSrc, new kakao.maps.Size(30, 30));
+                const marker = PolygonManager.areaMarkers[areaData.name].find(marker => marker.srn === data.srn);
+                if (marker)
+                  marker.setImage(smallMarkerImage);
+              });
             });
 
             // 클릭된 마커만 큰 이미지로 변경
@@ -649,6 +652,7 @@ class PolygonManager {
     const srn = device.getSrn();
     const city = device.getCity();
     const marker = PolygonManager.areaMarkers[city]?.find(m => m.srn === srn);
+    
     if (marker) {
       const isBig = marker === PolygonManager.currentMark;
       const newImageSrc = PolygonManager.getMarkerImgSrc(device, isBig);
@@ -658,13 +662,12 @@ class PolygonManager {
       );
       marker.setImage(newImage);
     }
-    else {
-      const markerData = this.markersData.find(markerData => markerData.name === city);
-      if (markerData) {
-        const marker = markerData.markers.find(marker => marker.srn === srn);
-        if (marker) {
-          marker.fault = device.getFault();
-        }
+
+    const markerData = this.markersData.find(markerData => markerData.name === city);
+    if (markerData) {
+      const marker = markerData.markers.find(marker => marker.srn === srn);
+      if (marker) {
+        marker.fault = device.getFault();
       }
     }
   }
