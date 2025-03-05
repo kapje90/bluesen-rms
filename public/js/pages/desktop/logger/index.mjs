@@ -176,7 +176,14 @@ function updateLogTable() {
       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatDate(log.timestamp)}</td>
       <td class="px-6 py-4 whitespace-nowrap text-sm ${levelColor} font-medium">${log.level}</td>
       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${log.pm_id}:${log.process_id}</td>
-      <td class="px-6 py-4 text-sm text-gray-900 font-mono">${log.message}</td>
+      <td class="px-6 py-4 text-sm text-gray-900 font-mono">${
+        log.message
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;")
+      }</td>
     `;
     
     logTableBody.appendChild(row);
