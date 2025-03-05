@@ -244,7 +244,10 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
         target_device_idx: device.idx,
         target_device_address: device.address,
         type_description: '경보설정 수정',
-        action: dataUtils.trackChanges(
+        action: {
+          alarm_item: originRecive['m2m:cin'].con.alarm_item,
+          description: AlarmItemsRepository.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음',
+          changes: dataUtils.trackChanges(
           {
             ...originRecive['m2m:cin'].con,
             description: AlarmItemsRepository.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음'
@@ -254,6 +257,7 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
             description: AlarmItemsRepository.nameToData[cin.con.alarm_item]?.description ?? '알수없음'
           }
         )
+        }
       }
     });
 

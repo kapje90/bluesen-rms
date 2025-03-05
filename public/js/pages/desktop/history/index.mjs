@@ -45,6 +45,7 @@ const keyMappings = {
   'high_value': 'high 경계값',
   'low_value': 'low 경계값',
   'lolo_value': 'LoLo 경계값',
+  'changes': '변경사항',
 };
 
 const parseISODate = (input) => {
