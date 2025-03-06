@@ -13,7 +13,9 @@ class RmsUserCredentialRepository extends BaseRepository {
     this.credentialSchema = Joi.object({
       u_idx: this.positiveIntegerSchema.required(),
       id: this.idSchema.required(),
-      pw: Joi.string().required()
+      pw: Joi.string().required(),
+      created_dt: Joi.date().optional(),
+      updated_dt: Joi.date().optional(),
     });
   }
 

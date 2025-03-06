@@ -298,6 +298,121 @@ const UserAlarmSettingRequestDTO = {
   ...AccessTokenDTO,
 };
 
+const SendVerificationRequestDTO = {
+  summary: '인증 코드 발송 요청',
+  description: '아이디 찾기 또는 비밀번호 재설정을 위한 인증 코드를 사용자 이메일로 발송합니다.',
+  tags: ['계정관리'],
+  body: Joi.object({
+    type: Joi.string().valid('findId', 'resetPassword').required()
+      .description('인증 코드의 용도 (findId: 아이디 찾기, resetPassword: 비밀번호 재설정)')
+      .messages({
+        'string.empty': '인증 코드 용도는 필수입니다.',
+        'any.only': '인증 코드 용도는 findId 또는 resetPassword 중 하나여야 합니다.'
+      }),
+    name: Joi.string().min(1).max(50)
+      .when('type', {
+        is: 'findId',
+        then: Joi.required(),
+        otherwise: Joi.optional()
+      })
+      .description('사용자 이름')
+      .messages({
+        'string.empty': '이름은 필수입니다.',
+        'string.min': '이름은 최소 1자 이상이어야 합니다.',
+        'string.max': '이름은 최대 50자까지 가능합니다.'
+      }),
+    email: Joi.string().max(255).pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).required()
+      .description('사용자 이메일')
+      .messages({
+        'string.empty': '이메일은 필수입니다.',
+        'string.pattern.base': '유효한 이메일 형식이어야 합니다.',
+        'string.max': '이메일은 최대 255자까지 가능합니다.'
+      }),
+    userId: Joi.string().min(6).max(255)
+      .when('type', {
+        is: 'resetPassword',
+        then: Joi.required(),
+        otherwise: Joi.optional()
+      })
+      .pattern(/^[A-Za-z0-9@$!%*?&.]+$/)
+      .description('사용자 ID (비밀번호 재설정시 필수)')
+      .messages({
+        'string.empty': '사용자 ID는 필수입니다.',
+        'string.min': '사용자 ID는 최소 6자 이상이어야 합니다.',
+        'string.max': '사용자 ID는 최대 255자까지 가능합니다.',
+        'string.pattern.base': '사용자 ID는 영문자, 숫자, 특수문자(@$!%*?&.)만 포함해야 합니다.'
+      })
+  }).required(),
+};
+
+const FindIdRequestDTO = {
+  summary: '아이디 찾기 요청',
+  description: '인증 코드를 검증하고 사용자 아이디를 조회합니다.',
+  tags: ['계정관리'],
+  body: Joi.object({
+    name: Joi.string().min(1).max(50).required()
+      .description('사용자 이름')
+      .messages({
+        'string.empty': '이름은 필수입니다.',
+        'string.min': '이름은 최소 1자 이상이어야 합니다.',
+        'string.max': '이름은 최대 50자까지 가능합니다.'
+      }),
+    email: Joi.string().max(255).pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).required()
+      .description('사용자 이메일')
+      .messages({
+        'string.empty': '이메일은 필수입니다.',
+        'string.pattern.base': '유효한 이메일 형식이어야 합니다.',
+        'string.max': '이메일은 최대 255자까지 가능합니다.'
+      }),
+    requestId: Joi.string().required()
+      .description('인증 요청 ID')
+      .messages({
+        'string.empty': '인증 요청 ID는 필수입니다.'
+      }),
+    code: Joi.string().pattern(/^[A-Z0-9]{6}$/).required()
+      .description('인증 코드 (6자리 영문 대문자 및 숫자)')
+      .messages({
+        'string.empty': '인증 코드는 필수입니다.',
+        'string.pattern.base': '인증 코드는 6자리 영문 대문자 및 숫자로 구성되어야 합니다.'
+      })
+  }).required(),
+};
+
+const ResetPasswordRequestDTO = {
+  summary: '비밀번호 재설정 요청',
+  description: '인증 코드를 검증하고 비밀번호 재설정 링크를 이메일로 발송합니다.',
+  tags: ['계정관리'],
+  body: Joi.object({
+    name: Joi.string().min(1).max(50).required()
+      .description('사용자 이름')
+      .messages({
+        'string.empty': '이름은 필수입니다.',
+        'string.min': '이름은 최소 1자 이상이어야 합니다.',
+        'string.max': '이름은 최대 50자까지 가능합니다.'
+      }),
+    userId: Joi.string().min(6).max(255).required()
+      .pattern(/^[A-Za-z0-9@$!%*?&.]+$/)
+      .description('사용자 ID')
+      .messages({
+        'string.empty': '사용자 ID는 필수입니다.',
+        'string.min': '사용자 ID는 최소 6자 이상이어야 합니다.',
+        'string.max': '사용자 ID는 최대 255자까지 가능합니다.',
+        'string.pattern.base': '사용자 ID는 영문자, 숫자, 특수문자(@$!%*?&.)만 포함해야 합니다.'
+      }),
+    requestId: Joi.string().required()
+      .description('인증 요청 ID')
+      .messages({
+        'string.empty': '인증 요청 ID는 필수입니다.'
+      }),
+    code: Joi.string().pattern(/^[A-Z0-9]{6}$/).required()
+      .description('인증 코드 (6자리 영문 대문자 및 숫자)')
+      .messages({
+        'string.empty': '인증 코드는 필수입니다.',
+        'string.pattern.base': '인증 코드는 6자리 영문 대문자 및 숫자로 구성되어야 합니다.'
+      })
+  }).required(),
+};
+
 module.exports = {
   core: {
     SessionInfoRequestDTO,
@@ -324,5 +439,10 @@ module.exports = {
   setting: {
     UserAlarmSettingCreateRequestDTO,
     UserAlarmSettingRequestDTO,
+  },
+  account: {
+    SendVerificationRequestDTO,
+    FindIdRequestDTO,
+    ResetPasswordRequestDTO,
   }
 };

@@ -215,6 +215,24 @@ class RmsUserRepository extends BaseRepository {
   }
 
   /**
+   * ID로 사용자 조회
+   * @param {string} id 사용자 ID
+   */
+  async findById(id) {
+    this.validateRequiredString(id, 'id');
+
+    const query = `
+    SELECT u.*
+      FROM rms_user u
+      JOIN rms_user_credential uc 
+        ON u.idx = uc.u_idx
+    WHERE uc.id = ?
+    LIMIT 1`;
+
+    return await this.findOne(query, [id]);
+  }
+
+  /**
    * 이메일로 모든 사용자 조회 (상위계정 및 하위계정)
    * @param {string} email 
    * @returns {Promise<Array<import('../model/schema/user').RmsUserObject>>}

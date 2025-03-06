@@ -21,7 +21,7 @@ class RmsPasswordResetTokenRepository extends BaseRepository {
     this.validateRequiredString(email, 'email');
 
     const token = crypto.randomBytes(16);
-    const expires_at = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const expires_at = new Date(Date.now() + 60 * 60 * 1000);
 
     const query = `INSERT INTO rms_password_reset_token 
       (token, u_idx, email, expires_at, is_used)

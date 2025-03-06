@@ -5,6 +5,7 @@ const { simple: jwtSimple } = require('../../../../utils/jwt');
 const RmsUserRepository = require('../../../../core/repository/user');
 const RmsUserCredentialRepository = require('../../../../core/repository/userCredential');
 const RmsPasswordResetTokenRepository = require('../../../../core/repository/passwordResetToken');
+const RmsRolesRepository = require('../../../../core/repository/roles');
 
 const TokenService = require('../../../../core/service/token');
 
@@ -21,6 +22,9 @@ module.exports = wrapAsyncDBController(async (req, res, next) => {
   const userRep = new RmsUserRepository(req.dbConn);
   const user = await userRep.findByIdx(foundToken.u_idx);
   if (!user) return next(); // 사용자를 찾지 못하면
+  if (user.r_idx === RmsRolesRepository.SUPER_ADMIN_IDX)
+    throw new errors.ForbiddenError();
+
 
   let parentUser = null;
   if (user.parent_idx) {

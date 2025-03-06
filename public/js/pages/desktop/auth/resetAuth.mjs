@@ -60,7 +60,7 @@ const registAPI = (pw) => {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Simple-Csrf-Token': getCsrfToken('registration_csrf_token'),
+      'X-Simple-Csrf-Token': getCsrfToken('passwordReset_csrf_token'),
     },
     body: JSON.stringify(data)
   })
@@ -69,7 +69,7 @@ const registAPI = (pw) => {
     })
     .then(data => {
       if (data.data) {
-        confirm('계정 생성이 완료되었습니다.');
+        confirm('비밀번호가 초기화 되었습니다.');
         window.location.href = '/login';
       }
       else {

@@ -133,5 +133,21 @@ router.route('/settings/alarm')
     AuthControllers.createAlarmSetting,
   );
 
+router.post(
+  '/account/send-verification',
+  validateSchema(AuthDTO.account.SendVerificationRequestDTO),
+  AuthControllers.sendVerification
+);
+router.post(
+  '/account/find-id',
+  validateSchema(AuthDTO.account.FindIdRequestDTO),
+  AuthControllers.findId
+);
+router.post(
+  '/account/reset-password',
+  validateSchema(AuthDTO.account.ResetPasswordRequestDTO),
+  AuthControllers.resetPassword
+);
+
 
 module.exports = router;

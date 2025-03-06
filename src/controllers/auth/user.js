@@ -10,6 +10,7 @@ const RmsUserCredentialRepository = require('../../core/repository/userCredentia
 const RmsRegistrationTokenRepository = require('../../core/repository/registrationToken');
 const RmsPasswordResetTokenRepository = require('../../core/repository/passwordResetToken');
 const RmsUserSettingRepository = require('../../core/repository/userSetting');
+const RmsRolesRepository = require('../../core/repository/roles');
 
 const { RmsUserCredential } = require('../../core/model/schema/userCredential');
 
@@ -52,6 +53,10 @@ const ERROR_CODES = {
   INVALID_ID_NO_EMAIL: new errors.BadRequestError(
     'ERR_CTR_AUTH_USER_006',
     'Child accounts cannot use ID by email'
+  ),
+  FORBIDDEN_USER_MODIFY: new errors.ForbiddenError(
+    'ERR_CTR_AUTH_USER_007',
+    'users prohibited from modifying'
   ),
 };
 
@@ -246,16 +251,22 @@ const updatePassword = wrapAsyncDBController(async (req, res) => {
 
 const updatePasswordByForgot = wrapAsyncDBController(async (req, res) => {
   try {
+    const { idx } = req.params;
+    const userRep = new RmsUserRepository(req.dbConn);
     const userCredentialRep = new RmsUserCredentialRepository(req.dbConn);
-    const usercredential = await userCredentialRep.findByUIdx(req.user.id);
 
+    const user = await userRep.findByIdx(idx);
+    if (user.r_idx === RmsRolesRepository.SUPER_ADMIN_IDX)
+      throw ERROR_CODES.FORBIDDEN_USER_MODIFY;
+
+    const usercredential = await userCredentialRep.findByUIdx(idx);
     if (!usercredential) throw ERROR_CODES.NOT_EXISTED_PW;
 
     const { password } = req.body;
 
     const isSuccess = await userCredentialRep.updatePassword(
-      req.user.id,
-      await RmsUserCredential.hashPassword(password)
+      idx,
+      password
     );
 
     const rep = new RmsPasswordResetTokenRepository(req.dbConn);

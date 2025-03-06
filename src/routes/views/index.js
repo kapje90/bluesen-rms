@@ -16,6 +16,7 @@ router.use(minifyHtml);
 router.use('/actions', actionsRouter);
 router.use('/m', mobileRouter);
 
+
 router.get(
   '/login',
   checkAccessTokenAndRedirect('/main'),
@@ -23,6 +24,16 @@ router.get(
     res.render('pages/desktop/login');
   },
 );
+
+if (config.runEnv === 'development') { // 아직 개발중
+  router.get(
+    '/find-idpw',
+    checkAccessTokenAndRedirect('/main'),
+    async (req, res) => {
+      res.render('pages/desktop/find-idpw');
+    },
+  );
+}
 
 router.get(['/', '/main'],
   requireAccessTokenWithRefresh({
@@ -104,7 +115,7 @@ router.get(
 );
 
 router.get(
-  '/auth/certified/:token',
+  '/auth/reset-password/:token',
   // requireAccessTokenWithRefresh({
   //   checkRole: "ADMIN",
   //   permissions: ["USER_MANAGEMENT"],
