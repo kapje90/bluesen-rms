@@ -2,7 +2,7 @@
 
 - 블루센 원격 관리시스템.
 - oneM2M 표준의 keti에서 개발한 [Mobius](https://github.com/IoTKETI/Mobius) 서버 필요.
-- mariadb >= 10.11.10 필요
+- [mariadb >= 10.11.10](https://mariadb.com/kb/en/release-notes-mariadb-1011-series/) 필요
 - [nvm](https://github.com/nvm-sh/nvm?tab=readme-ov-file#install--update-script) 필요.
 - Firbase admin sdk config 및 Firebase web sdk config 필요
 ----------------------
@@ -99,6 +99,26 @@
             ```sql
             SELECT * INTO OUTFILE '[여기에 debug.init.sql 파일 경로]'
             FROM table_name;
+            ```
+    3. `event_scheduler`를 영구적으로 `ON`으로 설정해야 합니다.
+        - 파일경로: `/etc/mysql/my.cnf`
+        - 아래의 내용을 추가하세요. 
+            1. `[mysqld]`라는 텍스트가 이미 있을 경우, 그 밑에 아래의 텍스트를 삽입
+                ```txt
+                event_scheduler = on
+                ```
+            2. 없을경우 아래의 텍스트를 삽입
+                ```txt
+                [mysqld]
+                event_scheduler = on
+                ```
+        - mariadb 재시작
+            ```shell
+            systemctl restart mariadb
+            ```
+        - db shell에서 아래의 명령어의 결과가 `ON`인지 확인
+            ```sql
+            SHOW VARIABLES WHERE VARIABLE_NAME = 'event_scheduler';
             ```
 
 ### 프로젝트 실행
