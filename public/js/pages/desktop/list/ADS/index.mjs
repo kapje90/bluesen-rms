@@ -2648,6 +2648,7 @@ const myChart = new Chart(ctx, {
           mode: 'x',
           threshold: 5,
           onPanComplete: async (ctx) => {
+            return
             if (chartState.isLoading) return;
 
             const chart = ctx.chart;
@@ -2966,7 +2967,7 @@ const tendencyWatchBtn = watchLabel.querySelector('input.tendency');
 const timeLabel = categoryWrapSelectArea.querySelector('div.wc_item');
 const fulScreenBtn = document.querySelector('.canvas_wrap .full_screen_btn button');
 
-realtimeWatchBtn.addEventListener('click', (e) => {
+realtimeWatchBtn.addEventListener('click', async (e) => {
   if (e.currentTarget.checked && watchLabelColorBox.classList.contains('left')) return;
   e.currentTarget.checked = true;
   watchLabelColorBox.classList.remove('right');
@@ -2977,6 +2978,21 @@ realtimeWatchBtn.addEventListener('click', (e) => {
 
   chartState.isRealtime = true;
   renormalizeAllData();
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - 1);
+  startDate.setHours(0, 0, 0, 0);
+
+  let startIndex = myChart.data.labels.findIndex(label => {
+    const labelTime = new Date(label).getTime();
+    return labelTime >= startDate;
+  });
+  startIndex = startIndex === -1 ? 0 : startIndex;
+
+  myChart.options.scales.x = {
+    ...myChart.options.scales.x,
+    min: startIndex,
+    max: myChart.data.labels.length - 1,
+  };
   myChart.options.plugins.zoom.limits = undefined;
   myChart.update();
 
