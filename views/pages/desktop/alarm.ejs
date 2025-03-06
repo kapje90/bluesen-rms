@@ -312,7 +312,25 @@
 								</td>
 								<td key="alarm_type"><%=alarmTypeNameToData[alarm.alarm_type].description%> </td>
 								<td key="alarm_value"><%=alarm_value%></td>
-								<td key="alarm_origin"><%=alarm.alarm_origin%></td>
+								<td key="alarm_origin">
+									<% if (alarm.alarm_type === 8) { %>
+										<% if (alarm.extra_info && alarm.extra_info !== '""') { %>
+											<%
+												let origin = alarm.alarm_origin;
+												try {
+													const json = JSON.parse(alarm.extra_info)
+													origin = json.user_name;
+												}
+												catch { }
+											%>
+										 <%=origin%>
+										<% } else { %>
+											<%=alarm.alarm_origin%>
+										<% }%>
+									<% } else { %>
+										<%=alarm.alarm_origin%>
+									<% }%>
+								</td>
 								<td key="recog_btn" class="borderRN">
 									<button 
 										type="button" 
