@@ -353,9 +353,13 @@
 								</td>
 								<td><%=alarm.duration_time ? alarm.duration_time : '-'%></td>
 								<td key="alarm_state" class="<%=tag%>">
-									<span>
-										<%=tagText%>
-									</span>
+									<% if (alarm.alarm_type === 8 && alarm_state === 0) { %>
+										-
+									<% } else { %>
+										<span>
+											<%=tagText%>
+										</span>
+									<% } %>
 								</td>
 								<td key="alarm_level">
 									<span>

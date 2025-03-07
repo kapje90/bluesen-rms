@@ -72,8 +72,14 @@
 							let tag = 'occurrence_0';
 							let tagText = '발생';
 							if(alarm_state === 0) {
-								tag = 'clear';
-								tagText = '해제';
+								if(alarm.alarm_type === 8) {
+									tag = 'hyphen';
+									tagText = '-';
+								}
+								else {
+									tag = 'clear';
+									tagText = '해제';
+								}
 							}
 							else if(isRecog) {
 								tag = 'recognition';
