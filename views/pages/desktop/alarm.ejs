@@ -38,7 +38,7 @@
 			%>
 
 			<div class="box level">
-				<button type="button" class="title menu_toggle_btn">
+				<button type="button" id="lvlFold" class="title menu_toggle_btn <%=foldOption.lvlFold ? 'fold' : ''%>">
 					경보 레벨
 					<span class="arrow"></span>
 				</button>
@@ -109,7 +109,7 @@
 				</table>
 			</div>
 			<div class="box">
-				<button type="button" class="title menu_toggle_btn fold">
+				<button type="button" id="itmFold" class="title menu_toggle_btn <%=foldOption.itmFold ? 'fold' : ''%>">
 					경보 항목
 					<span class="arrow"></span>
 				</button>
@@ -144,7 +144,7 @@
 				</table>
 			</div>
 			<div class="box">
-				<button type="button" class="title menu_toggle_btn fold">
+				<button type="button" id="evnFold" class="title menu_toggle_btn <%=foldOption.evnFold ? 'fold' : ''%>">
 					이벤트 종류
 					<span class="arrow"></span>
 				</button>

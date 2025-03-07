@@ -700,12 +700,26 @@ document.querySelectorAll('.page_name.alarm .box.level input[key][type="checkbox
     });
   });
 
-document.querySelectorAll('button.title.menu_toggle_btn')
-  .forEach(element => {
-    element.addEventListener('click', (e) => element.classList.toggle('fold'));
-  });
 
 const currentURL = new URL(location.href);
+
+document.querySelectorAll('button.title.menu_toggle_btn')
+  .forEach(element => {
+    element.addEventListener('click', (e) => {
+      element.classList.toggle('fold');
+
+      const buttonId = element.id;
+      if (!buttonId) return;
+
+      const searchParams = currentURL.searchParams;
+
+      const hasFoldClass = element.classList.contains('fold');
+      searchParams.set(buttonId, hasFoldClass.toString());
+
+      const newUrl = currentURL.pathname + '?' + searchParams.toString() + currentURL.hash;
+      window.history.replaceState({}, '', newUrl);
+    });
+  });
 
 const redirect = (url) => history.replaceState ?
   (history.replaceState(null, document.title, url), history.go(0)) :

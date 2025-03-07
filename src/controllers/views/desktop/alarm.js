@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
+const logger = require('../../../../logger');
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const { minifyHtml } = require('../../../middleware/minify');
 const {
@@ -30,7 +31,8 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   let {
     page = 1,                                       // 페이지 번호
     pageSize = 10,                                  // 페이지 크기
-    dtSort, ilSort, otSort, duSort, lvSort
+    dtSort, ilSort, otSort, duSort, lvSort,         // 정렬
+    lvlFold, itmFold, evnFold,                      // 필터 폴드
   } = req.query;
 
   page = isNaN(page) || page < 0 ? undefined : parseInt(page);
@@ -59,11 +61,28 @@ module.exports = wrapAsyncDBController(async (req, res) => {
 
   try {
     const queryKeys = Array.isArray(req.query.keys) ? req.query.keys : (req.query.keys ? [req.query.keys] : []);
-    const query = alarmQuery.map(v => `keys=${v}`).join('&');
-    const url = '/alarm' + (alarmQuery.length ? `?${query}` : '');
-    if ((queryKeys.length ?? 0) !== alarmQuery.length) return res.redirect(url);
-    if (!alarmQuery.every((e, i) => e === queryKeys[i])) return res.redirect(url);
-  } catch { }
+    if ((queryKeys.length ?? 0) !== alarmQuery.length || !alarmQuery.every((e, i) => e === queryKeys[i])) {
+      const queryParams = new URLSearchParams();
+      alarmQuery.forEach(key => queryParams.append('keys', key));
+
+      if (!!dtSort) queryParams.append('dtSort', dtSort);
+      if (!!ilSort) queryParams.append('ilSort', ilSort);
+      if (!!otSort) queryParams.append('otSort', otSort);
+      if (!!duSort) queryParams.append('duSort', duSort);
+      if (!!lvSort) queryParams.append('lvSort', lvSort);
+
+      if (!!lvlFold) queryParams.append('lvlFold', lvlFold);
+      if (!!itmFold) queryParams.append('itmFold', itmFold);
+      if (!!evnFold) queryParams.append('evnFold', evnFold);
+
+      if (!!page) queryParams.append('page', page);
+      if (!!pageSize) queryParams.append('pageSize', pageSize);
+
+      const queryString = queryParams.toString();
+      const url = '/alarm' + (queryString ? `?${queryString}` : '');
+      return res.redirect(url);
+    }
+  } catch (err) { logger.error(err); }
 
   res.render(
     'pages/desktop/alarm',
@@ -85,6 +104,11 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       alarmQuery,
       start, end,
       pageSize,
+      foldOption: {
+        lvlFold: !!lvlFold ? lvlFold === 'true' : false,
+        itmFold: !!itmFold ? itmFold === 'true' : true,
+        evnFold: !!evnFold ? evnFold === 'true' : true,
+      }
     }
   );
 });
