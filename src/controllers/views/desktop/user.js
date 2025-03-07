@@ -12,7 +12,7 @@ const RmsDeviceTypeRepository = require('../../../core/repository/deviceType');
 
 module.exports = wrapAsyncDBController(async (req, res) => {
   let {
-    page = 1, pageSize = 10, role, organization, deviceAddress,
+    page = 1, pageSize = 10, name, role, organization, deviceAddress,
     idSort, nmSort, ogSort, emSort, phSort, lgSort
   } = req.query;
   page = page > 0 ? parseInt(page) : 1;
@@ -45,6 +45,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     users = await authService.findAllPaginated(
       {
         isDeleted: false,
+        name,
         role,
         organization,
         address: deviceAddress,
@@ -73,6 +74,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       permissionsToRole: RmsRolePermissionsRepository.pIdxToRIdxList,
       users,
       organizations,
+      name,
       role,
       organization,
       deviceAddress,

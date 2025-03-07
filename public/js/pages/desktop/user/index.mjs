@@ -437,6 +437,12 @@ leftOrganization.addEventListener('change', (e) => {
   redirect(currentURL.toString());
 });
 
+const leftName = leftAreaEle.querySelector('input[key=left-name]');
+leftName.addEventListener('change', (e) => {
+  currentURL.searchParams.set('name', leftName.value);
+  redirect(currentURL.toString());
+});
+
 const leftAddress = leftAreaEle.querySelector('input[key=left-address]');
 leftAddress.addEventListener('change', (e) => {
   currentURL.searchParams.set('deviceAddress', leftAddress.value);
@@ -444,6 +450,7 @@ leftAddress.addEventListener('change', (e) => {
 });
 
 leftAreaEle.querySelector('button[key=left-refresh]').addEventListener('click', (e) => {
+  currentURL.searchParams.delete('name');
   currentURL.searchParams.delete('role');
   currentURL.searchParams.delete('organization');
   currentURL.searchParams.delete('deviceAddress');
