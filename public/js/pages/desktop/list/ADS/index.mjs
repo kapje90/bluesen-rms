@@ -2297,15 +2297,15 @@ async function fetchChartData(start, end) {
 
 // 데이터 타입별 최소/최대값 추적
 const dataRanges = {
-  i5_cl_val: { min: Infinity, max: -Infinity },
-  i5_tu_val: { min: Infinity, max: -Infinity },
   i5_ph_val: { min: Infinity, max: -Infinity },
+  i5_cl_val: { min: Infinity, max: -Infinity },
+  pipe_pressure_val: { min: Infinity, max: -Infinity },
+  i5_tu_val: { min: Infinity, max: -Infinity },
   i5_ec_val: { min: Infinity, max: -Infinity },
   i5_water_temp_val: { min: Infinity, max: -Infinity },
   flowmeter_inst_val: { min: Infinity, max: -Infinity },
   evalve_openrate_val: { min: Infinity, max: -Infinity },
   ctrlbox_temp_val: { min: Infinity, max: -Infinity },
-  pipe_pressure_val: { min: Infinity, max: -Infinity },
   i5_sample_water_stts: { min: 0, max: 1 },
   i5_tu_cleaning_stts: { min: 0, max: 1 },
   i5_cl_cleaning_stts: { min: 0, max: 1 },
@@ -2423,6 +2423,18 @@ const myChart = new Chart(ctx, {
     labels: [],
     datasets: [
       {
+        label: '수소이온',
+        data: [],
+        borderColor: '#0090FF',
+        backgroundColor: '#0090FF',
+        borderWidth: 1.5,
+        pointRadius: 1,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
         label: '잔류염소',
         data: [],
         borderColor: '#D22C01',
@@ -2435,10 +2447,10 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '탁도',
+        label: '관압',
         data: [],
-        borderColor: '#4ED402',
-        backgroundColor: '#4ED402',
+        borderColor: '#F37635',
+        backgroundColor: '#F37635',
         borderWidth: 1.5,
         pointRadius: 1,
         pointHoverRadius: 3,
@@ -2447,10 +2459,10 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '수소이온',
+        label: '탁도',
         data: [],
-        borderColor: '#0090FF',
-        backgroundColor: '#0090FF',
+        borderColor: '#4ED402',
+        backgroundColor: '#4ED402',
         borderWidth: 1.5,
         pointRadius: 1,
         pointHoverRadius: 3,
@@ -2495,7 +2507,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '전동밸브',
+        label: '개도율',
         data: [],
         borderColor: '#FFFFFF',
         backgroundColor: '#FFFFFF',
@@ -2511,18 +2523,6 @@ const myChart = new Chart(ctx, {
         data: [],
         borderColor: '#EA02EE',
         backgroundColor: '#EA02EE',
-        borderWidth: 1.5,
-        pointRadius: 1,
-        pointHoverRadius: 3,
-        fill: false,
-        hidden: defaultHidden,
-        spanGaps: true,
-      },
-      {
-        label: '관압',
-        data: [],
-        borderColor: '#F37635',
-        backgroundColor: '#F37635',
         borderWidth: 1.5,
         pointRadius: 1,
         pointHoverRadius: 3,
@@ -2601,30 +2601,30 @@ const myChart = new Chart(ctx, {
           label: (tooltipItem) => {
             const originalData = myChart.originalData[tooltipItem.dataIndex];
             const value =
-              tooltipItem.datasetIndex === 0 ? originalData.i5_cl_val :
-                tooltipItem.datasetIndex === 1 ? originalData.i5_tu_val :
-                  tooltipItem.datasetIndex === 2 ? originalData.i5_ph_val :
-                    tooltipItem.datasetIndex === 3 ? originalData.i5_ec_val :
-                      tooltipItem.datasetIndex === 4 ? originalData.i5_water_temp_val :
-                        tooltipItem.datasetIndex === 5 ? originalData.flowmeter_inst_val :
-                          tooltipItem.datasetIndex === 6 ? originalData.evalve_openrate_val :
-                            tooltipItem.datasetIndex === 7 ? originalData.ctrlbox_temp_val :
-                              tooltipItem.datasetIndex === 8 ? originalData.pipe_pressure_val :
+              tooltipItem.datasetIndex === 0 ? originalData.i5_ph_val :
+                tooltipItem.datasetIndex === 1 ? originalData.i5_cl_val :
+                  tooltipItem.datasetIndex === 2 ? originalData.pipe_pressure_val :
+                    tooltipItem.datasetIndex === 3 ? originalData.i5_tu_val :
+                      tooltipItem.datasetIndex === 4 ? originalData.i5_ec_val :
+                        tooltipItem.datasetIndex === 5 ? originalData.i5_water_temp_val :
+                          tooltipItem.datasetIndex === 6 ? originalData.flowmeter_inst_val :
+                            tooltipItem.datasetIndex === 7 ? originalData.evalve_openrate_val :
+                              tooltipItem.datasetIndex === 8 ? originalData.ctrlbox_temp_val :
                                 tooltipItem.datasetIndex === 9 ? (originalData.i5_sample_water_stts ? 'ON' : 'OFF') :
                                   tooltipItem.datasetIndex === 10 ? (originalData.i5_tu_cleaning_stts ? 'ON' : 'OFF') :
                                     (originalData.i5_cl_cleaning_stts ? 'ON' : 'OFF');
 
             // 버튼 값 업데이트
             const buttons = {
-              0: 'i5_cl_val',
-              1: 'i5_tu_val',
-              2: 'i5_ph_val',
-              3: 'i5_ec_val',
-              4: 'i5_water_temp_val',
-              5: 'flowmeter_inst_val',
-              6: 'evalve_openrate_val',
-              7: 'ctrlbox_temp_val',
-              8: 'pipe_pressure_val',
+              0: 'i5_ph_val',
+              1: 'i5_cl_val',
+              2: 'pipe_pressure_val',
+              3: 'i5_tu_val',
+              4: 'i5_ec_val',
+              5: 'i5_water_temp_val',
+              6: 'flowmeter_inst_val',
+              7: 'evalve_openrate_val',
+              8: 'ctrlbox_temp_val',
               9: 'i5_sample_water_stts',
               10: 'i5_tu_cleaning_stts',
               11: 'i5_cl_cleaning_stts',
@@ -2648,7 +2648,7 @@ const myChart = new Chart(ctx, {
           mode: 'x',
           threshold: 5,
           onPanComplete: async (ctx) => {
-            return
+            return;
             if (chartState.isLoading) return;
 
             const chart = ctx.chart;
@@ -2815,15 +2815,15 @@ const btnEventGenerator = (index) => {
   };
 };
 
-document.querySelector('label[key=i5_cl_val] input').addEventListener('change', btnEventGenerator(0));
-document.querySelector('label[key=i5_tu_val] input').addEventListener('change', btnEventGenerator(1));
-document.querySelector('label[key=i5_ph_val] input').addEventListener('change', btnEventGenerator(2));
-document.querySelector('label[key=i5_ec_val] input').addEventListener('change', btnEventGenerator(3));
-document.querySelector('label[key=i5_water_temp_val] input').addEventListener('change', btnEventGenerator(4));
-document.querySelector('label[key=flowmeter_inst_val] input').addEventListener('change', btnEventGenerator(5));
-document.querySelector('label[key=evalve_openrate_val] input').addEventListener('change', btnEventGenerator(6));
-document.querySelector('label[key=ctrlbox_temp_val] input').addEventListener('change', btnEventGenerator(7));
-document.querySelector('label[key=pipe_pressure_val] input').addEventListener('change', btnEventGenerator(8));
+document.querySelector('label[key=i5_ph_val] input').addEventListener('change', btnEventGenerator(0));
+document.querySelector('label[key=i5_cl_val] input').addEventListener('change', btnEventGenerator(1));
+document.querySelector('label[key=pipe_pressure_val] input').addEventListener('change', btnEventGenerator(2));
+document.querySelector('label[key=i5_tu_val] input').addEventListener('change', btnEventGenerator(3));
+document.querySelector('label[key=i5_ec_val] input').addEventListener('change', btnEventGenerator(4));
+document.querySelector('label[key=i5_water_temp_val] input').addEventListener('change', btnEventGenerator(5));
+document.querySelector('label[key=flowmeter_inst_val] input').addEventListener('change', btnEventGenerator(6));
+document.querySelector('label[key=evalve_openrate_val] input').addEventListener('change', btnEventGenerator(7));
+document.querySelector('label[key=ctrlbox_temp_val] input').addEventListener('change', btnEventGenerator(8));
 document.querySelector('label[key=i5_sample_water_stts] input').addEventListener('change', btnEventGenerator(9));
 document.querySelector('label[key=i5_tu_cleaning_stts] input').addEventListener('change', btnEventGenerator(10));
 document.querySelector('label[key=i5_cl_cleaning_stts] input').addEventListener('change', btnEventGenerator(11));
