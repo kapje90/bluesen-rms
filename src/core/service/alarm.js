@@ -333,9 +333,9 @@ class AlarmService {
                 alarm_enable: false,
                 alarm_type: alarmType,
                 alarm_level: 9,
-                alarm_occ_string: `${ALARM_ITEM_STRING[alarmItem] ?? ''} 이상`,
+                alarm_occ_string: `${ALARM_ITEM_STRING[alarmItem] ?? '이벤트'}`,
                 alarm_delay: 0,
-                alarm_free_string: `${ALARM_ITEM_STRING[alarmItem] ?? ''} 해제`
+                alarm_free_string: `${ALARM_ITEM_STRING[alarmItem] ?? '이벤트'}`
               }
             }
           };

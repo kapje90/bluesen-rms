@@ -1876,15 +1876,27 @@ const adjustPopupAlarmEvent = (popup) => {
       optionType = option.getAttribute('type');
     }
 
-    if (optionType === '2') alarm_level_ele.disabled = true;
-    else alarm_level_ele.disabled = false;
+    if (optionType === '2') {
+      alarm_level_ele.disabled = true;
+      alarm_free_string_ele.disabled = true;
+    }
+    else {
+      alarm_level_ele.disabled = false;
+      alarm_free_string_ele.disabled = false;
+    }
   };
 
   const alaryTypeDefaultMsg = () => {
     if (alarm_item_ele.value) {
       const option = alarm_item_ele.querySelector(`[value="${alarm_item_ele.value}"]`);
-      alarm_occ_string_ele.value = `${option.textContent} 이상`;
-      alarm_free_string_ele.value = `${option.textContent} 해제`;
+      if (option.getAttribute('type') === '2') {
+        alarm_occ_string_ele.value = `${option.textContent}`;
+        alarm_free_string_ele.value = `${option.textContent}`;
+      }
+      else {
+        alarm_occ_string_ele.value = `${option.textContent} 이상`;
+        alarm_free_string_ele.value = `${option.textContent} 해제`;
+      }
     }
   };
 
