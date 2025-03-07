@@ -3689,7 +3689,23 @@ body.login-bg::after{
 	z-index: 1000;
 	color: #344A9A;
 }
-
+.options-container .cancel_line_start{
+	padding-top: 2.8vw;
+	margin-top: 2.8vw;
+	position: relative;
+}
+.options-container .cancel_line_start::before{
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 2.8vw;
+	width: calc(100% - 5.6vw);
+	height: 1px;
+	background-color: #D9E2F1;
+}
+.options-container .cancel_line_end{
+	padding-bottom: 2.8vw;
+}
 .option {
 	padding: 1.389vw 2.778vw;
     font-size: 3.611vw;
