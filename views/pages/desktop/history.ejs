@@ -328,8 +328,14 @@
 								let tag = 'occurrence_0';
 								let tagText = '발생';
 								if(alarm_state === 0) {
-									tag = 'clear';
-									tagText = '해제';
+									if(alarm.alarm_type === 8) {
+										tag = 'hyphen';
+										tagText = '-';
+									}
+									else {
+										tag = 'clear';
+										tagText = '해제';
+									}
 								}
 								else if(isRecog) {
 									tag = 'recognition';
@@ -353,13 +359,9 @@
 								</td>
 								<td><%=alarm.duration_time ? alarm.duration_time : '-'%></td>
 								<td key="alarm_state" class="<%=tag%>">
-									<% if (alarm.alarm_type === 8 && alarm_state === 0) { %>
-										-
-									<% } else { %>
-										<span>
-											<%=tagText%>
-										</span>
-									<% } %>
+									<span>
+										<%=tagText%>
+									</span>
 								</td>
 								<td key="alarm_level">
 									<span>
