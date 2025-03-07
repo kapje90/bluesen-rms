@@ -2906,6 +2906,15 @@ input:-webkit-autofill:active {
 	background: url(/images/desktop/icon_sound_active.svg) center center no-repeat;
 }
 
+
+
+
+
+
+
+
+
+/* 커스텀 시작 */
 .layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .input_outer .selected-option{
 	height: 30px;
 	padding: 7px 10px;
@@ -2960,6 +2969,90 @@ input:-webkit-autofill:active {
 	height: 20px;
 	border-radius: 3px;
 }
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select{
+
+}
+/* 커스텀 select */
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select {
+	position: relative;
+	width: 100%;
+	cursor: pointer;
+	border: 1px solid #D9E2F1;
+    border-radius: 5px;
+}
+.select_wrap_st01 .layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select{
+	border-radius: 5px;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select.disabled{
+	background-color: #fafafa;
+	border: 1px solid #e5e7eb;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select.disabled .selected-option{
+	background-color: #fafafa;
+	color: #b4b4b4;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select.disabled + .arrow{
+	background-color: #e9e9e9 !important;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select.disabled + .arrow::after{
+    background: url(/images/icon_arrow_gray.svg) center center no-repeat !important;
+    background-size: contain !important;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select .selected-option {
+	height: 30px;
+	padding: 10px 10px;
+	border-radius: 4px;
+	background: url(/images/desktop/icon_select_arrow_black.svg) center right 10px no-repeat;
+	background-color: white;
+	font-size: 15px;
+	font-weight: 400;
+	display: flex;
+	align-items: center;
+	border-radius: 15px;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select .options-container {
+	flex-direction: column;
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	background-color: white;
+	border: 1px solid #D9E2F1;
+	border-radius: 4px;
+	margin-top: 4px;
+	max-height: 400px;
+	overflow-y: auto;
+	z-index: 1000;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select .options-container .cancel_line_start{
+	padding-top: 15px;
+	margin-top: 5px;
+	position: relative;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select .options-container .cancel_line_start::before{
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 10px;
+	width: calc(100% - 20px);
+	height: 1px;
+	background-color: #D9E2F1;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select .options-container .cancel_line_end{
+	padding-bottom: 15px;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select .option {
+	padding: 10px 10px;
+    font-size: 15px;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select .option.disabled{
+	color: #CBD4E6;
+}
+.layer_popup .bottom_cont .tab_con.con04 .alarm_form_wrap > ul > li .con .custom-select .option:hover {
+	background-color: #f5f5f5;
+}
+
+
 
 
 
@@ -4287,8 +4380,8 @@ tr.highlighted td:first-child {
 
 
 .table_st01 tbody tr td.occurrence_1 span{
-    border: 1px solid #e85500;
-    background-color: #ff5e00;
+	border: 1px solid #E85500;
+	background-color: #FF0000;
 	padding: 5px 10px;
 	font-size: 14px;
 	font-weight: 400;
@@ -4296,8 +4389,8 @@ tr.highlighted td:first-child {
 }
 
 .table_st01 tbody tr td.occurrence_0 span{
-    border: 1px solid #6f7691;
-    background-color: #8189a8;
+	border: 1px solid #6F7691;
+	background-color: #8189A8;
 	padding: 5px 10px;
 	font-size: 14px;
 	font-weight: 400;
@@ -4305,8 +4398,8 @@ tr.highlighted td:first-child {
 }
 
 .table_st01 tbody tr td.clear span{
-    border: 1px solid #219e09;
-    background-color: #26b70a;
+	border: 1px solid #219E09;
+	background-color: #00B050;
 	padding: 5px 10px;
 	font-size: 14px;
 	font-weight: 400;
@@ -4314,9 +4407,9 @@ tr.highlighted td:first-child {
 }
 
 .table_st01 tbody tr td.recognition span{
-    border: 1px solid #dccd00;
-    background-color: #fe0;
-    color: #0a2db7;
+	border: 1px solid #d8a200;
+	background-color: #FFC000;
+	color: #0A2DB7;
 	padding: 5px 10px;
 	font-size: 14px;
 	font-weight: 400;
