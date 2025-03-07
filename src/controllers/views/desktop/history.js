@@ -70,8 +70,9 @@ module.exports = wrapAsyncDBController(async (req, res) => {
 
   const alarmService = new AlarmService(req.dbConn);
   const alarmCount = await alarmService.getAlarmCount(req.user.id);
+  const srnToTypeObjKeys = Object.keys(srnToTypeObj);
   const alarmHistory = await alarmService.findMonitorsByOptions2(
-    srn ? (srnToTypeObj[srn] ? [srn] : [null]) : Object.keys(srnToTypeObj),
+    srn ? (srnToTypeObj[srn] ? [srn] : [null]) : (srnToTypeObjKeys.length ? srnToTypeObjKeys : [null]),
     {
       date: d,
       month: m,
