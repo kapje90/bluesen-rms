@@ -124,13 +124,39 @@
 								<div class="selected-option" data-value="$none">항목 선택</div>
 								<div class="options-container" hidden>
 										<div class="option" data-value="$none">항목 선택</div>
-										<% for(const item of alarmItems) { %>
-												<div class="option" 
-														data-value="<%=item.name%>"
-														data-type="<%=item.type%>"
-														data-dtype="<%=item.ad_type%>">
-																<%=item.description%>
-												</div>
+										<%
+											const sortedItems = [...alarmItems].sort((a, b) => a.type - b.type);
+											let typeGreaterThanTwoStartIndex = -1;
+											let typeGreaterThanTwoEndIndex = -1;
+											
+											for (let i = 0; i < sortedItems.length; i++) {
+												if (sortedItems[i].type >= 2) {
+													if (typeGreaterThanTwoStartIndex === -1) {
+														typeGreaterThanTwoStartIndex = i;
+													}
+													typeGreaterThanTwoEndIndex = i;
+												}
+											}
+										%>
+
+										<% for(let i = 0; i < sortedItems.length; i++) { 
+											const item = sortedItems[i];
+											let additionalClass = '';
+											
+											if (i === typeGreaterThanTwoStartIndex) {
+												additionalClass = 'cancel_line_start';
+											} else if (i === typeGreaterThanTwoEndIndex) {
+												additionalClass = 'cancel_line_end';
+											}
+										%>
+											<div 
+												class="option <%= additionalClass %>" 
+												data-value="<%= item.name %>"
+												data-type="<%= item.type %>"
+												data-dtype="<%= item.ad_type %>"
+											>
+													<%= item.description %>
+											</div>
 										<% } %>
 								</div>
 								<select name="alarm_item" hidden>
