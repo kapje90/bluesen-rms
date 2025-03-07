@@ -178,9 +178,9 @@ select {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
-    background: url(/images/desktop/icon_select_arrow.svg) center right 10px no-repeat;
+    background: url(/images/desktop/icon_select_arrow_black.svg) center right 10px no-repeat;
     background-size: contain;
-    background-size: 15px;
+    background-size: 10px;
 	padding-right: 25px;
 }
 textarea{
