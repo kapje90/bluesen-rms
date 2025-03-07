@@ -140,7 +140,7 @@ document.querySelectorAll('.page_name.history .table_wrap tbody tr').forEach(tr 
     levelEle.style.color = color;
     levelEle.style.border = `1px solid ${color}`;
     levelEle.style.padding = `3px 8px`;
-    levelEle.style.width = `26px`;
+    levelEle.style.width = `27px`;
     levelEle.style.display = `inline-block`;
     levelEle.style['border-radius'] = `7px`;
     datetimeEle.style.color = color;
