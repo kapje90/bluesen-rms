@@ -39,16 +39,16 @@ bt_tabbar : 101
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%); */
-	position: relative;
+    position: relative;
     color: #fff;
     text-align: left;
     white-space: nowrap;
-    width: calc(100% - 100px);
+    width: calc(100% - 26vw);
     overflow: hidden;
-    text-overflow: ellipsis; /* 텍스트 넘칠 경우 말줄임표 */
-	font-size: 4.444vw;
-	font-weight: 500;
-	padding-left: 3vw;
+    text-overflow: ellipsis;
+    font-size: 4.444vw;
+    font-weight: 500;
+    padding-left: 3vw;
 }
 .header .in .left{
 	margin-right: -3vw;
