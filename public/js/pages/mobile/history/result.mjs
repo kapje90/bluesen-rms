@@ -16,9 +16,9 @@ const alarmLevelColorApply = (element) => {
     const border = `1px solid ${color}`;
     alarmLevel.style.backgroundColor = color;
     alarmLevel.style.border = border;
-    if (alarmLevel.previousElementSibling) {
-      alarmLevel.previousElementSibling.style.border = border;
-    }
+    // if (alarmLevel.previousElementSibling) {
+    //   alarmLevel.previousElementSibling.style.border = border;
+    // }
   }
 };
 
