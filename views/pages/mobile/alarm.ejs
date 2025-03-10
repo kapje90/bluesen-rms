@@ -117,7 +117,7 @@
 								<div key="alarm_datetime" class="date">
 									<%=formatDate(alarm_occ_time)%>
 									<% if (alarm_state === 0 && alarm_free_time) { %>
-										~
+										<br>
 										<%=formatDate(alarm_free_time)%>
 									<% } %>
 								</div>

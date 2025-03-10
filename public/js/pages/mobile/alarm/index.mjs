@@ -258,7 +258,7 @@ class Alarm {
     const occTime = this._parseAlarmTime(occ);
     const freeTime = this._parseAlarmTime(free || '');
     const element = this.element.querySelector('div[key=alarm_datetime]');
-    const innerHTML = `${this._writeAlarmTime(occTime)}${freeTime ? ' ~ ' + this._writeAlarmTime(freeTime) : ''}`;
+    const innerHTML = `${this._writeAlarmTime(occTime)}${freeTime ? '<br>' + this._writeAlarmTime(freeTime) : ''}`;
     element.innerHTML = innerHTML;
   }
   setAlarmItem(item) {
