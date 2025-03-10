@@ -314,10 +314,12 @@ const openModal = (usage, data) => {
     if (optionType === '2') {
       alarm_level_ele.disabled = true;
       alarm_free_string_ele.disabled = true;
+      alarm_delay_ele.disabled = true;
     }
     else {
       alarm_level_ele.disabled = false;
       alarm_free_string_ele.disabled = false;
+      alarm_delay_ele.disabled = false;
     }
   };
 
