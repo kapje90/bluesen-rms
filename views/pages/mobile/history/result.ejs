@@ -91,8 +91,15 @@
 							}
 						%>
 						<div class="top_tit">
-							<div key="alarm_item" class="left"><%=alarm_occ_string%></div>	
-							<div class="right"><span key="address"><%=srnToTypeObj[alarm.device_srn].address%></span> <span class="tag"><%=srnToTypeObj[alarm.device_srn].type%></span></div>
+							<div key="alarm_item" class="left">
+								<%=alarm_occ_string%>
+							</div>	
+							<div class="right">
+								<div key="address" class="adr_wrap">
+									<%=srnToTypeObj[alarm.device_srn].address%>
+								</div> 
+								<div key="alarm_level" class="num"><%=alarm_level%></div>
+							</div>
 						</div>
 						<div class="bottom_info">
 							<div class="wrap left">
@@ -107,8 +114,11 @@
 								</div>
 							</div>
 							<div class="wrap right">
-								<div class="text">경보레벨</div>
-								<div key="alarm_level" class="num"><%=alarm_level%></div>
+								<div class="move_arrow_wrap">
+									<a href="<%=`/m/list/${alarm.device_type}/${alarm.device_srn}`%>">
+										<img src="/images/mobile/icon_alert_arrow.svg" alt="장치 바로가기 이미지">
+									</a>
+								</div>
 							</div>
 						</div>
 					</div>
