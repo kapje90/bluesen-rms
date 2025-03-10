@@ -74,7 +74,7 @@
 							if(alarm_state === 0) {
 								if(alarm.alarm_type === 8) {
 									tag = 'hyphen';
-									tagText = '-';
+									tagText = '&nbsp;';
 								}
 								else {
 									tag = 'clear';
@@ -104,7 +104,7 @@
 						<div class="bottom_info">
 							<div class="wrap left">
 								<!-- tag 종류 : occurrence_1 Occurrence_0 recognition clear -->
-								<div key="alarm_state" class="tag <%=tag%>"><%=tagText%></div>
+								<div key="alarm_state" class="tag <%=tag%>"><%-tagText%></div>
 								<div key="alarm_datetime" class="date">
 									<%=formatDate(alarm_occ_time)%>
 									<% if (alarm_state === 0 && alarm_free_time) { %>

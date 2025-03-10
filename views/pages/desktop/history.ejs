@@ -330,7 +330,7 @@
 								if(alarm_state === 0) {
 									if(alarm.alarm_type === 8) {
 										tag = 'hyphen';
-										tagText = '-';
+										tagText = '&nbsp;';
 									}
 									else {
 										tag = 'clear';
@@ -360,7 +360,7 @@
 								<td><%=alarm.duration_time ? alarm.duration_time : '-'%></td>
 								<td key="alarm_state" class="<%=tag%>">
 									<span>
-										<%=tagText%>
+										<%-tagText%>
 									</span>
 								</td>
 								<td key="alarm_level">
