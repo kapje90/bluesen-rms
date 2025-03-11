@@ -73,7 +73,7 @@ const registAPI = (id, pw) => {
         window.location.href = '/login';
       }
       else {
-        if (data.code === 'ERR_CTR_AUTH_USER_001') alert('서버에서 에러가 발생하였습니다. 관리자에게 문의해 주십시오.');
+        if (data.code === 'ERR_CTR_AUTH_USER_001') alert('서버에서 에러가 발생하였습니다. 고객센터에 문의해 주세요.');
         else if (data.code === 'ERR_CTR_AUTH_USER_003') {
           alert('이미 등록된 패스워드가 존재합니다.');
           window.location.href = '/login';
@@ -85,7 +85,7 @@ const registAPI = (id, pw) => {
     })
     .catch(error => {
       console.error('Login failed:', error);
-      alert('예상치 못한 이유로 실패하였습니다. 잠시 후 다시 시도해 주세요.');
+      alert('서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
     });
 };
 

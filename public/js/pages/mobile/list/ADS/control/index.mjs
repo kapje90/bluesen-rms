@@ -325,13 +325,13 @@ const requestValve = (key, okAction, restoreAction) => {
       else {
         restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
-        else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
       restoreAction && restoreAction();
-      openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -376,13 +376,13 @@ const requestValveSetting = (value, okAction, restoreAction) => {
       else {
         restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
-        else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
       restoreAction && restoreAction();
-      openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -421,12 +421,12 @@ const requestDeviceReboot = (okAction, restoreAction) => {
       // openFailPop('리부팅 요청을 성공적으로 전송하였습니다.');
       else {
         if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
-        else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
-      openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -612,7 +612,7 @@ socket.on("deviceData", (data) => {
       if (data.data === 'success') actions.okAction && actions.okAction();
       else {
         actions.restoreAction && actions.restoreAction();
-        openFailPop((actions.name || '') + '요청 처리가 실패하였습니다. 잠시 후 다시 시도해 주세요.');
+        openFailPop((actions.name || '') + '요청 처리 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
       }
     }
   }

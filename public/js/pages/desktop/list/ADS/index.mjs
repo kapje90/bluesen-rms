@@ -251,14 +251,14 @@ const requestCleaning = (key, okAction, restoreAction) => {
       else {
         restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
 
     })
     .catch(err => {
       console.error(err);
       restoreAction && restoreAction();
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -295,13 +295,13 @@ const requestDatRefresh = (img, okAction, restoreAction) => {
       else {
         restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
       restoreAction && restoreAction();
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -657,13 +657,13 @@ const requestFanTemperature = (key, name, value, okAction, restoreAction) => {
       else {
         restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
       restoreAction && restoreAction();
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -933,13 +933,13 @@ const requestValve = (key, okAction, restoreAction) => {
       else {
         restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
       restoreAction && restoreAction();
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -982,13 +982,13 @@ const requestValveSetting = (value, okAction, restoreAction) => {
       else {
         restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
       restoreAction && restoreAction();
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -1024,12 +1024,12 @@ const requestDeviceReboot = (okAction, restoreAction) => {
       }
       else {
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -1057,7 +1057,7 @@ socket.on("deviceData", (data) => {
       if (data.data === 'success') actions.okAction();
       else {
         const actionName = actions.restoreAction();
-        alert(actionName + ' 요청 처리가 실패하였습니다. 잠시 후 다시 시도해 주세요.');
+        alert(actionName + ' 요청 처리 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
       }
     }
   }
@@ -1150,13 +1150,13 @@ const outputRequest = (
       else {
         restoreAction && restoreAction();
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       restoreAction && restoreAction();
       console.error(err);
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -1618,12 +1618,12 @@ const createAlarmSetting = (popup, alarmListButtonClick) => {
         else if (res.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
         else if (res.msg && res.msg.body) alert('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
         else
-          alert('실패하였습니다');
+          alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -1710,12 +1710,12 @@ const updateAlarmSetting = (popup, alarm, staleData) => {
         else if (res.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
         else if (res.msg && res.msg.body) alert('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
         else
-          alert('실패하였습니다');
+          alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -1753,12 +1753,12 @@ const deleteAlarmSetting = (popup, alarm) => {
       }
       else {
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        else alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
       console.error(err);
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 

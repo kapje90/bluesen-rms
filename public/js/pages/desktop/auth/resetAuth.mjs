@@ -73,9 +73,9 @@ const registAPI = (pw) => {
         window.location.href = '/login';
       }
       else {
-        if (data.code === 'ERR_CTR_AUTH_USER_001') alert('서버에서 에러가 발생하였습니다. 관리자에게 문의해 주십시오.');
+        if (data.code === 'ERR_CTR_AUTH_USER_001') alert('서버에서 에러가 발생하였습니다. 고객센터에 문의해 주세요.');
         else if (data.code === 'ERR_CTR_AUTH_USER_004') {
-          alert('활성화 되지 않은 계정은 비밀번호를 초기화할 수 없습니다. 관리자에게 문의해 주십시오.');
+          alert('활성화 되지 않은 계정은 비밀번호를 초기화할 수 없습니다. 고객센터에 문의해 주세요.');
           window.location.href = '/login';
         }
         else alert('잘못된 형식의 패스워드 입니다. 수정 후 다시 시도해 주세요.');
@@ -83,7 +83,7 @@ const registAPI = (pw) => {
     })
     .catch(error => {
       console.error('Login failed:', error);
-      alert('예상치 못한 이유로 실패하였습니다. 잠시 후 다시 시도해 주세요.');
+      alert('서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
     });
 };
 

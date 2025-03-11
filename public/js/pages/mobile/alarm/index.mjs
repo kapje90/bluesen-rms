@@ -435,7 +435,7 @@ const autoAalarmRecognitionAction = (element) => {
       }
     })
     .catch(err => {
-      // openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      // openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -464,10 +464,10 @@ const alarmRecognitionAction = (e) => {
         alarm.setAlarmState(3);
       }
       else
-        openFailPop('경보 인식 처리가 실패하였습니다');
+        openFailPop('경보 인식 처리 중 일시적인 문제가 발생했습니다. 네트워크 확인 후 다시 시도해주세요.');
     })
     .catch(err => {
-      openFailPop('경보 인식 처리가 실패하였습니다. 잠시 후 다시 시도해주세요.');
+      openFailPop('경보 인식 처리 중 일시적인 문제가 발생했습니다. 네트워크 확인 후 다시 시도해주세요.');
     });
 };
 

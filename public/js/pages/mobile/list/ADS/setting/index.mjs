@@ -166,11 +166,11 @@ const createAlarmSetting = (modal, close) => {
         else if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
         else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
         else
-          openFailPop('실패하였습니다');
+          openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
-      openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -207,20 +207,20 @@ const updateAlarmSetting = (modal, close) => {
         });
       }
       else {
-        if (data.code === 'ERR_CTR_DVCS_ALRM_006') openFailPop('알수없는 경보 항목.');
-        else if (data.code === 'ERR_CTR_DVCS_ALRM_007') openFailPop('알수없는 경보 종류.');
-        else if (data.code === 'ERR_CTR_DVCS_ALRM_008') openFailPop('알수없는 경보 레벨');
-        else if (data.code === 'ERR_CTR_DVCS_ALRM_011') openFailPop('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다.');
-        else if (data.code === 'ERR_CTR_DVCS_ALRM_012') openFailPop('선택한 경보 종류는 무조건 경보 레밸이 9이어야 합니다.');
-        else if (data.code === 'ERR_CTR_DVCS_ALRM_014') alert('이미 등록된 경보 설정입니다.');
-        else if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
+        if (data.code === 'ERR_CTR_DVCS_ALRM_006') openFailPop('알수없는 경보 항목입니다. 다시 시도해 주세요.');
+        else if (data.code === 'ERR_CTR_DVCS_ALRM_007') openFailPop('알수없는 경보 종류입니다. 다시 시도해 주세요.');
+        else if (data.code === 'ERR_CTR_DVCS_ALRM_008') openFailPop('알수없는 경보 레벨입니다. 다시 시도해 주세요.');
+        else if (data.code === 'ERR_CTR_DVCS_ALRM_011') openFailPop('선택한 경보 종류는 해당 경보 항목과 연관되지 않습니다. 다시 시도해 주세요.');
+        else if (data.code === 'ERR_CTR_DVCS_ALRM_012') openFailPop('선택한 경보 종류는 무조건 경보 레밸이 9이어야 합니다. 다시 시도해 주세요.');
+        else if (data.code === 'ERR_CTR_DVCS_ALRM_014') alert('이미 등록된 경보 설정입니다. 다른 경보항목이나 경보종류를 선택해 주세요.');
+        else if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다. 고객센터에 문의해 주세요.');
         else if (data.msg && data.msg.body) openFailPop('경보 항목, 경보 종류, 경보 문자열 및 해제문자열은 필수 값이고 HiHi, High, Low, LoLo는 경보항목의 데이터 범위를 넘으면 안됩니다.');
         else
-          openFailPop('실패하였습니다');
+          openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
-      openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
@@ -249,11 +249,11 @@ const deleteAlarmSetting = (modal, close) => {
       }
       else {
         if (data.code === 'ERR_SRV_AUTH_018') openFailPop('권한이 없습니다.');
-        else openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+        else openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
     .catch(err => {
-      openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      openFailPop('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
