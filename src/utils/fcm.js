@@ -84,9 +84,12 @@ const sendFCMNotification = async (notification, tokens, options = {}) => {
                 color, sound: sound?.url
               }
             }),
+            fcmOptions: {
+              link: '/alarm',
+            },
           },
           data: cleanObj({
-            sound: sound?.url, 
+            sound: sound?.url,
             color
           }),
           tokens: batch.map(t => t.token)
