@@ -111,7 +111,7 @@ module.exports = {
             // ContentInstance 생성일 경우
             if (noti.resourceType === 'cin') {
 
-              const data = await processContentDataSend(device, noti.cnt, noti);
+              const data = await processContentDataSend(device, noti.cnt, noti, noti.prn);
               if (data) {
                 deviceStore.update(noti.aeId, noti.cnt, data);
               }
