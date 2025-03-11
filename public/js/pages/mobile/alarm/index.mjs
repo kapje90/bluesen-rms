@@ -464,10 +464,10 @@ const alarmRecognitionAction = (e) => {
         alarm.setAlarmState(3);
       }
       else
-        openFailPop('실패하였습니다');
+        openFailPop('경보 인식 처리가 실패하였습니다');
     })
     .catch(err => {
-      openFailPop('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      openFailPop('경보 인식 처리가 실패하였습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 

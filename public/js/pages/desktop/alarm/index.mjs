@@ -439,10 +439,10 @@ const alarmRecognitionAction = (e) => {
         alarm.setAlarmState(3);
       }
       else
-        alert('실패하였습니다');
+        alert('경보 인식 처리가 실패하였습니다');
     })
     .catch(err => {
-      alert('실패하였습니다. 잠시 후 다시 시도해주세요.');
+      alert('경보 인식 처리가 실패하였습니다. 잠시 후 다시 시도해주세요.');
     });
 };
 
