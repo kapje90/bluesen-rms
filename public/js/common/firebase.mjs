@@ -344,16 +344,20 @@ const alarmManager = {
 messaging && onMessage(messaging, (payload) => {
   console.log('Message received. ', payload);
   if (Notification.permission === "granted") {
-    // 모든 탭에서 초기 알림은 표시 (사용자에게 즉시 알림)
+    // URL 정보 추출 또는 기본값 설정
+    const clickUrl = payload.data?.url || '/alarm';
+    
+    // 알림 생성 시 data 필드에 URL 포함
     new Notification(
       payload.notification.title,
       {
         body: payload.notification.body,
-        requireInteraction: false
+        requireInteraction: false,
+        data: { url: clickUrl }  // 명시적으로 URL 정보 포함
       }
     );
 
-    // 주기적 알림 시스템에 추가 (하나의 탭만 담당)
+    // 주기적 알림 시스템에 추가
     alarmManager.addAlarm(payload);
   }
 });

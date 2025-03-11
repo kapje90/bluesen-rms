@@ -108,21 +108,43 @@ messaging.onBackgroundMessage((payload) => {
 });
 
 // 알림 클릭 핸들러
+// firebase-messaging-sw.js 파일에 다음 코드 추가/수정
+
 self.addEventListener('notificationclick', (event) => {
+  // 알림 닫기
   event.notification.close();
   
-  // 알림 데이터에서 URL 추출
-  const url = event.notification.data?.url || '/alarm';
+  // 이동할 URL 결정 (기본값은 /alarm)
+  let targetUrl = '/alarm';
   
-  // 클라이언트 창 열기/포커스
+  // notification.data에서 URL 추출 시도
+  if (event.notification.data && event.notification.data.url) {
+    targetUrl = event.notification.data.url;
+  }
+  
+  // FCM 페이로드에서 URL 추출 시도 (FCM_MSG에 데이터가 있을 수 있음)
+  if (event.notification.data && event.notification.data.FCM_MSG) {
+    const fcmData = event.notification.data.FCM_MSG.data;
+    if (fcmData && fcmData.url) {
+      targetUrl = fcmData.url;
+    }
+  }
+  
+  // 클릭 이벤트 처리 - 열린 창으로 이동하거나 새 창 열기
   event.waitUntil(
-    clients.matchAll({type: 'window'}).then(clientList => {
+    clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    }).then(clientList => {
+      // 이미 열린 창이 있는지 확인
       for (const client of clientList) {
-        if (client.url.includes(self.location.origin) && 'focus' in client) {
-          return client.focus();
+        // 같은 도메인의 창이 있으면 해당 URL로 이동하고 포커스
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          return client.navigate(targetUrl).then(client => client.focus());
         }
       }
-      return clients.openWindow(url);
+      // 열린 창이 없으면 새 창 열기
+      return clients.openWindow(targetUrl);
     })
   );
 });
