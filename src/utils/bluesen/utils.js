@@ -8,12 +8,13 @@ const logger = require('../../../logger');
  */
 const parseAeAndCntFromSur = (sur) => {
   const parts = sur.split('/');
-  const cnt = parts.slice(2, -1).join('/');
+  const cntPath = parts.slice(2, -1);
+  const cnt = cntPath.join('/');
 
   return {
     aeId: parts[1],
     prn: cntPath.length > 0 ? cntPath[cntPath.length - 1] : null,
-    cnt: cnt
+    cnt
   };
 };
 
@@ -42,7 +43,7 @@ const parseNotification = (topic, message) => {
   try {
     const notiContent = message.pc['m2m:sgn'];
     const sur = notiContent.sur;
-    const { aeId, cnt, prn  } = parseAeAndCntFromSur(sur);
+    const { aeId, cnt, prn } = parseAeAndCntFromSur(sur);
 
     const nev = notiContent.nev;
     const net = nev.net;
