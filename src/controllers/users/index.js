@@ -126,7 +126,7 @@ const getUsers = wrapAsyncDBController(async (req, res) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const createUser = wrapAsyncDBController(async (req, res) => {
   try {
@@ -239,7 +239,7 @@ const deleteUsers = wrapAsyncDBController(async (req, res) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const getUser = wrapAsyncDBController(async (req, res) => {
   try {
@@ -289,7 +289,7 @@ const getUser = wrapAsyncDBController(async (req, res) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const updateUser = wrapAsyncDBController(async (req, res) => {
   try {
@@ -401,7 +401,7 @@ const deleteUser = wrapAsyncDBController(async (req, res) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 module.exports = {
   getUsers,

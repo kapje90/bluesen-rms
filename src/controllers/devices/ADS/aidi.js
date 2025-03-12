@@ -65,7 +65,7 @@ const getLastAI = wrapAsyncDBController(async (req, res, next) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const getLastDI = wrapAsyncDBController(async (req, res, next) => {
   try {
@@ -89,7 +89,7 @@ const getLastDI = wrapAsyncDBController(async (req, res, next) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const getAI = wrapAsyncDBController(async (req, res, next) => {
   try {
@@ -151,7 +151,7 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const getDI = wrapAsyncDBController(async (req, res, next) => {
   try {
@@ -214,7 +214,7 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 module.exports = {
   getLastAI,

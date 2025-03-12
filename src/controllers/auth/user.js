@@ -114,7 +114,7 @@ const getUserInfo = wrapAsyncDBController(async (req, res) => {
     logger.error(error);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const updateUserInfo = wrapAsyncDBController(async (req, res) => {
   try {
@@ -140,7 +140,7 @@ const updateUserInfo = wrapAsyncDBController(async (req, res) => {
     logger.error(error);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const withdrawalUserInfo = wrapAsyncDBController(async (req, res) => {
   try {
@@ -313,7 +313,7 @@ const createAlarmSetting = wrapAsyncDBController(async (req, res, next) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const getAlarmSetting = wrapAsyncDBController(async (req, res, next) => {
   try {
@@ -329,7 +329,7 @@ const getAlarmSetting = wrapAsyncDBController(async (req, res, next) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 module.exports = {
   getUserInfo,

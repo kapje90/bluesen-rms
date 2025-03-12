@@ -9,4 +9,4 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     bottomTabbarTargetOn: 'main',
     alarmCount,
   });
-});
+}, false);

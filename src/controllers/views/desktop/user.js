@@ -82,4 +82,4 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       SUPERADMIN_ROLE_IDX: RmsRolesRepository.SUPER_ADMIN_IDX
     }
   );
-});
+}, false);

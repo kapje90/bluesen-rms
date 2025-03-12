@@ -1,6 +1,6 @@
 const express = require('express');
 
-const { withTransaction } = require('../../config/db');
+const { withTransaction, withConnection } = require('../../config/db');
 const response = require('../utils/response');
 const config = require('../../config');
 const logger = require('../../logger');
@@ -77,7 +77,7 @@ const wrapAsyncController = (fn) => {
 /**
  * @param {(req: NewExpressRequest, res: NewExpressResponse, next: express.NextFunction) => Promise<any>} fn 
  */
-const wrapAsyncDBController = (fn) => {
+const wrapAsyncDBController = (fn, transaction_mode = true) => {
   /**
    * @param {express.Request} req
    * @param {express.Response} res
@@ -86,12 +86,14 @@ const wrapAsyncDBController = (fn) => {
   return (req, res, next) => {
     wrapResponse(res);
 
-    withTransaction(async (conn) => {
+    const getConnection = transaction_mode ? withTransaction : withConnection;
+
+    getConnection(async (conn) => {
       try {
         req.dbConn = conn;
-        
+
         const result = await Promise.resolve(fn(req, res, next));
-        
+
         if (!res.headersSent) {
           if (result !== undefined) {
             res.send(result);
@@ -99,7 +101,7 @@ const wrapAsyncDBController = (fn) => {
             next();
           }
         }
-        
+
         return result;
       } catch (error) {
         if (!res.headersSent) {

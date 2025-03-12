@@ -111,4 +111,4 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       }
     }
   );
-});
+}, false);

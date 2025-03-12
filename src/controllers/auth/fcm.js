@@ -16,7 +16,7 @@ const getFCM = wrapAsyncDBController(async (req, res) => {
     SUCCESS_CODES.GET_FCM_INFO,
     data
   );
-});
+}, false);
 
 const postFCM = wrapAsyncDBController(async (req, res) => {
   const body = req.body;
@@ -29,7 +29,7 @@ const postFCM = wrapAsyncDBController(async (req, res) => {
     SUCCESS_CODES.REGIST_FCM_TKN,
     result,
   );
-});
+}, false);
 
 const putFCM = wrapAsyncDBController(async (req, res) => {
   const body = req.body;
@@ -42,7 +42,7 @@ const putFCM = wrapAsyncDBController(async (req, res) => {
     SUCCESS_CODES.UPDATE_FCM_TKN,
     result,
   );
-});
+}, false);
 
 const patchFCM = wrapAsyncDBController(async (req, res) => {
   const body = req.body;
@@ -60,7 +60,7 @@ const patchFCM = wrapAsyncDBController(async (req, res) => {
     SUCCESS_CODES.UPDATE_FCM,
     result
   );
-});
+}, false);
 
 module.exports = {
   getFCM,

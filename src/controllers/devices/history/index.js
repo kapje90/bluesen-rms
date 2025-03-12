@@ -79,7 +79,7 @@ const findHistory = wrapAsyncDBController(async (req, res) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const resetAlarmCount = wrapAsyncDBController(async (req, res) => {
   try {
@@ -95,7 +95,7 @@ const resetAlarmCount = wrapAsyncDBController(async (req, res) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 module.exports = {
   findHistory,

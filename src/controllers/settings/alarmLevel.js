@@ -1,6 +1,6 @@
 const logger = require('../../../logger');
 
-const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
+const { wrapAsyncDBController, wrapAsyncController } = require('../../middleware/asyncWrapper');
 
 const AlarmSoundRepository = require('../../core/repository/alarmSound');
 const AlarmColorRepository = require('../../core/repository/alarmColor');
@@ -35,7 +35,7 @@ const levelInfo = wrapAsyncDBController(async (req, res, next) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const updateLevel = wrapAsyncDBController(async (req, res, next) => {
   try {
@@ -52,7 +52,7 @@ const updateLevel = wrapAsyncDBController(async (req, res, next) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
 const resetLevel = wrapAsyncDBController(async (req, res, next) => {
   try {
@@ -80,9 +80,9 @@ const resetLevel = wrapAsyncDBController(async (req, res, next) => {
     logger.error(err);
     throw ERROR_CODES.UNEXPECTED_ERROR;
   }
-});
+}, false);
 
-const soundInfo = wrapAsyncDBController(async (req, res, next) => {
+const soundInfo = wrapAsyncController(async (req, res, next) => {
   try {
     return res.success(SUCCESS_CODES.SOUND_INFO, AlarmSoundRepository.list);
   }
@@ -95,7 +95,7 @@ const soundInfo = wrapAsyncDBController(async (req, res, next) => {
   }
 });
 
-const colorInfo = wrapAsyncDBController(async (req, res, next) => {
+const colorInfo = wrapAsyncController(async (req, res, next) => {
   try {
     return res.success(SUCCESS_CODES.COLOR_INFO, AlarmColorRepository.list);
   }

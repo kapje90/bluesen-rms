@@ -56,4 +56,4 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       nextDevice,
     }
   );
-});
+}, false);

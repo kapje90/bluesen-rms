@@ -76,7 +76,7 @@ module.exports.filter = wrapAsyncDBController(async (req, res) => {
     selected: { dt, al, at, as, ait, ia, am },
     DEFAULT_ALARM_HISTORY_PEROID: config.const.DEFAULT_ALARM_HISTORY_PEROID,
   });
-});
+}, false);
 
 module.exports.result = wrapAsyncDBController(async (req, res) => {
   let {
@@ -157,4 +157,4 @@ module.exports.result = wrapAsyncDBController(async (req, res) => {
     DEFAULT_ALARM_HISTORY_PEROID: config.const.DEFAULT_ALARM_HISTORY_PEROID,
     alarmCount,
   });
-});
+}, false);

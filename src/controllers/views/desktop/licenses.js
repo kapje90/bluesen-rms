@@ -1,8 +1,8 @@
-const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
+const { wrapAsyncController } = require('../../../middleware/asyncWrapper');
 
 const RmsAlarmSoundRepository = require('../../../core/repository/alarmSound');
 
-module.exports = wrapAsyncDBController(async (req, res, next) => {
+module.exports = wrapAsyncController(async (req, res, next) => {
   const sounds = [];
   RmsAlarmSoundRepository.list.forEach(v => {
     sounds.push({

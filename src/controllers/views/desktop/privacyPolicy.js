@@ -25,4 +25,4 @@ module.exports = wrapAsyncDBController(async (req, res, next) => {
     html: privacyPolicy.html,
     versions
   });
-});
+}, false);

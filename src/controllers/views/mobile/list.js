@@ -71,7 +71,7 @@ const _createADSController = (pageName) => {
       menuActive: pageName,
       ...other,
     });
-  });
+  }, false);
 };
 
 const ListByADS = wrapAsyncDBController(async (req, res) => {

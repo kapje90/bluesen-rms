@@ -41,4 +41,4 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     recogCount,
     startDate,
   });
-});
+}, false);
