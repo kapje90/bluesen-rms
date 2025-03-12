@@ -203,9 +203,9 @@ class AlarmService {
       pageSize = pageSize > 0 ? Number(pageSize) : 10;
     }
 
-    const alarmStatusㅍalues = [].concat(alarmStatus); // 단일 값도 배열로 변환
-    const alarm_state = alarmStatusㅍalues.filter(a => a === 0 || a === 1);
-    const hasRecog = alarmStatusㅍalues.includes(2);
+    const alarmStatusValues = [].concat(alarmStatus); // 단일 값도 배열로 변환
+    const alarm_state = alarmStatusValues.filter(a => a === 0 || a === 1);
+    const hasRecog = alarmStatusValues.includes(2);
     const result = await this.#alarmHistoryRep.search({
       startCreatedTime: start,
       endCreatedTime: end,
