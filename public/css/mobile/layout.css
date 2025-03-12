@@ -3562,6 +3562,8 @@ body.login-bg::after{
 }
 .logout-container .top_tit{
 	flex: 1;
+	display: flex;
+	flex-direction: column;
 }
 .logout-container .move_btn{
 	border: 1px solid #EC8E00;
@@ -3587,9 +3589,8 @@ body.login-bg::after{
 	line-height: 7.5vw;
 }
 .logout-container .top_tit .logo_box{
-	width: 19.444vw;
-	height: 19.444vw;
-	border-radius: 5.833vw;
+    padding: 6vw 6vw;
+    border-radius: 8.833vw;
 	margin: 0 auto;
 	display: flex;
 	align-items: center;
@@ -3597,7 +3598,7 @@ body.login-bg::after{
 	background-color: #1A3080;
 }
 .logout-container .top_tit .logo_box img{
-	width: 10vw;
+	width: 37vw;
 }
 .logout-bottom_area{
 	
