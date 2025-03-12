@@ -53,6 +53,7 @@ const _createADSController = (pageName) => {
         [deviceSrn],
         {
           startMonth: start,
+          alarmStatus: [0, 1, 2],
         }
       );
       const alarmList = alarmHistory.data;
