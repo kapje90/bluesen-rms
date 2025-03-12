@@ -4156,6 +4156,10 @@ input:-webkit-autofill:active {
 	width: 18px;
 	height: 18px;
 }
+.layer_popup.info .bottom_cont ul.info_wrap li .right_zone .chk_wrap .item label.disabled .box{
+    background: #ebebeb;
+    border: 1px solid #bfbfbf;
+}
 .layer_popup.info .bottom_cont ul.info_wrap li .right_zone .chk_wrap .item label .text{
 	margin-left: 8px;
 	font-size: 15px;
@@ -4191,6 +4195,7 @@ input:-webkit-autofill:active {
 	background: url(/images/desktop/icon_color_chk_white.svg) center center no-repeat;
 	background-size: contain;
 }
+
 .layer_popup.info .bottom_cont ul.info_wrap li.higher_account_status{
 	display: none;
 }
@@ -4417,8 +4422,8 @@ tr.highlighted td:first-child {
 
 .table_st01 tbody tr td.hyphen span{
 	border: 1px solid #222;
-    background-color: #fff;
-    color: #222;
+	background-color: #fff;
+	color: #222;
 	padding: 5px 10px;
 	font-size: 14px;
 	font-weight: 400;
