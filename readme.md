@@ -69,9 +69,11 @@
         |--------|----------|---------|------|
         | FAVICON_URL | **필수** | - | FCM 푸시 알림 전송시 포함될 아이콘 경로(웹에서만 필요) |
         | SLOW_DOWN_DELAY_AFTER | 선택 | 100 | 1분에 몇개의 요청을 최대 속도로 받을지 정합니다. |
+        | MAX_MEMORY_RESTART_MEGA_BYTE | 선택 | 500 | 웹 서버 클러스터가 재시작되는 최대 메모리 (기본 500메가) |
         | SYNC_SERVER_KILL_TIMEOUT | 선택 | 30000 | 동기화 서버 종료시 클린 작업을 얼마나 기다릴지 정합니다.(기본값 30초) |
         | SYNC_SERVER_DUPLICATED_TTL | 선택 | 20 | 동기화 서버의 중복 확인 캐쉬의 유지시간을 정합니다.(기본값 20초) |
         | SYNC_SERVER_DUPLICATED_CLEAN_PERIOD | 선택 | 120 | 동기화 서버의 중복 확인 캐쉬의 메모리 정리 간격을 정합니다.(기본값 120초) |
+        | SYNC_SERVER_MAX_MEMORY_RESTART_MEGA_BYTE | 선택 | 500 | 동기화 서버 클러스터가 재시작되는 최대 메모리 (기본 500메가) |
 
 2. Firebase sdk config 설정
     1. admin adk config 설정

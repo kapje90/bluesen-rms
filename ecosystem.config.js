@@ -15,7 +15,7 @@ module.exports = {
       shutdown_with_message: true,
       kill_timeout: config.SYNC_SERVER_KILL_TIMEOUT,
       ignore_watch: ["node_modules", "public", "views", "logs/**/*", '.git', '*.sql', '*.md', '*.example'],
-      max_memory_restart: '500M',
+      max_memory_restart: `${config.SYNC_SERVER_MAX_MEMORY_RESTART_MEGA_BYTE}M`,
       out_file: "/dev/null",
       error_file: "/dev/null",
       env_development: {
@@ -32,7 +32,7 @@ module.exports = {
       watch: true,
       wait_ready: true,
       ignore_watch: ["node_modules", "public", "views", "logs/**/*", '.git', '*.sql', '*.md', '*.example'],
-      max_memory_restart: '500M',
+      max_memory_restart: `${config.MAX_MEMORY_RESTART_MEGA_BYTE}M`,
       out_file: "/dev/null",
       error_file: "/dev/null",
       env_development: {
@@ -49,7 +49,7 @@ module.exports = {
       watch: false,
       shutdown_with_message: true,
       kill_timeout: config.SYNC_SERVER_KILL_TIMEOUT,
-      max_memory_restart: '500M',
+      max_memory_restart: `${config.SYNC_SERVER_MAX_MEMORY_RESTART_MEGA_BYTE}M`,
       env_production: {
         NODE_ENV: "production",
         PM2_SERVE_LOG_PATH: false,
@@ -63,7 +63,7 @@ module.exports = {
       exec_mode: "cluster",
       wait_ready: true,
       watch: false,
-      max_memory_restart: '500M',
+      max_memory_restart: `${config.MAX_MEMORY_RESTART_MEGA_BYTE}M`,
       wait_ready: true,
       env_production: {
         NODE_ENV: "production",
