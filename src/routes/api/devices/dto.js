@@ -224,7 +224,7 @@ const DevicesHistoryRequestDTO = {
     ).description('장치 일련번호'),
     d: Joi.number().integer().min(0).description('가져올 범위(단위: 일)'),
     m: Joi.number().integer().min(0).description('가져올 범위(단위: 개월)'),
-    dt: Joi.string().min(1).description('장치 타입'),
+    dt: Joi.string().min(1).case('upper').description('장치 타입'),
     al: Joi.number().integer().min(0).max(9).description('경보 레벨'),
     at: Joi.number().integer().min(0).max(8).description('경보 종류'),
     as: Joi.alternatives().try(
@@ -233,8 +233,17 @@ const DevicesHistoryRequestDTO = {
     ).description('경보 상태(해제: 0, 발생: 1, 인식: 2)'),
     sm: Joi.date().description('범위, 시작 일시, 사용시 `m` 쿼리는 무시됩니다.'),
     em: Joi.date().description('범위, 종료 일시, 사용시 `m` 쿼리는 무시됩니다.'),
+    ait: Joi.string().min(1).description('장치 설치 지역'),
+    am: Joi.string().min(1).description('경보 메시지'),
     p: Joi.number().integer().min(0).description('페이지 번호'),
     ps: Joi.number().integer().min(0).description('페이지 크기'),
+    dts: Joi.string().valid('asc', 'desc').description('장치 타입로 정렬'),
+    ils: Joi.string().valid('asc', 'desc').description('장치 주소로 정렬'),
+    ots: Joi.string().valid('asc', 'desc').description('경보 발생 시간으로 정렬'),
+    dus: Joi.string().valid('asc', 'desc').description('경보 유지 시간으로 정렬'),
+    lvs: Joi.string().valid('asc', 'desc').description('경보 레벨로 정렬'),
+    mode: Joi.string().valid('api', 'download').default('api').description('요청 모드를 설정'),
+    format: Joi.string().valid('xlsx', 'csv', 'json').default('xlsx').description('<b>mode<b>가 <b>download</b>일 때 다운로드할 파일 서식 지정')
   }).required()
 };
 

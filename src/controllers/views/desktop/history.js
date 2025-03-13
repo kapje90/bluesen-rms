@@ -116,6 +116,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
         total: alarmHistory.total,
         totalPages: alarmHistory.totalPages,
       },
+      sort: { dtSort, ilSort, otSort, duSort, lvSort },
       selected: { srn, dt, al, at, as, ait, ia, am },
       DEFAULT_ALARM_HISTORY_PEROID: config.const.DEFAULT_ALARM_HISTORY_PEROID,
       alarmCount,

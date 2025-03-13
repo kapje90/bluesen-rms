@@ -1,3 +1,5 @@
+const logger = require('../../logger');
+
 /**
  * 입력받은 배열은 크기만큼 잘라서 청크 분할
  * @param {Array} array 
@@ -123,6 +125,163 @@ const dateUtil = {
   getTodayDate: () => {
     const now = new Date(); // TODO: 사용자한테서 타임존값을 받아야함
     return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+};
+
+const dataTransformer = {
+  _utils: {
+    /**
+     * 
+     * @param {Date|string} date
+     * @returns {string}
+     */
+    formatDate: (date) => {
+      const dateObj = new Date(date);
+      if (isNaN(dateObj)) return '';
+
+      return dateUtil.format(dateObj, '%Y년 %m월 %d일');
+    },
+
+    /**
+     * 
+     * @returns {string} 
+     */
+    getFileNameTimestamp: () => {
+      const now = new Date();
+      return dateUtil.format(now, '%Y년 %m월 %d일 %H시 %M분');
+    }
+  },
+  transformJson: (jsonStr, format = 'string') => {
+    if (!jsonStr) return format === 'object' ? {} : '';
+
+    try {
+      const jsonObj = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+
+      if (format === 'string') {
+        return JSON.stringify(jsonObj);
+      } else if (format === 'object') {
+        return jsonObj;
+      } else if (format === 'flat') {
+        const result = {};
+        const flatten = (obj, prefix = '') => {
+          for (const key in obj) {
+            const propName = prefix ? `${prefix}.${key}` : key;
+            if (typeof obj[key] === 'object' && obj[key] !== null && !Array.isArray(obj[key])) {
+              flatten(obj[key], propName);
+            } else if (Array.isArray(obj[key])) {
+              result[propName] = JSON.stringify(obj[key]);
+            } else {
+              result[propName] = obj[key];
+            }
+          }
+        };
+        flatten(jsonObj);
+        return result;
+      } else if (format === 'sheet') {
+        return jsonObj;
+      }
+    } catch (e) {
+      logger.error('dataTransformer.transformJson:', e);
+      return format === 'object' ? {} : (jsonStr || '');
+    }
+  },
+
+  transformRow: (row, schema, format) => {
+    const transformed = {};
+
+    for (const key in schema) {
+      if (!row.hasOwnProperty(key)) continue;
+
+      const fieldDef = schema[key];
+      const type = typeof fieldDef === 'object' ? fieldDef.type : fieldDef;
+      const options = typeof fieldDef === 'object' ? fieldDef : {};
+      const value = row[key];
+
+      if (type === 'bit') continue;
+
+      if (type === 'json') {
+        if (format === 'xlsx' || format === 'csv') {
+          transformed[key] = dataTransformer.transformJson(value, options.format || 'string');
+        } else {
+          transformed[key] = dataTransformer.transformJson(value, options.format || 'object');
+        }
+
+        if (format === 'xlsx' && options.separate) {
+          transformed[`_json_${key}`] = value;
+        }
+      } else if (type === 'date') {
+        transformed[key] = dataTransformer._utils.formatDate(value);;
+      } else {
+        transformed[key] = value;
+      }
+    }
+
+    return transformed;
+  },
+
+  extractJsonFields: (data, schema, keyToDescription = null) => {
+    const jsonSheets = {};
+
+    const jsonFields = Object.entries(schema)
+      .filter(([key, def]) => {
+        const type = typeof def === 'object' ? def.type : def;
+        const options = typeof def === 'object' ? def : {};
+        return type === 'json' && (typeof options === 'object' ? options.separate : false);
+      })
+      .map(([key]) => key);
+
+    jsonFields.forEach(field => {
+      let allKeys = new Set();
+      const rows = [];
+
+      data.forEach((row, rowIndex) => {
+        if (!row[field]) return;
+
+        const jsonData = dataTransformer.transformJson(row[field], 'object');
+        if (typeof jsonData !== 'object') return;
+
+        Object.keys(jsonData).forEach(key => allKeys.add(key));
+
+        rows.push({
+          _rowIndex: rowIndex,
+          _parentId: row.id || `row_${rowIndex}`,
+          ...jsonData
+        });
+      });
+
+      let sheetName = field;
+      if (keyToDescription && keyToDescription[field]) {
+        sheetName = keyToDescription[field];
+      }
+
+      jsonSheets[field] = {
+        name: sheetName,
+        columns: Array.from(allKeys),
+        rows
+      };
+    });
+
+    return jsonSheets;
+  },
+
+  translateKeys: (data, keyToDescription) => {
+    if (!keyToDescription) return data;
+
+    return data.map(row => {
+      const translatedRow = {};
+
+      for (const key in row) {
+        if (key.startsWith('_')) {
+          translatedRow[key] = row[key];
+          continue;
+        }
+
+        const translatedKey = keyToDescription[key] || key;
+        translatedRow[translatedKey] = row[key];
+      }
+
+      return translatedRow;
+    });
   }
 };
 
@@ -280,6 +439,22 @@ const areValuesEqual = (a, b) => {
   return Object.is(a, b);
 };
 
+/**
+ * HEX 색상 코드(#RRGGBB)를 ARGB 형식으로 변환
+ * @param {string} hexColor - '#RRGGBB' 형식의 색상 코드
+ * @param {number} alpha - 0-255 사이의 알파 값 (기본값: 255=불투명)
+ * @returns {string} ARGB 형식의 색상 코드
+ */
+const hexToARGB = (hexColor, alpha = 255) => {
+  // # 제거
+  const hex = hexColor.replace('#', '');
+  
+  // 알파 채널 값을 16진수로 변환하고 앞에 추가
+  const alphaHex = alpha.toString(16).padStart(2, '0').toUpperCase();
+  
+  return alphaHex + hex.toUpperCase();
+}
+
 module.exports = {
   chunk,
   delay,
@@ -287,7 +462,9 @@ module.exports = {
   cleanObj,
   toTitleCase,
   dateUtil,
+  dataTransformer,
   parseCity,
   isEmail,
   trackChanges,
+  hexToARGB,
 };

@@ -271,12 +271,53 @@
 				</div>
 			</div>
 			<div class="right">
+				<%
+					const query = new URLSearchParams();
+					if(range.start)
+						query.append('sm', range.start.toISOString());
+					if(range.end)
+						query.append('em', range.end.toISOString());
+
+					if(selected.as?.includes(0) ?? true) 
+						query.append('as', 0);
+					if(selected.as?.includes(1) ?? true) 
+						query.append('as', 1);
+					if(selected.as?.includes(2) ?? true) 
+						query.append('as', 2);
+
+					if(selected.srn)
+						query.append('ds', selected.srn);
+					if(selected.dt)
+						query.append('dt', selected.dt);
+					if(selected.al)
+						query.append('al', selected.al);
+					if(selected.at)
+						query.append('at', selected.at);
+					if(selected.ait)
+						query.append('ait', selected.ait);
+					if(selected.ia)
+						query.append('ia', selected.ia);
+					if(selected.am)
+						query.append('am', selected.am);
+
+					if (sort.dtSort === 'asc' || sort.dtSort === 'desc') 
+						query.append('dts', sort.dtSort);
+					if (sort.ilSort === 'asc' || sort.ilSort === 'desc') 
+						query.append('ils', sort.ilSort);
+					if (sort.otSort === 'asc' || sort.otSort === 'desc') 
+						query.append('ots', sort.otSort);
+					if (sort.duSort === 'asc' || sort.duSort === 'desc') 
+						query.append('dus', sort.duSort);
+					if (sort.lvSort === 'asc' || sort.lvSort === 'desc') 
+						query.append('lvs', sort.lvSort);
+				%>
 				<button 
+					id="excel-download-btn"
 					type="button" 
 					class="btn excel" 
-					onclick="alert('기능 준비 중 입니다.')"
-					title="기능 준비 중 입니다."
-					aria-label="기능 준비 중 입니다."
+					title="엑셀로 받기"
+					aria-label="엑셀로 받기 버튼"
+					query="<%=query%>"
 				>
 					<i><img src="/images/desktop/icon_excel_white.svg" alt=""></i>
 					<span>엑셀로 받기</span>
