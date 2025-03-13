@@ -6,7 +6,6 @@ const passRegex = new RegExp([
   '\/api\/', '|',
   '\/plugins\/', '|',
   '\/actions\/', '|',
-  '\/m\/', '|',
   '\/css\/', '|',
   '\/fonts\/', '|',
   '\/images\/', '|',
@@ -41,12 +40,23 @@ const deviceRedirect = (req, res, next) => {
     res.cookie(COOKIE_NAME, preferredView, { maxAge: COOKIE_MAX_AGE, httpOnly: true });
   }
 
-  if (preferredView === 'all' || !req.useragent) {
+  if (preferredView === 'all') {
     return next();
   }
 
   if (!preferredView || (preferredView !== 'mobile' && preferredView !== 'desktop')) {
-    preferredView = req.useragent.isMobile ? 'mobile' : 'desktop';
+    const secChUaMobile = req.headers['sec-ch-ua-mobile'];
+
+    if (secChUaMobile !== undefined) {
+      preferredView = secChUaMobile === '?1' ? 'mobile' : 'desktop';
+    }
+    else if (req.useragent) {
+      preferredView = req.useragent.isMobile ? 'mobile' : 'desktop';
+    }
+    else {
+      preferredView = 'desktop';
+      console.warn('디바이스 타입을 감지할 수 없습니다. 기본값으로 desktop을 사용합니다.');
+    }
   }
 
   const isMobilePath = pathname.startsWith('/m/');
@@ -56,11 +66,9 @@ const deviceRedirect = (req, res, next) => {
     return next();
   }
   else if (preferredView === 'mobile' && !isMobilePath) {
-    // newPath = '/m' + pathname;
     newPath = '/m/main';
   }
   else if (preferredView === 'desktop' && isMobilePath) {
-    // newPath = pathname.substring(2);
     newPath = '/main';
   }
   else {
