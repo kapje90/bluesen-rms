@@ -233,13 +233,13 @@ class DeviceModal {
       });
   }
 
-  static delete(deviceType, srn) {
+  static delete(deviceType, srn, reload = true) {
     if (!confirm('장치 삭제시에 장치의 모든 데이터가 삭제됩니다. 계속 진행하시겠습니까?')) return;
 
     const url = `/api/devices/${deviceType}/${srn}`;
     const method = 'DELETE';
 
-    authenticatedFetch(url, {
+    return authenticatedFetch(url, {
       method,
       headers: {
         'X-Csrf-Token': getCsrfToken('csrf_access_token'),
@@ -250,7 +250,8 @@ class DeviceModal {
       })
       .then(data => {
         if (data.data) {
-          location.reload();
+          if (reload)
+            location.reload();
         }
         else
           alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
@@ -339,6 +340,7 @@ for (const deviceListItem of deviceListItems) {
   });
 }
 
+const selectDeviceObject = {};
 const totalCheckbox = document.querySelector('th:has(.total_chk input)');
 const eachCheckboxes = document.querySelectorAll('td:has(.each_chk input)');
 totalCheckbox.addEventListener('click', (e) => {
@@ -352,9 +354,20 @@ totalCheckbox.addEventListener('click', (e) => {
   });
 });
 eachCheckboxes.forEach(checkbox => {
+  const checkboxParent = checkbox.parentElement;
+  const srnEle = checkboxParent.querySelector('td[key="srn"]');
+  const deviceTypeEle = checkboxParent.querySelector('td[key="deviceType"]');
+  const srn = srnEle.getAttribute('value');
+  const deviceType = deviceTypeEle.getAttribute('value');
   checkbox.addEventListener('click', (e) => {
+    e.stopPropagation();
     const eachInput = e.currentTarget.querySelector('.each_chk input');
     eachInput.checked = !eachInput.checked;
+    if (eachInput.checked)
+      selectDeviceObject[srn] = deviceType;
+    else
+      delete selectDeviceObject[srn];
+
 
     const allChecked = Array.from(eachCheckboxes)
       .map(cb => cb.querySelector('.each_chk input'))
@@ -364,6 +377,39 @@ eachCheckboxes.forEach(checkbox => {
   });
 });
 
+const selectDeleteBtn = document.getElementById('select-delete-btn');
+selectDeleteBtn.addEventListener('click', async (e) => {
+  const selectDeviceObjectList = Object.entries(selectDeviceObject);
+
+  if (selectDeviceObjectList.length === 0) {
+    return alert('삭제할 항목을 선택해 주십시오.');
+  }
+
+  if (!confirm('정말로 삭제하시겠습니까?')) return;
+
+  const deletePromises = selectDeviceObjectList.map(async ([srn, deviceType]) => {
+    try {
+      await DeviceModal.delete(deviceType, srn, false);
+      return { success: true, srn };
+    } catch (error) {
+      return { success: false, srn };
+    }
+  });
+
+  const results = await Promise.all(deletePromises);
+
+  const successfulItems = results.filter(result => result.success);
+  const failedItems = results.filter(result => !result.success);
+
+  if (failedItems.length > 0) {
+    const failedSrns = failedItems.map(item => item.srn).join(', ');
+    alert(`다음 항목의 삭제 처리 중 일시적인 문제가 발생했습니다.  잠시 후 다시 시도해주세요. : ${failedSrns}`);
+  }
+
+  if (successfulItems.length > 0) {
+    window.location.reload();
+  }
+});
 
 
 const currentURL = new URL(location.href);

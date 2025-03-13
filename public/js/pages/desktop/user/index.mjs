@@ -404,6 +404,7 @@ totalCheckbox.addEventListener('click', (e) => {
 });
 eachCheckboxes.forEach(checkbox => {
   checkbox.addEventListener('click', (e) => {
+    e.stopPropagation();
     const eachInput = e.currentTarget.querySelector('.each_chk input');
     eachInput.checked = !eachInput.checked;
 
