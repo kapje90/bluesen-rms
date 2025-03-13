@@ -15,6 +15,7 @@ const passRegex = new RegExp([
   '\/firebase-messaging-sw.js', '|',
   '\/json\/', '|',
   '\/privacy-policy\/', '|',
+  '\/manuals\/', '|',
   '\/sounds\/',
   ')'
 ].join(''));
