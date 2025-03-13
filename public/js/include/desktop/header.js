@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', (e) => {
 
       })
       .catch(error => {
-        alert('로그아웃을 완료할 수 없습니다.<br>잠시 후 다시 시도해 주시기 바랍니다.');
+        alert('로그아웃을 완료할 수 없습니다.<br>잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
         console.error('Login failed:', error);
       });
   });

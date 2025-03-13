@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       })
       .catch(error => {
-        openFailPop('로그아웃을 완료할 수 없습니다.<br>잠시 후 다시 시도해 주시기 바랍니다.');
+        openFailPop('로그아웃을 완료할 수 없습니다.<br>잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
         console.error('Login failed:', error);
       });
   };
@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .then(data => {
         if (!data.data) {
           e.target.checked = !checked;
-          openFailPop('알림 설정을 변경하지 못했습니다.<br>잠시 후 다시 시도해 주시기 바랍니다.');
+          openFailPop('알림 설정을 변경하지 못했습니다.<br>잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
         }
       });
   };
