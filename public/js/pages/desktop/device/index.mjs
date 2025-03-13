@@ -233,8 +233,8 @@ class DeviceModal {
       });
   }
 
-  static delete(deviceType, srn, reload = true) {
-    if (!confirm('장치 삭제시에 장치의 모든 데이터가 삭제됩니다. 계속 진행하시겠습니까?')) return;
+  static delete(deviceType, srn, noCheck = false) {
+    if (!noCheck && !confirm('장치 삭제시에 장치의 모든 데이터가 삭제됩니다. 계속 진행하시겠습니까?')) return;
 
     const url = `/api/devices/${deviceType}/${srn}`;
     const method = 'DELETE';
@@ -250,7 +250,7 @@ class DeviceModal {
       })
       .then(data => {
         if (data.data) {
-          if (reload)
+          if (!noCheck)
             location.reload();
         }
         else
@@ -385,11 +385,11 @@ selectDeleteBtn.addEventListener('click', async (e) => {
     return alert('삭제할 항목을 선택해 주십시오.');
   }
 
-  if (!confirm('정말로 삭제하시겠습니까?')) return;
+  if (!confirm('장치 삭제시에 장치의 모든 데이터가 삭제됩니다. 계속 진행하시겠습니까?')) return;
 
   const deletePromises = selectDeviceObjectList.map(async ([srn, deviceType]) => {
     try {
-      await DeviceModal.delete(deviceType, srn, false);
+      await DeviceModal.delete(deviceType, srn, true);
       return { success: true, srn };
     } catch (error) {
       return { success: false, srn };
