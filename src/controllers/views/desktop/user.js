@@ -79,6 +79,14 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       organization,
       deviceAddress,
       higherAbleUsers,
+      sort: {
+        idSort,
+        nmSort,
+        ogSort,
+        emSort,
+        phSort,
+        lgSort,
+      },
       SUPERADMIN_ROLE_IDX: RmsRolesRepository.SUPER_ADMIN_IDX
     }
   );

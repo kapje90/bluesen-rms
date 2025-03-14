@@ -5,10 +5,11 @@ const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
 const RmsUserRepository = require('../../core/repository/user');
 const RmsRolesRepository = require('../../core/repository/roles');
 const RmsPermissionsRepository = require('../../core/repository/permissions');
-const RmsUserCredentialRepository = require('../../core/repository/userCredential');
 const RmsUserPermissionsRepository = require('../../core/repository/userPermissions');
 const RmsRegistrationTokenRepository = require('../../core/repository/registrationToken');
+
 const AuthService = require('../../core/service/auth');
+const DownloadService = require('../../core/service/download');
 
 const { cleanUserAgent, createMailFormat } = require('./utils');
 
@@ -79,17 +80,156 @@ const ERROR_CODES = {
 const getUsers = wrapAsyncDBController(async (req, res) => {
   try {
     const {
-      p = 1, ps = 10, r, org, da
+      p = 1, ps = 10, n, r, org, da,
+      ids, nms, ogs, ems, phs, lgs,
+      mode = 'api', format = 'xlsx',
     } = req.query;
 
-    const authSerivce = new AuthService(req.dbConn);
-    const result = await authSerivce.findAllPaginated({
-      role: r,
-      organization: org,
-      address: da,
-    },
-      p, ps);
+    const sort = [];
+    if (ids === 'asc' || ids === 'desc') sort.push({ column: 'user_id', direction: ids });
+    if (nms === 'asc' || nms === 'desc') sort.push({ column: 'name', direction: nms });
+    if (ogs === 'asc' || ogs === 'desc') sort.push({ column: 'organization', direction: ogs });
+    if (ems === 'asc' || ems === 'desc') sort.push({ column: 'email', direction: ems });
+    if (phs === 'asc' || phs === 'desc') sort.push({ column: 'phone', direction: phs });
+    if (lgs === 'asc' || lgs === 'desc') sort.push({ column: 'last_login_time', direction: lgs });
 
+    const authService = new AuthService(req.dbConn);
+
+    if (mode === 'download') {
+      const downloadService = new DownloadService();
+
+      const schema = {
+        user_id: 'string',
+        name: 'string',
+        organization: 'string',
+        role: 'string',
+        email: 'string',
+        phone: 'string',
+        last_login_time: 'string'
+      };
+
+      const keyToDescription = {
+        user_id: '사용자 ID',
+        name: '이름',
+        organization: '소속',
+        role: '권한',
+        email: '이메일',
+        phone: '연락처',
+        last_login_time: '마지막 로그인'
+      };
+
+      const dataLoader = async function* () {
+        let currentPage = 1;
+        const chunkSize = 1000;
+        let hasMoreData = true;
+
+        while (hasMoreData) {
+          const result = await authService.findAllPaginated(
+            {
+              isDeleted: false,
+              name: n,
+              role: r,
+              organization: org,
+              address: da,
+              ignoreRole: RmsRolesRepository.SUPER_ADMIN_IDX,
+            },
+            currentPage, chunkSize, sort
+          );
+
+          if (result.items && result.items.length > 0) {
+            const formattedData = result.items.map(user => {
+              return {
+                user_id: user.user_id,
+                name: user.name,
+                organization: user.organization || '',
+                role: RmsRolesRepository.idxToDescription[user.r_idx] || '',
+                email: user.email,
+                phone: user.phone || '',
+                last_login_time: user.last_login_time?.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+                  .replace(/[\s,]/g, '')
+                  .replace(/(?<=\d{4}\.\d{2}\.\d{2}\.)/, ' ') ?? '',
+              };
+            });
+
+            yield formattedData;
+            currentPage++;
+          } else {
+            hasMoreData = false;
+          }
+        }
+      };
+
+      switch (format.toLowerCase()) {
+        case 'xlsx':
+          const columnSettings = {
+            'user_id': { width: 21 },
+            'name': { width: 13.5, alignment: { horizontal: 'center' } },
+            'organization': { width: 13.5, alignment: { horizontal: 'center' } },
+            'role': { width: 6.5, alignment: { horizontal: 'center' } },
+            'email': { width: 21 },
+            'phone': { width: 15, alignment: { horizontal: 'center' } },
+            'last_login_time': { width: 16.5, alignment: { horizontal: 'center' } }
+          };
+
+          await downloadService.downloadExcelStream({
+            dataIterator: dataLoader(),
+            schema,
+            fileName: '사용자목록',
+            sheetName: '사용자목록',
+            styleCallbacks: {
+              column: (columnKey, columnIndex) => {
+                const setting = columnSettings[columnKey];
+                if (setting) {
+                  return {
+                    width: setting.width,
+                    alignment: setting.alignment
+                  };
+                }
+                return null;
+              }
+            },
+            res,
+            keyToDescription
+          });
+          break;
+        case 'csv':
+          await downloadService.downloadCSVStream({
+            dataIterator: dataLoader(),
+            schema,
+            fileName: '사용자목록',
+            res,
+            keyToDescription
+          });
+          break;
+        case 'json':
+          await downloadService.downloadJSONStream({
+            dataIterator: dataLoader(),
+            schema,
+            fileName: '사용자목록',
+            res,
+            keyToDescription,
+            pretty: true
+          });
+          break;
+        default:
+          throw ERROR_CODES.UNEXPECTED_ERROR;
+      }
+      return;
+    }
+
+    const result = await authService.findAllPaginated(
+      {
+        isDeleted: false,
+        name: n,
+        role: r,
+        organization: org,
+        address: da,
+        ignoreRole: RmsRolesRepository.SUPER_ADMIN_IDX,
+      },
+      p, ps, sort
+    );
+
+    // 기존 코드 유지...
     for (const user of result.items) {
       try {
         user.available_session_details = JSON.parse(user.available_session_details) ?? [];

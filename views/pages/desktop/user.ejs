@@ -227,7 +227,38 @@
 					<i><img src="/images/desktop/icon_excel_white.svg" alt=""></i>
 					<span>사용자 일괄등록</span>
 				</button>
-				<button type="button" class="btn excel" onclick="alert('기능준비중입니다.')">
+				<%
+					const query = new URLSearchParams();
+					if(name)
+						query.append('n', name);
+					if(role)
+						query.append('r', role);
+					if(organization)
+						query.append('org', organization);
+					if(deviceAddress)
+						query.append('da', deviceAddress);
+
+					if (sort.idSort === 'asc' || sort.idSort === 'desc') 
+						query.append('ids', sort.idSort);
+					if (sort.nmSort === 'asc' || sort.nmSort === 'desc') 
+						query.append('nms', sort.nmSort);
+					if (sort.ogSort === 'asc' || sort.ogSort === 'desc') 
+						query.append('ogs', sort.ogSort);
+					if (sort.emSort === 'asc' || sort.emSort === 'desc') 
+						query.append('ems', sort.emSort);
+					if (sort.phSort === 'asc' || sort.phSort === 'desc') 
+						query.append('phs', sort.phSort);
+					if (sort.lgSort === 'asc' || sort.lgSort === 'desc') 
+						query.append('lgs', sort.lgSort);
+				%>
+				<button 
+					id="excel-download-btn"
+					type="button" 
+					class="btn excel" 
+					title="엑셀로 받기"
+					aria-label="엑셀로 받기 버튼"
+					query="<%=query%>"
+				>
 					<i><img src="/images/desktop/icon_excel_white.svg" alt=""></i>
 					<span>엑셀로 받기</span>
 				</button>

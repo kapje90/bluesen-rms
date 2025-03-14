@@ -11,14 +11,23 @@ const UsersRequestDTO = {
   tags: ['사용자관리'],
   ...AccessTokenDTO,
   query: Joi.object({
-    p: Joi.number().integer().positive(),
-    ps: Joi.number().integer().positive(),
+    p: Joi.number().integer().positive().description('페이지 번호'),
+    ps: Joi.number().integer().positive().description('페이지 크기'),
+    n: Joi.string().min(1).max(50),
     r: Joi.alternatives().try(
       Joi.string().max(50),
       Joi.number().integer().positive()
-    ),
-    org: Joi.string().max(100),
-    da: Joi.string().max(255)
+    ).description('사용자 역할'),
+    org: Joi.string().max(100).description('기관'),
+    da: Joi.string().max(255).description('연관된 장치의 설치 지역'),
+    ids: Joi.string().valid('asc', 'desc').description('사용자 ID로 정렬'),
+    nms: Joi.string().valid('asc', 'desc').description('사용자 명으로 정렬'),
+    ogs: Joi.string().valid('asc', 'desc').description('기관 명으로 정렬'),
+    ems: Joi.string().valid('asc', 'desc').description('이메일로 정렬'),
+    phs: Joi.string().valid('asc', 'desc').description('휴대폰 번호로 정렬'),
+    lgs: Joi.string().valid('asc', 'desc').description('최근 로그인 일시로 정렬'),
+    mode: Joi.string().valid('api', 'download').default('api').description('요청 모드를 설정'),
+    format: Joi.string().valid('xlsx', 'csv', 'json').default('xlsx').description('<b>mode<b>가 <b>download</b>일 때 다운로드할 파일 서식 지정')
   })
 };
 

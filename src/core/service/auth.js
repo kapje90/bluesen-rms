@@ -543,7 +543,7 @@ class AuthService {
    *     role_name: string,
    *     created_dt: string,
    *     updated_dt: string
-   *     last_login_dt: string,
+   *     last_login_time: string,
    *     permissions: Array<{ idx: number, name: string, description: string }>
    *   }>,
    *   page: number,
