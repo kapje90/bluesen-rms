@@ -392,9 +392,7 @@ const trackChanges = (oldObj, newObj) => {
         typeof oldValue === 'object' &&
         typeof newValue === 'object' &&
         oldValue !== null &&
-        newValue !== null &&
-        !Array.isArray(oldValue) &&
-        !Array.isArray(newValue)
+        newValue !== null
       ) {
         // 두 값이 모두 객체인 경우 재귀적으로 비교
         const nestedChanges = trackChanges(oldValue, newValue);

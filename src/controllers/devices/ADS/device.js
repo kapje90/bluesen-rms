@@ -241,8 +241,8 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
             action: data.trackChanges({
               city: device.city,
               address: device.address,
-              lat: device.latitude,
-              lng: device.longitude,
+              lat: parseFloat(device.lat),
+              lng: parseFloat(device.lng),
               install_dt: device.install_dt,
               user_list: prevUserList,
 
@@ -274,8 +274,8 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
           action: data.trackChanges({
             city: device.city,
             address: device.address,
-            lat: device.latitude,
-            lng: device.longitude,
+            lat: parseFloat(device.lat),
+            lng: parseFloat(device.lng),
             install_dt: device.install_dt,
           }, {
             city: city,
