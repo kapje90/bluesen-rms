@@ -253,13 +253,13 @@ class UserModal {
       });
   }
 
-  static delete(idx) {
-    if (!confirm('정말로 삭제 하시겠습니까?')) return;
+  static delete(idx, noCheck = false) {
+    if (!noCheck && !confirm('사용자 삭제시에 사용자의 모든 데이터가 삭제됩니다. 계속 진행하시겠습니까?')) return;
 
     const url = `/api/users/${idx}`;
     const method = 'DELETE';
 
-    authenticatedFetch(url, {
+    return authenticatedFetch(url, {
       method,
       headers: {
         'X-Csrf-Token': getCsrfToken('csrf_access_token'),
@@ -270,7 +270,8 @@ class UserModal {
       })
       .then(data => {
         if (data.data) {
-          location.reload();
+          if (!noCheck)
+            location.reload();
         }
         else {
           if (data.code === 'ERR_CTR_USRS_006') alert('사용자 관리 권한이 있는 관리자는 삭제할 수 없습니다. 최고 관리자 권한으로 시도해 주세요.');
@@ -390,6 +391,7 @@ for (const userListItem of userListItems) {
   });
 }
 
+const selectUserObject = {};
 const totalCheckbox = document.querySelector('th:has(.total_chk input)');
 const eachCheckboxes = document.querySelectorAll('td:has(.each_chk input)');
 totalCheckbox.addEventListener('click', (e) => {
@@ -403,10 +405,19 @@ totalCheckbox.addEventListener('click', (e) => {
   });
 });
 eachCheckboxes.forEach(checkbox => {
+  const checkboxParent = checkbox.parentElement;
+  const idxEle = checkboxParent.querySelector('td[key="idx"]');
+  const nameEle = checkboxParent.querySelector('td[key="name"]');
+  const idx = idxEle.getAttribute('value');
+  const name = nameEle.getAttribute('value');
   checkbox.addEventListener('click', (e) => {
     e.stopPropagation();
     const eachInput = e.currentTarget.querySelector('.each_chk input');
     eachInput.checked = !eachInput.checked;
+    if (eachInput.checked)
+      selectUserObject[idx] = name;
+    else
+      delete selectUserObject[idx];
 
     const allChecked = Array.from(eachCheckboxes)
       .map(cb => cb.querySelector('.each_chk input'))
@@ -416,7 +427,39 @@ eachCheckboxes.forEach(checkbox => {
   });
 });
 
+const selectDeleteBtn = document.getElementById('select-delete-btn');
+selectDeleteBtn.addEventListener('click', async (e) => {
+  const selectUserObjectList = Object.entries(selectUserObject);
 
+  if (selectUserObjectList.length === 0) {
+    return alert('삭제할 항목을 선택해 주십시오.');
+  }
+
+  if (!confirm(`${selectUserObjectList.length}명의 사용자를 삭제하시면 해당 사용자의 모든 데이터가 삭제됩니다. 계속 진행하시겠습니까?`)) return;
+
+  const deletePromises = selectUserObjectList.map(async ([idx, name]) => {
+    try {
+      await UserModal.delete(idx, true);
+      return { success: true, idx, name };
+    } catch (error) {
+      return { success: false, idx, name };
+    }
+  });
+
+  const results = await Promise.all(deletePromises);
+
+  const successfulItems = results.filter(result => result.success);
+  const failedItems = results.filter(result => !result.success);
+
+  if (failedItems.length > 0) {
+    const failedNames = failedItems.map(item => item.name).join(', ');
+    alert(`다음 항목의 삭제 처리 중 일시적인 문제가 발생했습니다.  잠시 후 다시 시도해주세요. : ${failedNames}`);
+  }
+
+  if (successfulItems.length > 0) {
+    window.location.reload();
+  }
+});
 
 
 const currentURL = new URL(location.href);
