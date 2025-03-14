@@ -175,7 +175,7 @@ const findHistory = wrapAsyncDBController(async (req, res) => {
 
 
         const extra_info = value.extra_info ? JSON.parse(value.extra_info) : "";
-        const extra_info_description = extra_info.action 
+        const extra_info_description = extra_info.action
           ? _formatJSONForNote({
             user_name: extra_info.user_name,
             target_device_address: extra_info.target_device_address,
@@ -188,10 +188,18 @@ const findHistory = wrapAsyncDBController(async (req, res) => {
         if (value.alarm_type === 8 && extra_info && extra_info.user_name)
           origin = extra_info.user_name;
 
+        const year = String(value.occ_time.getFullYear()).slice(-2);
+        const month = String(value.occ_time.getMonth() + 1).padStart(2, '0');
+        const day = String(value.occ_time.getDate()).padStart(2, '0');
+        const hours = String(value.occ_time.getHours()).padStart(2, '0');
+        const minutes = String(value.occ_time.getMinutes()).padStart(2, '0');
+        occ_time_format = `${year}/${month}/${day} ${hours}:${minutes}`;
+
         return {
           address: device.address,
           city: device.city,
           alarm_string,
+          occ_time_format,
           alarm_state_description,
           alarm_origin_description: origin,
           alarm_value_number: parseFloat(value.alarm_value),
@@ -214,7 +222,7 @@ const findHistory = wrapAsyncDBController(async (req, res) => {
         device_type: 'string',
         address: 'string',
         alarm_string: 'string',
-        occ_time: 'date',
+        occ_time_format: 'string',
         duration_time: 'string',
         alarm_state_description: 'number',
         alarm_level: 'number',
@@ -223,14 +231,14 @@ const findHistory = wrapAsyncDBController(async (req, res) => {
         alarm_origin_description: 'string',
       };
       const schemaKeys = Object.keys(schema);
-      const alarmLevelColorCols = ['occ_time', 'alarm_level', 'alarm_type_description'];
+      const alarmLevelColorCols = ['occ_time_format', 'alarm_level', 'alarm_type_description'];
 
       // 컬럼명 매핑
       const keyToDescription = {
         device_type: '장치타입',
         address: '위치',
         alarm_string: '경보메세지',
-        occ_time: '발생시간',
+        occ_time_format: '발생시간',
         duration_time: '유지시간',
         alarm_state_description: '경보상태',
         alarm_level: '경보레벨',
@@ -279,7 +287,7 @@ const findHistory = wrapAsyncDBController(async (req, res) => {
             'device_type': { width: 8.63, alignment: { horizontal: 'center' } },
             'address': { width: 39.88 },
             'alarm_string': { width: 15.25 },
-            'occ_time': { width: 16.5 },
+            'occ_time_format': { width: 14, alignment: { horizontal: 'center' } },
             'duration_time': { width: 8.63, alignment: { horizontal: 'center' } },
             'alarm_state_description': { width: 8.63, alignment: { horizontal: 'center' } },
             'alarm_level': { width: 8.63, alignment: { horizontal: 'center' } },
