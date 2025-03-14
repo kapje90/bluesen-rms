@@ -411,6 +411,45 @@ selectDeleteBtn.addEventListener('click', async (e) => {
   }
 });
 
+const excelDownloadBtn = document.getElementById('excel-download-btn');
+const excelDownloadQuery = excelDownloadBtn.getAttribute('query');
+excelDownloadBtn.addEventListener('click', (e) => {
+  if (!confirm('장치 리스트를 다운로드하시겠습니까?')) return;
+  const url = `api/devices?${excelDownloadQuery}&mode=download`;
+  const method = 'GET';
+
+  authenticatedFetch(url, {
+    method,
+  })
+    .then(async (response) => {
+      if (!response.ok)
+        throw new Error(JSON.stringify(await response.json()));
+
+      const disposition = response.headers.get('Content-Disposition');
+      let fileName = 'downloaded_file';
+      if (disposition && disposition.indexOf('filename=') !== -1) {
+        const matches = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (matches != null && matches[1]) {
+          fileName = decodeURIComponent(matches[1].replace(/['"]/g, ''));
+        }
+      }
+      return response.blob().then(blob => ({ blob, fileName }));
+    })
+    .then(obj => {
+      const url = window.URL.createObjectURL(obj.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = obj.fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    })
+    .catch(err => {
+      console.error(err);
+      alert('엑셀 다운로드 처리 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
+    });
+});
 
 const currentURL = new URL(location.href);
 

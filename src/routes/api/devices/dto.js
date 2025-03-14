@@ -10,6 +10,27 @@ const { ValidateSchema: AdsSchemas } = require('../../../utils/bluesen/ads/defin
 // TODO: responses 정의해야 함.
 
 // manage
+const DevicesRequestDTO = {
+  summary: '장치 목록',
+  description: '장치 목록을 가져옵니다.',
+  tags: ['장치관리'],
+  ...AccessTokenDTO,
+  query: Joi.object({
+    p: Joi.number().integer().min(0).description('페이지 번호'),
+    ps: Joi.number().integer().min(0).description('페이지 크기'),
+    ds: Joi.string().min(1).max(50).description('장치 일련번호'),
+    dt: Joi.string().min(1).case('upper').description('장치 타입'),
+    tu: Joi.number().integer().positive().description('사용자'),
+    il: Joi.string().min(1).max(255).description('장치 설치 주소'),
+    sns: Joi.string().valid('asc', 'desc').description('장치 일련번호로 정렬'),
+    dts: Joi.string().valid('asc', 'desc').description('장치 타입로 정렬'),
+    rds: Joi.string().valid('asc', 'desc').description('장치 설치위치로 정렬'),
+    ils: Joi.string().valid('asc', 'desc').description('장치 주소로 정렬'),
+    mode: Joi.string().valid('api', 'download').default('api').description('요청 모드를 설정'),
+    format: Joi.string().valid('xlsx', 'csv', 'json').default('xlsx').description('<b>mode<b>가 <b>download</b>일 때 다운로드할 파일 서식 지정')
+  }).required()
+};
+
 const ADSDeviceCreateRequestDTO = {
   summary: 'ADS 타입 장치 추가',
   description: 'ADS 타입의 장치를 추가합니다.',
@@ -256,6 +277,7 @@ const DevicesResetAlarmCountRequestDTO = {
 
 module.exports = {
   manage: {
+    DevicesRequestDTO,
     ADS: {
       ADSDeviceCreateRequestDTO,
       ADSDeviceUpdateRequestDTO,

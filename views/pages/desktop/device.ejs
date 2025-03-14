@@ -218,7 +218,34 @@
 					<i><img src="/images/desktop/icon_excel_white.svg" alt=""></i>
 					<span>장비 일괄등록</span>
 				</button>
-				<button type="button" class="btn excel" onclick="alert('기능준비중입니다.')">
+				<%
+					const query = new URLSearchParams();
+					if(deviceSrn)
+						query.append('ds', deviceSrn);
+					if(targetDeviceType)
+						query.append('dt', targetDeviceType);
+					if(targetUser)
+						query.append('tu', targetUser);
+					if(address)
+						query.append('il', address);
+
+					if (sort.snSort === 'asc' || sort.snSort === 'desc') 
+						query.append('sns', sort.snSort);
+					if (sort.dtSort === 'asc' || sort.dtSort === 'desc') 
+						query.append('dts', sort.dtSort);
+					if (sort.ilSort === 'asc' || sort.ilSort === 'desc') 
+						query.append('ils', sort.ilSort);
+					if (sort.rdSort === 'asc' || sort.rdSort === 'desc') 
+						query.append('rds', sort.rdSort);
+				%>
+				<button 
+					id="excel-download-btn"
+					type="button" 
+					class="btn excel" 
+					title="엑셀로 받기"
+					aria-label="엑셀로 받기 버튼"
+					query="<%=query%>"
+				>
 					<i><img src="/images/desktop/icon_excel_white.svg" alt=""></i>
 					<span>엑셀로 받기</span>
 				</button>

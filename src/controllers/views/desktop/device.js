@@ -42,10 +42,10 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     pageSize: 10,
   };
   const sort = [];
-  if(snSort === 'asc' || snSort === 'desc') sort.push({ column: 'srn', direction: snSort });
-  if(dtSort === 'asc' || dtSort === 'desc') sort.push({ column: 'type_description', direction: dtSort });
-  if(ilSort === 'asc' || ilSort === 'desc') sort.push({ column: 'address', direction: ilSort });
-  if(rdSort === 'asc' || rdSort === 'desc') sort.push({ column: 'install_dt', direction: rdSort });
+  if (snSort === 'asc' || snSort === 'desc') sort.push({ column: 'srn', direction: snSort });
+  if (dtSort === 'asc' || dtSort === 'desc') sort.push({ column: 'type_description', direction: dtSort });
+  if (ilSort === 'asc' || ilSort === 'desc') sort.push({ column: 'address', direction: ilSort });
+  if (rdSort === 'asc' || rdSort === 'desc') sort.push({ column: 'install_dt', direction: rdSort });
 
   try {
     devices = await deviceRep.findListWithTypeNamePaginated(
@@ -73,6 +73,12 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       targetDeviceType: deviceType,
       targetUser,
       address,
+      sort: {
+        snSort,
+        dtSort,
+        ilSort,
+        rdSort,
+      },
       SUPERADMIN_ROLE_IDX: RmsRolesRepository.SUPER_ADMIN_IDX,
     }
   );

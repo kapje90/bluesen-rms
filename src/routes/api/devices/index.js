@@ -8,6 +8,10 @@ const { validateSchema } = require('../../../middleware/validate');
 const { requireAccessToken } = require('../../../middleware/jwt');
 const DevicesControllers = require('../../../controllers/devices');
 
+const deviceControlMiddleware = requireAccessToken({
+  permissions: ['DEVICE_MANAGEMENT']
+});
+
 const csrfAlarmSettingMiddleware = requireAccessToken({
   csrf: true,
   permissions: ['ALARM_SETTINGS']
@@ -30,7 +34,12 @@ const csrfDeviceControlMiddleware = requireAccessToken({
 });
 
 
-router.get('', (req, res, next) => { next() }); // 모든 장치 목록
+router.get(
+  '',
+  deviceControlMiddleware,
+  validateSchema(DeviceDTO.manage.DevicesRequestDTO),
+  DevicesControllers.getDevices
+); // 모든 장치 목록
 
 router.route('/ADS')
   .post(
@@ -38,10 +47,10 @@ router.route('/ADS')
     validateSchema(DeviceDTO.manage.ADS.ADSDeviceCreateRequestDTO),
     DevicesControllers.ADS.device.createDevice
   ) // ADS 장치 추가
-  .get(() => { }); // ADS 장치 목록
+  .get((req, res) => { next(); }); // ADS 장치 목록
 
 router.route('/ADS/:deviceSrn')
-  .get((req, res, next) => { next() }) // 장치 정보(여기에 가능한 커맨드도 보내야함)
+  .get((req, res, next) => { next(); }) // 장치 정보(여기에 가능한 커맨드도 보내야함)
   .put(
     csrfDeviceControlMiddleware,
     validateSchema(DeviceDTO.manage.ADS.ADSDeviceUpdateRequestDTO),
