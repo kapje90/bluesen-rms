@@ -4161,6 +4161,10 @@ input:-webkit-autofill:active {
 	width: 18px;
 	height: 18px;
 }
+.layer_popup.info .bottom_cont ul.info_wrap li .right_zone .chk_wrap .item label.disabled .box{
+    background: #ebebeb;
+    border: 1px solid #bfbfbf;
+}
 .layer_popup.info .bottom_cont ul.info_wrap li .right_zone .chk_wrap .item label .text{
 	margin-left: 8px;
 	font-size: 15px;
