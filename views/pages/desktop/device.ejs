@@ -294,7 +294,7 @@
 									<%=lng%>
 								</td>
 								<td key="userList" value="<%=device.users.map(value => value.idx).join(', ')%>">
-									<%=device.users.map(value => value.name).join(', ')%>
+									<%=device.users.filter(value => value.idx !== SUPERADMIN_ROLE_IDX).map(value => value.name).join(', ')%>
 								</td>
 								<td key="install_dt" value="<%=device.install_dt.toLocaleDateString()%>">
 									<%=device.install_dt.toLocaleDateString('ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit'}).replace(/ /g, '')%>

@@ -506,10 +506,12 @@ class RmsDeviceRepository extends BaseRepository {
             JSON_OBJECT(
               'idx', u.idx,
               'name', u.name,
-              'email', u.email
+              'email', u.email,
+              'r_idx', u.r_idx
             ),
             NULL
           )
+          ORDER BY u.r_idx ASC
         ) AS users
       FROM (
         SELECT DISTINCT d.*
@@ -549,6 +551,12 @@ class RmsDeviceRepository extends BaseRepository {
       let users = [];
       try {
         users = JSON.parse(value.users).filter(user => user !== null);
+        users.sort((a, b) => {
+          if (a.r_idx !== b.r_idx) {
+            return a.r_idx - b.r_idx;
+          }
+          return a.name.localeCompare(b.name);
+        });
       } catch (error) {
         logger.error('Error parsing users JSON:', error);
       }

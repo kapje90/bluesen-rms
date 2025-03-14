@@ -249,7 +249,11 @@ class RmsUserRepository extends BaseRepository {
   }
 
   async findAllDefaultInfo() {
-    const [rows] = await this._getConn().execute('SELECT idx, name, r_idx, email, parent_idx FROM rms_user');
+    const [rows] = await this._getConn().execute(
+      `SELECT idx, name, r_idx, email, parent_idx 
+      FROM rms_user 
+      ORDER BY r_idx ASC, name ASC`
+    );
     return rows;
   }
 
