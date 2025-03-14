@@ -45,7 +45,7 @@ const getDevices = wrapAsyncDBController(async (req, res) => {
         lat: 'number',
         lng: 'number',
         user_list: 'string',
-        install_dt: 'date'
+        install_dt: 'string'
       };
 
       const keyToDescription = {
@@ -87,7 +87,8 @@ const getDevices = wrapAsyncDBController(async (req, res) => {
                 lng: lng,
                 user_list: device.users.filter(value => value.idx !== RolesRepository.SUPER_ADMIN_IDX)
                   .map(value => value.name).join(', '),
-                install_dt: device.install_dt
+                install_dt: device.install_dt.toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })
+                  .replace(/ /g, '')
               };
             });
 
@@ -108,7 +109,7 @@ const getDevices = wrapAsyncDBController(async (req, res) => {
             'lat': { width: 10, alignment: { horizontal: 'center' } },
             'lng': { width: 10, alignment: { horizontal: 'center' } },
             'user_list': { width: 60 },
-            'install_dt': { width: 16.5, alignment: { horizontal: 'center' } }
+            'install_dt': { width: 11, alignment: { horizontal: 'center' } }
           };
 
           await downloadService.downloadExcelStream({
