@@ -90,7 +90,12 @@ export const authenticatedFetch = async (url, options = {}) => {
 
   while (retries <= maxRetries) {
     try {
-      const response = await fetch(url, JSON.parse(JSON.stringify(options)));
+      const optionsCopy = { ...options };
+      if (options.headers) {
+        optionsCopy.headers = { ...options.headers };
+      }
+
+      const response = await fetch(url, JSON.parse(JSON.stringify(optionsCopy)));
 
       if (response.status === 401) {
         const data = await response.json();
@@ -101,8 +106,8 @@ export const authenticatedFetch = async (url, options = {}) => {
           await refreshToken();
 
           retries++;
-          if (options.headers && options.headers.hasOwnProperty('X-Csrf-Token'))
-            options.headers['X-Csrf-Token'] = getCsrfToken('csrf_access_token');
+          if (optionsCopy.headers && optionsCopy.headers.hasOwnProperty('X-Csrf-Token'))
+          optionsCopy.headers['X-Csrf-Token'] = getCsrfToken('csrf_access_token');
           continue;
         }
         else console.error('Unexpected error code :', data.code);
