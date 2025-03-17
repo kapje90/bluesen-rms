@@ -112,7 +112,7 @@ const getUsers = wrapAsyncDBController(async (req, res) => {
         user_id: '사용자 ID',
         name: '이름',
         organization: '소속',
-        role: '권한',
+        role: '사용자 등급',
         email: '이메일',
         phone: '연락처',
         last_login_time: '마지막 로그인'
@@ -165,7 +165,7 @@ const getUsers = wrapAsyncDBController(async (req, res) => {
             'user_id': { width: 21 },
             'name': { width: 13.5, alignment: { horizontal: 'center' } },
             'organization': { width: 13.5, alignment: { horizontal: 'center' } },
-            'role': { width: 6.5, alignment: { horizontal: 'center' } },
+            'role': { width: 11.5, alignment: { horizontal: 'center' } },
             'email': { width: 21 },
             'phone': { width: 15, alignment: { horizontal: 'center' } },
             'last_login_time': { width: 16.5, alignment: { horizontal: 'center' } }
