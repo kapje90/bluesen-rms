@@ -411,6 +411,14 @@ selectDeleteBtn.addEventListener('click', async (e) => {
   }
 });
 
+const codeToMsgBody = {
+  ERR_CTR_DVCS_IDX_005: '알수없는 장치타입',
+  ERR_CTR_DVCS_IDX_006: '일시적인 문제 발생',
+  ERR_CTR_DVCS_IDX_007: '알수없는 도시 정보',
+  ERR_CTR_DVCS_IDX_008: '알수없는 범위의 위도 또는 경보 값',
+  ERR_CTR_DVCS_IDX_012: '알수없는 형식의 장치 일련번호 형식',
+  ERR_CTR_DVCS_IDX_013: '이미 등록된 장치',
+}
 const bulkRegistBtn = document.getElementById('bulk-regist-btn');
 const bulkRegistBtnSpan = bulkRegistBtn.querySelector('span');
 const bulkRegistInput = document.getElementById('bulk-regist-input');
@@ -449,17 +457,39 @@ bulkRegistInput.addEventListener('change', async (e) => {
       body: formData
     });
 
+    const data = await response.json();
     if (!response.ok) {
+      if (data.code === 'ERR_CTR_DVCS_IDX_002')
+        alert('XLSX와 CSV 파일을 업로드해 주세요. 이외의 파일은 지원하지 않습니다.');
+      else if (data.code === 'ERR_CTR_DVCS_IDX_004')
+        alert('장치 등록에 필요한 필드 중 일부가 없습니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_DVCS_IDX_005')
+        alert('찾을 수 없는 장치 타입이 포함되어 있습니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_DVCS_IDX_007')
+        alert('도시 정보를 파악할 수 없는 설치 위치 정보가 포함되어 있습니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_DVCS_IDX_008')
+        alert('위도 또는 경도의 값을 확인할 수 없습니다. 위도는 -90 ~ 90, 경도는 -180 ~ 180 사이의 값이어야 합니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_DVCS_IDX_010')
+        alert('등록이 가능한 형식의 장치 정보들을 찾을 수 없습니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_DVCS_IDX_011')
+        alert('장치 등록에 필요한 헤더 중 일부가 없습니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_DVCS_IDX_012')
+        alert('일련번호는 [대문자 알파벳 3자리]-[2자리년도]-[3자리일련번호] 형식으로 이루어 져야 합니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_DVCS_IDX_013')
+        alert('이미 등록된 장치가 존재합니다. 파일을 확인해 주세요.');
+      else
+        alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
       throw new Error(`서버 응답 오류: ${response.status}`);
     }
 
-    await response.json();
-    alert('파일 업로드가 완료되었습니다.');
+
+    const msgSummary = `전체: ${data.data.total}, 성공: ${data.data.success}, 실패: ${data.data.failed}`
+    const msgBody = data.data.details.failed.map(fail => `${fail.serial_number}: ${codeToMsgBody[fail.code] || '일시적인 문제 발생'}`);
+    alert(`파일 업로드가 완료되었습니다.\n\n${msgSummary}${msgBody.length ? '\n' + msgBody.join('\n') : ''}`);
 
     window.location.reload();
   } catch (err) {
     console.error('업로드 오류:', err);
-    alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
   } finally {
     bulkRegistBtn.disabled = false;
     bulkRegistInput.value = '';

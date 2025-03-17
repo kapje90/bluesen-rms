@@ -1,6 +1,7 @@
 const multer = require('multer');
 const ExcelJS = require('exceljs');;
 
+const config = require('../../../config');
 const logger = require('../../../logger');
 
 const { wrapAsyncDBController } = require('../../middleware/asyncWrapper');
@@ -73,6 +74,11 @@ const ERROR_CODES = {
     'ERR_CTR_DVCS_IDX_012',
     'Invalid serial number format. Expected format: XXX-00-000'
   ),
+  DEVICE_ALREADY_EXISTS: (srn) =>
+    new errors.BadRequestError(
+      'ERR_CTR_DVCS_IDX_013',
+      `Device with serial number ${srn} already exists`
+    ),
 };
 
 const storage = multer.memoryStorage();
@@ -262,20 +268,14 @@ const validateDevice = (device) => {
   const requiredFields = ['serial_number', 'type_name', 'address'];
   for (const field of requiredFields) {
     if (!device[field] || device[field].trim() === '') {
-      return {
-        error: ERROR_CODES.MISSING_REQUIRED_FIELDS,
-        message: `Missing required field: ${field}`
-      };
+      throw ERROR_CODES.MISSING_REQUIRED_FIELDS;
     }
   }
 
   // 시리얼 번호 형식 검증 추가
-  const srnPattern = /^[A-Z]{3}-[0-9]{2}-[0-9]{3}$/; // TODO: 이것도 공통된 상수에서 불러와야함
+  const srnPattern = /^[A-Z]{3}-[0-9]{2}-[0-9]{3}$/;
   if (!srnPattern.test(device.serial_number)) {
-    return {
-      error: ERROR_CODES.INVALID_SERIAL_NUMBER_FORMAT,
-      message: `Invalid serial number format. Expected format: XXX-00-000`
-    };
+    throw ERROR_CODES.INVALID_SERIAL_NUMBER_FORMAT;
   }
 
   // 좌표 검증
@@ -283,20 +283,14 @@ const validateDevice = (device) => {
   const lng = parseFloat(device.longitude);
 
   if (isNaN(lat) || lat < -90 || lat > 90) {
-    return {
-      error: ERROR_CODES.INVALID_COORDINATES,
-      message: `Invalid latitude value: ${device.latitude}`
-    };
+    throw ERROR_CODES.INVALID_COORDINATES;
   }
 
   if (isNaN(lng) || lng < -180 || lng > 180) {
-    return {
-      error: ERROR_CODES.INVALID_COORDINATES,
-      message: `Invalid longitude value: ${device.longitude}`
-    };
+    throw ERROR_CODES.INVALID_COORDINATES;
   }
 
-  return null;
+  return true; // 유효성 검사 통과
 };
 
 const processDeviceRegistration = async (devices, req) => {
@@ -307,43 +301,37 @@ const processDeviceRegistration = async (devices, req) => {
 
   const deviceRep = new DeviceRepository(req.dbConn);
 
+  // 기존 장치 일련번호 조회
+  const existingSrns = new Set();
+  const existingDevices = await deviceRep.findAllDeviceSrn();
+  existingDevices.forEach(device => existingSrns.add(device.srn));
+
   // 유효성 검사 및 장치 데이터 변환
   const validDevices = [];
-  const invalidDevices = [];
+
   for (const device of devices) {
     try {
-      // 1. 장치 유효성 검사
-      const validationError = validateDevice(device);
-      if (validationError) {
-        invalidDevices.push({
-          serial_number: device.serial_number || 'unknown',
-          error: validationError.message
-        });
-        continue;
-      }
+      // 1. 중복 장치 검사
+      if (existingSrns.has(device.serial_number))
+        throw ERROR_CODES.DEVICE_ALREADY_EXISTS(device.serial_number);
 
-      // 2. 장치 타입 검증
+      // 2. 장치 유효성 검사
+      validateDevice(device);
+
+      // 3. 장치 타입 검증
       const typeIdx = DeviceTypeRepository.nameToIdx[device.type_name];
       if (!typeIdx) {
-        invalidDevices.push({
-          serial_number: device.serial_number,
-          error: `Unknown device type: ${device.type_name}`
-        });
-        continue;
+        throw ERROR_CODES.UNKNOWN_DEVICE_TYPE;
       }
 
-      // 3. 도시 정보 파싱
+      // 4. 도시 정보 파싱
       const parsedCity = parseCity(device.city || device.address);
       if (!parsedCity) {
-        invalidDevices.push({
-          serial_number: device.serial_number,
-          error: 'Unknown city information'
-        });
-        continue;
+        throw ERROR_CODES.UNKONW_CITY;
       }
       const city = parsedCity.sido;
 
-      // 4. 설치 날짜 처리
+      // 5. 설치 날짜 처리
       let installationDateObj = device.installation_date
         ? new Date(device.installation_date)
         : new Date();
@@ -361,119 +349,97 @@ const processDeviceRegistration = async (devices, req) => {
         latitude: parseFloat(device.latitude),
         longitude: parseFloat(device.longitude),
         install_dt: installationDateObj,
-        installation_date: bluesen.dateObjToDateStr(installationDateObj) // OneM2M용
+        installation_date: bluesen.dateObjToDateStr(installationDateObj)
       });
 
     } catch (err) {
-      invalidDevices.push({
+      results.failed.push({
         serial_number: device.serial_number || 'unknown',
-        error: err.message || 'Unexpected error during validation'
+        code: err.code || ERROR_CODES.UNEXPECTED_ERROR.code,
       });
     }
   }
-
-  // 유효하지 않은 장치를 실패 목록에 추가
-  results.failed = invalidDevices;
 
   if (validDevices.length === 0) {
     return results;
   }
 
-  // 5. DB에 장치 정보 일괄 저장 (효율적인 방식)
-  try {
-    const deviceDatas = validDevices.map(device => ({
-      srn: device.serial_number,
-      type: device.type_idx,
-      city: device.city,
-      address: device.address,
-      lat: device.latitude,
-      lng: device.longitude,
-      install_dt: device.install_dt
-    }));
+  // 5. DB에 장치 정보 일괄 저장
+  const deviceDatas = validDevices.map(device => ({
+    srn: device.serial_number,
+    type: device.type_idx,
+    city: device.city,
+    address: device.address,
+    lat: device.latitude,
+    lng: device.longitude,
+    install_dt: device.install_dt
+  }));
 
-    const createSuccess = await deviceRep.createDevices(deviceDatas);
+  const createSuccess = await deviceRep.createDevices(deviceDatas);
 
-    if (!createSuccess) {
-      // DB 저장 실패 시 모든 장치를 실패로 처리
-      validDevices.forEach(device => {
-        results.failed.push({
-          serial_number: device.serial_number,
-          error: 'Bulk device registration failed in database'
-        });
-      });
-      return results;
-    }
-
-    // 6. OneM2M 작업 (병렬 처리)
-    await Promise.all(validDevices.map(async (device) => {
-      try {
-        // 6.1 OneM2M 서버에 장치 등록
-        let deviceAE = await onem2m.core.get(device.serial_number);
-        if (deviceAE.err && deviceAE.err.status === 404) {
-          const aeID = `C${device.serial_number}`;
-          deviceAE = await onem2m.createAE(
-            device.serial_number,
-            {
-              api: 'www.bluesen.com',
-              rr: true,
-              poa: [
-                `${config.onem2m.mqtt.protocol}://${config.onem2m.mqtt.host}:${config.onem2m.mqtt.port}/${aeID}?ct=json`
-              ]
-            },
-            aeID
-          );
-        }
-
-        if (deviceAE.err) {
-          throw new Error('Failed to register device to OneM2M server');
-        }
-
-        // 6.2 OneM2M 컨테이너 생성
-        const cntAndcin = await onem2m.createContentOrLastContainer(device.serial_number, 'Info', {
-          serial_number: device.serial_number,
-          installation_date: device.installation_date,
-          city: device.city,
-          address: device.address,
-          latitude: device.latitude,
-          longitude: device.longitude,
-        });
-
-        if (cntAndcin.err) {
-          throw new Error('Failed to create OneM2M container');
-        }
-
-        // 6.3 장치 타입별 추가 설정
-        if (device.type_name?.toLowerCase() === 'ads') {
-          const resetSub = await bluesen.ADS.sub.resetSub(`${device.serial_number}`);
-          if (!resetSub) {
-            throw new Error('Failed to reset subscription');
-          }
-        }
-
-        // 성공한 장치 추가
-        results.success.push({
-          serial_number: device.serial_number,
-          city: device.city,
-          address: device.address
-        });
-
-      } catch (err) {
-        results.failed.push({
-          serial_number: device.serial_number,
-          error: err.message || 'OneM2M operation failed'
-        });
-      }
-    }));
-
-  } catch (err) {
-    // 모든 장치에 대해 실패 처리
-    validDevices.forEach(device => {
-      results.failed.push({
-        serial_number: device.serial_number,
-        error: err.message || 'Unexpected error during bulk registration'
-      });
-    });
+  if (!createSuccess) {
+    throw ERROR_CODES.DEVICE_REGISTRATION_FAILED;
   }
+
+  // 6. OneM2M 작업 (병렬 처리)
+  await Promise.all(validDevices.map(async (device) => {
+    try {
+      // 6.1 OneM2M 서버에 장치 등록
+      let deviceAE = await onem2m.core.get(device.serial_number);
+      if (deviceAE.err && deviceAE.err.status === 404) {
+        const aeID = `C${device.serial_number}`;
+        deviceAE = await onem2m.createAE(
+          device.serial_number,
+          {
+            api: 'www.bluesen.com',
+            rr: true,
+            poa: [
+              `${config.onem2m.mqtt.protocol}://${config.onem2m.mqtt.host}:${config.onem2m.mqtt.port}/${aeID}?ct=json`
+            ]
+          },
+          aeID
+        );
+      }
+
+      if (deviceAE.err) {
+        throw new Error('Failed to register device to OneM2M server');
+      }
+
+      // 6.2 OneM2M 컨테이너 생성
+      const cntAndcin = await onem2m.createContentOrLastContainer(device.serial_number, 'Info', {
+        serial_number: device.serial_number,
+        installation_date: device.installation_date,
+        city: device.city,
+        address: device.address,
+        latitude: device.latitude,
+        longitude: device.longitude,
+      });
+
+      if (cntAndcin.err) {
+        throw new Error('Failed to create OneM2M container');
+      }
+
+      // 6.3 장치 타입별 추가 설정
+      if (device.type_name?.toUpperCase() === 'ADS') {
+        const resetSub = await bluesen.ADS.sub.resetSub(`${device.serial_number}`);
+        if (!resetSub) {
+          throw new Error('Failed to reset subscription');
+        }
+      }
+
+      // 성공한 장치 추가
+      results.success.push({
+        serial_number: device.serial_number,
+        city: device.city,
+        address: device.address
+      });
+
+    }
+    catch (err) {
+      logger.error(err);
+      throw ERROR_CODES.DEVICE_REGISTRATION_FAILED;
+    }
+  }));
 
   return results;
 };
@@ -563,7 +529,12 @@ const createDevicesByFile = wrapAsyncDBController(async (req, res) => {
     const fileResult = await new Promise((resolve, reject) => {
       upload(req, res, (err) => {
         if (err) {
-          reject(ERROR_CODES.INVALID_FILE);
+          // 에러 객체가 이미 ERROR_CODES 형식인지 확인
+          if (err instanceof errors.BaseCustomError) {
+            reject(err);
+          } else {
+            reject(ERROR_CODES.INVALID_FILE);
+          }
         } else if (!req.file) {
           reject(ERROR_CODES.INVALID_FILE);
         } else {
@@ -572,10 +543,16 @@ const createDevicesByFile = wrapAsyncDBController(async (req, res) => {
       });
     });
 
-    const devices = await parseFile(fileResult);
-
-    if (!devices || devices.length === 0) {
-      throw ERROR_CODES.NO_VALID_DEVICE_DATA_FOUND;
+    let devices;
+    try {
+      devices = await parseFile(fileResult);
+    }
+    catch (err) {
+      // 이미 ERROR_CODES에서 정의된 에러인지 확인
+      if (err instanceof errors.BaseCustomError) {
+        throw err;
+      }
+      throw ERROR_CODES.INVALID_FILE_FORMAT;
     }
 
     const results = await processDeviceRegistration(devices, req);
