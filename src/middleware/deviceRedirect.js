@@ -1,5 +1,7 @@
 const url = require('url');
 
+const logger = require('../../logger');
+
 const passRegex = new RegExp([
   '^(',
   '\/docs', '|',
@@ -32,6 +34,7 @@ const deviceRedirect = (req, res, next) => {
 
   const parsedUrl = url.parse(req.url, true);
   const { pathname, query } = parsedUrl;
+  const isMobilePath = pathname.startsWith('/m/');
 
   let preferredView = req.cookies[COOKIE_NAME];
 
@@ -49,17 +52,18 @@ const deviceRedirect = (req, res, next) => {
 
     if (secChUaMobile !== undefined) {
       preferredView = secChUaMobile === '?1' ? 'mobile' : 'desktop';
+      if (req.useragent && req.useragent.isTablet)
+        preferredView = 'mobile';
     }
     else if (req.useragent) {
-      preferredView = req.useragent.isMobile ? 'mobile' : 'desktop';
+      preferredView = (req.useragent.isMobile || req.useragent.isTablet) ? 'mobile' : 'desktop';
     }
     else {
       preferredView = 'desktop';
-      console.warn('디바이스 타입을 감지할 수 없습니다. 기본값으로 desktop을 사용합니다.');
+      logger.warn('Device type could not be detected. Use desktop by default.');
     }
   }
 
-  const isMobilePath = pathname.startsWith('/m/');
   let newPath = pathname;
 
   if (passRegex.test(pathname)) {
