@@ -31,6 +31,14 @@ const DevicesRequestDTO = {
   }).required()
 };
 
+const DevicesCreateByFileRequestDTO = {
+  summary: '장치 일괄등록',
+  description: '파일을 통해서 장치를 일괄 등록합니다.',
+  tags: ['장치관리'],
+  ...CsrfAccessTokenDTO,
+};
+
+
 const ADSDeviceCreateRequestDTO = {
   summary: 'ADS 타입 장치 추가',
   description: 'ADS 타입의 장치를 추가합니다.',
@@ -278,6 +286,7 @@ const DevicesResetAlarmCountRequestDTO = {
 module.exports = {
   manage: {
     DevicesRequestDTO,
+    DevicesCreateByFileRequestDTO,
     ADS: {
       ADSDeviceCreateRequestDTO,
       ADSDeviceUpdateRequestDTO,

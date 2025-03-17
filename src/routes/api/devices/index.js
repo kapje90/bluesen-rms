@@ -40,6 +40,12 @@ router.get(
   validateSchema(DeviceDTO.manage.DevicesRequestDTO),
   DevicesControllers.getDevices
 ); // 모든 장치 목록
+router.post(
+  '',
+  csrfDeviceControlMiddleware,
+  validateSchema(DeviceDTO.manage.DevicesCreateByFileRequestDTO),
+  DevicesControllers.createDevicesByFile
+); // 장치 일괄 등록
 
 router.route('/ADS')
   .post(

@@ -411,6 +411,62 @@ selectDeleteBtn.addEventListener('click', async (e) => {
   }
 });
 
+const bulkRegistBtn = document.getElementById('bulk-regist-btn');
+const bulkRegistBtnSpan = bulkRegistBtn.querySelector('span');
+const bulkRegistInput = document.getElementById('bulk-regist-input');
+bulkRegistBtn.addEventListener('click', async (e) => {
+  bulkRegistInput.setAttribute('accept', '.xlsx,.csv');
+  bulkRegistInput.setAttribute('type', 'file');
+
+  bulkRegistInput.click();
+});
+bulkRegistInput.addEventListener('change', async (e) => {
+  if (!bulkRegistInput.files || bulkRegistInput.files.length === 0) {
+    return;
+  }
+
+  const file = bulkRegistInput.files[0];
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const fileExt = file.name.split('.').pop().toLowerCase();
+  if (fileExt !== 'xlsx' && fileExt !== 'csv') {
+    alert('xlsx 또는 csv 파일만 업로드 가능합니다.');
+    bulkRegistInput.value = '';
+    return;
+  }
+
+  try {
+    bulkRegistBtn.disabled = true;
+    bulkRegistBtnSpan.textContent = '업로드 중...';
+
+    const url = `/api/devices`;
+    const response = await authenticatedFetch(url, {
+      method: 'POST',
+      headers: {
+        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+      },
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error(`서버 응답 오류: ${response.status}`);
+    }
+
+    await response.json();
+    alert('파일 업로드가 완료되었습니다.');
+
+    window.location.reload();
+  } catch (err) {
+    console.error('업로드 오류:', err);
+    alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
+  } finally {
+    bulkRegistBtn.disabled = false;
+    bulkRegistInput.value = '';
+    bulkRegistBtnSpan.textContent = '장비 일괄등록';
+  }
+});
+
 const excelDownloadBtn = document.getElementById('excel-download-btn');
 const excelDownloadQuery = excelDownloadBtn.getAttribute('query');
 excelDownloadBtn.addEventListener('click', (e) => {

@@ -39,6 +39,32 @@ class RmsDeviceRepository extends BaseRepository {
   }
 
   /**
+   * 
+   * @param {Array<RmsDeviceObject>} deviceDatas 
+   */
+  createDevices(deviceDatas) {
+    const validatedDatas = deviceDatas.map(deviceData => RmsDevice.validate(deviceData));
+
+    const placeholders = validatedDatas.map(() => "(?, ?, ?, ?, ?, ?, ?)").join(", ");
+
+    const query = `INSERT INTO rms_device
+    (srn, type, city, address, lat, lng, install_dt)
+    VALUES ${placeholders}`;
+
+    const params = validatedDatas.flatMap(data => [
+      data.srn,
+      data.type,
+      data.city,
+      data.address,
+      data.lat,
+      data.lng,
+      data.install_dt
+    ]);
+
+    return this.executeUpdate(query, params);
+  }
+
+  /**
    * 디바이스 정보를 업데이트합니다.
    * @param {number} idx 업데이트할 디바이스의 인덱스
    * @param {Partial<RmsDeviceObject>} updateData 업데이트할 데이터
