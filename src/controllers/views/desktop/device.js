@@ -1,6 +1,8 @@
 const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const { errors } = require('../../../utils/response');
 
+const logger = require('../../../../logger');
+
 const RmsUserRepository = require('../../../core/repository/user');
 const RmsRolesRepository = require('../../../core/repository/roles');
 const RmsDeviceRepository = require('../../../core/repository/device');
@@ -58,7 +60,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       page, pageSize, sort
     );
   }
-  catch (err) { console.log(err); }
+  catch (err) { logger.error(err); }
   res.render(
     'pages/desktop/device',
     {
