@@ -163,7 +163,9 @@
 						<div class="input_wrap">
 							<select name="left-user" required="required">
 								<option value="" selected>전체</option>
-								<% for(const user of users) { %>
+								<% for(const user of users) { 
+									if(user.r_idx === SUPERADMIN_ROLE_IDX) continue;		
+								%>
 									<option <%=targetUser === user.idx && 'selected'%> value="<%=user.idx%>">
 										<%=user.name%>
 									</option>
