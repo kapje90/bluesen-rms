@@ -95,7 +95,7 @@ export const authenticatedFetch = async (url, options = {}) => {
         optionsCopy.headers = { ...options.headers };
       }
 
-      const response = await fetch(url, JSON.parse(JSON.stringify(optionsCopy)));
+      const response = await fetch(url, optionsCopy);
 
       if (response.status === 401) {
         const data = await response.json();
