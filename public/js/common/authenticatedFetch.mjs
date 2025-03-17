@@ -67,7 +67,7 @@ export const refreshToken = () => {
         });
 
         await tmp.json();
-        resolve()
+        resolve();
       }
       else {
         throw new Error('Token refresh was not successful');
@@ -79,7 +79,7 @@ export const refreshToken = () => {
     finally {
       clearRefreshTokenPromise();
     }
-  })
+  });
 
   return refreshTokenPromise;
 };
@@ -106,8 +106,8 @@ export const authenticatedFetch = async (url, options = {}) => {
           await refreshToken();
 
           retries++;
-          if (optionsCopy.headers && optionsCopy.headers.hasOwnProperty('X-Csrf-Token'))
-          optionsCopy.headers['X-Csrf-Token'] = getCsrfToken('csrf_access_token');
+          if (options.headers && options.headers.hasOwnProperty('X-Csrf-Token'))
+            options.headers['X-Csrf-Token'] = getCsrfToken('csrf_access_token');
           continue;
         }
         else console.error('Unexpected error code :', data.code);
