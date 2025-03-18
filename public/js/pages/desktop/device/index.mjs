@@ -448,7 +448,7 @@ bulkRegistInput.addEventListener('change', async (e) => {
     bulkRegistBtn.disabled = true;
     bulkRegistBtnSpan.textContent = '업로드 중...';
 
-    const url = `/api/devices`;
+    const url = `/api/devices/bulk`;
     const response = await authenticatedFetch(url, {
       method: 'POST',
       headers: {

@@ -1,5 +1,5 @@
 const multer = require('multer');
-const ExcelJS = require('exceljs');;
+const ExcelJS = require('exceljs');
 
 const config = require('../../../config');
 const logger = require('../../../logger');

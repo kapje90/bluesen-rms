@@ -41,7 +41,7 @@ router.get(
   DevicesControllers.getDevices
 ); // 모든 장치 목록
 router.post(
-  '',
+  '/bulk',
   csrfDeviceControlMiddleware,
   validateSchema(DeviceDTO.manage.DevicesCreateByFileRequestDTO),
   DevicesControllers.createDevicesByFile
