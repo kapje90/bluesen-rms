@@ -179,7 +179,7 @@ const getUsers = wrapAsyncDBController(async (req, res) => {
         role: '사용자 등급',
         email: '이메일',
         phone: '연락처',
-        last_login_time: '마지막 로그인'
+        last_login_time: '최근 로그인'
       };
 
       const dataLoader = async function* () {
