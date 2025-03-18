@@ -1,5 +1,6 @@
 const logger = require('../logger');
 
+const DbVersionRepository = require('./core/repository/dbVersion');
 const PermissionsRepository = require('./core/repository/permissions');
 const AlarmItemsRepository = require('./core/repository/alarmItems');
 const AlarmItemTypeRepository = require('./core/repository/alarmItemType');
@@ -18,6 +19,7 @@ const RmsPermissionsGroupRepository = require('./core/repository/permissionsGrou
 
 module.exports = async () => {
   await Promise.all([
+    DbVersionRepository.init(),
     PermissionsRepository.init(),
     AlarmItemsRepository.init(),
     AlarmItemTypeRepository.init(),

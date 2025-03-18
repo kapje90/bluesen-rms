@@ -6,6 +6,7 @@ const config = require('../config');
 const logger = require('../logger');
 const dbConstInit = require('../src/dbConstInit');
 const bluesen = require('../src/utils/bluesen');
+const DbVersion = require('../src/core/repository/dbVersion');
 const DeviceService = require('../src/core/service/device');
 const AlarmService = require('../src/core/service/alarm');
 const axios = require('axios');
@@ -199,7 +200,8 @@ async function initializeServer() {
 
     server = new CacheServer();
 
-  } catch (err) {
+  }
+  catch (err) {
     logger.error('Server initialization error:', err);
     process.exit(1);
   }
@@ -254,6 +256,10 @@ function setupShutdownHandlers() {
 
 dbConstInit()
   .then(async () => {
+    if (config.dbVersion !== DbVersion.version) {
+      throw new Error(`Database version mismatch: Required version ${config.dbVersion}, current version ${DbVersion.version}. Run the migration.`);
+    }
+
     setupShutdownHandlers();
     await initializeServer();
   })

@@ -8,6 +8,7 @@ const config = require('./config');
 const logger = require('./logger');
 
 const dbConstInit = require('./src/dbConstInit');
+const DbVersion = require('./src/core/repository/dbVersion');
 const DeviceService = require('./src/core/service/device');
 
 const createServers = async () => {
@@ -17,6 +18,10 @@ const createServers = async () => {
   logger.info('server axios retry setting success');
 
   await dbConstInit();
+
+  if(config.dbVersion !== DbVersion.version) {
+    throw new Error(`Database version mismatch: Required version ${config.dbVersion}, current version ${DbVersion.version}. Run the migration.`)
+  }
 
   logger.info('is cluster primary? :', cluster.isPrimary);
   logger.info('process.env.pm_id :', process.env.pm_id);
