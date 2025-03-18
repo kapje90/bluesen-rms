@@ -192,7 +192,7 @@ const getUsers = wrapAsyncDBController(async (req, res) => {
             {
               isDeleted: false,
               name: n,
-              role: r,
+              role: isNaN(r) ? undefined : parseInt(r),
               organization: org,
               address: da,
               ignoreRole: RmsRolesRepository.SUPER_ADMIN_IDX,
@@ -285,7 +285,7 @@ const getUsers = wrapAsyncDBController(async (req, res) => {
       {
         isDeleted: false,
         name: n,
-        role: r,
+        role: isNaN(r) ? undefined : parseInt(r),
         organization: org,
         address: da,
         ignoreRole: RmsRolesRepository.SUPER_ADMIN_IDX,
