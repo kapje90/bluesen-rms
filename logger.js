@@ -23,15 +23,17 @@ const logger = winston.createLogger({
     new DailyRotateFile({
       filename: 'logs/error-%DATE%.log',
       datePattern: 'YYYY-MM-DD',
+      zippedArchive: true,
       level: 'error',
       maxFiles: '30d',
-      maxSize: '100m'
+      maxSize: '100m',
     }),
     new DailyRotateFile({
       filename: 'logs/app-%DATE%.log',
       datePattern: 'YYYY-MM-DD',
+      zippedArchive: true,
       maxFiles: '30d',
-      maxSize: '100m'
+      maxSize: '100m',
     })
   ]
 });
