@@ -19,7 +19,6 @@
         | 변수명 | 필수여부 | 기본값 | 설명 |
         |--------|----------|---------|------|
         | NODE_ENV | 선택 | production | 실행 환경 설정 (development/production) |
-        | APP_VERSION | 선택 | 1.0.0 | 애플리케이션 버전 |
         | APP_PORT | 선택 | 9449 | 서버 실행 포트 |
         | KEY | 선택 | - | SSL 키 파일 경로 |
         | CERT | 선택 | - | SSL 인증서 파일 경로 |

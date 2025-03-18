@@ -1,7 +1,8 @@
 require('dotenv').config();
 
 const runEnv = process.env.NODE_ENV || 'production';
-const version = process.env.APP_VERSION || '1.0.0';
+const version = '1.0.0'; // 웹 변경 이력
+const dbVersion = '1.0'; // 웹 버전에 따른 필요 db 버전
 const port = process.env.APP_PORT || 9449;
 const key = process.env.KEY;
 const cert = process.env.CERT;
@@ -27,6 +28,7 @@ const SYNC_SERVER_MAX_MEMORY_RESTART_MEGA_BYTE = isNaN(process.env.SYNC_SERVER_M
 module.exports = {
   runEnv,
   version,
+  dbVersion,
   port,
   key,
   cert,
