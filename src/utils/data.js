@@ -378,26 +378,39 @@ const isEmail = (string) => {
  * }
  */
 const trackChanges = (oldObj, newObj) => {
+  // 둘 다 배열인 경우 배열 비교 로직 적용
+  if (Array.isArray(oldObj) && Array.isArray(newObj)) {
+    return compareArrays(oldObj, newObj);
+  }
+
   const changes = {};
-
   const allKeys = new Set([...Object.keys(oldObj), ...Object.keys(newObj)]);
-
+  
   for (const key of allKeys) {
     const oldValue = oldObj[key];
     const newValue = newObj[key];
-
-    // 값이 같은지 확인 (배열은 내용 비교)
+    
+    // 값이 같은지 확인
     if (!areValuesEqual(oldValue, newValue)) {
+      // 두 값이 모두 객체인 경우 재귀적으로 비교
       if (
-        typeof oldValue === 'object' &&
-        typeof newValue === 'object' &&
-        oldValue !== null &&
+        typeof oldValue === 'object' && 
+        typeof newValue === 'object' && 
+        oldValue !== null && 
         newValue !== null
       ) {
-        // 두 값이 모두 객체인 경우 재귀적으로 비교
-        const nestedChanges = trackChanges(oldValue, newValue);
-        if (Object.keys(nestedChanges).length > 0) {
-          changes[key] = nestedChanges;
+        // 두 값이 모두 배열인 경우 배열 비교 로직 적용
+        if (Array.isArray(oldValue) && Array.isArray(newValue)) {
+          const arrayChanges = compareArrays(oldValue, newValue);
+          if (Object.keys(arrayChanges).length > 0) {
+            changes[key] = arrayChanges;
+          }
+        } else {
+          // 일반 객체의 경우 기존 로직 적용
+          const nestedChanges = trackChanges(oldValue, newValue);
+          if (Object.keys(nestedChanges).length > 0) {
+            changes[key] = nestedChanges;
+          }
         }
       } else {
         changes[key] = {
@@ -407,8 +420,40 @@ const trackChanges = (oldObj, newObj) => {
       }
     }
   }
-
+  
   return changes;
+};
+
+/**
+ * 두 배열을 비교하여 추가/삭제된 요소를 반환하는 함수
+ * 
+ * @param {Array} oldArray 
+ * @param {Array} newArray 
+ * @returns {Object} 추가/삭제된 요소 정보
+ */
+const compareArrays = (oldArray, newArray) => {
+  const result = {};
+  
+  // 삭제된 항목 파악
+  const removed = oldArray.filter(item => 
+    !newArray.some(newItem => areValuesEqual(item, newItem))
+  );
+  
+  // 추가된 항목 파악
+  const added = newArray.filter(item => 
+    !oldArray.some(oldItem => areValuesEqual(item, oldItem))
+  );
+  
+  // 변경된 항목이 있을 때만 결과에 추가
+  if (removed.length > 0) {
+    result.removed = removed;
+  }
+  
+  if (added.length > 0) {
+    result.added = added;
+  }
+  
+  return result;
 };
 
 /**
@@ -420,20 +465,50 @@ const trackChanges = (oldObj, newObj) => {
  * @returns {boolean} 값이 동일한지 여부
  */
 const areValuesEqual = (a, b) => {
-  // 두 값이 모두 배열인 경우
-  if (Array.isArray(a) && Array.isArray(b)) {
-    // 길이가 다르면 다른 배열
-    if (a.length !== b.length) return false;
-
-    // 모든 요소 비교
-    for (let i = 0; i < a.length; i++) {
-      if (!areValuesEqual(a[i], b[i])) return false;
+  // 두 값이 모두 객체/배열인 경우
+  if (
+    typeof a === 'object' && a !== null &&
+    typeof b === 'object' && b !== null
+  ) {
+    // 하나만 배열이면 다른 값
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    
+    // 둘 다 배열이면 길이와 내용 비교 (단순 비교)
+    if (Array.isArray(a)) {
+      if (a.length !== b.length) return false;
+      
+      // 기본 타입만 비교 (객체/배열은 참조 비교)
+      for (let i = 0; i < a.length; i++) {
+        if (typeof a[i] !== 'object' && typeof b[i] !== 'object') {
+          if (!Object.is(a[i], b[i])) return false;
+        } else {
+          // 객체/배열은 참조 비교 (깊은 비교를 하지 않음)
+          if (a[i] !== b[i]) return false;
+        }
+      }
+      return true;
     }
-
+    
+    // 둘 다 일반 객체인 경우 키 비교
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    
+    if (keysA.length !== keysB.length) return false;
+    
+    for (const key of keysA) {
+      if (!keysB.includes(key)) return false;
+      
+      if (typeof a[key] !== 'object' && typeof b[key] !== 'object') {
+        if (!Object.is(a[key], b[key])) return false;
+      } else if (a[key] !== b[key]) {
+        return false;
+      }
+    }
+    
     return true;
   }
-
-  // 배열이 아닌 경우 Object.is로 비교
+  
+  // 기본 타입은 단순 비교
   return Object.is(a, b);
 };
 

@@ -29,7 +29,7 @@ const keyMappings = {
   'lat': '위도',
   'lng': '경도',
   'install_dt': '설치 일자',
-  'user_list': '사용자 목록',
+  'user_list': '담당자',
   'oldValue': '수정 전',
   'newValue': '수정 후',
   'recog': '경보인식',
@@ -47,6 +47,8 @@ const keyMappings = {
   'low_value': 'low 경계값',
   'lolo_value': 'LoLo 경계값',
   'changes': '변경사항',
+  'added': '신규항목',
+  'removed': '제거항목',
 };
 
 const parseISODate = (input) => {
@@ -88,10 +90,11 @@ const displayFormattedJSON = (data, container) => {
       const translatedKey = translateKey(key);
 
       if (typeof value === 'object' && value !== null) {
-        li.innerHTML = `<strong>${translatedKey}:</strong>`;
+        li.innerHTML = isNaN(translatedKey) ? `<strong>${translatedKey}:</strong>` : '';
         li.appendChild(objectToHTML(value, false));
       } else {
-        li.innerHTML = `<strong>${translatedKey}:</strong> ${parseISODate(value)}`;
+        const strong = isNaN(translatedKey) ? `<strong>${translatedKey}:</strong> ` : '';
+        li.innerHTML = `${strong}${parseISODate(value)}`;
       }
 
       ul.appendChild(li);
@@ -160,7 +163,7 @@ document.querySelectorAll('.page_name.history .table_wrap tbody tr').forEach(tr 
 const excelDownloadBtn = document.getElementById('excel-download-btn');
 const excelDownloadQuery = excelDownloadBtn.getAttribute('query');
 excelDownloadBtn.addEventListener('click', (e) => {
-  if(!confirm('경보 이력을 다운로드하시겠습니까?')) return;
+  if (!confirm('경보 이력을 다운로드하시겠습니까?')) return;
   const url = `api/devices/history/alarm?${excelDownloadQuery}&mode=download`;
   const method = 'GET';
 
