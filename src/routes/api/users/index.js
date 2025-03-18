@@ -36,6 +36,13 @@ router.route('')
     UsersControllers.deleteUsers
   ); // 여러 사용자 회원탈퇴
 
+router.post(
+  '/bulk',
+  csrfUserMngtMiddleware,
+  validateSchema(UsersDTO.UserCreateByFileRequestDTO),
+  UsersControllers.createUsersByFile
+); // 사용자 일괄 등록
+
 router.route('/:userIdx')
   .get(
     userMngtMiddleware,

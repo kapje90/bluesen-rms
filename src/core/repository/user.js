@@ -35,6 +35,33 @@ class RmsUserRepository extends BaseRepository {
       return { success: false, insertId: null };
     }
   }
+  /**
+   * 
+   * @param {Array<import('../model/schema/user').RmsUserObject>} users
+   */
+  async createUsers(users) {
+    const placeholders = users.map(() => "(?, ?, ?, ?, ?, ?)").join(", ");
+
+    const query = `INSERT INTO rms_user 
+      (name, organization, r_idx, email, phone, parent_idx)
+      VALUES 
+      ${placeholders};`;
+
+    const params = users.flatMap(user => [
+      user.name, user.organization, user.r_idx, user.email, user.phone, user.parent_idx || null
+    ]);
+    
+    try {
+      const [result] = await this._getConn().execute(query, params);
+      return {
+        success: result.affectedRows > 0,
+        insertId: result.insertId
+      };
+    } catch (error) {
+      logger.error('[RmsUserRepository] createUser ERROR:', error);
+      return { success: false, insertId: null };
+    }
+  }
 
   /**
    * @param {import('../model/schema/user').RmsUserObject} user 

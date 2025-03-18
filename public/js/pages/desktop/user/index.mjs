@@ -461,6 +461,97 @@ selectDeleteBtn.addEventListener('click', async (e) => {
   }
 });
 
+const codeToMsgBody = {
+  ERR_CTR_USRS_002: '알 수 없는 사용자 등급',
+  ERR_CTR_USRS_004: '등록할 수 없는 사용자 등급',
+  ERR_CTR_USRS_011: '이미 등록된 사요앚',
+  ERR_CTR_USRS_013: '잘못된 파일',
+  ERR_CTR_USRS_014: '필수 필드 부재',
+  ERR_CTR_USRS_016: '잘못된 상위계정 선택',
+  ERR_CTR_USRS_018: '등록가능한 사용자 정보 부재',
+  ERR_CTR_USRS_019: '필수 헤더 부재',
+  ERR_CTR_USRS_020: '잘못된 상위계정 선택',
+  ERR_CTR_USRS_021: '잘못된 전화번호 서식',
+};
+const bulkRegistBtn = document.getElementById('bulk-regist-btn');
+const bulkRegistBtnSpan = bulkRegistBtn.querySelector('span');
+const bulkRegistInput = document.getElementById('bulk-regist-input');
+bulkRegistBtn.addEventListener('click', async (e) => {
+  bulkRegistInput.setAttribute('accept', '.xlsx,.csv');
+  bulkRegistInput.setAttribute('type', 'file');
+
+  bulkRegistInput.click();
+});
+bulkRegistInput.addEventListener('change', async (e) => {
+  if (!bulkRegistInput.files || bulkRegistInput.files.length === 0) {
+    return;
+  }
+
+  const file = bulkRegistInput.files[0];
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const fileExt = file.name.split('.').pop().toLowerCase();
+  if (fileExt !== 'xlsx' && fileExt !== 'csv') {
+    alert('xlsx 또는 csv 파일만 업로드 가능합니다.');
+    bulkRegistInput.value = '';
+    return;
+  }
+
+  try {
+    bulkRegistBtn.disabled = true;
+    bulkRegistBtnSpan.textContent = '업로드 중...';
+
+    const url = `/api/users/bulk`;
+    const response = await authenticatedFetch(url, {
+      method: 'POST',
+      headers: {
+        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
+      },
+      body: formData
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      if (data.code === 'ERR_CTR_USRS_002')
+        alert('알 수 없는 사용자 등급이 존재합니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_USRS_004')
+        alert('최고 관리자 등급은 등록할 수 없습니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_USRS_011')
+        alert('이미 등록된 사용자가 존재합니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_USRS_013')
+        alert('XLSX와 CSV 파일을 업로드해 주세요. 이외의 파일은 지원하지 않습니다.');
+      else if (data.code === 'ERR_CTR_USRS_014')
+        alert('사용자 등록에 필요한 필드 중 일부가 없습니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_USRS_016')
+        alert('찾을 수 없는 상위 계정의 이메일이 존재합니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_USRS_018')
+        alert('등록이 가능한 형식의 사용자 정보들을 찾을 수 없습니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_USRS_019')
+        alert('사용자 등록에 필요한 헤더 중 일부가 없습니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_USRS_020')
+        alert('상위 계정으로 선택한 계정에 사용자 관리 권한이 존재하지 않습니다. 파일을 확인하여 다른 사용자 이메일로 수정해 주세요.');
+      else if (data.code === 'ERR_CTR_USRS_021')
+        alert('유효하지 않은 전화번호 형식이 포함되어 있습니다. 01X-XXXX-XXXX 형식이어야 합니다. 파일을 확인해 주세요.');
+      else
+        alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
+      throw new Error(`서버 응답 오류: ${response.status}`);
+    }
+
+    const msgSummary = `전체: ${data.data.total}, 성공: ${data.data.success}, 실패: ${data.data.failed}`;
+    const msgBody = data.data.details.failed.map(fail => `${fail.name}: ${codeToMsgBody[fail.code] || '일시적인 문제 발생'}`);
+    alert(`파일 업로드가 완료되었습니다.\n\n${msgSummary}${msgBody.length ? '\n' + msgBody.join('\n') : ''}`);
+
+    window.location.reload();
+  } catch (err) {
+    console.error('업로드 오류:', err);
+  } finally {
+    bulkRegistBtn.disabled = false;
+    bulkRegistInput.value = '';
+    bulkRegistBtnSpan.textContent = '사용자 일괄등록';
+  }
+});
+
 const excelDownloadBtn = document.getElementById('excel-download-btn');
 const excelDownloadQuery = excelDownloadBtn.getAttribute('query');
 excelDownloadBtn.addEventListener('click', (e) => {

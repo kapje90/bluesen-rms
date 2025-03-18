@@ -45,7 +45,7 @@ const UserCreateRequestDTO = {
         Joi.string().max(50),
         Joi.number().integer().positive()
       ).required(),
-      phone: Joi.string().required(),
+      phone: Joi.string().max(13).pattern(/^01[0-9]-\d{4}-\d{4}$/).required(),
       permissions: Joi.array().items(Joi.number().integer().positive()).required(),
     }),
 
@@ -57,10 +57,17 @@ const UserCreateRequestDTO = {
         Joi.string().max(50),
         Joi.number().integer().positive()
       ).required(),
-      phone: Joi.string().required(),
+      phone: Joi.string().max(13).pattern(/^01[0-9]-\d{4}-\d{4}$/).required(),
       permissions: Joi.array().items(Joi.number().integer().positive()).required(),
     })
   ).required()
+};
+
+const UserCreateByFileRequestDTO = {
+  summary: '파일로 사용자 일괄 생성',
+  description: '파일을 통해서 사용자를 생성(일괄 등록)합니다.',
+  tags: ['사용자관리'],
+  ...CsrfAccessTokenDTO,
 };
 
 const UsersDeleteRequestDTO = {
@@ -100,7 +107,7 @@ const UserUpdateRequestDTO = {
         Joi.string().max(50),
         Joi.number().integer().positive()
       ).required(),
-      phone: Joi.string().required(),
+      phone: Joi.string().max(13).pattern(/^01[0-9]-\d{4}-\d{4}$/).required(),
       permissions: Joi.array().items(Joi.number().integer().positive()).required(),
     }),
 
@@ -112,7 +119,7 @@ const UserUpdateRequestDTO = {
         Joi.string().max(50),
         Joi.number().integer().positive()
       ).required(),
-      phone: Joi.string().required(),
+      phone: Joi.string().max(13).pattern(/^01[0-9]-\d{4}-\d{4}$/).required(),
       permissions: Joi.array().items(Joi.number().integer().positive()).required(),
     })
   ).required()
@@ -131,6 +138,7 @@ const UserDeleteRequestDTO = {
 module.exports = {
   UsersRequestDTO,
   UserCreateRequestDTO,
+  UserCreateByFileRequestDTO,
   UsersDeleteRequestDTO,
   UserRequestDTO,
   UserUpdateRequestDTO,
