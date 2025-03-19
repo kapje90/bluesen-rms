@@ -138,6 +138,7 @@ document.querySelectorAll('.page_name.history .table_wrap tbody tr').forEach(tr 
   const levelEle = tr.querySelector('td[key=alarm_level] span');
   const datetimeEle = tr.querySelector('td[key=alarm_datetime]');
   const alarmTypeEle = tr.querySelector('td[key=alarm_type]');
+  const eventBtnIconEle = alarmTypeEle.querySelector('i');
   const level = Number(levelEle.textContent);
   const color = alarmLevelToData[level].color;
   if (color) {
@@ -149,6 +150,7 @@ document.querySelectorAll('.page_name.history .table_wrap tbody tr').forEach(tr 
     levelEle.style['border-radius'] = `7px`;
     datetimeEle.style.color = color;
     alarmTypeEle.style.color = color;
+    eventBtnIconEle && (eventBtnIconEle.style.backgroundColor = color);
   }
 
   tr.addEventListener('click', () => {
