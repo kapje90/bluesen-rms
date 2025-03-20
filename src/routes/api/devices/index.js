@@ -161,6 +161,12 @@ router.get(
   validateSchema(DeviceDTO.manage.ADS.ADSDeviceDILastRequestDTO),
   DevicesControllers.ADS.aidi.getLastDI
 );
+router.get(
+  '/ADS/:deviceSrn/AIDI',
+  requireAccessToken(),
+  validateSchema(DeviceDTO.manage.ADS.ADSDeviceAIDIListRequestDTO),
+  DevicesControllers.ADS.aidi.getAIDI
+);
 
 
 
