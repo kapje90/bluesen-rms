@@ -1,3 +1,5 @@
+process.env.SERVER_NAME = 'sync-server';
+
 const mqtt = require('mqtt');
 const deviceStore = require('./stores/deviceStore');
 const timeRangeStore = require('./stores/timeRangeStore');
