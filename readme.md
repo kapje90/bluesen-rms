@@ -548,6 +548,7 @@ sudo vi .env
 | DB_USER | 선택 | root | 데이터베이스 사용자 이름 |
 | DB_PASSWORD | **필수** | - | 데이터베이스 비밀번호 |
 | DB_CONNECTION_LIMIT | 선택 | 10 | 최대 데이터베이스 연결 수 |
+| SYNC_SERVER_DB_CONNECTION_LIMIT | 선택 | 10 | 동기화 서버의 최대 데이터베이스 연결 수 |
 
 ### 5.2.1.4. JWT 설정
 | 변수명 | 필수여부 | 기본값 | 설명 |

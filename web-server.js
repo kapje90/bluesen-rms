@@ -1,3 +1,5 @@
+process.env.SERVER_NAME = 'web-server';
+
 const http = require('http');
 const https = require('https');
 const cluster = require('cluster');

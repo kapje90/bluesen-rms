@@ -5,6 +5,7 @@ const user = process.env.DB_USER || 'root';
 const password = process.env.DB_PASSWORD;
 const database = 'bluesen_rms';
 const connectionLimit = process.env.DB_CONNECTION_LIMIT || 10;
+const syncServerConnectionLimit = process.env.SYNC_SERVER_DB_CONNECTION_LIMIT || 10;
 
 if (!password) {
   throw new Error('Database password is not set. Please set DB_PASSWORD in your environment variables.');
@@ -15,7 +16,7 @@ const promisePool = mysql.createPool({
   user: user,
   password: password,
   database: database,
-  connectionLimit: connectionLimit,
+  connectionLimit: process.env.SERVER_NAME === 'sync-server' ? syncServerConnectionLimit : connectionLimit,
   typeCast: function (field, next) {
     if (field.type === 'BIT' && field.length === 1) {
       return field.buffer()[0] === 1;
@@ -43,7 +44,7 @@ const withTransaction = async (callback) => {
   } finally {
     connection.release();
   }
-}
+};
 
 /**
  * 트랜잭션 없이 데이터베이스 연결을 사용하는 함수
@@ -52,7 +53,7 @@ const withTransaction = async (callback) => {
  */
 const withConnection = async (callback) => {
   const connection = await promisePool.getConnection();
-  
+
   try {
     const result = await callback(connection);
     return result;
@@ -61,7 +62,7 @@ const withConnection = async (callback) => {
   } finally {
     connection.release();
   }
-}
+};
 
 module.exports = {
   promisePool,
