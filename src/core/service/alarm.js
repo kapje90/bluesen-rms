@@ -550,7 +550,7 @@ class AlarmService {
   static setIntervalNotification() {
     return setInterval(async () => {
       try {
-        const userData = await withConnection(async (conn) => {
+        const userData = await config.db.withConnection(async (conn) => {
           const alarmCountRep = new RmsAlarmCountRepository(conn);
           const sessionRep = new RmsSessionRepository(conn);
           
@@ -593,7 +593,7 @@ class AlarmService {
         
         const tokensToDelete = notificationResults.flatMap(r => r.tokensToDelete).filter(Boolean);
         if (tokensToDelete.length > 0) {
-          await withConnection(async (conn) => {
+          await config.db.withConnection(async (conn) => {
             const sessionRep = new RmsSessionRepository(conn);
             await sessionRep.removeFCMTokens(tokensToDelete);
           });
