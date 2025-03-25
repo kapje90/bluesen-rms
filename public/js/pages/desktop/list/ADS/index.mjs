@@ -2980,6 +2980,7 @@ const realtimeWatchBtn = watchLabel.querySelector('input.real_time');
 const tendencyWatchBtn = watchLabel.querySelector('input.tendency');
 const timeLabel = categoryWrapSelectArea.querySelector('div.wc_item');
 const fulScreenBtn = document.querySelector('.canvas_wrap .full_screen_btn button');
+const excelDownloadBtn = document.querySelector('.canvas_wrap .down_btn button');
 
 realtimeWatchBtn.addEventListener('click', async (e) => {
   if (e.currentTarget.checked && watchLabelColorBox.classList.contains('left')) return;
@@ -2989,6 +2990,7 @@ realtimeWatchBtn.addEventListener('click', async (e) => {
   realtimeWatchBtn.nextElementSibling.textContent = '실시간 감시 중';
   tendencyWatchBtn.nextElementSibling.textContent = '경향 감시';
   timeLabel.classList.add('disable');
+  excelDownloadBtn.parentElement.style.display = 'none';
 
   chartState.isRealtime = true;
   renormalizeAllData();
@@ -3020,6 +3022,7 @@ tendencyWatchBtn.addEventListener('click', async (e) => {
   realtimeWatchBtn.nextElementSibling.textContent = '실시간 감시';
   tendencyWatchBtn.nextElementSibling.textContent = '경향 감시 중';
   timeLabel.classList.remove('disable');
+  excelDownloadBtn.parentElement.style.display = 'flex';
 
   chartState.isRealtime = false;
   chartToolTipStatus.onLableClick = false;
@@ -3111,6 +3114,51 @@ document.addEventListener('keydown', (e) => {
 const debouncedUpdate = debounce(updateChartAspectRatio);
 window.addEventListener('resize', debouncedUpdate);
 updateChartAspectRatio();
+
+excelDownloadBtn.addEventListener('click', (e) => {
+  if (!chartState?.tendencyTimeRange?.start || !chartState?.tendencyTimeRange?.end) {
+    alert('다운로드 가능한 데이터가 현재 존재하지 않습니다. 잠시 후 다시 시도해 주세요.');
+    return;
+  }
+  if (!confirm('장치 데이터 목록을 다운로드하시겠습니까?')) return;
+
+  const startQuery = chartState.tendencyTimeRange.start.toISOString();
+  const endQuery = chartState.tendencyTimeRange.end.toISOString();
+  const url = `/api/devices/ADS/${srn}/AIDI?mode=download&start=${startQuery}&end=${endQuery}`;
+  const method = 'GET';
+
+  authenticatedFetch(url, {
+    method,
+  })
+    .then(async (response) => {
+      if (!response.ok)
+        throw new Error(JSON.stringify(await response.json()));
+
+      const disposition = response.headers.get('Content-Disposition');
+      let fileName = 'downloaded_file';
+      if (disposition && disposition.indexOf('filename=') !== -1) {
+        const matches = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (matches != null && matches[1]) {
+          fileName = decodeURIComponent(matches[1].replace(/['"]/g, ''));
+        }
+      }
+      return response.blob().then(blob => ({ blob, fileName }));
+    })
+    .then(obj => {
+      const url = window.URL.createObjectURL(obj.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = obj.fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    })
+    .catch(err => {
+      console.error(err);
+      alert('엑셀 다운로드 처리 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
+    });
+});
 
 const updateDataRangeText = (startDate, endDate) => {
   const formatDate = (date) => {

@@ -4,6 +4,7 @@ const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 
 const onem2m = require('../../../utils/onem2m');
 const bluesen = require('../../../utils/bluesen');
+const { dateUtil } = require('../../../utils/data');
 const errors = require('../../../utils/response/errors');
 
 const DeviceRepository = require('../../../core/repository/device');
@@ -224,32 +225,32 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
 const mergeAndFlattenTimeSeriesData = (aiResponse, diResponse) => {
   const aiMap = new Map();
   const diMap = new Map();
-  
+
   const timeSet = new Set();
-  
+
   aiResponse.forEach(item => {
     const timeStr = item.dt.toISOString();
     aiMap.set(timeStr, item.data);
     timeSet.add(timeStr);
   });
-  
+
   diResponse.forEach(item => {
     const timeStr = item.dt.toISOString();
     diMap.set(timeStr, item.data);
     timeSet.add(timeStr);
   });
-  
+
   const allTimestamps = [...timeSet].sort();
-  
+
   const result = [];
   const latestValues = {};
-  
+
   for (const timestamp of allTimestamps) {
-    const flattenedData = { dt: timestamp };
-    
+    const flattenedData = { dt: dateUtil.format(new Date(timestamp), '%y-%m-%d %H:%M') };
+
     const aiData = aiMap.get(timestamp);
     const diData = diMap.get(timestamp);
-    
+
     if (aiData) {
       for (const key in aiData) {
         if (key === 'timestamp') continue;
@@ -257,7 +258,7 @@ const mergeAndFlattenTimeSeriesData = (aiResponse, diResponse) => {
         latestValues[key] = aiData[key];
       }
     }
-    
+
     if (diData) {
       for (const key in diData) {
         if (key === 'timestamp') continue;
@@ -265,27 +266,27 @@ const mergeAndFlattenTimeSeriesData = (aiResponse, diResponse) => {
         latestValues[key] = diData[key];
       }
     }
-    
+
     for (const key in latestValues) {
       if (flattenedData[key] === undefined) {
         flattenedData[key] = latestValues[key];
       }
     }
-    
+
     result.push(flattenedData);
   }
-  
+
   const allKeys = new Set();
   result.forEach(item => {
     Object.keys(item).forEach(key => {
       if (key !== 'dt') allKeys.add(key);
     });
   });
-  
+
   const futureValues = {};
   for (let i = result.length - 1; i >= 0; i--) {
     const item = result[i];
-    
+
     for (const key of allKeys) {
       if (item[key] !== undefined) {
         futureValues[key] = item[key];
@@ -294,7 +295,7 @@ const mergeAndFlattenTimeSeriesData = (aiResponse, diResponse) => {
       }
     }
   }
-  
+
   return result;
 };
 
@@ -446,7 +447,7 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
       switch (format.toLowerCase()) {
         case 'xlsx':
           const columnSettings = {
-            dt: { width: 22.5, alignment: { horizontal: 'center' } },
+            dt: { width: 14, alignment: { horizontal: 'center' } },
             i5_ph_val: { width: 9 },
             i5_cl_val: { width: 9 },
             i5_tu_val: { width: 9 },
@@ -506,7 +507,7 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
           await downloadService.downloadExcelStream({
             dataIterator: dataLoader(),
             schema,
-            fileName: `${deviceSrn} 장치 데이터`,
+            fileName: `${start ? dateUtil.format(start, '%y%m%d_%H%M') : ''}~${end ? dateUtil.format(end, '%y%m%d_%H%M') : ''} ${deviceSrn} 장치 데이터`,
             sheetName: '장치_데이터',
             res,
             keyToDescription,

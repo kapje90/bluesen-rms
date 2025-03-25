@@ -2011,17 +2011,35 @@ input:-webkit-autofill:active {
 	width: 100%;
 	height: calc(100% - 173px);
 }
+.canvas_wrap .control_btn_wrap{
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    padding-right: 5px;
+    z-index: 2;
+    flex-direction: column;
+    align-items: flex-end;
+	gap: 10px;
+}
 .canvas_wrap .full_screen_btn{
-	position: absolute;
-	top: 50%;
-	left: 0;
-	transform: translateY(-50%);
 	display: flex;
 	justify-content: flex-end;
-	width: 100%;
-	padding-right: 5px;
-	z-index: 2;
 }
+.canvas_wrap .down_btn{
+	width: 40px;
+	height: 40px;
+	background-color: #1ac100e5;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0px 0px 10px #0000004D;
+	border-radius: 5px;
+}
+
 .page_name.dashboard_view.full .right_area .canvas_wrap .full_screen_btn {
     padding-top: 5px;
 }
@@ -4456,3 +4474,97 @@ label.chk_st01 input[type="checkbox"]:checked + .box::before {
 	justify-content: center;
 	border-radius: 2px;
 }
+
+
+
+/* 이력 레이어팝업 스타일 start */
+.event_con > .event_list {
+	display: flex;
+	flex-flow: column;
+	gap: 15px;
+}
+.event_con > .event_list > .list_box {
+	display: flex;
+	flex-flow: column;
+	gap: 10px;
+	border-bottom: 1px solid #575f80;
+	padding-bottom: 10px;
+	align-items: flex-start;
+}
+.event_con > .event_list > .list_box:last-child {
+	border-bottom: 0px;
+}
+.event_con > .event_list > .list_box > .list_tit {
+	position: relative;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1;
+	padding: 0 0 0 10px;
+	color: #000;
+}
+.event_con > .event_list > .list_box > .list_tit::after {
+	position: absolute;
+	content: "";
+	width: 5px;
+	height: 5px;
+	background: #000;
+	top: 50%;
+	left: 0px;
+	transform: translateY(-50%);
+	border-radius: 50%;
+}
+.event_con > .event_list > .list_box > .list_con {
+	padding: 0 5px;
+	display: flex;
+	flex-flow: column;
+	gap: 15px;
+	width: 100%;
+}
+.event_con > .event_list > .list_box > .list_con > li {
+	width: 100%;
+	display: flex;
+	flex-flow: row wrap;
+}
+.event_con > .event_list > .list_box > .list_con .con_tit {
+	display: inline-flex;
+	margin-right: 5px;
+	font-size: 15px;
+	font-weight: 500;
+}
+.event_con > .event_list > .list_box > .list_con .con_tit.tit_before {
+	color: #3f51b5;
+}
+.event_con > .event_list > .list_box > .list_con .con_tit.tit_after {
+	color: #f44336;
+}
+.event_con > .event_list > .list_box > .list_con > li > .con_list {
+	display: flex;
+	flex-flow: column;
+	gap: 0px;
+	width: 100%;
+	border: 1px solid #d1d6e8;
+	margin-top: 8px;
+}
+.event_con > .event_list > .list_box > .list_con > li > .con_list > li {
+	padding: 7px;
+	border-bottom: 1px solid #d1d6e8;
+}
+.event_con > .event_list > .list_box > .list_con > li > .con_list > li:last-child {
+	border-bottom: 0px;
+}
+.event_con > .event_list .detail_txt {
+	display: flex;
+	flex-flow: column;
+	gap: 2px;
+	font-weight: 300;
+}
+.event_con > .event_list .detail_txt > li {
+
+}
+.event_con > .event_list .detail_txt > li > .d_tit {
+	margin-right: 5px;
+	color: #000;
+}
+/* 이력 레이어팝업 스타일 end */
+
+
