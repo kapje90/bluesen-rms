@@ -32,6 +32,7 @@ class CacheServer {
     this.isShuttingDown = false;
     this.notificationInterval = null;
     this.setupMqttHandlers();
+    this.startNotificationInterval();
   }
 
   setupMqttHandlers() {
