@@ -4,10 +4,11 @@ const { getAlarmCountRoomId, SEND_ALARM_COUND_NAME } = require('../../messaging/
 const socketIo = require('../../messaging/mqtt/sub/socket.io');
 const bluesen = require('../../utils/bluesen');
 const onem2m = require('../../utils/onem2m');
-const data = require('../../utils/data');
+const fcm = require('../../utils/fcm');
 
 const DeviceService = require('./device');
 const RmsDeviceRepository = require('../repository/device');
+const RmsSessionRepository = require('../repository/session');
 const RmsAlarmCountRepository = require('../repository/alarmCount');
 const RmsAlarmItemsRepository = require('../repository/alarmItems');
 const RmsAlarmItemTypeRepository = require('../repository/alarmItemType');
@@ -544,6 +545,63 @@ class AlarmService {
       const alarmHistoryRep = new RmsAlarmHistoryRepository(conn);
       return await alarmHistoryRep.processRecog(srn, created_dt, email);
     });
+  }
+
+  static setIntervalNotification() {
+    return setInterval(async () => {
+      try {
+        const userData = await withConnection(async (conn) => {
+          const alarmCountRep = new RmsAlarmCountRepository(conn);
+          const sessionRep = new RmsSessionRepository(conn);
+          
+          const allCount = await alarmCountRep.getAllCount();
+          
+          return await Promise.all(
+            allCount.map(async ({ idx, alarmCount }) => {
+              const tokens = await sessionRep.findFCMTokensAsActivteSessionByUIdx(idx);
+              return { 
+                idx, 
+                alarmCount,
+                tokens: tokens.map(t => t.fcm_token)
+              };
+            })
+          );
+        });
+        
+        const notificationResults = [];
+        for (const { idx, alarmCount, tokens } of userData) {
+          if (tokens.length === 0) continue;
+          
+          const sendResults = await fcm.sendFCMNotification(
+            {
+              title: `확인하지 않은 경보가 있습니다.`,
+              body: `${alarmCount}개의 경보가 대기 중입니다.`,
+              imageUrl: config.faviconUrl,
+            },
+            tokens
+          );
+          
+          logger.debug(`interval ${idx}/${alarmCount} send:${sendResults.initialResults?.map(value => value.tokens.length).reduce((acc, curr) => acc + curr, 0) || 0} fail:${sendResults.finalFailedTokens?.length} deleted:${sendResults.tokensToDelete?.length}`);
+          
+          if (sendResults.tokensToDelete?.length) {
+            notificationResults.push({
+              idx,
+              tokensToDelete: sendResults.tokensToDelete
+            });
+          }
+        }
+        
+        const tokensToDelete = notificationResults.flatMap(r => r.tokensToDelete).filter(Boolean);
+        if (tokensToDelete.length > 0) {
+          await withConnection(async (conn) => {
+            const sessionRep = new RmsSessionRepository(conn);
+            await sessionRep.removeFCMTokens(tokensToDelete);
+          });
+        }
+      } catch (error) {
+        logger.error('Error in interval notification:', error);
+      }
+    }, config.ALARM_CHECK_NOTIFICATION_INTERVAL_MS);
   }
 }
 

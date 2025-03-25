@@ -81,6 +81,27 @@ class RmsAlarmCountRepository extends BaseRepository {
   }
 
   /**
+   * 
+   * @returns {Promise<Array<{idx: number, alarmCount: number}>>}
+   */
+  async getAllCount() {
+    const now = new Date();
+    now.setDate(now.getDate() - config.const.DEFAULT_ALARM_DATE_RANGE);
+    now.setHours(0, 0, 0, 0);
+
+    const query = `SELECT u.idx, COUNT(ac.u_idx) AS alarmCount
+    FROM rms_user u
+    LEFT JOIN rms_alarm_count ac 
+      ON u.idx = ac.u_idx
+    WHERE ac.dt > ?
+    GROUP BY u.idx`;
+    
+    const [rows] = await this._getConn().execute(query, [now]);
+
+    return rows;
+  }
+
+  /**
  * 장치 일련번호로 연관된 사용자들의 알람 카운트를 조회합니다.
  * @param {string} deviceSrn 장치 일련번호
  * @returns {Promise<Array<{idx: number, alarmCount: number}>>}

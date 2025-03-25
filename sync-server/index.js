@@ -30,6 +30,7 @@ class CacheServer {
     });
 
     this.isShuttingDown = false;
+    this.notificationInterval = null;
     this.setupMqttHandlers();
   }
 
@@ -91,6 +92,12 @@ class CacheServer {
     });
   }
 
+  startNotificationInterval() {
+    logger.info('Starting alarm notification interval...');
+    this.notificationInterval = AlarmService.setIntervalNotification();
+    logger.info('Alarm notification interval started successfully');
+  }
+
   async cleanup() {
     if (this.isShuttingDown) {
       logger.info('Already shutting down, ignoring duplicate request');
@@ -103,7 +110,18 @@ class CacheServer {
     try {
       logger.info('Starting cleanup process with detailed logging');
 
-      logger.info('Step 1/3: Clearing device subscriptions...');
+      logger.info('Step 1/4: Clearing notification interval...');
+      try {
+        if (this.notificationInterval) {
+          clearInterval(this.notificationInterval);
+          this.notificationInterval = null;
+          logger.info('Notification interval cleared successfully');
+        }
+      } catch (err) {
+        logger.error('Error clearing notification interval:', err);
+      }
+
+      logger.info('Step 2/4: Clearing device subscriptions...');
       try {
         await DeviceService.clear();
         logger.info('Device subscriptions cleared successfully');
@@ -111,7 +129,7 @@ class CacheServer {
         logger.error('Error clearing device subscriptions:', err);
       }
 
-      logger.info('Step 2/3: Destroying stores...');
+      logger.info('Step 3/4: Destroying stores...');
       try {
         deviceStore.destroy();
         timeRangeStore.destroy();
@@ -120,7 +138,7 @@ class CacheServer {
         logger.error('Error destroying stores:', err);
       }
 
-      logger.info('Step 3/3: Closing MQTT connection...');
+      logger.info('Step 4/4: Closing MQTT connection...');
       try {
         let disconnectCompleted = false;
         await Promise.race([
