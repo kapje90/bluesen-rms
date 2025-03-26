@@ -16,60 +16,7 @@
 <%- include('../../include/script/flatpickr') %>
 
 <!-- 설정 레이어팝업 html -->
-<div id="history-popup-template"  class="layer_popup event">
-	<div class="in">
-		<div class="top_cont">
-			<div class="title_zone">
-				<div class="left">
-					<p class="textCut">
-						이벤트 상세
-					</p>
-				</div>
-				<div class="right">
-					<div class="close">
-						<button type="button" class="btn">
-							<img src="/images/desktop/icon_close_btn_black.svg" alt="">
-						</button>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="bottom_cont">
-			<div class="table_wrap">
-				<table>
-					<colgroup>
-						<col style="width: 35%;">
-						<col style="width: 65%;">
-					</colgroup>
-					<tbody>
-						<tr>
-							<td>이벤트 일시</td>
-							<td key="date"></td>
-						</tr>
-						<tr>
-							<td>설치 지역</td>
-							<td key="address"></td>
-						</tr>
-						<tr>
-							<td>사용자명</td>
-							<td key="name"></td>
-						</tr>
-						<tr>
-							<td>이벤트</td>
-							<td key="event"></td>
-						</tr>
-						<tr>
-							<td class="event_tit" colspan="2">내용</td>
-						</tr>
-						<tr>
-							<td class="event_con" colspan="2" key="description"></td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-		</div>
-	</div>
- </div>
+<%- include('../../include/common/event-detail-pop') %>
 <!-- 설정 레이어팝업 html -->
 
 

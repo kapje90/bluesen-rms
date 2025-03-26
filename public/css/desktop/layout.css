@@ -3393,10 +3393,11 @@ input:-webkit-autofill:active {
 	background-color: #F3F8FF;
 	padding: 0 30px;
 	padding-top: 35px;
+	padding-bottom: 35px;
 	overflow: auto;
 	border-right: 1px solid #E1EAF9;
 	position: relative;
-}
+ }
 .page_name.type02 .left_area::-webkit-scrollbar {
     width: 0px;
 }
@@ -4517,13 +4518,19 @@ label.chk_st01 input[type="checkbox"]:checked + .box::before {
 	padding: 0 5px;
 	display: flex;
 	flex-flow: column;
-	gap: 15px;
+	gap: 2px;
 	width: 100%;
 }
 .event_con > .event_list > .list_box > .list_con > li {
 	width: 100%;
 	display: flex;
 	flex-flow: row wrap;
+}
+.event_con >.event_list > .list_box > .list_con > li .con_list{
+	margin-bottom: 13px;
+}
+.event_con >.event_list > .list_box > .list_con > li:last-of-type .con_list{
+	margin-bottom: 0;
 }
 .event_con > .event_list > .list_box > .list_con .con_tit {
 	display: inline-flex;
@@ -4545,6 +4552,12 @@ label.chk_st01 input[type="checkbox"]:checked + .box::before {
 	border: 1px solid #d1d6e8;
 	margin-top: 8px;
 }
+.event_con > .event_list > .list_box > .list_con > li > .con_list .con_tit{
+	
+}
+.event_con > .event_list > .list_box > .list_con > li > .con_list .con_tit + .con_list{
+	margin-top: 5px;
+}
 .event_con > .event_list > .list_box > .list_con > li > .con_list > li {
 	padding: 7px;
 	border-bottom: 1px solid #d1d6e8;
@@ -4561,10 +4574,8 @@ label.chk_st01 input[type="checkbox"]:checked + .box::before {
 .event_con > .event_list .detail_txt > li {
 
 }
-.event_con > .event_list .detail_txt > li > .d_tit {
+.event_con > .event_list .d_tit {
 	margin-right: 5px;
 	color: #000;
 }
 /* 이력 레이어팝업 스타일 end */
-
-

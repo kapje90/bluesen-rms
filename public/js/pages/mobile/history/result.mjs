@@ -1,5 +1,6 @@
 import "/js/common/firebase.mjs";
 import "/js/common/customSelect.mjs";
+import { openEventDetailPopup } from '/js/include/common/event-detail-pop.mjs';
 
 const alarmLevelToData = {};
 document.getElementById('alarm-level-info').querySelectorAll('div').forEach(value => {
@@ -8,6 +9,17 @@ document.getElementById('alarm-level-info').querySelectorAll('div').forEach(valu
   };
 });
 const alarmLevelColorApply = (element) => {
+  const alarmItem = element.querySelector('div[key=alarm_item]');
+  alarmItem && alarmItem.addEventListener('click', (e) => {
+    const divInfo = element.querySelector('div[info]');
+    const info = JSON.parse(divInfo.getAttribute('info'));
+
+    const divDate = element.querySelector('div[date]').getAttribute('date');
+    const date = new Date(divDate);
+
+    openEventDetailPopup(info, date);
+  });
+
   const alarmLevel = element.querySelector('div[key=alarm_level]');
   const level = Number(alarmLevel.textContent);
 

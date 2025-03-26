@@ -91,7 +91,11 @@
 							}
 						%>
 						<div class="top_tit">
-							<div key="alarm_item" class="left">
+							<div
+								key="alarm_item" 
+								class="left" 
+								info="<%=alarm.extra_info%>"
+							>
 								<%=alarm_occ_string%>
 							</div>	
 							<div class="right">
@@ -105,7 +109,7 @@
 							<div class="wrap left">
 								<!-- tag 종류 : occurrence_1 Occurrence_0 recognition clear -->
 								<div key="alarm_state" class="tag <%=tag%>"><%-tagText%></div>
-								<div key="alarm_datetime" class="date">
+								<div key="alarm_datetime" class="date" date="<%=alarm_occ_time.toISOString()%>">
 									<%=formatDate(alarm_occ_time)%>
 									<% if (alarm_state === 0 && alarm_free_time) { %>
 										<br>
@@ -137,5 +141,9 @@
 	<!-- 하단 탭바 start -->
 	<%- include('../../../include/mobile/bottom-tabbar') %>
 	<!-- 하단 탭바 end -->
+
+	<!-- event detail popup layer start-->
+	<%- include('../../../include/common/event-detail-pop') %>
+	<!-- event detail popup layer end -->
 </body>
 </html>
