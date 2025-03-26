@@ -3,7 +3,7 @@ Ubuntu 서버에서 필요한 모든 구성 요소를 순차적으로 설치하�
 
 - 블루센 원격 관리시스템.
 - oneM2M 표준의 keti에서 개발한 [Mobius](https://github.com/IoTKETI/Mobius) 서버 필요.
-- [mariadb >= 9.11.10](https://mariadb.com/kb/en/release-notes-mariadb-1011-series/) 필요
+- [mariadb >= 10.11.10](https://mariadb.com/kb/en/release-notes-mariadb-1011-series/) 필요
 - Node.js([nvm](https://github.com/nvm-sh/nvm?tab=readme-ov-file#install--update-script)을 통한 관리) 필요.
 - MQTT 브로커 (Mosquitto)
 - 웹 서버 (Apache2 or Nginx)
@@ -258,7 +258,7 @@ systemctl enable mosquitto
 systemctl restart mosquitto
 ```
 
-### 3.3.1. MQTTS 설정(선택)
+### 3.3.1. 인증서 설정(선택)
 
 ```bash
 # Mosquitto 인증서 디렉토리 생성
