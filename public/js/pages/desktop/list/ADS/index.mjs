@@ -3042,7 +3042,7 @@ timeLabel.querySelectorAll('.time label input.visually_hidden').forEach(input =>
     if (!e.currentTarget.checked) return;
 
     const prevValue = currentSelectedValue;
-    const range = e.currentTarget.nextElementSibling.textContent.toLowerCase();
+    const range = e.currentTarget.getAttribute('key').toLowerCase();
     const hours = range.replace('h', '');
 
     if (!chartState.tendencyTimeRange.end) return;

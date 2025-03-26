@@ -417,7 +417,7 @@
 				</div>
 				<div class="wc_item disable">
 					<div class="time">
-						<label
+						<!-- <label
 							title="1시간 범위로 표시"
 							aria-label="1시간 범위로 표시하기 버튼"
 						>
@@ -429,16 +429,17 @@
 								checked=""
 							/>
 							<div class="box">1H</div>
-						</label>
+						</label> -->
 						<label
 							title="6시간 범위로 표시"
-								aria-label="6시간 범위로 표시하기 버튼"
+							aria-label="6시간 범위로 표시하기 버튼"
 						>
 							<input 
 								type="radio" 
 								key="6H" 
 								class="visually_hidden" 
 								name="ex_time_input"
+								checked
 							/>
 							<div class="box">6H</div>
 						</label>
@@ -456,7 +457,7 @@
 						</label>
 						<label
 							title="24시간 범위로 표시"
-								aria-label="24시간 범위로 표시하기 버튼"
+							aria-label="24시간 범위로 표시하기 버튼"
 						>
 							<input 
 								type="radio" 
@@ -467,8 +468,8 @@
 							<div class="box">24H</div>
 						</label>
 						<label
-							title="48시간 범위로 표시"
-								aria-label="48시간 범위로 표시하기 버튼"
+							title="2일 범위로 표시"
+							aria-label="2일 범위로 표시하기 버튼"
 						>
 							<input 
 								type="radio" 
@@ -476,11 +477,11 @@
 								class="visually_hidden" 
 								name="ex_time_input"
 							/>
-							<div class="box">48H</div>
+							<div class="box">2D</div>
 						</label>
 						<label
-							title="240시간 범위로 표시"
-								aria-label="240시간 범위로 표시하기 버튼"
+							title="10일 범위로 표시"
+							aria-label="10일 범위로 표시하기 버튼"
 						>
 							<input 
 								type="radio" 
@@ -488,7 +489,19 @@
 								class="visually_hidden" 
 								name="ex_time_input"
 							/>
-							<div class="box">240H</div>
+							<div class="box">10D</div>
+						</label>
+						<label
+							title="30일 범위로 표시"
+							aria-label="30일 범위로 표시하기 버튼"
+						>
+							<input 
+								type="radio" 
+								key="720H" 
+								class="visually_hidden" 
+								name="ex_time_input"
+							/>
+							<div class="box">30D</div>
 						</label>
 					</div>
 					<div class="direction">
