@@ -17,7 +17,8 @@ const alarmLevelColorApply = (element) => {
     const divDate = element.querySelector('div[date]').getAttribute('date');
     const date = new Date(divDate);
 
-    openEventDetailPopup(info, date);
+    if (Object.keys(info).length)
+      openEventDetailPopup(info, date);
   });
 
   const alarmLevel = element.querySelector('div[key=alarm_level]');
