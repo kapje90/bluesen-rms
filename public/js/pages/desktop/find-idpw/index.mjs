@@ -42,13 +42,13 @@ const ERROR_MESSAGES = {
   'ERR_CTR_AUTH_ACCT_006': '인증 요청이 만료되었습니다. 다시 시도해주세요.',
   'ERR_CTR_AUTH_ACCT_007': '알 수 없는 계정 정보입니다.',
   'ERR_CTR_AUTH_ACCT_008': '아이디 찾기 처리 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.',
-  'ERR_CTR_AUTH_ACCT_009': '비밀번호 초기화 처리 중 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.',
+  'ERR_CTR_AUTH_ACCT_009': '비밀번호 초기화 처리 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.',
   'ERR_CTR_AUTH_ACCT_010': '최고관리자는 관련 작업을 수행시킬 수 없습니다.',
   'ERR_CTR_AUTH_ACCT_011': '해당 계정은 하위계정으로 아이디 찾기/비밀번호 초기화 작업을 수행할 수 없습니다. 소속 기관의 관리 담당자(상위계정)에게 문의하시기 바랍니다.',
   'ERR_MDD_VLD_001': '일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.',
 
   // 기본 메시지
-  'default': '요청 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'
+  'default': '일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.'
 };
 
 // 타이머 관련 변수
@@ -277,7 +277,7 @@ document.getElementById('find-id-resend')?.addEventListener('click', async () =>
     }
   } catch (error) {
     console.error('Error:', error);
-    alert('서버와 통신 중 오류가 발생했습니다.');
+    alert('서버와 통신 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
   }
 });
 
@@ -308,7 +308,7 @@ document.getElementById('reset-pw-resend')?.addEventListener('click', async () =
     }
   } catch (error) {
     console.error('Error:', error);
-    alert('서버와 통신 중 오류가 발생했습니다.');
+    alert('서버와 통신 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
   }
 });
 
@@ -382,7 +382,7 @@ if (findIdFormStep1) {
       }
     } catch (error) {
       console.error('Error:', error);
-      alert('서버와 통신 중 오류가 발생했습니다.');
+      alert('서버와 통신 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
     }
   });
 }
@@ -446,7 +446,7 @@ if (resetPwFormStep1) {
       }
     } catch (error) {
       console.error('Error:', error);
-      alert('서버와 통신 중 오류가 발생했습니다.');
+      alert('서버와 통신 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
     }
   });
 
@@ -517,7 +517,7 @@ if (resetPwFormStep2) {
       }
     } catch (error) {
       console.error('Error:', error);
-      alert('서버와 통신 중 오류가 발생했습니다.');
+      alert('서버와 통신 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
     }
   });
 }
@@ -579,7 +579,7 @@ if (findIdFormStep2) {
       }
     } catch (error) {
       console.error('Error:', error);
-      alert('서버와 통신 중 오류가 발생했습니다.');
+      alert('서버와 통신 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
     }
   });
 

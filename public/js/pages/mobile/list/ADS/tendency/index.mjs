@@ -713,7 +713,7 @@ try {
   }
 } catch (error) {
   console.error('차트 초기화 실패:', error);
-  openFailPop('데이터 로드 중 오류가 발생했습니다.');
+  openFailPop('데이터 로드 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
 }
 
 const dataRangeLeftBtn = document.querySelector('.status_area .btn.left');
