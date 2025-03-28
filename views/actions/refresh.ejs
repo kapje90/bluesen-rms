@@ -138,7 +138,11 @@
           if (result.code === 'ERR_SRV_AUTH_011') {
             redirectToSuccessUrl();
             return;
-          };
+          }
+          else if (result.code === 'ERR_SRV_AUTH_013') {
+            redirectToFailedUrl();
+            return;
+          }
           throw new Error(`HTTP error! status: ${response.status}`);
         }
 
