@@ -386,6 +386,47 @@ systemctl start nginx
 ### 3.6.2. Let's Encrypt 인증서 발급 (Nginx 용)
 
 ```bash
+# default 설정 파일 백업
+cp /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak
+
+# default 설정 파일 수정
+cat > /etc/nginx/sites-available/default << 'EOF'
+# Default server configuration
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    # 모든 요청을 remote.bluesen.com으로 리다이렉트
+    server_name _;
+    return 301 https://remote.bluesen.com$request_uri;
+
+    # 로그 설정
+    access_log /var/log/nginx/default-redirect-access.log;
+    error_log /var/log/nginx/default-redirect-error.log;
+}
+
+# HTTPS default server configuration
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    
+    server_name _;
+    
+    # 자체 서명 인증서 사용
+    include snippets/snakeoil.conf;
+    
+    # 모든 요청을 remote.bluesen.com으로 리다이렉트
+    return 301 https://remote.bluesen.com$request_uri;
+    
+    # 로그 설정
+    access_log /var/log/nginx/default-ssl-redirect-access.log;
+    error_log /var/log/nginx/default-ssl-redirect-error.log;
+}
+EOF
+
+# Nginx 설정 테스트
+nginx -t
+
 # Nginx용 Certbot 플러그인 설치
 apt install -y certbot python3-certbot-nginx
 
@@ -789,7 +830,7 @@ ufw enable
 ### 10.2. 백업 설정:
 ```bash
 # 데이터베이스 자동 백업 스크립트 생성
-cat > /opt/backup_db.sh << EOF
+cat > /opt/backup_db.sh << 'EOF'
 #!/bin/bash
 
 DATE=$(date +%Y%m%d)
