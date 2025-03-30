@@ -284,7 +284,7 @@ chmod 644 /etc/mosquitto/certs/ca-cert.pem server-cert.pem
 ```bash
 # 구성 파일 생성
 cat > /etc/mosquitto/conf.d/default.conf << EOF
-# 일반 MQTT 리스너 설정 (필요한 경우)
+# 일반 MQTT 리스너 설정
 listener 1883 0.0.0.0
 
 # 보안 리스너 설정 (MQTTS, 필요시 설정)
