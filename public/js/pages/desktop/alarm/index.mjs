@@ -413,6 +413,19 @@ const createAlarm = (data) => {
 
   insertItemInOrder(alarmItem);
   updateTitleLastDate(new Date(data.key));
+
+  if (data.alarm_state === 1) {
+    socket.emit("subToDevice", {
+      srn: data.srn,
+      tdType: TargetDataType.ADS.ALARM_MONITOR,
+      detail: data.key
+    });
+    socket.emit("subToDevice", {
+      srn: data.srn,
+      tdType: TargetDataType.ADS.ALARM_MONITOR,
+      detail: `${data.key}/recog`
+    });
+  }
 };
 
 const alarmRecognitionAction = (e) => {
