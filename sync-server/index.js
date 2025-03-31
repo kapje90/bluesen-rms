@@ -111,17 +111,7 @@ class CacheServer {
     try {
       logger.info('Starting cleanup process with detailed logging');
 
-      logger.info(`Step 1/5: Closing database connections...`);
-      try {
-        if (config.db && config.db.promisePool) {
-          await config.db.promisePool.end();
-          logger.info('Database connections closed successfully');
-        }
-      } catch (err) {
-        logger.error('Error closing database connections:', err);
-      }
-
-      logger.info('Step 2/5: Clearing notification interval...');
+      logger.info('Step 1/5: Clearing notification interval...');
       try {
         if (this.notificationInterval) {
           clearInterval(this.notificationInterval);
@@ -132,12 +122,22 @@ class CacheServer {
         logger.error('Error clearing notification interval:', err);
       }
 
-      logger.info('Step 3/5: Clearing device subscriptions...');
+      logger.info('Step 2/5: Clearing device subscriptions...');
       try {
         await DeviceService.clear();
         logger.info('Device subscriptions cleared successfully');
       } catch (err) {
         logger.error('Error clearing device subscriptions:', err);
+      }
+
+      logger.info(`Step 3/5: Closing database connections...`);
+      try {
+        if (config.db && config.db.promisePool) {
+          await config.db.promisePool.end();
+          logger.info('Database connections closed successfully');
+        }
+      } catch (err) {
+        logger.error('Error closing database connections:', err);
       }
 
       logger.info('Step 4/5: Destroying stores...');
