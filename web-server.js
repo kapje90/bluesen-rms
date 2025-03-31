@@ -21,8 +21,8 @@ const createServers = async () => {
 
   await dbConstInit();
 
-  if(config.dbVersion !== DbVersion.version) {
-    throw new Error(`Database version mismatch: Required version ${config.dbVersion}, current version ${DbVersion.version}. Run the migration.`)
+  if (config.dbVersion !== DbVersion.version) {
+    throw new Error(`Database version mismatch: Required version ${config.dbVersion}, current version ${DbVersion.version}. Run the migration.`);
   }
 
   logger.info('is cluster primary? :', cluster.isPrimary);
@@ -52,6 +52,44 @@ const createServers = async () => {
   };
 };
 
+const processCleanup = async () => {
+  logger.info(`Closing database connections by PID-${process.pid}...`);
+  if (config.db && config.db.promisePool) {
+    config.db.promisePool.end()
+      .then(
+        () => {
+          logger.info(`Database connections closed by PID-${process.pid}.`);
+        }
+      )
+      .catch(
+        (err) => {
+          logger.error(`Error closing database connections by PID-${process.pid}:`, err);
+
+        }
+      );
+  }
+};
+
+process.on('SIGINT', async () => {
+  await processCleanup();
+  process.exit(0);
+});
+
+process.on('SIGTERM', async () => {
+  await processCleanup();
+  process.exit(0);
+});
+
+process.on('uncaughtException', async (err) => {
+  await processCleanup();
+  process.exit(1);
+});
+
+process.on('unhandledRejection', async (reason, promise) => {
+  await processCleanup();
+  process.exit(1);
+});
+
 createServers()
   .then((servers) => {
     servers.http.listen(config.port, () => {
@@ -60,7 +98,8 @@ createServers()
       process.send('ready');
     });
   })
-  .catch((err) => {
+  .catch(async (err) => {
     logger.error(err);
+    await processCleanup();
     process.exit(1);
   });
