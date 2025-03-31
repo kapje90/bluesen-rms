@@ -3,7 +3,7 @@ require('dotenv').config();
 const runEnv = process.env.NODE_ENV || 'production';
 const version = '1.0.5'; // 웹 변경 이력
 const dbVersion = '1.0'; // 웹 버전에 따른 필요 db 버전
-const port = process.env.APP_PORT || 9449;
+const port = isNaN(process.env.APP_PORT) ? 9449 : parseInt(process.env.APP_PORT);
 const key = process.env.KEY;
 const cert = process.env.CERT;
 const isSecured = key && cert ? true : false;
