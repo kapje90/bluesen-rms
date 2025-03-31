@@ -648,15 +648,6 @@ socket.on(TargetDataType.ALARM_MONITORING, (recive) => {
     alarmTotalPagesEle.textContent = alarmTotalPages;
     alarmTotalCountEle.textContent = alarmTotalCount;
     removeOldItems(alarmPageSize);
-
-    const method = 'DELETE';
-    const url = '/api/devices/history/alarm/count';
-    authenticatedFetch(url, {
-      method,
-      headers: {
-        'X-Csrf-Token': getCsrfToken('csrf_access_token'),
-      }
-    });
   }
 });
 
