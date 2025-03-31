@@ -167,11 +167,11 @@ node -e "const os=require('os');console.log(os.cpus().length)"
 `Mobius`와 `bluesen-rms`는 클러스터로 실행되어 각각의 cpu 코어 위에 DB 연결을 수행함.   
 따라서 아래의 계산 결과가 `max_connections` 낮다면 상승 시켜야 함.   
 
-Mobius 필요 커넥션 = (CPU 코어의 개수 + 1) * 10
+Mobius 필요 커넥션 = (CPU 코어의 개수 + 1) * 100
 bluesen-rms 웹 셔버 커넥션 = CPU 코어의 개수 * 10(변동)
 bluesen-rms 동기화 셔버 커넥션 = 10(변동)
 최소 필요 커넥션 = Mobius 필요 커넥션 + bluesen-rms 웹 셔버 커넥션 + bluesen-rms 동기화 셔버 커넥션 + 10(여유분)
-ex) 510 = ((24 + 1) * 10) + (24 * 10) + 10 + 10
+ex) 510 = ((24 + 1) * 100) + (24 * 10) + 10 + 10
 
 ### 2.6.1. 최대 커넥션 개수 수정
 관리자 권한으로 `/etc/mysql/my.cnf` 파일에서 `[mysqld]` 부분에 새 설정 추가
@@ -512,6 +512,9 @@ sed -i $'s/db.connect(usedbhost, 3306, \'root\'/db.connect(usedbhost, 3306, \'bl
 
 # 비밀번호 설정 변경
 sed -i 's/conf.dbpass = "dksdlfduq2";/conf.dbpass = "!@bluesen1243";/g' /opt/Mobius/mobius.js
+
+# 데이터베이스 연결 제한 조정 (connectionLimit 100 -> 20으로 변경)
+sed -i 's/connectionLimit: 100,/connectionLimit: 20,/g' /opt/Mobius/mobius/db_action.js
 
 # .nvm 설정 파일 추가
 echo "v12.22.12" > /opt/Mobius/.nvmrc
