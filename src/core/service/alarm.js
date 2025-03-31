@@ -559,7 +559,7 @@ class AlarmService {
 
             return await Promise.all(
               allCount.map(async ({ idx, alarmCount }) => {
-                const tokens = await sessionRep.findFCMTokensAsActivteSessionByUIdx(idx);
+                const tokens = await sessionRep.findFCMTokensAsActivteSessionByUIdxAndDesktop(idx);
                 return {
                   idx,
                   alarmCount,

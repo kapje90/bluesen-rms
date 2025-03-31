@@ -180,6 +180,25 @@ class RmsSessionRepository extends BaseRepository {
 
   /**
    * 
+   * @param {number} uIdx 
+   * @returns {Promise<Array<{fcm_token:string}>>}
+   */
+  async findFCMTokensAsActivteSessionByUIdxAndDesktop(uIdx) {
+    this.validatePositiveInteger(uIdx);
+    const query = `SELECT DISTINCT fcm_token FROM rms_session 
+    WHERE fcm_token IS NOT NULL 
+      AND u_idx = ?
+      AND fcm_activation = 1 
+      AND logout = 0 
+      AND expires_at > NOW()
+      AND JSON_EXTRACT(updated_info, '$.isMobile') = false`;
+
+    const [rows] = await this._getConn().execute(query, [uIdx]);
+    return rows;
+  }
+
+  /**
+   * 
    * @param {Array<number>} uIdx 
    * @returns {Promise<Array<{fcm_token:string}>>}
    */
