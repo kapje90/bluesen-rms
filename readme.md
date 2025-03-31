@@ -389,6 +389,22 @@ systemctl start nginx
 ### 3.6.2. Let's Encrypt 인증서 발급 (Nginx 용)
 
 ```bash
+# worker_connections 값 수정 (768에서 1024로)
+sed -i 's/worker_connections 768;/worker_connections 1024;/' /etc/nginx/nginx.conf
+
+# http 섹션에 TCP 최적화 설정 추가
+sed -i '/tcp_nopush on;/a\\ttcp_nodelay on;\n\tkeepalive_timeout 65;' /etc/nginx/nginx.conf
+
+# gzip on 설정을 주석 처리
+sed -i 's/gzip on;/#gzip on;/' /etc/nginx/nginx.conf
+
+# 설정 변경 확인
+grep -A 5 "tcp_nopush" /etc/nginx/nginx.conf
+grep "gzip" /etc/nginx/nginx.conf
+
+# NGINX 설정 테스트
+nginx -t
+
 # default 설정 파일 백업
 cp /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak
 
