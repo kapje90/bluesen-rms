@@ -825,14 +825,15 @@ tail -f /var/log/apache2/error.log
 # Mobius 로그
 jouralctl -u mobius.service -f
 
-# Mobius 로그
-jouralctl -u mobius.service -f
-
 # Bluesen-RMS 로그
 # 웹 로그 [date]는 오늘 일자를 입력 ex) 2025-01-01
 tail -f /etc/bluesen-rms/logs/app-[date].log
 # 에러 로그 [date]는 오늘 일자를 입력 ex) 2025-01-01
 tail -f /etc/bluesen-rms/logs/error-[date].log
+# apache2 로그
+tail -f /var/log/apache2/bluesen-rms-access.log
+# nginx 로그
+tail -f /var/log/nginx/bluesen-rms-access.log
 ```
 
 ## 10. 추가 설정 및 참고사항
