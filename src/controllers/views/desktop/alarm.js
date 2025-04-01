@@ -39,7 +39,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   pageSize = isNaN(pageSize) || pageSize < 0 ? undefined : parseInt(pageSize);
 
   const alarmService = new AlarmService(req.dbConn);
-  const alarmCount = await alarmService.resetAlarmCount(req.user.id);
+  // const alarmCount = await alarmService.resetAlarmCount(req.user.id);
 
   const deviceService = new DeviceService(req.dbConn);
   const { srnToTypeObj, cityList } = await deviceService.getDeviceListWithUtils(req.user.id);
