@@ -8,7 +8,7 @@
     "stop": "pm2 stop all",
     "logs": "pm2 logs web-server",
     "restart": "pm2 restart sync-server web-server --update-env",
-    "reload": "pm2 reload --only 'sync-server,web-server' --update-env",
+    "reload": "pm2 reload --only 'sync-server,web-server' --update-env all",
     "delete": "pm2 delete sync-server web-server",
     "dev": "concurrently \"nodemon web-server.js\" \"nodemon sync-server/index.js\"",
     "dev:bg": "pm2 start ecosystem.config.js --env development --only 'sync-server-dev,web-server-dev'",
