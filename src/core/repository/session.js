@@ -191,7 +191,8 @@ class RmsSessionRepository extends BaseRepository {
       AND fcm_activation = 1 
       AND logout = 0 
       AND expires_at > NOW()
-      AND JSON_EXTRACT(updated_info, '$.isMobile') = false`;
+      AND JSON_EXTRACT(updated_info, '$.isMobile') = false
+      AND JSON_EXTRACT(updated_info, '$.browser') != 'Dart'`;
 
     const [rows] = await this._getConn().execute(query, [uIdx]);
     return rows;
