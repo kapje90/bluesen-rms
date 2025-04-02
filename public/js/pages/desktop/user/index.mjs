@@ -601,29 +601,39 @@ const redirect = (url) => history.replaceState ?
 const leftAreaEle = document.querySelector('.left_area');
 const leftRole = leftAreaEle.querySelector('select[name=left-role]');
 leftRole.addEventListener('change', (e) => {
+  currentURL.searchParams.delete('page');
+  
   currentURL.searchParams.set('role', leftRole.value);
   redirect(currentURL.toString());
 });
 
 const leftOrganization = leftAreaEle.querySelector('select[name=left-organization]');
 leftOrganization.addEventListener('change', (e) => {
+  currentURL.searchParams.delete('page');
+  
   currentURL.searchParams.set('organization', leftOrganization.value);
   redirect(currentURL.toString());
 });
 
 const leftName = leftAreaEle.querySelector('input[key=left-name]');
 leftName.addEventListener('change', (e) => {
+  currentURL.searchParams.delete('page');
+  
   currentURL.searchParams.set('name', leftName.value);
   redirect(currentURL.toString());
 });
 
 const leftAddress = leftAreaEle.querySelector('input[key=left-address]');
 leftAddress.addEventListener('change', (e) => {
+  currentURL.searchParams.delete('page');
+  
   currentURL.searchParams.set('deviceAddress', leftAddress.value);
   redirect(currentURL.toString());
 });
 
 leftAreaEle.querySelector('button[key=left-refresh]').addEventListener('click', (e) => {
+  currentURL.searchParams.delete('page');
+  
   currentURL.searchParams.delete('name');
   currentURL.searchParams.delete('role');
   currentURL.searchParams.delete('organization');

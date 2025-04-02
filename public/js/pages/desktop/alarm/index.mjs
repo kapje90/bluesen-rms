@@ -682,6 +682,8 @@ document.querySelectorAll('.page_name.alarm .box.level input[key][type="checkbox
   .forEach(element => {
     const key = element.getAttribute('key');
     element.addEventListener('change', e => {
+      currentURL.searchParams.delete('page');
+      
       if (key === 'all') {
         if (element.value) {
           document.querySelectorAll('.page_name.alarm .box.level input[type="checkbox"]:not([key="all"])').
@@ -730,6 +732,8 @@ const redirect = (url) => history.replaceState ?
   location.replace(url);
 
 document.querySelector('button[key="left-refresh"]').addEventListener('click', () => {
+  currentURL.searchParams.delete('page');
+
   const checkedAlarmLevels = document.querySelectorAll('div.left_area div.box tr input[name=type01]:checked');
   const checkedAlarmEvents = document.querySelectorAll('div.left_area div.box tr input[name=type02]:checked');
   const checkedAlarmSystems = document.querySelectorAll('div.left_area div.box tr input[name=type03]:checked');

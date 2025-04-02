@@ -108,6 +108,8 @@ const type02 = leftPeriod.querySelector('button.box.type02');
 const type03 = leftPeriod.querySelector('button.box.type03');
 const type04 = leftPeriod.querySelector('button.box.type04');
 type01.addEventListener('click', (e) => {
+  currentURL.searchParams.delete('page');
+  
   currentURL.searchParams.delete('sm');
   currentURL.searchParams.delete('em');
   currentURL.searchParams.delete('m');
@@ -115,6 +117,8 @@ type01.addEventListener('click', (e) => {
   redirect(currentURL.toString());
 });
 type02.addEventListener('click', (e) => {
+  currentURL.searchParams.delete('page');
+
   currentURL.searchParams.delete('sm');
   currentURL.searchParams.delete('em');
   currentURL.searchParams.delete('m');
@@ -122,6 +126,8 @@ type02.addEventListener('click', (e) => {
   redirect(currentURL.toString());
 });
 type03.addEventListener('click', (e) => {
+  currentURL.searchParams.delete('page');
+
   currentURL.searchParams.delete('sm');
   currentURL.searchParams.delete('em');
   currentURL.searchParams.delete('d');
@@ -129,6 +135,8 @@ type03.addEventListener('click', (e) => {
   redirect(currentURL.toString());
 });
 type04.addEventListener('click', (e) => {
+  currentURL.searchParams.delete('page');
+
   currentURL.searchParams.delete('d');
   currentURL.searchParams.delete('m');
   type01.classList.remove('active');
@@ -164,6 +172,9 @@ const commonFlatpickrConfig = {
   onClose: () => {
     if (isDateChange) {
       isDateChange = false;
+
+      currentURL.searchParams.delete('page');
+
       currentURL.searchParams.delete('d');
       currentURL.searchParams.delete('m');
       currentURL.searchParams.set('sm', startMonthInputEle.value);
@@ -184,6 +195,8 @@ const fpend = flatpickr("input[key=end-month]", {
 
 const leftDeviceSrn = leftAreaEle.querySelector('select[name=left-device-srn]');
 leftDeviceSrn.addEventListener('change', (e) => {
+  currentURL.searchParams.delete('page');
+
   if (leftDeviceSrn.value !== '')
     currentURL.searchParams.set('srn', leftDeviceSrn.value);
   else currentURL.searchParams.delete('srn');
@@ -191,6 +204,8 @@ leftDeviceSrn.addEventListener('change', (e) => {
 });
 const leftAlarmLevel = leftAreaEle.querySelector('select[name=left-alarm-level]');
 leftAlarmLevel.addEventListener('change', (e) => {
+  currentURL.searchParams.delete('page');
+
   if (leftAlarmLevel.value !== '')
     currentURL.searchParams.set('al', leftAlarmLevel.value);
   else currentURL.searchParams.delete('al');
@@ -198,6 +213,8 @@ leftAlarmLevel.addEventListener('change', (e) => {
 });
 const leftAlarmType = leftAreaEle.querySelector('select[name=left-alarm-type]');
 leftAlarmType.addEventListener('change', (e) => {
+  currentURL.searchParams.delete('page');
+
   if (leftAlarmType.value !== '')
     currentURL.searchParams.set('at', leftAlarmType.value);
   else currentURL.searchParams.delete('at');
@@ -208,6 +225,8 @@ const leftAlarmState1 = leftAlarmState.querySelector('input[type=checkbox][key="
 const leftAlarmState2 = leftAlarmState.querySelector('input[type=checkbox][key="2"]');
 const leftAlarmState0 = leftAlarmState.querySelector('input[type=checkbox][key="0"]');
 const leftAlarmStateChange = (e) => {
+  currentURL.searchParams.delete('page');
+
   const value1 = leftAlarmState1.checked;
   const value2 = leftAlarmState2.checked;
   const value0 = leftAlarmState0.checked;
@@ -229,6 +248,8 @@ leftAlarmState0.addEventListener('change', leftAlarmStateChange);
 
 const leftInstallationAddress = leftAreaEle.querySelector('input[key=installation-area]');
 leftInstallationAddress.addEventListener('change', (e) => {
+  currentURL.searchParams.delete('page');
+
   if (leftInstallationAddress.value === '')
     currentURL.searchParams.delete('ia');
   else
@@ -237,6 +258,8 @@ leftInstallationAddress.addEventListener('change', (e) => {
 });
 const leftAlarmMessage = leftAreaEle.querySelector('input[key=alarm-message]');
 leftAlarmMessage.addEventListener('change', (e) => {
+  currentURL.searchParams.delete('page');
+
   if (leftAlarmMessage.value === '')
     currentURL.searchParams.delete('am');
   else
@@ -245,6 +268,8 @@ leftAlarmMessage.addEventListener('change', (e) => {
 });
 
 leftAreaEle.querySelector('button[key=left-refresh]').addEventListener('click', (e) => {
+  currentURL.searchParams.delete('page');
+  
   currentURL.searchParams.delete('sm');
   currentURL.searchParams.delete('em');
   currentURL.searchParams.delete('m');
