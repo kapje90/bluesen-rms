@@ -248,15 +248,15 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
           alarm_item: originRecive['m2m:cin'].con.alarm_item,
           description: AlarmItemsRepository.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음',
           changes: dataUtils.trackChanges(
-          {
-            ...originRecive['m2m:cin'].con,
-            description: AlarmItemsRepository.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음'
-          },
-          {
-            ...cin.con,
-            description: AlarmItemsRepository.nameToData[cin.con.alarm_item]?.description ?? '알수없음'
-          }
-        )
+            {
+              ...originRecive['m2m:cin'].con,
+              description: AlarmItemsRepository.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음'
+            },
+            {
+              ...cin.con,
+              description: AlarmItemsRepository.nameToData[cin.con.alarm_item]?.description ?? '알수없음'
+            }
+          )
         }
       }
     });
@@ -334,17 +334,11 @@ const makeRecog = wrapAsyncDBController(async (req, res) => {
     if (!user)
       throw ERROR_CODES.USER_NOT_FOUND;
 
-    const alarmhistoryRep = new AlarmHistoryRepository(req.dbConn);
-    await alarmhistoryRep.processRecog(
-      deviceSrn,
-      rn,
-      user.email
-    );
-
     const baseRn = `${deviceSrn}/Alarm/Monitor/${rn}`;
     const cinRecive = await onem2m.core.get(`${baseRn}/la`);
     if (cinRecive.err) throw ERROR_CODES.RECOG_FAIL;
 
+    let updateRequired = false;
     const cinContent = cinRecive["m2m:cin"]?.con ?? {};
     if (!cinContent.extra_info?.action?.recognition_time) {
       if (cinContent.extra_info && Object.keys(cinContent.extra_info).length) {
@@ -371,7 +365,21 @@ const makeRecog = wrapAsyncDBController(async (req, res) => {
           }
         };
       }
+      updateRequired = true;
+    }
+
+    const alarmhistoryRep = new AlarmHistoryRepository(req.dbConn);
+    await alarmhistoryRep.processRecog(
+      deviceSrn,
+      rn,
+      user.email
+    );
+    const parsedAlarmData = AlarmService.AlarmDataParse(device, new Date(rn), cinContent);
+    await alarmhistoryRep.creaetAlarm(parsedAlarmData);
+
+    if (updateRequired) {
       const createConRecive = await onem2m.createContent(`${deviceSrn}/Alarm/Monitor`, rn, cinContent);
+
       if (createConRecive.err) throw ERROR_CODES.RECOG_FAIL;
     }
 

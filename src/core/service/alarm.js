@@ -493,7 +493,7 @@ class AlarmService {
     });
   }
 
-  static create(device, created_dt, alarm) {
+  static AlarmDataParse(device, created_dt, alarm) {
     let occ_time = null;
     if (alarm.alarm_occ_time) {
       occ_time = bluesen.dateTimeStrToDateObj(alarm.alarm_occ_time);
@@ -532,6 +532,12 @@ class AlarmService {
       is_alarm,
       extra_info: alarm.extra_info
     };
+
+    return data;
+  }
+
+  static create(device, created_dt, alarm) {
+    const data = AlarmService.AlarmDataParse(device, created_dt, alarm);
 
     return config.db.withConnection(async (conn) => {
       const alarmHistoryRep = new RmsAlarmHistoryRepository(conn);
