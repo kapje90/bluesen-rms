@@ -316,7 +316,7 @@ const tokenRefresh = wrapAsyncDBController(async (req, res, next) => {
         }
         catch { }
       }
-      else if (error.code === 'ERR_SRV_AUTH_006') {// session not found
+      else if (error.code === 'ERR_SRV_AUTH_006' || error.code === 'ERR_SRV_AUTH_004') {// session not found and invalid token
         try {
           const tokenService = new TokenService(req.headers, req.cookies, res);
           const usage = tokenService.getUsageType();

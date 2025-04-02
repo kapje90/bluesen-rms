@@ -139,7 +139,7 @@
             redirectToSuccessUrl();
             return;
           }
-          else if (result.code === 'ERR_SRV_AUTH_013') {
+          else if (result.code === 'ERR_SRV_AUTH_013' || response.status === 403) {
             redirectToFailedUrl();
             return;
           }
@@ -181,7 +181,7 @@
         location.replace(url);
       }
     }
-    
+
     function redirectToSuccessUrl() {
       const refreshOkUrl = `/actions/refresh-ok?redirect_url=${encodeURIComponent(redirectInfo.redirectUrl)}`;
       redirect(refreshOkUrl);
