@@ -367,6 +367,8 @@ echo "0 3 * * * certbot renew --quiet --post-hook 'systemctl reload apache2'" | 
 
 ### 3.6. Nginx 설치 및 설정 (Apache2 대체용)
 
+**주의**: UDP 프록시의 지원을 원할 경우 [3.6.3. 문서](#363-mobius-coap-or-http-프록시-설정-선택사항)를 참고해 주세요.
+
 ### 3.6.1. Apache2 비활성화 및 Nginx 설치
 
 ```bash
@@ -491,6 +493,207 @@ certbot renew --dry-run
 
 # 인증서 자동 갱신 크론 작업 추가
 echo "0 3 * * * certbot renew --quiet --post-hook 'systemctl reload nginx'" | tee -a /etc/crontab
+```
+
+### 3.6.3. Mobius CoAP OR HTTP 프록시 설정 (선택사항)
+
+### 3.6.3.1. 현재까지 작업된 Nginx 설정 백업
+```bash
+# Nginx 설정 백업
+cp -r /etc/nginx /etc/nginx.backup
+```
+
+### 3.6.3.2. 기존 Nginx 제거
+```bash
+# Nginx 중지
+systemctl stop nginx
+
+# 설치된 Nginx 패키지 제거
+apt remove nginx nginx-full nginx-common
+rm -rf /etc/nginx
+```
+
+### 3.6.3.3. 빌드 의존성 설치
+```bash
+# 빌드에 필요한 패키지 설치
+apt update
+apt install -y build-essential libpcre3 libpcre3-dev zlib1g zlib1g-dev libssl-dev libgd-dev libxml2 libxml2-dev uuid-dev
+```
+
+### 3.6.3.4. Nginx 소스코드 다운로드 및 컴파일
+```bash
+# 소스코드 다운로드
+cd /usr/local/src
+wget https://nginx.org/download/nginx-1.26.3.tar.gz
+tar -zxvf nginx-1.26.3.tar.gz
+cd nginx-1.26.3
+
+# 컴파일 옵션 설정 및 빌드 - 중요: 커스텀 모듈 경로 추가
+./configure \
+  --prefix=/usr/share/nginx \
+  --sbin-path=/usr/sbin/nginx \
+  --modules-path=/usr/lib/nginx/modules \
+  --conf-path=/etc/nginx/nginx.conf \
+  --error-log-path=/var/log/nginx/error.log \
+  --http-log-path=/var/log/nginx/access.log \
+  --pid-path=/var/run/nginx.pid \
+  --lock-path=/var/lock/nginx.lock \
+  --user=www-data \
+  --group=www-data \
+  --build=Ubuntu \
+  --with-http_ssl_module \
+  --with-http_v2_module \
+  --with-http_realip_module \
+  --with-http_addition_module \
+  --with-http_sub_module \
+  --with-http_dav_module \
+  --with-http_flv_module \
+  --with-http_mp4_module \
+  --with-http_gunzip_module \
+  --with-http_gzip_static_module \
+  --with-http_random_index_module \
+  --with-http_secure_link_module \
+  --with-http_stub_status_module \
+  --with-http_auth_request_module \
+  --with-http_image_filter_module \
+  --with-threads \
+  --with-stream \
+  --with-stream_ssl_module \
+  --with-stream_ssl_preread_module \
+  --with-stream_realip_module \
+  --with-mail \
+  --with-mail_ssl_module \
+  --with-file-aio \
+  --with-ipv6
+
+# 컴파일 및 설치
+make
+make install
+```
+
+### 3.6.3.5. systemd 서비스 설정
+```bash
+# Systemd 서비스 파일 생성
+cat > /lib/systemd/system/nginx.service << 'EOF'
+[Unit]
+Description=The NGINX HTTP and reverse proxy server
+After=syslog.target network-online.target remote-fs.target nss-lookup.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+PIDFile=/run/nginx.pid
+ExecStartPre=/usr/sbin/nginx -t
+ExecStart=/usr/sbin/nginx
+ExecReload=/usr/sbin/nginx -s reload
+ExecStop=/bin/kill -s QUIT $MAINPID
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+```
+
+### 3.6.3.6. 설정 복원 및 서비스 시작
+```bash
+# 필요한 디렉토리 생성
+mkdir -p /var/log/nginx
+
+# 백업했던 설정 확인 및 필요한 부분 복원
+cp -r /etc/nginx.backup/conf.d /etc/nginx/
+cp -r /etc/nginx.backup/sites-available /etc/nginx/
+cp -r /etc/nginx.backup/sites-enabled /etc/nginx/
+cp -r /etc/nginx.backup/snippets /etc/nginx/
+
+cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.backup
+
+sed -i 's/#user  nobody;/user  www-data;/' /etc/nginx/nginx.conf
+sed -i 's/worker_processes  1;/worker_processes  auto;/' /etc/nginx/nginx.conf
+sed -i 's/#pid        logs/nginx.pid;/pid /run/nginx.pid;/' /etc/nginx/nginx.conf
+sed -i 's/worker_connections  1024;/worker_connections  1024;\n\tmulti_accept on;/' /etc/nginx/nginx.conf
+sed -i 's/#tcp_nopush     on;/tcp_nopush     on;\n\ttcp_nodelay on;/' /etc/nginx/nginx.conf
+sed -i 's/keepalive_timeout  65;/keepalive_timeout  65;\n\ttypes_hash_max_size 2048;\n\tserver_tokens off;/' /etc/nginx/nginx.conf
+sed -i '/^[[:space:]]*server[[:space:]]*{/,/^[[:space:]]*}/d' /etc/nginx/nginx.conf
+sed -i '/#gzip  on;/a \
+\tssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3; # Dropping SSLv3, ref: POODLE\
+\tssl_prefer_server_ciphers on;\
+\
+\taccess_log /var/log/nginx/access.log;\
+\terror_log /var/log/nginx/error.log;\
+\
+\tinclude /etc/nginx/sites-enabled/*;' nginx.conf
+
+# Nginx 설정 테스트
+nginx -t
+
+# 서비스 활성화 및 시작
+systemctl daemon-reload
+systemctl enable nginx
+systemctl start nginx
+```
+
+### 3.6.3.7. HTTP 프록시 설정 방법(선택사항)
+```bash
+# Mobius HTTP 프록시 설정 파일 생성
+cat > /etc/nginx/sites-available/mobius-proxy << 'EOF'
+# HTTP 프록시 설정
+server {
+    listen 7580;
+    server_name _;
+    
+    location / {
+        proxy_pass http://localhost:7579;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+    
+    # 로그 설정
+    access_log /var/log/nginx/mobius-http-proxy-access.log;
+    error_log /var/log/nginx/mobius-http-proxy-error.log;
+}
+EOF
+
+# 설정 활성화
+ln -s /etc/nginx/sites-available/mobius-proxy /etc/nginx/sites-enabled/
+```
+
+### 3.6.3.8. COAP 프록시 설정 방법(선택사항)
+```bash
+# Mobius CoAP UDP 프록시 설정 (Stream 모듈)
+cat > /etc/nginx/conf.d/mobius-coap-stream.conf << 'EOF'
+# 이 설정은 nginx.conf에 포함됩니다
+stream {
+    # Mobius CoAP 프록시 설정
+    server {
+        listen 7580 udp;
+        proxy_pass 127.0.0.1:7579;
+        proxy_timeout 10s;
+        proxy_responses 1;
+    }
+}
+EOF
+
+# nginx.conf에 stream 설정 포함
+# 파일 끝에 stream 설정 포함 여부 확인 후 추가
+if ! grep -q "include /etc/nginx/conf.d/mobius-coap-stream.conf;" /etc/nginx/nginx.conf; then
+    echo -e "\ninclude /etc/nginx/conf.d/mobius-coap-stream.conf;" >> /etc/nginx/nginx.conf
+fi
+```
+
+### 3.6.3.9. nginx 설정 확인 및 적용
+```bash
+# Nginx 설정 테스트
+nginx -t
+
+# Nginx 재시작
+systemctl reload nginx
+
+# 연결 상태 확인
+ss -tulpn | grep 7580
 ```
 
 ## 4. Mobius 설치 및 설정
@@ -846,6 +1049,8 @@ ufw allow 443   # HTTPS
 ufw allow 1883  # MQTT
 ufw allow 8883  # MQTT over SSL
 ufw allow 3306  # Mariadb
+ufw allow 7580/tcp # Mobius
+ufw allow 7580/udp # Mobius
 ufw enable
 ```
 
