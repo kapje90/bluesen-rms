@@ -50,6 +50,7 @@ module.exports = {
       shutdown_with_message: true,
       kill_timeout: config.SYNC_SERVER_KILL_TIMEOUT,
       max_memory_restart: `${config.SYNC_SERVER_MAX_MEMORY_RESTART_MEGA_BYTE}M`,
+      wait_ready: true,
       env_production: {
         NODE_ENV: "production",
         PM2_SERVE_LOG_PATH: false,
@@ -61,7 +62,6 @@ module.exports = {
       script: path.join(projectRoot, "./web-server.js"),
       instances: "max",
       exec_mode: "cluster",
-      wait_ready: true,
       watch: false,
       max_memory_restart: `${config.MAX_MEMORY_RESTART_MEGA_BYTE}M`,
       wait_ready: true,
