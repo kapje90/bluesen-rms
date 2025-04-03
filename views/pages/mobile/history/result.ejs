@@ -93,7 +93,7 @@
 						<div class="top_tit">
 							<div
 								key="alarm_item" 
-								class="left" 
+								class="left <%=alarm.extra_info === '""' ? 'empty_history' : '' %>" 
 								info="<%=alarm.extra_info%>"
 							>
 								<%=alarm_occ_string%>
