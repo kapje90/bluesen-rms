@@ -632,36 +632,7 @@ systemctl enable nginx
 systemctl start nginx
 ```
 
-### 3.6.3.7. HTTP 프록시 설정 방법(선택사항)
-```bash
-# Mobius HTTP 프록시 설정 파일 생성
-cat > /etc/nginx/sites-available/mobius-proxy << 'EOF'
-# HTTP 프록시 설정
-server {
-    listen 7580;
-    server_name _;
-    
-    location / {
-        proxy_pass http://localhost:7579;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_cache_bypass $http_upgrade;
-    }
-    
-    # 로그 설정
-    access_log /var/log/nginx/mobius-http-proxy-access.log;
-    error_log /var/log/nginx/mobius-http-proxy-error.log;
-}
-EOF
-
-# 설정 활성화
-ln -s /etc/nginx/sites-available/mobius-proxy /etc/nginx/sites-enabled/
-```
-
-### 3.6.3.8. COAP 프록시 설정 방법(선택사항)
+### 3.6.3.7. UDP/TCP 프록시 설정 방법
 ```bash
 # Mobius CoAP UDP 프록시 설정 (Stream 모듈)
 cat > /etc/nginx/conf.d/mobius-coap-stream.conf << 'EOF'
@@ -674,6 +645,13 @@ stream {
         proxy_timeout 10s;
         proxy_responses 1;
     }
+
+    # Mobius TCP 프록시 설정
+    server {
+        listen 7580;
+        proxy_pass 127.0.0.1:7579;
+        proxy_timeout 10s;
+    }
 }
 EOF
 
@@ -684,7 +662,7 @@ if ! grep -q "include /etc/nginx/conf.d/mobius-coap-stream.conf;" /etc/nginx/ngi
 fi
 ```
 
-### 3.6.3.9. nginx 설정 확인 및 적용
+### 3.6.3.8. nginx 설정 확인 및 적용
 ```bash
 # Nginx 설정 테스트
 nginx -t
