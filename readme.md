@@ -635,31 +635,41 @@ systemctl start nginx
 ### 3.6.3.7. UDP/TCP 프록시 설정 방법
 ```bash
 # Mobius CoAP UDP 프록시 설정 (Stream 모듈)
-cat > /etc/nginx/conf.d/mobius-coap-stream.conf << 'EOF'
-# 이 설정은 nginx.conf에 포함됩니다
-stream {
-    # Mobius CoAP 프록시 설정
-    server {
-        listen 7580 udp;
-        proxy_pass 127.0.0.1:7579;
-        proxy_timeout 10s;
-        proxy_responses 1;
-    }
+cat > /etc/nginx/sites-available/mobius-tcp << 'EOF'
+# HTTP 요청을 프록시
+server {
+    listen 7580;
+    server_name _;
 
-    # Mobius TCP 프록시 설정
-    server {
-        listen 7580;
-        proxy_pass 127.0.0.1:7579;
-        proxy_timeout 10s;
+    location / {
+        proxy_pass http://localhost:7579;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
 }
 EOF
 
-# nginx.conf에 stream 설정 포함
-# 파일 끝에 stream 설정 포함 여부 확인 후 추가
-if ! grep -q "include /etc/nginx/conf.d/mobius-coap-stream.conf;" /etc/nginx/nginx.conf; then
-    echo -e "\ninclude /etc/nginx/conf.d/mobius-coap-stream.conf;" >> /etc/nginx/nginx.conf
+mkdir -p /etc/nginx/stream-enabled
+cat > /etc/nginx/stream-enabled/mobius-udp << 'EOF'
+stream {
+    upstream coap_backend {
+        server 127.0.0.1:7579;
+    }
+
+    server {
+        listen 7580 udp;
+        proxy_pass coap_backend;
+    }
+}
+EOF
+
+if ! grep -q "include /etc/nginx/stream-enabled/*;" /etc/nginx/nginx.conf; then
+    echo -e "\ninclude /etc/nginx/stream-enabled/*;" >> /etc/nginx/nginx.conf
 fi
+
+
+ln -s /etc/nginx/sites-available/mobius-tcp /etc/nginx/sites-enabled/
 ```
 
 ### 3.6.3.8. nginx 설정 확인 및 적용
