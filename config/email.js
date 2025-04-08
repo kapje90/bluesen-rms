@@ -14,7 +14,7 @@ if (!pass) throw new Error('Please set EMAIL_PASSWORD in your environment variab
 const transporter = nodemailer.createTransport({
   host,
   port,
-  secure,
+  secure: false,
   auth: { user, pass },
 });
 
