@@ -795,7 +795,7 @@ sudo vi .env
 | EMAIL_NAME | 선택 | 블루센 | 사용자 이름 |
 | EMAIL_USER | **필수** | - | 사용자 이메일 |
 | EMAIL_PASSWORD | **필수** | - | 사용자 비밀번호 |
-| EMAIL_SECURE | 선택 | - |  ssl 또는 tls 유무(true\|false) |
+| EMAIL_SECURE | 선택 | - |  ssl 또는 tls 유무(true\|false), 현재 무조건 false 들어감 작동 X |
 
 ### 5.2.1.3. 데이터베이스 설정
 | 변수명 | 필수여부 | 기본값 | 설명 |
