@@ -16,6 +16,9 @@ const transporter = nodemailer.createTransport({
   port,
   secure,
   auth: { user, pass },
+  tls: {
+    minVersion: 'TLSv1.2'
+  }
 });
 
 /**
