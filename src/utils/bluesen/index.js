@@ -203,9 +203,10 @@ const dateTimeStrToDateObj = (str) => {
  * @param {string} deviceType 
  * @param {string} sub 
  * @param {Object} con 
+ * @param {boolean} isErrKeySetNull
  * @returns {Object|null}
  */
-const parseHexString = (deviceType, sub, con) => {
+const parseHexString = (deviceType, sub, con, isErrKeySetNull = true) => {
   const validation = module.exports[deviceType]?.define?.ValidateSchema?.[sub];
 
   let data = null;
@@ -220,14 +221,41 @@ const parseHexString = (deviceType, sub, con) => {
       try {
         Joi.assert(tmp, validation.humanSchema);
         data = tmp;
-      } catch (err) { logger.error('parseHexStringError1', { deviceType, sub, msg: err.message, err: err.stack }); }
-
+      } catch (err) {
+        logger.error('parseHexStringError1', { deviceType, sub, msg: err.message, err: err.stack });
+        
+        if (isErrKeySetNull && tmp) {
+          const errorDetails = err.details || [];
+          data = { ...tmp };
+          
+          errorDetails.forEach(detail => {
+            const fieldPath = detail.path[0];
+            if (fieldPath && data[fieldPath] !== undefined) {
+              data[fieldPath] = null;
+            }
+          });
+        }
+      }
     }
     else {
       try {
         Joi.assert(con, validation);
         data = con;
-      } catch (err) { logger.error('parseHexStringError2', { deviceType, sub, msg: err.message, err: err.stack }); }
+      } catch (err) {
+        logger.error('parseHexStringError2', { deviceType, sub, msg: err.message, err: err.stack });
+        
+        if (isErrKeySetNull && typeof con === 'object') {
+          const errorDetails = err.details || [];
+          data = { ...con };
+          
+          errorDetails.forEach(detail => {
+            const fieldPath = detail.path[0];
+            if (fieldPath && data[fieldPath] !== undefined) {
+              data[fieldPath] = null;
+            }
+          });
+        }
+      }
     }
   }
 
