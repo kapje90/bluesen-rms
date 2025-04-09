@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const menuWrapOpenBtn = document.getElementById('full-menu-wrap-open-btn');
   const menuWrap = document.querySelector('.full_menu_wrap');
   const menuWrapCloseBtn = document.getElementById('full-menu-wrap-close-btn');
+  const manualButton = document.getElementById('manual-btn');
   const alertToggleButton = document.getElementById('alert-toggle-btn');
   const logoutButton = document.getElementById('logout-btn');
   const fullMenuWrapFailPop = document.getElementById('full-menu-wrap-fail-pop');
@@ -75,6 +76,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // 메뉴창 오류 팝업 닫기
   fullMenuWrapFailOpoOkBtn.addEventListener('click', closeFailPop);
+
+  // 메뉴얼 열기
+  const openManual = (e) => {
+    e.preventDefault();
+    const url = `/manuals/블루센원격관리시스템매뉴얼_v2.pdf`;
+    if (window.AndroidInterface) {
+      window.AndroidInterface.downloadAndOpenPdf(
+        url,
+        "블루센원격관리시스템매뉴얼_v2.pdf"
+      );
+    }
+    else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.downloadPdf) {
+      window.webkit.messageHandlers.downloadPdf.postMessage(
+        {
+          url,
+          filename: "블루센원격관리시스템매뉴얼_v2.pdf"
+        }
+      );
+    }
+    else {
+      window.open(url, '_blank');
+    }
+  };
+  manualButton.addEventListener('click', openManual);
 
   // 로그아웃
   const logout = (e) => {
