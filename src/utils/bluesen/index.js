@@ -218,7 +218,7 @@ const parseHexString = (deviceType, sub, con, isErrKeySetNull = false) => {
       else
         tmp = parseAnalogHexString(con, validation.rawSchema);
 
-      const { error } = validation.humanSchema.validate(tmp);
+      const { error } = validation.humanSchema.validate(tmp, { abortEarly: false });
       
       if (!error) {
         data = tmp;
@@ -245,7 +245,7 @@ const parseHexString = (deviceType, sub, con, isErrKeySetNull = false) => {
       }
     }
     else {
-      const { error } = validation.validate(con);
+      const { error } = validation.validate(con, { abortEarly: false });
       
       if (!error) {
         data = con;
