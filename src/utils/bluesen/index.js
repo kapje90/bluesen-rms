@@ -203,10 +203,10 @@ const dateTimeStrToDateObj = (str) => {
  * @param {string} deviceType 
  * @param {string} sub 
  * @param {Object} con 
- * @param {boolean} isErrKeySetNull
+ * @param {boolean} isErrKeySetNull 
  * @returns {Object|null}
  */
-const parseHexString = (deviceType, sub, con, isErrKeySetNull = true) => {
+const parseHexString = (deviceType, sub, con, isErrKeySetNull = false) => {
   const validation = module.exports[deviceType]?.define?.ValidateSchema?.[sub];
 
   let data = null;
@@ -218,40 +218,54 @@ const parseHexString = (deviceType, sub, con, isErrKeySetNull = true) => {
       else
         tmp = parseAnalogHexString(con, validation.rawSchema);
 
-      try {
-        Joi.assert(tmp, validation.humanSchema);
+      const { error } = validation.humanSchema.validate(tmp);
+      
+      if (!error) {
         data = tmp;
-      } catch (err) {
-        logger.error('parseHexStringError1', { deviceType, sub, msg: err.message, err: err.stack });
+      } else {
+        logger.error('parseHexStringError1', { deviceType, sub, msg: error.message, err: error.stack });
         
         if (isErrKeySetNull && tmp) {
-          const errorDetails = err.details || [];
           data = { ...tmp };
           
-          errorDetails.forEach(detail => {
+          const errorFields = new Set();
+          error.details.forEach(detail => {
             const fieldPath = detail.path[0];
-            if (fieldPath && data[fieldPath] !== undefined) {
-              data[fieldPath] = null;
+            if (fieldPath) {
+              errorFields.add(fieldPath);
+            }
+          });
+          
+          errorFields.forEach(field => {
+            if (data[field] !== undefined) {
+              data[field] = null;
             }
           });
         }
       }
     }
     else {
-      try {
-        Joi.assert(con, validation);
+      const { error } = validation.validate(con);
+      
+      if (!error) {
         data = con;
-      } catch (err) {
-        logger.error('parseHexStringError2', { deviceType, sub, msg: err.message, err: err.stack });
+      } else {
+        logger.error('parseHexStringError2', { deviceType, sub, msg: error.message, err: error.stack });
         
         if (isErrKeySetNull && typeof con === 'object') {
-          const errorDetails = err.details || [];
           data = { ...con };
           
-          errorDetails.forEach(detail => {
+          const errorFields = new Set();
+          error.details.forEach(detail => {
             const fieldPath = detail.path[0];
-            if (fieldPath && data[fieldPath] !== undefined) {
-              data[fieldPath] = null;
+            if (fieldPath) {
+              errorFields.add(fieldPath);
+            }
+          });
+          
+          errorFields.forEach(field => {
+            if (data[field] !== undefined) {
+              data[field] = null;
             }
           });
         }
