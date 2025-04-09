@@ -687,7 +687,7 @@ for (const key of ['ctrlbox_fan_temp_set', 'ctrlbox_heater_temp_set']) {
           },
           () => {
             targetElement.parentElement?.classList.remove('disabled');
-            targetElement.value = AO_CACHE[key];
+            targetElement.value = isValid(AO_CACHE[key]) && AO_CACHE[key].toFixed(1) || '';
             return name;
           },
         );
