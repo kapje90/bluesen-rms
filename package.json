@@ -1,6 +1,6 @@
 {
   "name": "bluesen-rms",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "bluesen remote manage system",
   "main": "web-server.js",
   "scripts": {
