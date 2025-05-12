@@ -218,6 +218,7 @@ class RmsDeviceRepository extends BaseRepository {
         address: rows[0].address,
         lat: rows[0].lat,
         lng: rows[0].lng,
+        extra_json: rows[0].extra_json ? JSON.parse(rows[0].extra_json) : {},
         install_dt: rows[0].install_dt,
         created_dt: rows[0].created_dt,
         updated_dt: rows[0].updated_dt,
