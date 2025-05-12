@@ -100,6 +100,7 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
       address,
       latitude,
       longitude,
+      device_type: 'ucx',
       sensor_no,
       protocol_version,
     });
@@ -194,6 +195,7 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
           address,
           latitude,
           longitude,
+          device_type: 'ucx',
           sensor_no,
           protocol_version,
         }
