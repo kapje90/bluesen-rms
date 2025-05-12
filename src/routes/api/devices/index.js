@@ -8,6 +8,7 @@ const { requireAccessToken } = require('../../../middleware/jwt');
 const DevicesControllers = require('../../../controllers/devices');
 
 const ADSRouter = require('./ADS')
+const UCXRouter = require('./UCX')
 
 const deviceControlMiddleware = requireAccessToken({
   permissions: ['DEVICE_MANAGEMENT']
@@ -33,6 +34,7 @@ router.post(
 
 
 router.use(ADSRouter);
+router.use(UCXRouter);
 
 
 router.route('/history/alarm')
