@@ -3,6 +3,7 @@ const Joi = require('joi');
 const config = require('../../../config');
 const logger = require('../../../logger');
 const ADS = require('./ads');
+const UCX = require('./ucx');
 
 const OMEN2M_TOPIC = `/oneM2M/req/+/${config.onem2m.aeRn}/json`;
 
@@ -264,6 +265,7 @@ const parseHexString = (deviceType, sub, con, isErrKeySetNull = true) => {
 
 module.exports = {
   ADS,
+  UCX,
   OMEN2M_TOPIC,
   isOmem2mTopic,
   REQUIRED_SUBSCRIPTION_LIST,
