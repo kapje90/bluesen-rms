@@ -18,6 +18,30 @@ class RmsDeviceRepository extends BaseRepository {
 
   /**
    * 
+   * @param {string} typeName 
+   * @param {Object<string, any>} extra_json 
+   */
+  static validateExtraByType(typeName, extra_json) {
+    if(['UCX', 'P2', 'P3'].includes(typeName.toUpperCase())) {
+      if(extra_json['sensor_no'] && extra_json['protocol_version']) {
+        return {
+          sensor_no: parseInt(extra_json['sensor_no']),
+          protocol_version: extra_json['protocol_version'],
+        }
+      }
+      
+      return false
+    }
+    else {
+      if(Object.keys(extra_json) > 0)
+        return false
+
+      return {}
+    }
+  }
+
+  /**
+   * 
    * @param {RmsDeviceObject} deviceData 
    */
   createDevice(deviceData) {

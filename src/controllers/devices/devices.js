@@ -79,6 +79,10 @@ const ERROR_CODES = {
       'ERR_CTR_DVCS_IDX_013',
       `Device with serial number ${srn} already exists`
     ),
+  INVALID_SENSOR_NO: new errors.BadRequestError(
+    'ERR_CTR_DVCS_IDX_014',
+    'Invalid sensor number'
+  ),
 };
 
 const storage = multer.memoryStorage();
@@ -290,6 +294,13 @@ const validateDevice = (device) => {
     throw ERROR_CODES.INVALID_COORDINATES;
   }
 
+  if (device.sensor_no) {
+    sensor_no = parseInt(device.sensor_no)
+    if (isNaN(lng) || lng < -180 || lng > 180) {
+      throw ERROR_CODES.INVALID_SENSOR_NO;
+    }
+  }
+
   return true; // 유효성 검사 통과
 };
 
@@ -331,7 +342,17 @@ const processDeviceRegistration = async (devices, req) => {
       }
       const city = parsedCity.sido;
 
-      // 5. 설치 날짜 처리
+      // 5. 추가 정보 처리
+      if(device.extra_json === undefined)  
+        device.extra_json = {}
+      else {
+        device.extra_json = DeviceRepository.validateExtraByType(device.type_name, device.extra_json)
+        if(!device.extra_json) {
+          throw ERROR_CODES.MISSING_REQUIRED_FIELDS;
+        }
+      }
+
+      // 6. 설치 날짜 처리
       let installationDateObj = device.installation_date
         ? new Date(device.installation_date)
         : new Date();
@@ -348,6 +369,7 @@ const processDeviceRegistration = async (devices, req) => {
         address: device.address,
         latitude: parseFloat(device.latitude),
         longitude: parseFloat(device.longitude),
+        extra_json: device.extra_json,
         install_dt: installationDateObj,
         installation_date: bluesen.dateObjToDateStr(installationDateObj)
       });
@@ -372,6 +394,7 @@ const processDeviceRegistration = async (devices, req) => {
     address: device.address,
     lat: device.latitude,
     lng: device.longitude,
+    extra_json: JSON.stringify(device.extra_json),
     install_dt: device.install_dt
   }));
 
@@ -413,6 +436,7 @@ const processDeviceRegistration = async (devices, req) => {
         address: device.address,
         latitude: device.latitude,
         longitude: device.longitude,
+        ...device.extra_json
       });
 
       if (cntAndcin.err) {
@@ -468,6 +492,11 @@ const parseExcelFile = async (buffer) => {
     '등록일자': 'installation_date'
   };
 
+  const extraFieldMap = {
+    '센서개수': 'sensor_no',
+    '프로토콜 버전': 'protocol_version',
+  };
+
   const requiredHeaders = ['장치 S/N', '장치타입', '설치 위치', '위도', '경도'];
   const missingHeaders = requiredHeaders.filter(header => !headers.includes(header));
 
@@ -498,6 +527,14 @@ const parseExcelFile = async (buffer) => {
       if (fieldMap[header]) {
         const cellValue = row.getCell(colIndex).value;
         device[fieldMap[header]] = cellValue !== null ? String(cellValue) : '';
+      }
+
+      if (extraFieldMap[header]) {
+        if (device['extra_json'] = undefined)
+          device['extra_json'] = {};
+
+        const cellValue = row.getCell(colIndex).value;
+        device['extra_json'][extraFieldMap[header]] = cellValue !== null ? String(cellValue) : '';
       }
     });
 

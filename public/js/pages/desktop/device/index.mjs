@@ -418,6 +418,7 @@ const codeToMsgBody = {
   ERR_CTR_DVCS_IDX_008: '알수없는 범위의 위도 또는 경보 값',
   ERR_CTR_DVCS_IDX_012: '알수없는 형식의 장치 일련번호 형식',
   ERR_CTR_DVCS_IDX_013: '이미 등록된 장치',
+  ERR_CTR_DVCS_IDX_013: '잘못된 센서개수',
 }
 const bulkRegistBtn = document.getElementById('bulk-regist-btn');
 const bulkRegistBtnSpan = bulkRegistBtn.querySelector('span');
@@ -477,6 +478,8 @@ bulkRegistInput.addEventListener('change', async (e) => {
         alert('일련번호는 [대문자 알파벳 3자리]-[2자리년도]-[3자리일련번호] 형식으로 이루어 져야 합니다. 파일을 확인해 주세요.');
       else if (data.code === 'ERR_CTR_DVCS_IDX_013')
         alert('이미 등록된 장치가 존재합니다. 파일을 확인해 주세요.');
+      else if (data.code === 'ERR_CTR_DVCS_IDX_014')
+        alert('잘못된 센서개수가 포함되어 있습니다. 파일을 확인해 주세요.');
       else
         alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요. 문제가 계속되면 고객센터에 문의해 주세요.');
       throw new Error(`서버 응답 오류: ${response.status}`);
