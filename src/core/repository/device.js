@@ -48,7 +48,7 @@ class RmsDeviceRepository extends BaseRepository {
     const validatedData = RmsDevice.validate(deviceData);
     const query = `INSERT INTO rms_device
     (srn, type, city, address, lat, lng, extra_json, install_dt)
-    VALUES (?, ?, ?, ?, ?, ?, ?)`;
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
     const params = [
       validatedData.srn,
       validatedData.type,
@@ -560,6 +560,7 @@ class RmsDeviceRepository extends BaseRepository {
         d.address AS address,
         d.lat AS lat,
         d.lng AS lng,
+        d.extra_json AS extra_json,
         d.install_dt AS install_dt,
         t.name AS type_name,
         t.description AS type_description,
@@ -632,6 +633,7 @@ class RmsDeviceRepository extends BaseRepository {
         address: value.address,
         lat: value.lat,
         lng: value.lng,
+        extra_json: value.extra_json,
         install_dt: value.install_dt,
         users: users
       };
