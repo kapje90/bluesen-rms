@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센 - 이력</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+	<script defer type="module" src="/js/pages/mobile/list/ADS/history/index.mjs"></script>
+</head>
+
+<body>
+
+	<!-- 상단 헤더 start-->
+	<%- include('../../../../include/mobile/top-header') %>
+		<!-- 상단 헤더 end-->
+
+		<!-- 컨텐츠 start -->
+		<div class="page_name data data_history prevTop layout_max no_padding">
+			<%- include('../../../../include/mobile/top-menu') %>
+			<div class="contents">
+				<div id="alarm-level-info">
+					<% for(const [key, value] of Object.entries(alarmLevelToData)) { %>
+						<div level="<%=key%>" color="<%=value.color%>"></div>
+					<% } %>
+				</div>
+				<div class="item_wrap arrow">
+					<% 
+						const parseDateTime = s => new Date(s.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6Z'));
+						const formatDate = d => d.toLocaleString('ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false})
+							.replace(/[\s,]/g, '')
+							.replace(/(?<=\d{4}\.\d{2}\.\d{2}\.)/, ' ');
+					%>
+					<% for(const monitor of monitors) { %>
+						<div 
+							class="item" 
+							key="<%=monitor.created_dt.toISOString()%>"
+						>
+							<% 
+								const alarm_occ_string = monitor.alarm_state === 1 ? monitor.occ_string : monitor.free_string;
+								const alarm_occ_time = monitor.occ_time;
+								const alarm_free_string = monitor.free_string;
+								const alarm_free_time = monitor.free_time;
+								const alarm_state = monitor.alarm_state;
+								const alarm_level = monitor.alarm_level;
+								const isRecog = monitor.recog ? true : false
+								let tag = 'occurrence_0';
+								let tagText = '발생';
+								if(alarm_state === 0) {
+									if(monitor.alarm_type === 8) {
+										tag = 'hyphen';
+										tagText = '-';
+									}
+									else {
+										tag = 'clear';
+										tagText = '해제';
+									}
+								}
+								else if(isRecog) {
+									tag = 'recognition';
+									tagText = '인식';
+								}
+								else if(alarm_level !== 0) {
+									tag = 'occurrence_1';
+									tagText = '발생';
+								}
+							%>
+							<div class="top_tit">
+								<div 
+									key="alarm_item" 
+									class="left <%=monitor.extra_info === '""' ? 'empty_history' : '' %>"
+									info="<%=monitor.extra_info%>"
+								>
+									<%=alarm_occ_string%>
+								</div>	
+								<div class="right"></div>
+							</div>
+							<div class="bottom_info">
+								<div class="wrap left">
+									<!-- tag 종류 : occurrence_1 Occurrence_0 recognition clear -->
+									<div key="alarm_state" class="tag <%=tag%>"><%=tagText%></div>
+									<div key="alarm_datetime" class="date" date="<%=alarm_occ_time.toISOString()%>">
+										<%=formatDate(alarm_occ_time)%>
+										<% if (alarm_state === 0 && alarm_free_time) { %>
+											<br>
+											<%=formatDate(alarm_free_time)%>
+										<% } %>
+									</div>
+								</div>
+								<div class="wrap right">
+									<div class="text">경보레벨</div>
+									<div key="alarm_level" class="num"><%=alarm_level%></div>
+								</div>
+							</div>
+						</div>
+					<% } %>
+				</div>
+				<% if (!monitors.length) { %>
+					<div class="no_data_layout">
+						<div class="icon"><img src="/images/mobile/icon_file.svg" alt=""></div>
+						<p>등록 된 정보가 없습니다.</p>
+					</div>
+				<% } %>
+			</div>
+		</div>
+		<!-- 컨텐츠 end -->
+
+		<%- include('../../../../include/mobile/loading-wrap') %>
+
+		<%- include('../../../../include/common/event-detail-pop') %>
+</body>
+
+</html>

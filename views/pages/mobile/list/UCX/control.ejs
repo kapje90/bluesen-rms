@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센 - 제어</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+	<script defer type="module" src="/js/pages/mobile/list/ADS/control/index.mjs"></script>
+</head>
+<body>
+
+		<!-- 상단 헤더 start-->
+    <%- include('../../../../include/mobile/top-header') %>
+		<!-- 상단 헤더 end-->
+
+		<!-- 컨텐츠 start -->
+		<div class="page_name data data_control prevTop layout_max no_padding">
+			<%- include('../../../../include/mobile/top-menu') %>
+			<div id="contents" class="contents">
+				<div class="in_control type01">
+					<div class="title_zone">
+						<div class="left">운전 원격제어</div>
+					</div>
+					<div class="btn_zone">
+						<button id="remote-control-automatic-btn" type="button" class="automatic">
+							<span class="txt">자동</span>
+							<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>
+						</button>
+						<button id="remote-control-manual-btn" type="button" class="manual">
+							<span class="txt">수동</span>
+							<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>
+						</button>
+						<button id="remote-control-gaedo-btn" type="button" class="gaedo">
+							<span class="txt">개도</span>
+							<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>
+						</button>
+					</div>
+					<div class="cont_zone">
+						<div id="remote-control-automatic" class="box automatic" style="display: none;">
+							<div class="loading-circle"><div class="inner_line"><img src="/images/mobile/icon_circle_inner_line_n.svg" alt=""></div></div>
+							시스템 자동운전 중
+						</div>
+						<div id="remote-control-manual" class="box manual">
+							<div class="in_btn">
+								<div class="text">벨브</div>
+								<div class="btn">
+									<button id="remote-control-manual-open" type="button">
+										<span class="txt">열림</span>
+										<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>
+									</button>
+									<button id="remote-control-manual-stop" type="button">
+										<span class="txt">정지</span>
+										<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>
+									</button>
+									<button id="remote-control-manual-close" type="button">
+										<span class="txt">닫힘</span>
+										<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>
+									</button>
+								</div>
+							</div>
+						</div>
+						<div id="remote-control-gaedo" class="box gaedo">
+							<form class="in_wrap">
+								<div class="in_input">
+									<input id="remote-control-gaedo-apply-value" key="manual_openrate_set" type="number" class="no-spinner">
+									<span>%</span>
+								</div>
+								<div class="in_btn">
+									<button id="remote-control-gaedo-apply-btn" type="submit">
+										<span class="txt">적용</span>
+										<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>
+									</button>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+				<div class="in_control type02">
+					<div class="title_zone">
+						<div class="left">운전 측정항목 상태</div>
+					</div>
+					<div class="state_box">
+						<ul>
+							<li key="tu_driving_stts">
+								<div class="box">탁도</div>
+							</li>
+							<li key="cl_driving_stts">
+								<div class="box">잔류<br>염소</div>
+							</li>
+							<li key="ph_driving_stts">
+								<div class="box">수소<br>이온</div>
+							</li>
+							<li key="ec_driving_stts">
+								<div class="box">전기<br>전도도</div>
+							</li>
+						</ul>
+					</div>
+				</div>
+				<div class="in_control type03">
+					<div class="title_zone">
+						<div class="left">운전 사용시간</div>
+						<div key="time_driving_sel_stts" class="right state">--</div>
+						<!-- <div class="right state">사용안함</div> -->
+					</div>
+					<div class="cont_wrap">
+						<div class="left box">
+							<div class="tit">열림 설정 시각</div>
+							<div class="val">
+								<span key="time_driving_hh_set">--</span>
+								:
+								<span key="time_driving_mm_set">--</span>
+							</div>
+						</div>
+						<div class="right box">
+							<div class="tit">지속시간</div>
+							<div class="val"><span key="time_driving_duration_set">--</span> <span class="type">분</span></div>
+						</div>
+					</div>
+				</div>
+				<% if (isSuperAdmin) { %>
+					<div class="btn_booting_box">
+						<button id="device-remote-reboot-btn" type="button" class="btn_booting" title="장치 원격 재부팅">
+							<img src="/images/mobile/icon_booting.svg" alt="">
+							재부팅
+						</button>
+					</div>
+				<% } %>
+				
+			</div>
+		</div>
+		<!-- 컨텐츠 end -->
+
+		<!-- 로딩 start -->
+		<%- include('../../../../include/mobile/loading-wrap') %>
+		<!-- 로딩 end -->
+
+		<!-- 안내 모달 start -->
+		<%- include('../../../../include/mobile/fail-pop') %>
+		<!-- 안내 모달 emd -->
+</body>
+</html>
