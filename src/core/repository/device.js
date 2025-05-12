@@ -23,7 +23,7 @@ class RmsDeviceRepository extends BaseRepository {
   createDevice(deviceData) {
     const validatedData = RmsDevice.validate(deviceData);
     const query = `INSERT INTO rms_device
-    (srn, type, city, address, lat, lng, install_dt)
+    (srn, type, city, address, lat, lng, extra_json, install_dt)
     VALUES (?, ?, ?, ?, ?, ?, ?)`;
     const params = [
       validatedData.srn,
@@ -32,6 +32,7 @@ class RmsDeviceRepository extends BaseRepository {
       validatedData.address,
       validatedData.lat,
       validatedData.lng,
+      validatedData.extra_json,
       validatedData.install_dt,
     ];
 
@@ -45,10 +46,10 @@ class RmsDeviceRepository extends BaseRepository {
   createDevices(deviceDatas) {
     const validatedDatas = deviceDatas.map(deviceData => RmsDevice.validate(deviceData));
 
-    const placeholders = validatedDatas.map(() => "(?, ?, ?, ?, ?, ?, ?)").join(", ");
+    const placeholders = validatedDatas.map(() => "(?, ?, ?, ?, ?, ?, ?, ?)").join(", ");
 
     const query = `INSERT INTO rms_device
-    (srn, type, city, address, lat, lng, install_dt)
+    (srn, type, city, address, lat, lng, extra_json, install_dt)
     VALUES ${placeholders}`;
 
     const params = validatedDatas.flatMap(data => [
@@ -58,6 +59,7 @@ class RmsDeviceRepository extends BaseRepository {
       data.address,
       data.lat,
       data.lng,
+      data.extra_json,
       data.install_dt
     ]);
 
@@ -98,6 +100,10 @@ class RmsDeviceRepository extends BaseRepository {
     if (validatedData.lng !== undefined) {
       updateFields.push('lng = ?');
       params.push(validatedData.lng);
+    }
+    if (validatedData.extra_json !== undefined) {
+      updateFields.push('extra_json = ?');
+      params.push(validatedData.extra_json);
     }
     if (validatedData.install_dt !== undefined) {
       updateFields.push('install_dt = ?');

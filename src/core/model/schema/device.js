@@ -10,6 +10,7 @@ const Joi = require('joi');
  * @property {string} address
  * @property {number} lat
  * @property {number} lng
+ * @property {string} extra_json
  * @property {Date} install_dt
  * @property {Date} [created_dt]
  * @property {Date} [updated_dt]
@@ -40,6 +41,9 @@ class RmsDevice extends AbstractBaseModel {
     /** @type {number} */
     this.lng = validatedData.lng;
 
+    /** @type {string} */
+    this.extra_json = validatedData.extra_json;
+
     /** @type {Date=} */
     this.install_dt = validatedData.install_dt;
 
@@ -58,6 +62,7 @@ class RmsDevice extends AbstractBaseModel {
     address: Joi.string().max(255).default(''),
     lat: Joi.number().precision(8).required(),
     lng: Joi.number().precision(8).required(),
+    extra_json: Joi.string().default('{}').required(),
     install_dt: Joi.date().optional(),
     created_dt: Joi.date().optional(),
     updated_dt: Joi.date().optional()
@@ -97,6 +102,7 @@ class RmsDevice extends AbstractBaseModel {
       address: this.address,
       lat: this.lat,
       lng: this.lng,
+      extra_json: this.extra_json,
       install_dt: this.install_dt,
       created_dt: this.created_dt,
       updated_dt: this.updated_dt,
