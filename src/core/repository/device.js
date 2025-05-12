@@ -307,10 +307,10 @@ class RmsDeviceRepository extends BaseRepository {
    *  lng: number
    * }>>}
    */
-  async findListWithTypeNameByUIdx(uIdx) {
+  async findListWithTypeNameByUIdx(uIdx, type_name=undefined) {
     this.validatePositiveInteger(uIdx, 'uIdx');
 
-    const query = `
+    let query = `
       SELECT 
         d.srn AS srn, 
         d.city AS city, 
@@ -323,7 +323,12 @@ class RmsDeviceRepository extends BaseRepository {
       JOIN rms_device d ON du.d_idx = d.idx
       JOIN rms_device_type t ON d.type = t.idx
       WHERE du.u_idx = ?`;
-    const params = [uIdx];
+      const params = [uIdx];
+
+      if(type_name !== undefined) {
+        query += ` AND t.name = ?`
+        params.push(type_name)
+      }
 
     const [rows] = await this._getConn().execute(query, params);
 

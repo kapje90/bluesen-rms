@@ -76,7 +76,9 @@ const _createADSController = (pageName) => {
 
 const ListByADS = wrapAsyncDBController(async (req, res) => {
   const deviceService = new DeviceService(req.dbConn);
-  const { deviceList, cityList } = await deviceService.getDeviceListWithUtils(req.user.id);
+  const { deviceList, cityList } = await deviceService.getDeviceListWithUtils(
+    req.user.id, 'ADS'
+  );
 
   res.render('pages/mobile/list/index', {
     deviceList,
@@ -97,7 +99,58 @@ const ADS = {
   setting: _createADSController('setting'),
 };
 
+const ListByUCX = wrapAsyncDBController(async (req, res) => {
+  const deviceService = new DeviceService(req.dbConn);
+  const { deviceList, cityList } = await deviceService.getDeviceListWithUtils(
+    req.user.id, 'UCX'
+  );
+
+  res.render('pages/mobile/list/index', {
+    deviceList,
+    cityList,
+    title: 'UCX',
+    showTopHeaderRight: false,
+    bottomTabbarTargetOn: 'main',
+    backUrl: '/m/main'
+  });
+});
+
+const ListByP2 = wrapAsyncDBController(async (req, res) => {
+  const deviceService = new DeviceService(req.dbConn);
+  const { deviceList, cityList } = await deviceService.getDeviceListWithUtils(
+    req.user.id, 'P2'
+  );
+
+  res.render('pages/mobile/list/index', {
+    deviceList,
+    cityList,
+    title: 'P2',
+    showTopHeaderRight: false,
+    bottomTabbarTargetOn: 'main',
+    backUrl: '/m/main'
+  });
+});
+
+const ListByP3 = wrapAsyncDBController(async (req, res) => {
+  const deviceService = new DeviceService(req.dbConn);
+  const { deviceList, cityList } = await deviceService.getDeviceListWithUtils(
+    req.user.id, 'P3'
+  );
+
+  res.render('pages/mobile/list/index', {
+    deviceList,
+    cityList,
+    title: 'P3',
+    showTopHeaderRight: false,
+    bottomTabbarTargetOn: 'main',
+    backUrl: '/m/main'
+  });
+});
+
 module.exports = {
   ListByADS,
   ADS,
+  ListByUCX,
+  ListByP2,
+  ListByP3,
 };

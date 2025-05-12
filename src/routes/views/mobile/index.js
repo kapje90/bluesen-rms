@@ -26,6 +26,18 @@ router.get('/list/ADS',
   requireAccessTokenWithRefresh(),
   MobileViewController.list.ListByADS
 );
+router.get('/list/UCX',
+  requireAccessTokenWithRefresh(),
+  MobileViewController.list.ListByUCX
+);
+router.get('/list/P2',
+  requireAccessTokenWithRefresh(),
+  MobileViewController.list.ListByP2
+);
+router.get('/list/P3',
+  requireAccessTokenWithRefresh(),
+  MobileViewController.list.ListByP3
+);
 router.use('/list', require('./device'));
 
 router.get('/map',

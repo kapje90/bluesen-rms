@@ -22,8 +22,8 @@ class DeviceService {
     this.#device = new DeviceRepository(this.#conn);
   }
 
-  async getDeviceListWithUtils(uIdx) {
-    const deviceList = await this.#device.findListWithTypeNameByUIdx(uIdx) || [];
+  async getDeviceListWithUtils(uIdx, type_name=undefined) {
+    const deviceList = await this.#device.findListWithTypeNameByUIdx(uIdx, type_name) || [];
     const cityList = new Set();
     const srnToTypeObj = Object.fromEntries(
       deviceList.map(value => {
