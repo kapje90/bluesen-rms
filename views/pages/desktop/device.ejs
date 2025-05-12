@@ -47,7 +47,13 @@
 						<select name="deviceType" required="required">
 							<option value="" disabled hidden>선택</option>
 							<% for(const deviceType of deviceTypes) { %>
-								<option <%=deviceType.type_name === 'ADS' && 'selected'%> value="<%=deviceType.name%>">
+								<% if (deviceType.name === 'ADS') { %>
+									<option selected value="<%=deviceType.name%>">
+								<% } else if (deviceType.name === 'DISPENSER' || deviceType.name === 'AQUA2000-5X') { %>
+									<option disabled value="<%=deviceType.name%>">
+								<% } else { %>
+									<option value="<%=deviceType.name%>">
+								<% }%>
 									<%=deviceType.description%>
 								</option>
 							<% } %>
