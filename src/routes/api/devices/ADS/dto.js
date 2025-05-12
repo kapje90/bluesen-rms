@@ -240,6 +240,7 @@ module.exports = {
     ADSAlarmUpdateRequestDTO,
     ADSAlarmDeleteRequestDTO,
     ADSAlarmAlertRequestDTO,
+    ADSAlarmRecogRequestDTO,
   },
   control: {
     ADSDeviceRefreshRequestDTO,
