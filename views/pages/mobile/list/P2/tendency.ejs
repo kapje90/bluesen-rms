@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센 - 이력</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+	<script defer src="/plugins/hammer@2.0.8/index.min.js"></script>
+	<script defer src="/plugins/chartjs@4.4.7/index.min.js"></script>
+	<script defer src="/plugins/chartjs-plugin-zoom@2.0.1/index.min.js"></script>
+	<script defer type="module" src="/js/pages/mobile/list/ADS/tendency/index.mjs"></script>
+</head>
+<body>
+	<!-- 상단 헤더 start-->
+	<%- include('../../../../include/mobile/top-header') %>
+	<!-- 상단 헤더 end-->
+
+	<!-- 컨텐츠 start -->
+	<div class="page_name data data_tendency prevTop layout_max no_padding">
+		<%- include('../../../../include/mobile/top-menu') %>
+		<div id="contents" class="contents">
+			<div class="info_area">
+				<button key="i5_cl_val" type="button" class="box type01">
+					<div class="left">
+						<span class="tit">잔류염소</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">㎎/l</div>
+					</div>
+				</button>
+				<button key="i5_tu_val" type="button" class="box type02">
+					<div class="left">
+						<span class="tit">탁도</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">NTU</div>
+					</div>
+				</button>
+				<button key="i5_ph_val" type="button" class="box type03">
+					<div class="left">
+						<span class="tit">수소이온</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">pH</div>
+					</div>
+				</button>
+				<button key="i5_ec_val" type="button" class="box type04">
+					<div class="left">
+						<span class="tit">전기전도도</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">㎲/㎝</div>
+					</div>
+				</button>
+				<button key="i5_water_temp_val" type="button" class="box type05">
+					<div class="left">
+						<span class="tit">수온</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">℃</div>
+					</div>
+				</button>
+				<button key="flowmeter_inst_val" type="button" class="box type06">
+					<div class="left">
+						<span class="tit">유량</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">㎥/h</div>
+					</div>
+				</button>
+				<button key="evalve_openrate_val" type="button" class="box type07">
+					<div class="left">
+						<span class="tit">개도율</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">%</div>
+					</div>
+				</button>
+				<button key="ctrlbox_temp_val" type="button" class="box type08">
+					<div class="left">
+						<span class="tit">내부온도</span>
+					</div>
+					<div class="right">
+						<span class="val">--</span>
+						<div class="type">℃</div>
+					</div>
+				</button>
+			</div>
+			<div class="status_area">
+				<div class="select_btn">
+					<button type="button" class="btn active">
+						1일
+					</button>
+					<button type="button" class="btn">
+						7일
+					</button>
+					<button type="button" class="btn">
+						15일
+					</button>
+					<button type="button" class="btn">
+						1개월
+					</button>
+				</div>
+				<div class="line">
+					<button type="button" class="btn left">
+						<img src="/images/mobile/icon_status_left.svg" alt="">
+					</button>
+					<div class="date">
+						<%
+							const now = new Date();
+							const year = String(now.getFullYear()).slice(2, 4);
+							const month = String(now.getMonth() + 1).padStart(2, '0');
+							const date = String(now.getDate()).padStart(2, '0');
+							const hours = String(now.getHours()).padStart(2, '0');
+							const minutes = String(now.getMinutes()).padStart(2, '0');
+							const seconds = String(now.getSeconds()).padStart(2, '0');
+
+							const defaultDateTime = `${year}/${month}/${date} ${hours}:${minutes}:${seconds}`;
+						%>
+						<div key="date-front" class="box"><%=defaultDateTime%></div>
+						<i>-</i>
+						<div key="date-back" class="box"><%=defaultDateTime%></div>
+					</div>
+					<button type="button" class="btn right">
+						<img src="/images/mobile/icon_status_right.svg" alt="">
+					</button>
+				</div>
+			</div>
+			<div class="chart_box">
+				<canvas id="myChart" style="width: 100%; height: calc(100% - 60px);"></canvas>
+			</div>
+		</div>
+	</div>
+	<!-- 컨텐츠 end -->
+
+	<!-- 안내 모달 start -->
+	<%- include('../../../../include/mobile/fail-pop') %>
+	<!-- 안내 모달 emd -->
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센 - 수질</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+
+	<script defer type="module" src="/js/pages/mobile/list/ADS/index/index.mjs"></script>
+</head>
+<body>
+
+		<!-- 상단 헤더 start-->
+		<%- include('../../../../include/mobile/top-header') %>
+		<!-- 상단 헤더 end-->
+
+		<!-- 컨텐츠 start -->
+		<div class="page_name data data_water prevTop layout_max no_padding">
+			<%- include('../../../../include/mobile/top-menu') %>
+			<div id="contents" class="contents">
+				<div class="list_val">
+					<div class="item">
+						<div class="title">탁도</div>
+						<div class="info">
+							<div key="i5_tu_val" class="num">--</div>
+							<div class="unit">NTU</div>
+						</div>
+					</div>
+					<div class="item">
+						<div class="title">잔류염소</div>
+						<div class="info">
+							<div key="i5_cl_val" class="num">--</div>
+							<div class="unit">mg/L</div>
+						</div>
+					</div>
+					<div class="item">
+						<div class="title">수소이온</div>
+						<div class="info">
+							<div key="i5_ph_val" class="num">--</div>
+							<div class="unit">pH</div>
+						</div>
+					</div>
+					<div class="item">
+						<div class="title">수온</div>
+						<div class="info">
+							<div key="i5_water_temp_val" class="num">--</div>
+							<div class="unit">℃</div>
+						</div>
+					</div>
+					<div class="item">
+						<div class="title">전기전도도</div>
+						<div class="info">
+							<div key="i5_ec_val" class="num">--</div>
+							<div class="unit">μS/cm</div>
+						</div>
+					</div>
+					<div class="item">
+						<div class="title">유량</div>
+						<div class="info center">
+							<div key="i5_sample_water_stts" class="cnter_text">
+								--
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="btn_refresh_box">
+					<div id="data-refresh-date" class="date">
+						마지막 갱신 시간 불러오는 중...
+					</div>
+					<button id="data-refresh-btn" type="button" class="btn_refresh" title="리프래시 요청 버튼">
+						<img src="/images/mobile/icon_refresh.svg" alt="" style="animation: none;">
+						<span class="text">새로고침</span>
+					</button>
+				</div>
+				<div class="sensor_btn">
+					<div class="area_tit">
+						센서 세정 버튼
+					</div>
+					<div class="box_wrap">
+						<div class="box">
+							<div class="tit">탁도세정</div>
+							<div key="i5_tu_cleaning_stts" class="state ing">
+								<button type="button" disabled>세정ㅡㅡ</button>
+								<div class="img_zone">
+									<img src="/images/mobile/icon_washup.svg" alt="">
+								</div>
+							</div>
+						</div>
+						<div class="box">
+							<div class="tit">잔류염소 세정</div>
+							<div key="i5_cl_cleaning_stts" class="state ing">
+								<button type="button" disabled>세정ㅡㅡ</button>
+								<div class="img_zone">
+									<img src="/images/mobile/icon_cleaning.svg" alt="">
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<%- include('../../../../include/mobile/fixed-bottom-state') %>
+		</div>
+		<!-- 컨텐츠 end -->
+
+		<!-- 로딩 start -->
+		<%- include('../../../../include/mobile/loading-wrap') %>
+		<!-- 로딩 end -->
+
+		<!-- 안내 모달 start -->
+		<%- include('../../../../include/mobile/fail-pop') %>
+		<!-- 안내 모달 emd -->
+</body>
+</html>

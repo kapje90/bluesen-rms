@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센 - 관로</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+
+	<script defer type="module" src="/js/pages/mobile/list/ADS/pipline/index.mjs"></script>
+</head>
+
+<body>
+
+	<!-- 상단 헤더 start-->
+	<%- include('../../../../include/mobile/top-header') %>
+		<!-- 상단 헤더 end-->
+
+		<!-- 컨텐츠 start -->
+		<div class="page_name data data_pipeline prevTop layout_max no_padding">
+			<%- include('../../../../include/mobile/top-menu') %>
+			<div class="contents">
+				<div class="shape_warp">
+					<div class="img_zone_wrap">
+						<div class="img_zone">
+							<img src="/images/mobile/img_pipeline.svg" alt="">
+							<div id="contents" class="box_wrap" ai-ads-dt="0" di-ads-dt="0">
+								<div class="box">
+									<div class="title_st">배출량</div>
+									<div class="con_st">
+										<div key="driving_emission_val" class="num">--</div>
+										<div class="t">㎥</div>
+									</div>
+									<div class="title_st">개도율</div>
+									<div class="con_st">
+										<div key="evalve_openrate_val" class="num">--</div>
+										<div class="t">%</div>
+									</div>
+								</div>
+								<div class="box">
+									<div class="title_st">관압</div>
+									<div class="con_st">
+										<div key="pipe_pressure_val" class="num">--</div>
+										<div class="t">kgf/㎠</div>
+									</div>
+								</div>
+								<div class="box">
+									<div class="title_st">순시유량</div>
+									<div class="con_st">
+										<div key="flowmeter_inst_val" class="num">--</div>
+										<div class="t">㎥/h</div>
+									</div>
+									<div class="title_st">적산유량</div>
+									<div class="con_st">
+										<div key="flowmeter_accum_val" class="num">--</div>
+										<div class="t">㎥</div>
+									</div>
+								</div>
+								<div class="box no_line">
+									<div class="title_st">
+										<div class="left">내부온도</div>
+										<div class="right state">
+											<!-- <i><img src="/images/mobile/icon_blue_down.svg" alt=""></i> -->
+											<i key="heater_fan_driving_stts"><img src="/images/mobile/icon_gray_mid.svg" alt=""></i>
+										</div>
+									</div>
+									<div class="con_st">
+										<div key="ctrlbox_temp_val" class="num">--</div>
+										<div class="t">℃</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- 컨텐츠 end -->
+
+		<!-- 안내 모달 start -->
+		<%- include('../../../../include/mobile/fail-pop') %>
+		<!-- 안내 모달 emd -->
+</body>
+
+</html>
