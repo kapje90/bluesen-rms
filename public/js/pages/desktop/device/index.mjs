@@ -124,6 +124,7 @@ class DeviceModal {
     }
     else if (this.config.modalType === 'edit') {
       this.deviceSrnEle.disabled = true;
+      this.deviceTypeEle.disabled = true;
       this.dateSelector = flatpickr(this.deviceInstallDtEle, {
         dateFormat: "Y. m. d",
         locale: "ko",
