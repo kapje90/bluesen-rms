@@ -62,7 +62,7 @@ class RmsDevice extends AbstractBaseModel {
     address: Joi.string().max(255).default(''),
     lat: Joi.number().precision(8).required(),
     lng: Joi.number().precision(8).required(),
-    extra_json: Joi.string().default('{}').required(),
+    extra_json: Joi.string().default('{}').optional(),
     install_dt: Joi.date().optional(),
     created_dt: Joi.date().optional(),
     updated_dt: Joi.date().optional()
