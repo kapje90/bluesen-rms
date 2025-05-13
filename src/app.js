@@ -9,6 +9,7 @@ const helmet = require('helmet');
 const slowDown = require('express-slow-down');
 const winston = require('winston');
 const deviceRedirect = require('./middleware/deviceRedirect');
+const latestManual = require('./middleware/latestManual');
 const { minifyStatic } = require('./middleware/minify');
 
 const routes = require('./routes');
@@ -65,6 +66,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(useragent.express());
 app.use(minifyStatic(express.static(path.join(__dirname, '../public'))));
+app.use('/manuals/latest', latestManual);
 app.use(deviceRedirect);
 
 const logger = require('../logger');
