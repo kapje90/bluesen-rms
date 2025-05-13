@@ -19,21 +19,26 @@
         const isDisabled = menu.disabledForDeviceType && menu.disabledForDeviceType.includes(device.type_name);
       %>
         <li <%=menuActive===menu.id ? 'class=active' : '' %> 
-            <%= isDisabled ? 'class=disabled' : '' %>
-            data-menu-id="<%= menu.id %>"
-            data-disabled="<%= isDisabled ? 'true' : 'false' %>">
-            <% if (menuActive===menu.id) { %>
-              <a aria-current="page">
-                <%= menu.label %>
-              </a>
+          <%= isDisabled ? 'class=disabled' : '' %>
+          data-menu-id="<%= menu.id %>"
+          data-disabled="<%= isDisabled ? 'true' : 'false' %>"
+        >
+          <% if (menuActive===menu.id) { %>
+            <a aria-current="page">
+              <%= menu.label %>
+            </a>
+          <% } else { %>
+            <% if (isDisabled) { %>
+              <a class="disabled" href="javascript:void(0);">
             <% } else { %>
-              <a <%= isDisabled ? 'class="disabled" href="javascript:void(0);"' : 
-                 `href="/m/list/${device.type_name}/${device.srn}${menu.path}" 
-                   data-href="/m/list/${device.type_name}/${device.srn}${menu.path}"
-                   onclick="event.preventDefault(), history.replaceState ? (history.replaceState(null, document.title, this.href), history.go(0)) : location.replace(this.href);"` %>>
+              <a href="/m/list/<%=device.type_name%>/<%=device.srn%><%=menu.path%>"
+                data-href="/m/list/<%=device.type_name%>/<%=device.srn%><%=menu.path%>"
+                onclick="event.preventDefault(), history.replaceState ? (history.replaceState(null, document.title, this.href), history.go(0)) : location.replace(this.href);"
+              >
+            <% }%>
                 <%= menu.label %>
               </a>
-            <% } %>
+          <% } %>
         </li>
       <% }); %>
   </ul>
