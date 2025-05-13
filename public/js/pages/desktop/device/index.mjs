@@ -47,6 +47,8 @@ function parseSido(address) {
 class DeviceModal {
   static template = document.getElementById('device-popup-template').cloneNode(true);
 
+  static UCX_TYPE_SERIES = ['UCX', 'P2', 'P3'];
+
   /**
    * 
    * @param {{
@@ -59,6 +61,7 @@ class DeviceModal {
    *    address: string,
    *    lat: number,
    *    lng: number,
+   *    extra_json: Object<string, any>
    *    installDt: string,
    *    userList: Array<number>, 
    *  } | undefined
@@ -85,6 +88,8 @@ class DeviceModal {
     this.deviceAddressEle = this.infoWrapEle.querySelector('input[key=address]');
     this.deviceLatEle = this.infoWrapEle.querySelector('input[key=lat]');
     this.deviceLngEle = this.infoWrapEle.querySelector('input[key=lng]');
+    this.deviceSensorNoEle = this.infoWrapEle.querySelector('input[key=sensor_no]');
+    this.deviceProtocolVersionEle = this.infoWrapEle.querySelector('input[key=protocol_version]');
     this.deviceInstallDtEle = this.infoWrapEle.querySelector('input[key=installDt]');
     this.deviceUserListEle = this.infoWrapEle.querySelector('div[key=userList].chk_wrap');
 
@@ -102,6 +107,14 @@ class DeviceModal {
       this.deviceLatEle.value = this.config.data.lat;
       this.deviceLngEle.value = this.config.data.lng;
       this.deviceInstallDtEle.value = this.config.data.installDt;
+      if (Object.keys(this.config.data.extra_json)) {
+        if (this.config.data.extra_json["sensor_no"]) {
+          this.deviceSensorNoEle.value = this.config.data.extra_json["sensor_no"];
+        }
+        if (this.config.data.extra_json["protocol_version"]) {
+          this.deviceProtocolVersionEle.value = this.config.data.extra_json["protocol_version"];
+        }
+      }
 
       const targetUserIdxList = this.config.data.userList.map(key => `input[key="${key}"]`).join(', ');
       this.deviceUserListEle.querySelectorAll(targetUserIdxList).forEach(value => (value.checked = true));
@@ -118,6 +131,9 @@ class DeviceModal {
         onChange: function (selectedDates, dateStr, instance) {
           instance.element.value = dateStr;
         }
+      });
+      this.deviceTypeEle.addEventListener('change', () => {
+        this.elementChanger();
       });
       this.saveBtnEle.addEventListener('click', () => this.regist());
       this.saveBtnEle.textContent = '등록';
@@ -138,8 +154,23 @@ class DeviceModal {
       this.saveBtnEle.textContent = '저장';
     }
 
+    this.elementChanger();
+
     this.modal.style.display = 'block';
     document.body.appendChild(this.modal);
+  }
+
+  elementChanger() {
+    const deviceSensorNoEleParent = this.deviceSensorNoEle.closest('li');
+    const deviceProtocolVersionEleParent = this.deviceProtocolVersionEle.closest('li');
+    if (DeviceModal.UCX_TYPE_SERIES.includes(this.deviceTypeEle.value)) {
+      deviceSensorNoEleParent.style.display = '';
+      deviceProtocolVersionEleParent.style.display = '';
+    }
+    else {
+      deviceSensorNoEleParent.style.display = 'none';
+      deviceProtocolVersionEleParent.style.display = 'none';
+    }
   }
 
   close() {
@@ -173,6 +204,7 @@ class DeviceModal {
         latitude: data.lat,
         longitude: data.lng,
         user_list: data.userList,
+        ...data.extra_json,
       }),
     })
       .then(response => {
@@ -216,6 +248,7 @@ class DeviceModal {
         latitude: data.lat,
         longitude: data.lng,
         user_list: data.userList,
+        ...data.extra_json,
       }),
     })
       .then(response => {
@@ -271,8 +304,11 @@ class DeviceModal {
     const city = parseSido(address);
     const lat = this.deviceLatEle.value;
     const lng = this.deviceLngEle.value;
+    const sensor_no = this.deviceSensorNoEle.value;
+    const protocol_version = this.deviceProtocolVersionEle.value;
     const installDt = this.deviceInstallDtEle.value;
     const userList = [];
+    const extra_json = {};
     this.deviceUserListEle.querySelectorAll('input[type=checkbox]:checked').forEach(
       value => userList.push(Number(value.getAttribute('key')))
     );
@@ -285,12 +321,19 @@ class DeviceModal {
     if (!city) return createErr('설치 장소로 부터 시/도를 확인할 수 없습니다.');
     if (!lat) return createErr('위도를 입력해 주세요.');
     if (!lng) return createErr('경도를 입력 해주세요.');
+    if (DeviceModal.UCX_TYPE_SERIES.includes(deviceType)) {
+      if (sensor_no < 1) return createErr('센서개수를 입력해 주세요.');
+      if (!protocol_version) return createErr('프로토콜 버전을 입력 해주세요.');
+
+      extra_json.sensor_no = sensor_no;
+      extra_json.protocol_version = protocol_version;
+    }
     if (!installDt) return createErr('등록일자를 선택해주세요.');
 
     return {
       err: null,
       data: {
-        srn, deviceType, address, city, lat, lng, installDt, userList
+        srn, deviceType, address, city, lat, lng, installDt, userList, extra_json
       }
     };
   }
@@ -310,6 +353,7 @@ for (const deviceListItem of deviceListItems) {
   const deviceEditBtn = deviceListItem.querySelector('.edit_btn');
   const deviceRemoveBtn = deviceListItem.querySelector('.remove_btn');
 
+  const extra_json = getDeviceValue(deviceListItem, 'extra_json');
   const data = {
     idx: Number(getDeviceValue(deviceListItem, 'idx')),
     srn: getDeviceValue(deviceListItem, 'srn'),
@@ -317,6 +361,7 @@ for (const deviceListItem of deviceListItems) {
     address: getDeviceValue(deviceListItem, 'address'),
     lat: Number(getDeviceValue(deviceListItem, 'lat')),
     lng: Number(getDeviceValue(deviceListItem, 'lng')),
+    extra_json: extra_json ? JSON.parse(extra_json) : {},
     installDt: getDeviceValue(deviceListItem, 'install_dt'),
     userList: getDeviceValue(deviceListItem, 'userList').split(', ').map(value => Number(value)),
   };
@@ -420,7 +465,7 @@ const codeToMsgBody = {
   ERR_CTR_DVCS_IDX_012: '알수없는 형식의 장치 일련번호 형식',
   ERR_CTR_DVCS_IDX_013: '이미 등록된 장치',
   ERR_CTR_DVCS_IDX_013: '잘못된 센서개수',
-}
+};
 const bulkRegistBtn = document.getElementById('bulk-regist-btn');
 const bulkRegistBtnSpan = bulkRegistBtn.querySelector('span');
 const bulkRegistInput = document.getElementById('bulk-regist-input');
@@ -487,7 +532,7 @@ bulkRegistInput.addEventListener('change', async (e) => {
     }
 
 
-    const msgSummary = `전체: ${data.data.total}, 성공: ${data.data.success}, 실패: ${data.data.failed}`
+    const msgSummary = `전체: ${data.data.total}, 성공: ${data.data.success}, 실패: ${data.data.failed}`;
     const msgBody = data.data.details.failed.map(fail => `${fail.serial_number}: ${codeToMsgBody[fail.code] || '일시적인 문제 발생'}`);
     alert(`파일 업로드가 완료되었습니다.\n\n${msgSummary}${msgBody.length ? '\n' + msgBody.join('\n') : ''}`);
 
@@ -551,7 +596,7 @@ const leftAreaEle = document.querySelector('.left_area');
 const leftSrn = leftAreaEle.querySelector('select[name=left-srn]');
 leftSrn.addEventListener('change', (e) => {
   currentURL.searchParams.delete('page');
-  
+
   currentURL.searchParams.set('deviceSrn', leftSrn.value);
   redirect(currentURL.toString());
 });
@@ -559,7 +604,7 @@ leftSrn.addEventListener('change', (e) => {
 const leftDeviceType = leftAreaEle.querySelector('select[name=left-deviceType]');
 leftDeviceType.addEventListener('change', (e) => {
   currentURL.searchParams.delete('page');
-  
+
   currentURL.searchParams.set('deviceType', leftDeviceType.value);
   redirect(currentURL.toString());
 });
@@ -567,7 +612,7 @@ leftDeviceType.addEventListener('change', (e) => {
 const leftUser = leftAreaEle.querySelector('select[name=left-user]');
 leftUser.addEventListener('change', (e) => {
   currentURL.searchParams.delete('page');
-  
+
   currentURL.searchParams.set('targetUser', leftUser.value);
   redirect(currentURL.toString());
 });
@@ -575,14 +620,14 @@ leftUser.addEventListener('change', (e) => {
 const leftAddress = leftAreaEle.querySelector('input[key=left-address]');
 leftAddress.addEventListener('change', (e) => {
   currentURL.searchParams.delete('page');
-  
+
   currentURL.searchParams.set('address', leftAddress.value);
   redirect(currentURL.toString());
 });
 
 leftAreaEle.querySelector('button[key=left-refresh]').addEventListener('click', (e) => {
   currentURL.searchParams.delete('page');
-  
+
   currentURL.searchParams.delete('deviceSrn');
   currentURL.searchParams.delete('deviceType');
   currentURL.searchParams.delete('targetUser');

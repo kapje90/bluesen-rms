@@ -78,6 +78,18 @@
 						<input key="lng" type="number" step="0.001" class="half"/>
 					</div>
 				</li>
+				<li style="display: none;">
+					<div class="left_zone">센서개수</div>
+					<div class="right_zone">
+						<input key="sensor_no" type="number" step="1" class="half"/>
+					</div>
+				</li>
+				<li style="display: none;">
+					<div class="left_zone">프로토콜 버전</div>
+					<div class="right_zone">
+						<input key="protocol_version" type="text"/>
+					</div>
+				</li>
 				<li>
 					<div class="left_zone">등록일자</div>
 					<div class="right_zone">
@@ -339,7 +351,7 @@
 								<td key="install_dt" value="<%=device.install_dt.toLocaleDateString()%>">
 									<%=device.install_dt.toLocaleDateString('ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit'}).replace(/ /g, '')%>
 								</td>
-								<td>
+								<td key="extra_json" value="<%=device.extra_json%>">
 									<button type="button" class="edit_btn">
 										<img src="/images/desktop/icon_edit_blue.svg" alt="수정버튼">
 									</button>
