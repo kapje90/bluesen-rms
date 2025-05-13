@@ -72,6 +72,10 @@ const REQUIRED_SUBSCRIPTION_LIST = [
   "AI", "DO", "AO", "Alarm/Monitor", "Info/Request"
 ];
 
+const REQUIRED_SUBSCRIPTION_LIST_WITHOUT_AO = [
+  "AI", "DO", "Alarm/Monitor", "Info/Request"
+];
+
 const ValidateSchema = {
   "AI": {
     isDigital: false,
@@ -170,6 +174,7 @@ const enrichDeviceOutputs = (obj) => {
 
 module.exports = {
   REQUIRED_SUBSCRIPTION_LIST,
+  REQUIRED_SUBSCRIPTION_LIST_WITHOUT_AO,
   /**
    * @type {RequiredSubscriptionType}
    */
