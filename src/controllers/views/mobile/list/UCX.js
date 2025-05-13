@@ -62,7 +62,7 @@ const _createUCXController = (pageName) => {
       other.isSuperAdmin = RmsRolesRepository.SUPER_ADMIN_IDX === (await req.user.data).r_idx;
     }
 
-    return res.render(`pages/mobile/list/ADS/${pageName}`, {
+    return res.render(`pages/mobile/list/UCX/${pageName}`, {
       title: device.address,
       // backUrl: `/m/list/ADS`,
       device,
