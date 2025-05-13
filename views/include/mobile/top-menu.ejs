@@ -2,24 +2,28 @@
 <div class="top_menu">
   <ul>
     <% const menuItems=[ 
-      { id: 'index' , path: '' , label: '수질' }, 
-      { id: 'pipeline' , path: '/pipeline' , label: '상태'}, 
-      { id: 'control' , path: '/control' , label: '제어' }, 
-      { id: 'tendency' , path: '/tendency' , label: '경향' }, 
-      { id: 'history' , path: '/history' , label: '이력' }, 
-      { id: 'setting' , path: '/setting' , label: '설정' } ]
-    ;
+      { id: 'index' , path: '' , label: '수질', ignoreDeviceType: []},
+      { id: 'pipeline' , path: '/pipeline' , label: '상태', ignoreDeviceType: ['UCX']},
+      { id: 'control' , path: '/control' , label: '제어' , ignoreDeviceType: []},
+      { id: 'tendency' , path: '/tendency' , label: '경향', ignoreDeviceType: []},
+      { id: 'history' , path: '/history' , label: '이력', ignoreDeviceType: []},
+      { id: 'setting' , path: '/setting' , label: '설정', ignoreDeviceType: []},
+    ];
+
+    const filteredMenuItems = menuItems.filter(menu => 
+      !menu.ignoreDeviceType || !menu.ignoreDeviceType.includes(device.type_name)
+    );
     %>
 
-      <% menuItems.forEach(menu=> { %>
+      <% filteredMenuItems.forEach(menu=> { %>
         <li <%=menuActive===menu.id ? 'class=active' : '' %> data-menu-id="<%= menu.id %>">
             <% if (menuActive===menu.id) { %>
               <a aria-current="page">
                 <%= menu.label %>
               </a>
             <% } else { %>
-              <a href="/m/list/ADS/<%=device.srn%><%=menu.path%>"
-                data-href="/m/list/ADS/<%=device.srn%><%=menu.path%>"
+              <a href="/m/list/<%=device.type_name%>/<%=device.srn%><%=menu.path%>"
+                data-href="/m/list/<%=device.type_name%>/<%=device.srn%><%=menu.path%>"
                 onclick="event.preventDefault(), history.replaceState ? (history.replaceState(null, document.title, this.href), history.go(0)) : location.replace(this.href);">
                 <%= menu.label %>
               </a>
@@ -63,7 +67,10 @@
     const activeMenuItem = document.querySelector('.top_menu li.active');
 
     const device = JSON.parse(`<%- JSON.stringify(device) %>`);
-    const menuItems = JSON.parse(`<%- JSON.stringify(menuItems) %>`);
+    let menuItems = JSON.parse(`<%- JSON.stringify(menuItems) %>`);
+    menuItems = menuItems.filter(menu => 
+      !menu.ignoreDeviceType || !menu.ignoreDeviceType.includes(device.type_name)
+    );
 
     const currentIndex = menuItems.findIndex(item => item.id === activeMenuItem.dataset.menuId);
     let touchStartX = 0;
@@ -84,7 +91,7 @@
     const navigateToMenu = (index) => {
       if (index >= 0 && index < menuItems.length) {
         const menuItem = menuItems[index];
-        const url = `/m/list/ADS/${device.srn}${menuItem.path}`;
+        const url = `/m/list/<%=device.type_name%>/${device.srn}${menuItem.path}`;
         history.replaceState(null, document.title, url);
         history.go(0);
       }
