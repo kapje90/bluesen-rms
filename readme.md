@@ -839,6 +839,7 @@ sudo vi .env
 | SYNC_SERVER_DUPLICATED_CLEAN_PERIOD | 선택 | 120 | 동기화 서버의 중복 확인 캐쉬의 메모리 정리 간격을 정합니다.(기본값 120초) |
 | SYNC_SERVER_MAX_MEMORY_RESTART_MEGA_BYTE | 선택 | 500 | 동기화 서버 클러스터가 재시작되는 최대 메모리 (기본 500메가) |
 | ALARM_CHECK_NOTIFICATION_INTERVAL_MS | 선택 | 60000 | 확인하지 않은 경보가 존재할 때 반복해서 알림을 보내는 주기 (기본 60000ms) |
+| LAST_MUNUAL_FILE_NAME | **필수** | 블루센원격관리시스템매뉴얼_v2.pdf | 마지막 버전의 메뉴얼 파일 명 지정 |
 
 ### 5.2.2. `Secret Key` 생성
 cli에서 `Secret Key`를 생성하고자 한다면 아래 명령어를 사용할 수 있다.
