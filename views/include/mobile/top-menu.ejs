@@ -2,12 +2,12 @@
 <div class="top_menu">
   <ul>
     <% const menuItems=[ 
-      { id: 'index' , path: '' , label: '수질', ignoreDeviceType: []},
-      { id: 'pipeline' , path: '/pipeline' , label: '상태', ignoreDeviceType: ['UCX']},
-      { id: 'control' , path: '/control' , label: '제어' , ignoreDeviceType: []},
-      { id: 'tendency' , path: '/tendency' , label: '경향', ignoreDeviceType: []},
-      { id: 'history' , path: '/history' , label: '이력', ignoreDeviceType: []},
-      { id: 'setting' , path: '/setting' , label: '설정', ignoreDeviceType: []},
+      { id: 'index' , path: '' , label: '수질', ignoreDeviceType: [], disabledForDeviceType: []},
+      { id: 'pipeline' , path: '/pipeline' , label: '상태', ignoreDeviceType: ['UCX'], disabledForDeviceType: []},
+      { id: 'control' , path: '/control' , label: '제어' , ignoreDeviceType: [], disabledForDeviceType: ['UCX']},
+      { id: 'tendency' , path: '/tendency' , label: '경향', ignoreDeviceType: [], disabledForDeviceType: []},
+      { id: 'history' , path: '/history' , label: '이력', ignoreDeviceType: [], disabledForDeviceType: []},
+      { id: 'setting' , path: '/setting' , label: '설정', ignoreDeviceType: [], disabledForDeviceType: []},
     ];
 
     const filteredMenuItems = menuItems.filter(menu => 
@@ -15,22 +15,32 @@
     );
     %>
 
-      <% filteredMenuItems.forEach(menu=> { %>
-        <li <%=menuActive===menu.id ? 'class=active' : '' %> data-menu-id="<%= menu.id %>">
+      <% filteredMenuItems.forEach(menu=> { 
+        const isDisabled = menu.disabledForDeviceType && menu.disabledForDeviceType.includes(device.type_name);
+      %>
+        <li <%=menuActive===menu.id ? 'class=active' : '' %> 
+            <%= isDisabled ? 'class=disabled' : '' %>
+            data-menu-id="<%= menu.id %>"
+            data-disabled="<%= isDisabled ? 'true' : 'false' %>">
             <% if (menuActive===menu.id) { %>
               <a aria-current="page">
                 <%= menu.label %>
               </a>
             <% } else { %>
-              <a href="/m/list/<%=device.type_name%>/<%=device.srn%><%=menu.path%>"
-                data-href="/m/list/<%=device.type_name%>/<%=device.srn%><%=menu.path%>"
-                onclick="event.preventDefault(), history.replaceState ? (history.replaceState(null, document.title, this.href), history.go(0)) : location.replace(this.href);">
+              <a <%= isDisabled ? 'class="disabled" href="javascript:void(0);"' : 
+                 `href="/m/list/${device.type_name}/${device.srn}${menu.path}" 
+                   data-href="/m/list/${device.type_name}/${device.srn}${menu.path}"
+                   onclick="event.preventDefault(), history.replaceState ? (history.replaceState(null, document.title, this.href), history.go(0)) : location.replace(this.href);"` %>>
                 <%= menu.label %>
               </a>
             <% } %>
         </li>
       <% }); %>
   </ul>
+</div>
+
+<div id="toast-container" style="display: none;">
+  <div class="toast-message"><%=device.type_name%>타입은 현재 해당 메뉴를 지원하지 않습니다.</div>
 </div>
 
 <style>
@@ -59,12 +69,50 @@
   .swipe-indicator.visible {
     opacity: 1;
   }
+  
+  /* 비활성화된 메뉴 스타일 */
+  .top_menu li.disabled a,
+  .top_menu li a.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    text-decoration: none;
+    color: #999;
+  }
+  
+  /* 토스트 메시지 스타일 */
+  #toast-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 4px;
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+  }
 </style>
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const pageData = document.querySelector('.page_name.data');
     const activeMenuItem = document.querySelector('.top_menu li.active');
+    const toastContainer = document.getElementById('toast-container');
+
+    // 비활성화된 메뉴에 클릭 이벤트 리스너 추가
+    document.querySelectorAll('.top_menu li[data-disabled="true"] a').forEach(link => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        // 토스트 메시지 표시
+        toastContainer.style.display = 'block';
+        setTimeout(() => {
+          toastContainer.style.display = 'none';
+        }, 1500);
+      });
+    });
 
     const device = JSON.parse(`<%- JSON.stringify(device) %>`);
     let menuItems = JSON.parse(`<%- JSON.stringify(menuItems) %>`);
@@ -72,26 +120,61 @@
       !menu.ignoreDeviceType || !menu.ignoreDeviceType.includes(device.type_name)
     );
 
+    // 각 메뉴에 disabled 속성 추가
+    menuItems = menuItems.map(menu => {
+      menu.disabled = menu.disabledForDeviceType && 
+                      menu.disabledForDeviceType.includes(device.type_name);
+      return menu;
+    });
+
     const currentIndex = menuItems.findIndex(item => item.id === activeMenuItem.dataset.menuId);
     let touchStartX = 0;
     let touchEndX = 0;
     const minSwipeDistance = 200;
 
-    const leftIndicator = document.createElement('div');
-    leftIndicator.className = 'swipe-indicator left';
-    leftIndicator.textContent = `◀ ${currentIndex > 0 && menuItems[currentIndex - 1].label}`;
+    // 다음 활성화된 메뉴 인덱스 찾기
+    const findNextEnabledMenuIndex = (currentIdx, direction) => {
+      const step = direction === 'next' ? 1 : -1;
+      let nextIdx = currentIdx + step;
+      
+      while (nextIdx >= 0 && nextIdx < menuItems.length) {
+        if (!menuItems[nextIdx].disabled) {
+          return nextIdx;
+        }
+        nextIdx += step;
+      }
+      
+      return -1; // 활성화된 메뉴가 없는 경우
+    };
 
-    const rightIndicator = document.createElement('div');
-    rightIndicator.className = 'swipe-indicator right';
-    rightIndicator.textContent = `${currentIndex < menuItems.length - 1 && menuItems[currentIndex + 1].label} ▶`;
+    // 좌우 스와이프 인디케이터 업데이트
+    const updateSwipeIndicators = () => {
+      const nextEnabledIdx = findNextEnabledMenuIndex(currentIndex, 'next');
+      const prevEnabledIdx = findNextEnabledMenuIndex(currentIndex, 'prev');
+      
+      const leftIndicator = document.createElement('div');
+      leftIndicator.className = 'swipe-indicator left';
+      leftIndicator.textContent = prevEnabledIdx >= 0 ? `◀ ${menuItems[prevEnabledIdx].label}` : '';
 
-    pageData.appendChild(leftIndicator);
-    pageData.appendChild(rightIndicator);
+      const rightIndicator = document.createElement('div');
+      rightIndicator.className = 'swipe-indicator right';
+      rightIndicator.textContent = nextEnabledIdx >= 0 ? `${menuItems[nextEnabledIdx].label} ▶` : '';
+
+      // 기존 인디케이터 제거
+      document.querySelectorAll('.swipe-indicator').forEach(el => el.remove());
+      
+      pageData.appendChild(leftIndicator);
+      pageData.appendChild(rightIndicator);
+      
+      return { leftIndicator, rightIndicator };
+    };
+
+    const { leftIndicator, rightIndicator } = updateSwipeIndicators();
 
     const navigateToMenu = (index) => {
-      if (index >= 0 && index < menuItems.length) {
+      if (index >= 0 && index < menuItems.length && !menuItems[index].disabled) {
         const menuItem = menuItems[index];
-        const url = `/m/list/<%=device.type_name%>/${device.srn}${menuItem.path}`;
+        const url = `/m/list/${device.type_name}/${device.srn}${menuItem.path}`;
         history.replaceState(null, document.title, url);
         history.go(0);
       }
@@ -106,10 +189,13 @@
       const difference = touchStartX - currentX;
 
       if (Math.abs(difference) > minSwipeDistance / 2) {
-        if (difference > 0 && currentIndex < menuItems.length - 1) {
+        const nextEnabledIdx = findNextEnabledMenuIndex(currentIndex, 'next');
+        const prevEnabledIdx = findNextEnabledMenuIndex(currentIndex, 'prev');
+        
+        if (difference > 0 && nextEnabledIdx >= 0) {
           rightIndicator.classList.add('visible');
           leftIndicator.classList.remove('visible');
-        } else if (difference < 0 && currentIndex > 0) {
+        } else if (difference < 0 && prevEnabledIdx >= 0) {
           leftIndicator.classList.add('visible');
           rightIndicator.classList.remove('visible');
         }
@@ -128,9 +214,17 @@
 
       if (Math.abs(difference) > minSwipeDistance) {
         if (difference > 0) {
-          navigateToMenu(currentIndex + 1);
+          // 오른쪽으로 스와이프 - 다음 활성화된 메뉴로 이동
+          const nextEnabledIdx = findNextEnabledMenuIndex(currentIndex, 'next');
+          if (nextEnabledIdx >= 0) {
+            navigateToMenu(nextEnabledIdx);
+          }
         } else {
-          navigateToMenu(currentIndex - 1);
+          // 왼쪽으로 스와이프 - 이전 활성화된 메뉴로 이동
+          const prevEnabledIdx = findNextEnabledMenuIndex(currentIndex, 'prev');
+          if (prevEnabledIdx >= 0) {
+            navigateToMenu(prevEnabledIdx);
+          }
         }
       }
     });
