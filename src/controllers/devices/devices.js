@@ -530,7 +530,7 @@ const parseExcelFile = async (buffer) => {
       }
 
       if (extraFieldMap[header]) {
-        if (device['extra_json'] = undefined)
+        if (!device['extra_json'])
           device['extra_json'] = {};
 
         const cellValue = row.getCell(colIndex).value;
@@ -552,8 +552,11 @@ const parseExcelFile = async (buffer) => {
 const parseFile = (file) => {
   const mimeType = file.mimetype;
 
-  if (mimeType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
-    mimeType === 'application/vnd.ms-excel') {
+  if (
+    mimeType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+    mimeType === 'application/vnd.ms-excel' ||
+    mimeType === 'text/csv'
+  ) {
     return parseExcelFile(file.buffer);
   } else {
     throw ERROR_CODES.INVALID_FILE_FORMAT;
@@ -589,6 +592,7 @@ const createDevicesByFile = wrapAsyncDBController(async (req, res) => {
       if (err instanceof errors.BaseCustomError) {
         throw err;
       }
+      logger.error(err)
       throw ERROR_CODES.INVALID_FILE_FORMAT;
     }
 
