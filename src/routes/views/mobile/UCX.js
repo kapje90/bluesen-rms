@@ -10,11 +10,11 @@ router.get(
   MobileViewController.list.UCX.index
 );
 
-router.get(
-  '/UCX/:deviceSrn/control',
-  requireAccessTokenWithRefresh(),
-  MobileViewController.list.UCX.control
-);
+// router.get(
+//   '/UCX/:deviceSrn/control',
+//   requireAccessTokenWithRefresh(),
+//   MobileViewController.list.UCX.control
+// );
 
 router.get(
   '/UCX/:deviceSrn/tendency',
