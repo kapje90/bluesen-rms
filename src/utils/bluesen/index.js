@@ -266,6 +266,8 @@ const parseHexString = (deviceType, sub, con, isErrKeySetNull = true) => {
 module.exports = {
   ADS,
   UCX,
+  P2: UCX,
+  P3: UCX,
   OMEN2M_TOPIC,
   isOmem2mTopic,
   REQUIRED_SUBSCRIPTION_LIST,
