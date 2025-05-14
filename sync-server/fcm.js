@@ -263,10 +263,10 @@ const processFCMNotification = async (device, body, cntRn) => {
   });
   const uIdxList = new Set();
   const tokens = tokenObjectList.reduce((filtered, option) => {
-    if (option.fcm_token) {
+    if (option.fcm_activation && option.fcm_token) {
       filtered.push(option.fcm_token);
-      uIdxList.add(option.u_idx);
     }
+    uIdxList.add(option.u_idx);
     return filtered;
   }, []);
   const sendResults = await fcm.sendFCMNotification(

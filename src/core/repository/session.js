@@ -225,14 +225,12 @@ class RmsSessionRepository extends BaseRepository {
    */
   async findFCMTokensByDeviceSrnAndAlarmConfig(srn, alarmLevel, alarmItem) {
     this.validateRequiredString(srn, "srn");
-    const query = `SELECT DISTINCT s.fcm_token, s.u_idx 
+    const query = `SELECT DISTINCT s.fcm_activation, s.fcm_token, s.u_idx 
     FROM rms_device d
     JOIN rms_device_user du ON d.idx = du.d_idx
     JOIN rms_session s ON du.u_idx = s.u_idx
     JOIN rms_user_setting us ON s.u_idx = us.u_idx AND us.key = 'alarm'
     WHERE d.srn = ?
-      AND s.fcm_token IS NOT NULL
-      AND s.fcm_activation = 1
       AND s.logout = 0
       AND s.expires_at > NOW()
       AND JSON_VALID(us.json) = 1
