@@ -23,19 +23,22 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const { area, type } = req.query;
   const checkedDeviceType = new Set();
   let checkedDeviceTypeTitle = [];
+  const UCX_SERIES = ['UCX', 'P2', 'P3', 'AQUA2000-5X'];
   if (type) {
     const type2 = Array.isArray(type) ? type : [type];
     type2.forEach(t => {
       if (t === 'ADS') checkedDeviceTypeTitle.push('ADS');
       else if (t === 'DISPENSER') checkedDeviceTypeTitle.push('음수기');
-      else if (t === 'AQUA2000-5X') checkedDeviceTypeTitle.push('계측기');
+      else if (UCX_SERIES.includes(t) && !checkedDeviceTypeTitle.includes('계측기')) {
+        checkedDeviceTypeTitle.push('계측기');
+      }
       checkedDeviceType.add(t);
     });
   }
   else {
     checkedDeviceType.add('ADS');
     checkedDeviceType.add('DISPENSER');
-    checkedDeviceType.add('AQUA2000-5X');
+    UCX_SERIES.forEach((type => checkedDeviceType.add(type)));
     checkedDeviceTypeTitle.push('전체');
   }
 

@@ -10,16 +10,17 @@ import {
 } from "/js/common/socketClient.mjs";
 
 const urlManager = {
+  DEFAULT_TYPE_LIST: ['ADS', 'DISPENSER', 'AQUA2000-5X', 'UCX', 'P2', 'P3'],
+  UCX_TYPE_LIST: ['AQUA2000-5X', 'UCX', 'P2', 'P3'],
   getUrlParams() {
     const searchParams = new URLSearchParams(window.location.search);
     const typeList = searchParams.getAll('type');
-    const defaultTypeList = ['ADS', 'DISPENSER', 'AQUA2000-5X'];
     return {
       areaFilter: searchParams.get('area') || null,     // 지역 선택
       faultFilter: searchParams.get('fault') === 'true',// 장애 필터
       typeFilter: searchParams.get('type') === 'null' ?
         [] :
-        typeList.length ? typeList : defaultTypeList,   // 장치 타입
+        typeList.length ? typeList : urlManager.DEFAULT_TYPE_LIST,   // 장치 타입
     };
   },
 
@@ -44,7 +45,7 @@ const urlManager = {
     }
 
     searchParams.delete('type');
-    if (params.type.length && params.type.length < 3) {
+    if (params.type.length && params.type.length < urlManager.DEFAULT_TYPE_LIST.length) {
       params.type.forEach(type => searchParams.append('type', type));
     } else if (params.type.length === 0) {
       searchParams.set('type', 'null');
@@ -63,10 +64,13 @@ const getDateBefore2Hour = () => {
   return twoPreviousHours;
 };
 
-const getAllDeviceSrns = () => {
+const getAllDeviceWithSrnAndType = () => {
   const deviceElements = document.querySelectorAll('.table_wrap tr[srn]');
   const srnList = Array.from(deviceElements)
-    .map(element => element.getAttribute('srn'));
+    .map(element => ({
+      srn: element.getAttribute('srn'),
+      devicetype: element.getAttribute('devicetype'),
+    }));
 
   return srnList;
 };
@@ -129,45 +133,65 @@ const countAllRenderedFaultDevices = () => {
   return deviceElements.length;
 };
 
-const srnList = getAllDeviceSrns();
-const tdType = [
-  TargetDataType.ADS.DI, // pc 통신 상태, 유량 상태
-  TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
-];
+const srnList = getAllDeviceWithSrnAndType();
+const tdTypes = {
+  ADS: [
+    TargetDataType.ADS.DI, // pc 통신 상태, 유량 상태
+    TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
+  ],
+  UCX: [TargetDataType.UCX.AI],
+  P2: [TargetDataType.P2.AI],
+  P3: [TargetDataType.P3.AI],
+};
 
 // 장치 구독
 socket.on("connect", () => {
   socket.emit(TargetDataType.ALARM_MONITORING, "sub");
 
-  for (const srn of srnList) {
-    socket.emit("subToDevice", { srn, tdType });
-  }
+  for (const device of srnList) {
+    const srn = device.srn;
 
-  Object.entries(currentAlarmObj).forEach(([key, value]) => {
-    for (const alarmId of value) {
-      socket.emit("subToDevice", {
-        srn: key,
-        tdType: TargetDataType.ADS.ALARM_MONITOR,
-        detail: alarmId
-      });
-      socket.emit("subToDevice", {
-        srn: key,
-        tdType: TargetDataType.ADS.ALARM_MONITOR,
-        detail: `${alarmId}/recog`
-      });
+    if (tdTypes[device.devicetype]) {
+      const tdType = tdTypes[device.devicetype];
+      socket.emit("subToDevice", { srn, tdType });
     }
-  });
+
+    if (currentAlarmObj[srn]) {
+      for (const alarmId of currentAlarmObj[srn]) {
+        const targetType = TargetDataType[device.devicetype];
+        if (targetType) {
+          socket.emit("subToDevice", {
+            srn,
+            tdType: targetType.ALARM_MONITOR,
+            detail: alarmId
+          });
+          socket.emit("subToDevice", {
+            srn,
+            tdType: targetType.ALARM_MONITOR,
+            detail: `${alarmId}/recog`
+          });
+        }
+      }
+    }
+  }
 });
 
 
 // 요청에 대한 응답: 성공
 socket.on("success", (data) => {
   if (data.event === 'subToDevice') {
-    for (const srn of srnList) {
-      if (data.request && data.request.detail)
-        socket.emit("requestData", { srn, tdType: 'Alarm/Monitor', detail: data.request.detail });
-      else
-        socket.emit("requestData", { srn, tdType });
+    for (const device of srnList) {
+      if (data.request) {
+        const requestData = {
+          srn: device.srn,
+          tdType: data.request.tdType,
+        };
+
+        if (data.request.tdType === "Alarm/Monitor" && data.request.detail)
+          requestData.detail = data.request.detail;
+
+        socket.emit("requestData", requestData);
+      }
     }
   }
   console.log('socket response succes', data);
@@ -249,6 +273,7 @@ class Device {
   /**
    * 
    * @param {Object} data 
+   * // 여기는 ADS
    * @param {number} data.i5_ph_val
    * @param {number} data.i5_cl_val
    * @param {number} data.i5_tu_val
@@ -256,6 +281,20 @@ class Device {
    * @param {number} data.i5_water_temp_val
    * @param {number} data.flowmeter_inst_val
    * @param {number} data.evalve_openrate_val
+   * // 여기는 계측기
+   * @param {number} data.ph_val
+   * @param {number} data.cl_val
+   * @param {number} data.tu_val
+   * @param {number} data.ec_val
+   * @param {number} data.watertemp_val
+   * @param {number} data.color_val
+   * @param {number} data.ph2_val
+   * @param {number} data.cl2_val
+   * @param {number} data.tu2_val
+   * @param {number} data.ec2_val
+   * @param {number} data.watertemp2_val
+   * @param {number} data.color2_val
+   * @param {number} data.sample_water_stts
    * @param {string} dt
    */
   updateAnalogData(data, dt) {
@@ -270,13 +309,59 @@ class Device {
       }
     };
 
-    updateValue('i5_tu_val', data.i5_tu_val);                       // 탁도
-    updateValue('i5_cl_val', data.i5_cl_val);                       // 잔류염소
-    updateValue('i5_ph_val', data.i5_ph_val);                       // 수소이온
-    updateValue('i5_ec_val', data.i5_ec_val, 2);                    // 전기전도도
-    updateValue('i5_water_temp_val', data.i5_water_temp_val, 2);    // 수온
-    updateValue('flowmeter_inst_val', data.flowmeter_inst_val);     // 순시유량
-    updateValue('evalve_openrate_val', data.evalve_openrate_val, 2);// 개도율
+    // ADS
+    if (data.i5_tu_val !== undefined)               // 탁도
+      updateValue('i5_tu_val', data.i5_tu_val);
+    if (data.i5_cl_val !== undefined)               // 잔류염소
+      updateValue('i5_cl_val', data.i5_cl_val);
+    if (data.i5_ph_val !== undefined)               // 수소이온
+      updateValue('i5_ph_val', data.i5_ph_val);
+    if (data.i5_ec_val !== undefined)               // 전기전도도
+      updateValue('i5_ec_val', data.i5_ec_val, 2);
+    if (data.i5_water_temp_val !== undefined)       // 수온
+      updateValue('i5_water_temp_val', data.i5_water_temp_val, 2);
+    if (data.flowmeter_inst_val !== undefined)      // 순시유량
+      updateValue('flowmeter_inst_val', data.flowmeter_inst_val);
+    if (data.evalve_openrate_val !== undefined)     // 개도율
+      updateValue('evalve_openrate_val', data.evalve_openrate_val, 2);
+
+    // 계측기, 추후 확정되면 작업 예정
+    // if (data.ph_val !== undefined)
+    //   updateValue();
+    // if (data.cl_val !== undefined)
+    //   updateValue();
+    // if (data.tu_val !== undefined)
+    //   updateValue();
+    // if (data.ec_val !== undefined)
+    //   updateValue();
+    // if (data.watertemp_val !== undefined)
+    //   updateValue();
+    // if (data.color_val !== undefined)
+    //   updateValue();
+    // if (data.ph2_val !== undefined)
+    //   updateValue();
+    // if (data.cl2_val !== undefined)
+    //   updateValue();
+    // if (data.tu2_val !== undefined)
+    //   updateValue();
+    // if (data.ec2_val !== undefined)
+    //   updateValue();
+    // if (data.watertemp2_val !== undefined)
+    //   updateValue();
+    // if (data.color2_val !== undefined)
+    //   updateValue();
+    if (data.sample_water_stts !== undefined) {
+      {
+        const targetElement = this.element.querySelector(`td[key="i5_sample_water_stts"] .in_text`);
+        if (targetElement) {
+          targetElement.classList.remove('red');
+          let tag = data.sample_water_stts ? 'blue' : 'red';
+
+          targetElement.classList = `in_text ${tag}`;
+          targetElement.textContent = data.sample_water_stts ? '정상' : '체크';
+        }
+      }
+    }
 
     this.checkLongtimeAgo();
 
@@ -652,7 +737,7 @@ class PolygonManager {
     const srn = device.getSrn();
     const city = device.getCity();
     const marker = PolygonManager.areaMarkers[city]?.find(m => m.srn === srn);
-    
+
     if (marker) {
       const isBig = marker === PolygonManager.currentMark;
       const newImageSrc = PolygonManager.getMarkerImgSrc(device, isBig);
@@ -791,9 +876,9 @@ const createMap = () => {
 
 const checkTimer = setInterval(
   () => {
-    const srns = getAllDeviceSrns();
+    const srns = getAllDeviceWithSrnAndType();
     for (const srn of srns) {
-      const device = getDeviceBySrn(srn);
+      const device = getDeviceBySrn(srn.srn);
       device.checkLongtimeAgo();
     }
     console.log('장치 통신상태 확인 완료');
@@ -818,23 +903,28 @@ document.querySelectorAll('.top_tab_btn .left label input[key]').forEach(element
     const key = element.getAttribute('key');
     const keySplit = key.split('-');
     let value = null;
-    if (keySplit[keySplit.length - 1] === 'ads') value = 'ADS';
-    else if (keySplit[keySplit.length - 1] === 'dispenser') value = 'DISPENSER';
-    else if (keySplit[keySplit.length - 1] === 'aqua') value = 'AQUA2000-5X';
+    if (keySplit[keySplit.length - 1] === 'ads') value = ['ADS'];
+    else if (keySplit[keySplit.length - 1] === 'dispenser') value = ['DISPENSER'];
+    else if (keySplit[keySplit.length - 1] === 'aqua') value = urlManager.UCX_TYPE_LIST;
     return value;
   };
 
   element.addEventListener('change', (e) => {
     const elements = document.querySelectorAll('.top_tab_btn .left label input[key]:checked');
-    currentStatus.typeFilter = Array.from(elements).map(element => getValue(element));
+    currentStatus.typeFilter = Array.from(elements).map(element => getValue(element)).flat();
 
     let checkedDeviceTypeTitle = [];
     currentStatus.typeFilter.forEach(t => {
       if (t === 'ADS') checkedDeviceTypeTitle.push('ADS');
       else if (t === 'DISPENSER') checkedDeviceTypeTitle.push('음수기');
-      else if (t === 'AQUA2000-5X') checkedDeviceTypeTitle.push('계측기');
+      else if (urlManager.UCX_TYPE_LIST.includes(t) && !checkedDeviceTypeTitle.includes('계측기'))
+        checkedDeviceTypeTitle.push('계측기');
     });
-    checkedDeviceTypeTitle = checkedDeviceTypeTitle.length === 3 ? '전체' : checkedDeviceTypeTitle.join(', ');
+    checkedDeviceTypeTitle = (
+      checkedDeviceTypeTitle.length === urlManager.DEFAULT_TYPE_LIST.length ?
+        '전체' :
+        checkedDeviceTypeTitle.join(', ')
+    );
     checkedDeviceTypeTitle ||= '없음';
     document.querySelector('.page_name.dashboard .right_area .top_info .left_tit .main').textContent = checkedDeviceTypeTitle;
 
@@ -851,7 +941,13 @@ socket.on("deviceData", (data) => {
     return;
   }
 
-  if (!data.localEvent && device.getDataStatus() !== 'steady' && tdType.includes(data.event)) {
+  const deviceType = device.getDeviceType();
+  if (
+    !data.localEvent &&
+    device.getDataStatus() !== 'steady' &&
+    tdTypes[deviceType] &&
+    tdTypes[deviceType].includes(data.event)
+  ) {
     device.setDataStatus('steady');
   }
 
