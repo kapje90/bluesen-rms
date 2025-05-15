@@ -191,7 +191,7 @@ class AuthService {
       await this.#session.refreshToken(
         session.id,
         newTokens.refresh.jti,
-        session.current_id,
+        refreshToken.jti,
         JSON.stringify(info),
         newTokens.refresh.expiresAt,
       );

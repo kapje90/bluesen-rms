@@ -8,6 +8,8 @@ const AlarmService = require('../../core/service/alarm');
 
 const RmsUserRepository = require('../../core/repository/user');
 
+const { decodedToken } = require('../../utils/jwt')
+
 const errors = require('../../utils/response/errors');
 
 const SUCCESS_CODES = {
@@ -301,20 +303,20 @@ const tokenRefresh = wrapAsyncDBController(async (req, res, next) => {
           const authService = new AuthService(req.dbConn);
           const tokenService = new TokenService(req.headers, req.cookies, res);
           const usage = tokenService.getUsageType();
+          const refreshToken = tokenService.getToken("refresh");
+          const rClaims = decodedToken(refreshToken)
 
           await authService.logout(rClaims, info);
           if (usage === "browser" || usage === "webview") {
             tokenService.clearJwtTokens();
           }
-          next(error);
-
           // AlarmService.userAlarmGenerateByUIdx({
           //   uIdx: req.user.id,
           //   alarmItem: "LOGOUT",
           //   additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @비정상접속차단(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
           // });
         }
-        catch { }
+        catch(e) { logger.error(e) }
       }
       else if (error.code === 'ERR_SRV_AUTH_006' || error.code === 'ERR_SRV_AUTH_004') {// session not found and invalid token
         try {
@@ -323,10 +325,11 @@ const tokenRefresh = wrapAsyncDBController(async (req, res, next) => {
           if (usage === "browser" || usage === "webview") {
             tokenService.clearJwtTokens();
           }
-        } catch { }
+        } 
+        catch(e) { logger.error(e) }
       }
-      else
-        throw error;
+
+      return next(error);
     }
     logger.error(error);
     throw ERROR_CODES.TOKEN_REFRESH.UNEXPECTED_TKNFR_ERROR;
@@ -386,20 +389,20 @@ const freshTokenRefresh = wrapAsyncDBController(async (req, res, next) => {
           const authService = new AuthService(req.dbConn);
           const tokenService = new TokenService(req.headers, req.cookies, res);
           const usage = tokenService.getUsageType();
+          const refreshToken = tokenService.getToken("refresh");
+          const rClaims = decodedToken(refreshToken)
 
           await authService.logout(rClaims, info);
           if (usage === "browser" || usage === "webview") {
             tokenService.clearJwtTokens();
           }
-          next(error);
-
           // AlarmService.userAlarmGenerateByUIdx({
           //   uIdx: req.user.id,
           //   alarmItem: "LOGOUT",
           //   additionalMessage: `• ${await req.user.data.name}(#${req.user.id}) • @비정상접속차단(${info.browser === 'Dart' ? 'Bluesen' : info.platform})`
           // });
         }
-        catch { }
+        catch(e) { logger.error(e) }
       }
       else if (error.code === 'ERR_SRV_AUTH_006') {// session not found
         try {
@@ -408,10 +411,11 @@ const freshTokenRefresh = wrapAsyncDBController(async (req, res, next) => {
           if (usage === "browser" || usage === "webview") {
             tokenService.clearJwtTokens();
           }
-        } catch { }
+        } 
+        catch(e) { logger.error(e) }
       }
-      else
-        throw error;
+
+      return next(error);
     }
     logger.error(error);
     throw ERROR_CODES.TOKEN_REFRESH.UNEXPECTED_TKNFR_ERROR;
