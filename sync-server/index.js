@@ -2,7 +2,6 @@ process.env.SERVER_NAME = 'sync-server';
 
 const mqtt = require('mqtt');
 const deviceStore = require('./stores/deviceStore');
-const timeRangeStore = require('./stores/timeRangeStore');
 
 const config = require('../config');
 const logger = require('../logger');
@@ -69,9 +68,6 @@ class CacheServer {
           switch (store) {
             case 'device':
               result = await deviceStore[method](...args);
-              break;
-            case 'timeRange':
-              result = await timeRangeStore[method](...args);
               break;
           }
 
@@ -143,7 +139,6 @@ class CacheServer {
       logger.info('Step 4/5: Destroying stores...');
       try {
         deviceStore.destroy();
-        timeRangeStore.destroy();
         logger.info('Stores destroyed successfully');
       } catch (err) {
         logger.error('Error destroying stores:', err);
