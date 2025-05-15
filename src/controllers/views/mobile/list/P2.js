@@ -28,8 +28,8 @@ const _createP2Controller = (pageName) => {
       page = Number(page);
       pageSize = Number(pageSize);
 
-      other.alarmItems = RmsAlarmItemsRepository.list;
-      other.alarmItemToData = RmsAlarmItemsRepository.nameToData;
+      other.alarmItems = RmsAlarmItemsRepository.P2.list;
+      other.alarmItemToData = RmsAlarmItemsRepository.P2.nameToData;
       other.alarmLevel = RmsAlarmLevelRepository.list;
       other.alarmType = RmsAlarmTypeRepository.list;
 

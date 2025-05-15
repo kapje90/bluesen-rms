@@ -92,7 +92,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       userRole: RmsRolesRepository.idxToDescription[user.r_idx],
       alarmLevels: RmsAlarmLevelRepository.list,
       alarmLevelToData: RmsAlarmLevelRepository.levelToData,
-      alarmItems: RmsAlarmItemsRepository.list,
+      alarmItems: RmsAlarmItemsRepository.ADS.list,
       alarmDefaultFilter: RmsUserDefaultSetting.keyToJson.alarm,
       alarmTypeNameToData: RmsAlarmTypeRepository.nameToData,
       alarmTypes: RmsAlarmTypeRepository.list,

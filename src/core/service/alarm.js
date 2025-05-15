@@ -310,7 +310,7 @@ class AlarmService {
       alarmItem = alarmItem.toUpperCase();
 
       const idx = RmsAlarmDataTypeRepository.nameToIdx['event'] || 0;
-      const isUserAlarm = RmsAlarmItemsRepository.adtypeToName[idx]?.has(alarmItem) ?? false;
+      const isUserAlarm = RmsAlarmItemsRepository[deviceType].adtypeToName[idx]?.has(alarmItem) ?? false;
 
       if (isUserAlarm) {
         const alarmType = RmsAlarmTypeRepository.adtypeToName[idx].values().next().value;
@@ -454,7 +454,7 @@ class AlarmService {
 
             let is_event = false;
             let is_alarm = true;
-            if (RmsAlarmItemsRepository.nameToData[alarm.cin.con.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event']) {
+            if (RmsAlarmItemsRepository[srnToType[srn]].nameToData[alarm.cin.con.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event']) {
               is_event = true;
               // 이벤트 타입이고 해제시간이 없지만 경보 상태가 0이면 경보발생 안함
               if (!free_time && alarm.cin.con.alarm_state === 0) is_alarm = false;
@@ -463,7 +463,7 @@ class AlarmService {
             const data = {
               device_srn: srn,
               device_type: srnToType[srn],
-              alarm_origin: is_event ? srnToCity[srn] : (RmsAlarmItemsRepository.nameToData[alarm.cin.con.alarm_item]?.type_name ?? ''),
+              alarm_origin: is_event ? srnToCity[srn] : (RmsAlarmItemsRepository[srnToType[srn]].nameToData[alarm.cin.con.alarm_item]?.type_name ?? ''),
               alarm_item: alarm.cin.con.alarm_item,
               alarm_type: alarm.cin.con.alarm_type,
               alarm_level: alarm.cin.con.alarm_level,
@@ -509,7 +509,7 @@ class AlarmService {
     }
     let is_event = false;
     let is_alarm = true;
-    if (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event']) {
+    if (RmsAlarmItemsRepository[device.type_name].nameToData[alarm.alarm_item]?.type === RmsAlarmItemTypeRepository.nameToIdx['Event']) {
       is_event = true;
       // 이벤트 타입이고 해제시간이 없지만 경보 상태가 0이면 경보발생 안함
       if (!alarm.alarm_free_time && alarm.alarm_state === 0) is_alarm = false;
@@ -517,7 +517,7 @@ class AlarmService {
     const data = {
       device_srn: device.srn,
       device_type: device.type_name,
-      alarm_origin: is_event ? device.city : (RmsAlarmItemsRepository.nameToData[alarm.alarm_item]?.type_name ?? ''),
+      alarm_origin: is_event ? device.city : (RmsAlarmItemsRepository[device.type_name].nameToData[alarm.alarm_item]?.type_name ?? ''),
       alarm_item: alarm.alarm_item,
       alarm_type: alarm.alarm_type,
       alarm_level: alarm.alarm_level,

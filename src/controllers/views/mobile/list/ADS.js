@@ -28,8 +28,8 @@ const _createADSController = (pageName) => {
       page = Number(page);
       pageSize = Number(pageSize);
 
-      other.alarmItems = RmsAlarmItemsRepository.list;
-      other.alarmItemToData = RmsAlarmItemsRepository.nameToData;
+      other.alarmItems = RmsAlarmItemsRepository.ADS.list;
+      other.alarmItemToData = RmsAlarmItemsRepository.ADS.nameToData;
       other.alarmLevel = RmsAlarmLevelRepository.list;
       other.alarmType = RmsAlarmTypeRepository.list;
 

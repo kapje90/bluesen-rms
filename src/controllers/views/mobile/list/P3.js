@@ -28,8 +28,8 @@ const _createP3Controller = (pageName) => {
       page = Number(page);
       pageSize = Number(pageSize);
 
-      other.alarmItems = RmsAlarmItemsRepository.list;
-      other.alarmItemToData = RmsAlarmItemsRepository.nameToData;
+      other.alarmItems = RmsAlarmItemsRepository.P3.list;
+      other.alarmItemToData = RmsAlarmItemsRepository.P3.nameToData;
       other.alarmLevel = RmsAlarmLevelRepository.list;
       other.alarmType = RmsAlarmTypeRepository.list;
 

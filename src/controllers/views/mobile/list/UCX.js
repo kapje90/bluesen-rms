@@ -28,8 +28,8 @@ const _createUCXController = (pageName) => {
       page = Number(page);
       pageSize = Number(pageSize);
 
-      other.alarmItems = RmsAlarmItemsRepository.list;
-      other.alarmItemToData = RmsAlarmItemsRepository.nameToData;
+      other.alarmItems = RmsAlarmItemsRepository.UCX.list;
+      other.alarmItemToData = RmsAlarmItemsRepository.UCX.nameToData;
       other.alarmLevel = RmsAlarmLevelRepository.list;
       other.alarmType = RmsAlarmTypeRepository.list;
 

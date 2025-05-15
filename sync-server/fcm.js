@@ -293,7 +293,7 @@ const processFCMNotification = async (device, body, cntRn) => {
   logger.debug(`${device.type_name} ${device.srn} send:${sendCount} fail:${sendResults.finalFailedTokens?.length} deleted:${sendResults.tokensToDelete?.length}`);
 
   let is_event = false;
-  if (AlarmItemsRepository.nameToData[body.con.alarm_item]?.type === AlarmItemTypeRepository.nameToIdx['Event']) {
+  if (AlarmItemsRepository[device.type_name].nameToData[body.con.alarm_item]?.type === AlarmItemTypeRepository.nameToIdx['Event']) {
     is_event = true;
   }
 
@@ -307,7 +307,7 @@ const processFCMNotification = async (device, body, cntRn) => {
     alarm_item: body.con.alarm_item,
     alarm_type: body.con.alarm_type,
     alarm_type_description: AlarmTypeRepository.nameToData[body.con.alarm_type]?.description ?? '',
-    alarm_origin: is_event ? device.city : (AlarmItemsRepository.nameToData[body.con.alarm_item]?.type_name ?? ''),
+    alarm_origin: is_event ? device.city : (AlarmItemsRepository[device.type_name].nameToData[body.con.alarm_item]?.type_name ?? ''),
     alarm_level: body.con.alarm_level,
     alarm_value: body.con.alarm_value,
     alarm_state: body.con.alarm_state,

@@ -102,7 +102,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       alarmTypeNameToData: RmsAlarmTypeRepository.nameToData,
       deviceTypes: RmsDeviceTypeRepository.list,
       alarmItemTypes: RmsAlarmItemTypeRepository.list,
-      alarmItemToData: RmsAlarmItemsRepository.nameToData,
+      alarmItemToData: RmsAlarmItemsRepository.ADS.nameToData,
       srnToTypeObj,
       alarmList,
       range: {

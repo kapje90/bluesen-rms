@@ -409,7 +409,7 @@ const onAlarmMonitoring = (socket) => {
                 AlarmTypeRepository.nameToData[alarm.cin.con.alarm_type]?.description ?? '';
               const alarm_origin = is_event ?
                 srnToTypeObj[alarm.fr[1]].city :
-                (AlarmItemsRepository.nameToData[alarm.cin.con.alarm_item]?.type_name ?? '');
+                (AlarmItemsRepository[deviceType].nameToData[alarm.cin.con.alarm_item]?.type_name ?? '');
               const alarm_level = alarm.cin.con.alarm_level;
               const alarm_value = alarm.cin.con.alarm_value;
               const alarm_state = alarm.cin.con.alarm_state;

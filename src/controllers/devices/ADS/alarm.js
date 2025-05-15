@@ -89,7 +89,7 @@ const ERROR_CODES = {
 const _validateSetting = (data) => {
   const EVENT_ALARM_ITEM_TYPE = AlarmItemTypeRepository.nameToIdx['Event'];
   const ANALOG_ALARM_DATA_TYPE = AlarmDataTypeRepository.nameToIdx['analog'];
-  const alarmDataType = AlarmItemsRepository.nameToData[data.alarm_item];
+  const alarmDataType = AlarmItemsRepository.ADS.nameToData[data.alarm_item];
   const alarmType = AlarmTypeRepository.nameToData[data.alarm_type];
 
   if (!alarmDataType)
@@ -159,7 +159,7 @@ const createSetting = wrapAsyncDBController(async (req, res) => {
         type_description: '경보설정 추가',
         action: {
           ...req.body,
-          description: AlarmItemsRepository.nameToData[req.body.alarm_item]?.description ?? '알수없음'
+          description: AlarmItemsRepository.ADS.nameToData[req.body.alarm_item]?.description ?? '알수없음'
         }
       }
     });
@@ -246,15 +246,15 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
         type_description: '경보설정 수정',
         action: {
           alarm_item: originRecive['m2m:cin'].con.alarm_item,
-          description: AlarmItemsRepository.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음',
+          description: AlarmItemsRepository.ADS.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음',
           changes: dataUtils.trackChanges(
             {
               ...originRecive['m2m:cin'].con,
-              description: AlarmItemsRepository.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음'
+              description: AlarmItemsRepository.ADS.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음'
             },
             {
               ...cin.con,
-              description: AlarmItemsRepository.nameToData[cin.con.alarm_item]?.description ?? '알수없음'
+              description: AlarmItemsRepository.ADS.nameToData[cin.con.alarm_item]?.description ?? '알수없음'
             }
           )
         }
@@ -306,7 +306,7 @@ const deleteSetting = wrapAsyncDBController(async (req, res) => {
         type_description: '경보설정 삭제',
         action: {
           ...originRecive['m2m:cin'].con,
-          description: AlarmItemsRepository.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음'
+          description: AlarmItemsRepository.ADS.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음'
         }
       }
     });

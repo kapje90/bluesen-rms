@@ -17,6 +17,9 @@ class RmsAlarmItems extends AbstractBaseModel {
     this.name = validatedData.name;
 
     /** @type {number} */
+    this.d_type = validatedData.d_type;
+
+    /** @type {number} */
     this.type = validatedData.type;
 
     /** @type {number} */
@@ -29,6 +32,7 @@ class RmsAlarmItems extends AbstractBaseModel {
   static schema = Joi.object({
     name: Joi.string().max(50).required(),
     type: Joi.number().integer().positive().required(),
+    d_type: Joi.number().integer().positive().required(),
     ad_type: Joi.number().integer().positive().required(),
     description: Joi.string().max(50).required()
   });
@@ -60,6 +64,7 @@ class RmsAlarmItems extends AbstractBaseModel {
     return {
       name: this.name,
       type: this.type,
+      d_type: this.d_type,
       ad_type: this.ad_type,
       description: this.description,
     };
