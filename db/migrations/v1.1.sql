@@ -9,7 +9,8 @@ SET @VERSION_FROM = '1.0';  -- 필요 버전 (이전 버전)
 SET @VERSION_TO = '1.1';    -- 업데이트 버전 (목표 버전)
 SET @VERSION_DESCRIPTION = '1. db_version 테이블에 description 컬럼 추가
 2. rms_device_type 테이블의 TU90을 UCX로 변경 및 P2, P3 타입 추가
-3. rms_device 테이블에 extra_json 컬럼 추가';
+3. rms_device 테이블에 extra_json 컬럼 추가
+4. rms_alarm_items 테이블에 device_type을 기본키에 추가 및 새 장치 타입 지원';
 
 -- 마이그레이션 시작
 DELIMITER //
@@ -57,6 +58,69 @@ BEGIN
             ALTER TABLE `rms_device` 
             ADD COLUMN `extra_json` MEDIUMTEXT NOT NULL DEFAULT '{}' COMMENT '장치 타입별 추가 정보 (JSON 형식)' 
             AFTER `lng`;
+            --
+
+            -- 4. rms_alarm_items 테이블에 device_type을 기본키에 추가 및 새 장치 타입 지원
+            ALTER TABLE `rms_alarm_items` DROP PRIMARY KEY;
+            ALTER TABLE `rms_alarm_items` 
+            ADD COLUMN `d_type` INT(10) UNSIGNED NOT NULL DEFAULT 1 COMMENT '장치 타입 (rms_device_type.idx 참조)' 
+            AFTER `name`;
+            ALTER TABLE `rms_alarm_items` 
+            ADD CONSTRAINT `FK_RMS_DEVICE_TYPE_RMS_ALARM_ITEMS_D_TYPE` 
+            FOREIGN KEY (`d_type`) REFERENCES `rms_device_type` (`idx`) 
+            ON UPDATE NO ACTION ON DELETE NO ACTION;
+            ALTER TABLE `rms_alarm_items` 
+            ADD PRIMARY KEY (`name`, `d_type`);
+            ALTER TABLE `rms_alarm_items` 
+            ALTER COLUMN `d_type` DROP DEFAULT;
+            INSERT INTO `rms_alarm_items` (`name`, `d_type`, `type`, `ad_type`, `description`, `activation`) VALUES
+            ('ph_val', 3, 1, 2, '수질계측기 PH', b'1'),
+            ('cl_val', 3, 1, 2, '수질계측기 잔류염소', b'1'),
+            ('tu_val', 3, 1, 2, '수질계측기 탁도', b'1'),
+            ('ec_val', 3, 1, 2, '수질계측기 전기전도도', b'1'),
+            ('watertemp_val', 3, 1, 2, '수질계측기 수온', b'1'),
+            ('color_val', 3, 1, 2, '수질계측기 색도', b'1'),
+            ('ph2_val', 3, 1, 2, '수질계측기 PH', b'1'),
+            ('cl2_val', 3, 1, 2, '수질계측기 잔류염소', b'1'),
+            ('tu2_val', 3, 1, 2, '수질계측기 탁도', b'1'),
+            ('ec2_val', 3, 1, 2, '수질계측기 전기전도도', b'1'),
+            ('watertemp2_val', 3, 1, 2, '수질계측기 수온', b'1'),
+            ('color2_val', 3, 1, 2, '수질계측기 색도', b'1'),
+            ('sample_water_stts', 3, 1, 1, '수질계측기 샘플수 감시', b'1'),
+            ('CONTROL', 3, 2, 3, '장치제어', b'1'),
+            ('SETTING', 3, 2, 3, '장치설정', b'1');
+            INSERT INTO `rms_alarm_items` (`name`, `d_type`, `type`, `ad_type`, `description`, `activation`) VALUES
+            ('ph_val', 5, 1, 2, '수질계측기 PH', b'1'),
+            ('cl_val', 5, 1, 2, '수질계측기 잔류염소', b'1'),
+            ('tu_val', 5, 1, 2, '수질계측기 탁도', b'1'),
+            ('ec_val', 5, 1, 2, '수질계측기 전기전도도', b'1'),
+            ('watertemp_val', 5, 1, 2, '수질계측기 수온', b'1'),
+            ('color_val', 5, 1, 2, '수질계측기 색도', b'1'),
+            ('ph2_val', 5, 1, 2, '수질계측기 PH', b'1'),
+            ('cl2_val', 5, 1, 2, '수질계측기 잔류염소', b'1'),
+            ('tu2_val', 5, 1, 2, '수질계측기 탁도', b'1'),
+            ('ec2_val', 5, 1, 2, '수질계측기 전기전도도', b'1'),
+            ('watertemp2_val', 5, 1, 2, '수질계측기 수온', b'1'),
+            ('color2_val', 5, 1, 2, '수질계측기 색도', b'1'),
+            ('sample_water_stts', 5, 1, 1, '수질계측기 샘플수 감시', b'1'),
+            ('CONTROL', 5, 2, 3, '장치제어', b'1'),
+            ('SETTING', 5, 2, 3, '장치설정', b'1');
+            INSERT INTO `rms_alarm_items` (`name`, `d_type`, `type`, `ad_type`, `description`, `activation`) VALUES
+            ('ph_val', 6, 1, 2, '수질계측기 PH', b'1'),
+            ('cl_val', 6, 1, 2, '수질계측기 잔류염소', b'1'),
+            ('tu_val', 6, 1, 2, '수질계측기 탁도', b'1'),
+            ('ec_val', 6, 1, 2, '수질계측기 전기전도도', b'1'),
+            ('watertemp_val', 6, 1, 2, '수질계측기 수온', b'1'),
+            ('color_val', 6, 1, 2, '수질계측기 색도', b'1'),
+            ('ph2_val', 6, 1, 2, '수질계측기 PH', b'1'),
+            ('cl2_val', 6, 1, 2, '수질계측기 잔류염소', b'1'),
+            ('tu2_val', 6, 1, 2, '수질계측기 탁도', b'1'),
+            ('ec2_val', 6, 1, 2, '수질계측기 전기전도도', b'1'),
+            ('watertemp2_val', 6, 1, 2, '수질계측기 수온', b'1'),
+            ('color2_val', 6, 1, 2, '수질계측기 색도', b'1'),
+            ('sample_water_stts', 6, 1, 1, '수질계측기 샘플수 감시', b'1'),
+            ('CONTROL', 6, 2, 3, '장치제어', b'1'),
+            ('SETTING', 6, 2, 3, '장치설정', b'1');
             --
             
             -- 버전 업데이트 (상세 변경 내역 포함)
