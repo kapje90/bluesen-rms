@@ -474,7 +474,7 @@ const updateChartTimeRange = async (end) => {
 
 const btnLabelUpdate = () => {
   if (status.onLableClick) return;
-  if (myChart.originalData.length) {
+  if (myChart.originalData && myChart.originalData.length) {
     document.querySelector('button[key=i5_cl_val] .val').innerText =
       myChart.originalData[myChart.originalData.length - 1].i5_cl_val;
     document.querySelector('button[key=i5_tu_val] .val').innerText =
