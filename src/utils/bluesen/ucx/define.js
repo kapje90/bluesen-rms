@@ -106,11 +106,11 @@ const AO_FIELDS_DESCRIPTIONS = {
  */
 
 const REQUIRED_SUBSCRIPTION_LIST = [
-  "AI", "DO", "AO", "Alarm/Monitor", "Info/Request"
+  "DI", "AI", "DO", "AO", "Alarm/Monitor", "Info/Request"
 ];
 
 const REQUIRED_SUBSCRIPTION_LIST_WITHOUT_AO = [
-  "AI", "DO", "Alarm/Monitor", "Info/Request"
+  "DI", "AI", "DO", "Alarm/Monitor", "Info/Request"
 ];
 
 const ValidateSchema = {
