@@ -32,7 +32,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     backUrl: '/m/main',
     alarmLevels: RmsAlarmLevelRepository.list,
     alarmLevelToData: RmsAlarmLevelRepository.levelToData,
-    alarmItems: RmsAlarmItemsRepository.ADS.list,
+    ADSAlarmItems: RmsAlarmItemsRepository.ADS.list,
     alarmDefaultFilter: RmsUserDefaultSetting.keyToJson.alarm,
     alarmList,
     // alarmRecogs,

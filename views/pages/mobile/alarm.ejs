@@ -180,9 +180,9 @@
 				<div class="item item03">
 					<div class="title">경보 항목</div>
 					<div class="box_wrap">
-						<% for(const item of alarmItems.filter(value => value.type_name === 'System')) { %>
+						<% for(const item of ADSAlarmItems.filter(value => value.type_name === 'System')) { %>
 							<label class="box">
-								<input name="type03" type="checkbox" key="<%=item.name%>"></input>
+								<input name="type03" type="checkbox" key="ADS.<%=item.name%>"></input>
 								<div class="text"><%=item.description%></div>
 							</label>
 						<% } %>
@@ -191,12 +191,15 @@
 				<div class="item item02">
 					<div class="title">이벤트 종류</div>
 					<div class="box_wrap">
-						<% for(const item of alarmItems.filter(value => value.type_name === 'Event')) { %>
-							<label class="box">
-								<input name="type02" type="checkbox"  key="<%=item.name%>"></input>
-								<div class="text"><%=item.description%></div>
-							</label>
-						<% } %>
+						<!--이거는 그냥 상수로 해버려도 무관할듯!-->
+						<label class="box">
+							<input name="type02" type="checkbox"  key="CONTROL"></input>
+							<div class="text">장치제어</div>
+						</label>
+						<label class="box">
+							<input name="type02" type="checkbox"  key="SETTING"></input>
+							<div class="text">장치설정</div>
+						</label>
 					</div>
 				</div>
 			</div>

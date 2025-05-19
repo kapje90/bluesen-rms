@@ -116,7 +116,7 @@
 				<table class="cont">
 					<tbody>
 						<%
-							const systemAlarmItems = alarmItems.filter(value => value.type_name === 'System');
+							const systemAlarmItems = ADSAlarmItems.filter(value => value.type_name === 'System');
 							const systemAlarmRemainingNumbers = systemAlarmItems.length;
 							const systemAlarmAdditionalRows = Math.ceil(systemAlarmRemainingNumbers / 2);
 						%>
@@ -124,14 +124,16 @@
 							<tr>
 								<% for(let col = 0; col < 2; col++) { %>
 									<% const index = row * 2 + col; %>
-									<% if (index < systemAlarmItems.length) { %>
+									<% if (index < systemAlarmItems.length) { 
+										const alarmItemName = `ADS.${systemAlarmItems[index].name}`
+									%>
 										<td>
 											<label class="item">
 												<input 
-													key="<%=systemAlarmItems[index].name%>" 
+													key="<%=alarmItemName%>" 
 													type="checkbox"
 													name="type02"
-													<%-isFilterChecked.has(systemAlarmItems[index].name) ? 'checked' : ''%>
+													<%-isFilterChecked.has(alarmItemName) ? 'checked' : ''%>
 												>
 												<div class="text"><%=systemAlarmItems[index].description%></div>
 											</label>
@@ -150,31 +152,30 @@
 				</button>
 				<table class="cont">
 					<tbody>
-						<%
-							const eventAlarmItems = alarmItems.filter(value => value.type_name === 'Event');
-							const eventAlarmRemainingNumbers = eventAlarmItems.length;
-							const eventAlarmAdditionalRows = Math.ceil(eventAlarmRemainingNumbers / 2);
-						%>
-						<% for(let row = 0; row < eventAlarmAdditionalRows; row++) { %>
-							<tr>
-								<% for(let col = 0; col < 2; col++) { %>
-									<% const index = row * 2 + col; %>
-									<% if (index < eventAlarmItems.length) { %>
-										<td>
-											<label class="item">
-												<input 
-													key="<%=eventAlarmItems[index].name%>" 
-													type="checkbox" 
-													name="type03"
-													<%-isFilterChecked.has(eventAlarmItems[index].name) ? 'checked' : ''%>
-												>
-												<div class="text"><%=eventAlarmItems[index].description%></div>
-											</label>
-										</td>
-									<% } %>
-								<% } %>
-							</tr>
-						<% } %>
+						<tr>
+							<td>
+								<label class="item">
+									<input 
+										key="CONTROL" 
+										type="checkbox" 
+										name="type03"
+										<%-isFilterChecked.has('CONTROL') ? 'checked' : ''%>
+									>
+									<div class="text">장치제어</div>
+								</label>
+							</td>
+							<td>
+								<label class="item">
+									<input 
+										key="SETTING" 
+										type="checkbox" 
+										name="type03"
+										<%-isFilterChecked.has('SETTING') ? 'checked' : ''%>
+									>
+									<div class="text">장치설정</div>
+								</label>
+							</td>
+						</tr>
 					</tbody>
 				</table>
 			</div>
