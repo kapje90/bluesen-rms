@@ -20,6 +20,7 @@ const contents = document.getElementById('contents');
 const srn = getMobileDeviceSrnByUrl();
 
 const tdType = [
+  TargetDataType.UCX.DI,
   TargetDataType.UCX.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
 ];
 
@@ -47,6 +48,61 @@ socket.on("success", (data) => {
 socket.on("error", (data) => {
   console.error("socket response error", data.code);
 });
+
+const keyToInfo = {
+  ph_val: {
+    title: '수소이온(1)',
+    unit: 'pH',
+  },
+  cl_val: {
+    title: '잔류염소(1)',
+    unit: '㎎/l',
+  },
+  tu_val: {
+    title: '탁도(1)',
+    unit: 'NTU',
+  },
+  ec_val: {
+    title: '전기전도도(1)',
+    unit: '㎲/㎝',
+  },
+  watertemp_val: {
+    title: '수온(1)',
+    unit: '℃',
+  },
+  color_val: {
+    title: '수질계 색도(1)',
+    unit: '',
+  },
+  ph2_val: {
+    title: '수소이온(2)',
+    unit: 'pH',
+  },
+  cl2_val: {
+    title: '잔류염소(2)',
+    unit: '㎎/l',
+  },
+  tu2_val: {
+    title: '탁도(2)',
+    unit: 'NTU',
+  },
+  ec2_val: {
+    title: '전기전도도(2)',
+    unit: '㎲/㎝',
+  },
+  watertemp2_val: {
+    title: '수온(2)',
+    unit: '℃',
+  },
+  color2_val: {
+    title: '색도(2)',
+    unit: '',
+  },
+  sample_water_stts: {
+    title: '유량',
+    unit: '',
+  },
+};
 
 /**
    * 
@@ -76,10 +132,20 @@ const updateAnalogData = (data, dt) => {
     return false;
   }
 
+  let count = 1;
+
   const updateValue = (key, value, fixed = 2) => {
-    const targetElement = contents.querySelector(`[key="${key}"].num`);
+    const targetElement = contents.querySelector(`[key="sensor-${count}"]`);
     if (targetElement) {
-      targetElement.textContent = isValid(value) && value.toFixed(fixed) || '--';
+      const title = targetElement.querySelector('.title')
+      const num = targetElement.querySelector('.num')
+      const unit = targetElement.querySelector('.unit')
+
+      title.textContent = keyToInfo[key].title;
+      num.textContent = isValid(value) && value.toFixed(fixed) || '--';
+      unit.textContent = keyToInfo[key].unit;
+
+      count += 1;
     }
   };
 
@@ -110,18 +176,22 @@ const updateAnalogData = (data, dt) => {
     updateValue('color2_val', data.color2_val);
 
   if (data.sample_water_stts !== undefined) {
-    const sample_water_stts = contents.querySelector('[key="sample_water_stts"].cnter_text');
-    if (data.sample_water_stts) {
-      if (sample_water_stts) {
+    const targetElement = contents.querySelector(`[key="sensor-${count}"]`);
+    if (targetElement) {
+      const title = targetElement.querySelector('.title')
+      const num = targetElement.querySelector('.num')
+
+      title.textContent = keyToInfo[key].title;
+      num.classList = 'cnter_text'
+      if (data.sample_water_stts) {
         sample_water_stts.textContent = 'Normal Flow';
-        sample_water_stts.classList.remove('orange');
       }
-    }
-    else {
-      if (sample_water_stts) {
-        sample_water_stts.textContent = 'Check Flow';
-        sample_water_stts.classList.add('orange');
+      else {
+        num.textContent = 'Check Flow';
+        num.classList.add('orange');
       }
+
+      count += 1;
     }
   }
 
@@ -129,6 +199,46 @@ const updateAnalogData = (data, dt) => {
     parsedDt.toLocaleString('sv').replace(/[-]/g, '.').replace(/[,]/g, '');
 
   return true;
+};
+
+/**
+   * 
+   * @param {Object} data 
+   * @param {boolean} data.tu_cleaning_stts
+   * @param {boolean} data.cl_cleaning_stts
+   * @param {string} dt
+   */
+const updateDigitalData = (data, dt) => {
+  const parsedDt = parseDt(dt);
+  if (parsedDt <= getDiDt(contents)) return false;
+  setDiDt(contents, parsedDt.getTime());
+
+  if (data === null) {
+    openFailPop('장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
+    return false;
+  }
+
+  const updateCleaner = (element, key, value) => {
+    const targetElement = element.querySelector(`[key="${key}"].state`);
+    const button = targetElement.querySelector('button');
+    if (targetElement && button && !isLoadedData.di) {
+      targetElement.classList.remove('ing');
+      button.disabled = false;
+      if (value) {
+        button.nextCleaning = 'stop';
+        button.textContent = '세정중지';
+      }
+      else {
+        button.nextCleaning = 'start';
+        button.textContent = '세정시작';
+      }
+    }
+  };
+
+  // 탁도세정
+  updateCleaner(contents, 'tu_cleaning_stts', data.tu_cleaning_stts);
+  // 잔류염소세정
+  updateCleaner(contents, 'cl_cleaning_stts', data.cl_cleaning_stts);
 };
 
 /**
@@ -274,12 +384,12 @@ const _createCleaningAction = async (element, startKey, stopKey) => {
   }
 };
 
-contents.querySelector('[key="i5_tu_cleaning_stts"].state button')
+contents.querySelector('[key="tu_cleaning_stts"].state button')
   .addEventListener(
     'click',
     (e) => _createCleaningAction(e.currentTarget, 'tu_cleaning_open_ctrl', 'tu_cleaning_close_ctrl')
   );
-contents.querySelector('[key="i5_cl_cleaning_stts"].state button')
+contents.querySelector('[key="cl_cleaning_stts"].state button')
   .addEventListener(
     'click',
     (e) => _createCleaningAction(e.currentTarget, 'cl_cleaning_open_ctrl', 'cl_cleaning_close_ctrl')
@@ -309,6 +419,10 @@ socket.on("deviceData", (data) => {
   if (data.event === TargetDataType.UCX.AI) {
     updateAnalogData(data.data, data.dt);
     isLoadedData.ai = true;
+  }
+  else if (data.event === TargetDataType.UCX.DI) {
+    updateDigitalData(data.data, data.dt);
+    isLoadedData.di = true;
   }
   else if (data.event && data.event.startsWith(TargetDataType.UCX.INFO_REQUEST)) {
     if (!data.event.endsWith('/result')) return;

@@ -132,7 +132,7 @@ const createAlarmSetting = (modal, close) => {
     return;
   }
   const deviceSrn = getDeviceSrn();
-  const url = `/api/devices/ADS/${deviceSrn}/Alarm/Setting`;
+  const url = `/api/devices/UCX/${deviceSrn}/Alarm/Setting`;
   const method = 'POST';
 
   openLoading('저장 요청을 보내고 있는 중 입니다.', '닫기');
@@ -182,7 +182,7 @@ const updateAlarmSetting = (modal, close) => {
   }
   const deviceSrn = getDeviceSrn();
   const rn = modal.getAttribute('rn');
-  const url = `/api/devices/ADS/${deviceSrn}/Alarm/Setting/${rn}`;
+  const url = `/api/devices/UCX/${deviceSrn}/Alarm/Setting/${rn}`;
   const method = 'PUT';
 
   openLoading('저장 요청을 보내고 있는 중 입니다.', '닫기');
@@ -227,7 +227,7 @@ const updateAlarmSetting = (modal, close) => {
 const deleteAlarmSetting = (modal, close) => {
   const deviceSrn = getDeviceSrn();
   const rn = modal.getAttribute('rn');
-  const url = `/api/devices/ADS/${deviceSrn}/Alarm/Setting/${rn}`;
+  const url = `/api/devices/UCX/${deviceSrn}/Alarm/Setting/${rn}`;
   const method = 'DELETE';
 
   openLoading('삭제 요청을 보내고 있는 중 입니다.', '닫기');
@@ -468,7 +468,7 @@ for (const btn of alarmInfoBtns) {
   // const _ = new RapidClickDetector(debugEle);
   // debugEle.addEventListener('rapidclick', (e) => {
   //   const deviceSrn = getDeviceSrn();
-  //   const url = `/api/devices/ADS/${deviceSrn}/Alarm/Alert`;
+  //   const url = `/api/devices/UCX/${deviceSrn}/Alarm/Alert`;
   //   const method = 'POST';
   //   const data = {
   //     alarm_item: alarmSetting.getAttribute('alarm_item'),

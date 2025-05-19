@@ -98,7 +98,7 @@ export const TargetDataType = {
     INFO_REQUEST: "Info/Request",
   },
   UCX: {
-    // DI: "DI",
+    DI: "DI",
     AI: "AI",
     DO: "DO",
     // AO: "AO",
@@ -107,7 +107,7 @@ export const TargetDataType = {
     INFO_REQUEST: "Info/Request",
   },
   P2: {
-    // DI: "DI",
+    DI: "DI",
     AI: "AI",
     DO: "DO",
     AO: "AO",
@@ -116,7 +116,7 @@ export const TargetDataType = {
     INFO_REQUEST: "Info/Request",
   },
   P3: {
-    // DI: "DI",
+    DI: "DI",
     AI: "AI",
     DO: "DO",
     AO: "AO",

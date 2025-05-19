@@ -37,7 +37,7 @@ async function fetchChartData(start, end) {
   }
 
   try {
-    const url = `/api/devices/ADS/${srn}/AI?start=${start.toISOString()}&end=${end.toISOString()}`;
+    const url = `/api/devices/UCX/${srn}/AI?start=${start.toISOString()}&end=${end.toISOString()}`;
     const response = await authenticatedFetch(url);
     const result = await response.json();
 
@@ -57,16 +57,75 @@ async function fetchChartData(start, end) {
   }
 }
 
+const keyToInfo = {
+  ph_val: {
+    title: '수소이온(1)',
+    unit: 'pH',
+  },
+  cl_val: {
+    title: '잔류염소(1)',
+    unit: '㎎/l',
+  },
+  tu_val: {
+    title: '탁도(1)',
+    unit: 'NTU',
+  },
+  ec_val: {
+    title: '전기전도도(1)',
+    unit: '㎲/㎝',
+  },
+  watertemp_val: {
+    title: '수온(1)',
+    unit: '℃',
+  },
+  color_val: {
+    title: '수질계 색도(1)',
+    unit: '',
+  },
+  ph2_val: {
+    title: '수소이온(2)',
+    unit: 'pH',
+  },
+  cl2_val: {
+    title: '잔류염소(2)',
+    unit: '㎎/l',
+  },
+  tu2_val: {
+    title: '탁도(2)',
+    unit: 'NTU',
+  },
+  ec2_val: {
+    title: '전기전도도(2)',
+    unit: '㎲/㎝',
+  },
+  watertemp2_val: {
+    title: '수온(2)',
+    unit: '℃',
+  },
+  color2_val: {
+    title: '색도(2)',
+    unit: '',
+  },
+  sample_water_stts: {
+    title: '유량',
+    unit: '',
+  },
+};
+
+const btnToSensor = [];
+
 // 데이터 타입별 최소/최대값 추적
 const dataRanges = {
-  i5_cl_val: { min: Infinity, max: -Infinity },
-  i5_tu_val: { min: Infinity, max: -Infinity },
-  i5_ph_val: { min: Infinity, max: -Infinity },
-  i5_ec_val: { min: Infinity, max: -Infinity },
-  i5_water_temp_val: { min: Infinity, max: -Infinity },
-  flowmeter_inst_val: { min: Infinity, max: -Infinity },
-  evalve_openrate_val: { min: Infinity, max: -Infinity },
-  ctrlbox_temp_val: { min: Infinity, max: -Infinity }
+  ph_val: { min: Infinity, max: -Infinity },
+  cl_val: { min: Infinity, max: -Infinity },
+  tu_val: { min: Infinity, max: -Infinity },
+  ec_val: { min: Infinity, max: -Infinity },
+  watertemp_val: { min: Infinity, max: -Infinity },
+  ph2_val: { min: Infinity, max: -Infinity },
+  cl2_val: { min: Infinity, max: -Infinity },
+  tu2_val: { min: Infinity, max: -Infinity },
+  ec2_val: { min: Infinity, max: -Infinity },
+  watertemp2_val: { min: Infinity, max: -Infinity },
 };
 
 // MinMax 정규화 함수
@@ -175,7 +234,7 @@ const myChart = new Chart(ctx, {
     labels: [],
     datasets: [
       {
-        label: '잔류염소',
+        label: '',
         data: [],
         borderColor: '#D22C01',
         backgroundColor: '#D22C01',
@@ -187,7 +246,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '탁도',
+        label: '',
         data: [],
         borderColor: '#4ED402',
         backgroundColor: '#4ED402',
@@ -199,7 +258,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '수소이온',
+        label: '',
         data: [],
         borderColor: '#0090FF',
         backgroundColor: '#0090FF',
@@ -210,66 +269,6 @@ const myChart = new Chart(ctx, {
         hidden: defaultHidden,
         spanGaps: true,
       },
-      {
-        label: '전기전도도',
-        data: [],
-        borderColor: '#F37635',
-        backgroundColor: '#F37635',
-        borderWidth: 1.5,
-        pointRadius: 0,
-        pointHoverRadius: 3,
-        fill: false,
-        hidden: defaultHidden,
-        spanGaps: true,
-      },
-      {
-        label: '수온',
-        data: [],
-        borderColor: '#B953FF',
-        backgroundColor: '#B953FF',
-        borderWidth: 1.5,
-        pointRadius: 0,
-        pointHoverRadius: 3,
-        fill: false,
-        hidden: defaultHidden,
-        spanGaps: true,
-      },
-      {
-        label: '유량',
-        data: [],
-        borderColor: '#01BACF',
-        backgroundColor: '#01BACF',
-        borderWidth: 1.5,
-        pointRadius: 0,
-        pointHoverRadius: 3,
-        fill: false,
-        hidden: defaultHidden,
-        spanGaps: true,
-      },
-      {
-        label: '개도율',
-        data: [],
-        borderColor: '#93B290',
-        backgroundColor: '#93B290',
-        borderWidth: 1.5,
-        pointRadius: 0,
-        pointHoverRadius: 3,
-        fill: false,
-        hidden: defaultHidden,
-        spanGaps: true,
-      },
-      {
-        label: '내부온도',
-        data: [],
-        borderColor: '#EA02EE',
-        backgroundColor: '#EA02EE',
-        borderWidth: 1.5,
-        pointRadius: 0,
-        pointHoverRadius: 3,
-        fill: false,
-        hidden: defaultHidden,
-        spanGaps: true,
-      }
     ]
   },
   options: {
@@ -302,32 +301,16 @@ const myChart = new Chart(ctx, {
         callbacks: {
           label: (tooltipItem) => {
             const originalData = myChart.originalData[tooltipItem.dataIndex];
-            const value =
-              tooltipItem.datasetIndex === 0 ? originalData.i5_cl_val :
-                tooltipItem.datasetIndex === 1 ? originalData.i5_tu_val :
-                  tooltipItem.datasetIndex === 2 ? originalData.i5_ph_val :
-                    tooltipItem.datasetIndex === 3 ? originalData.i5_ec_val :
-                      tooltipItem.datasetIndex === 4 ? originalData.i5_water_temp_val :
-                        tooltipItem.datasetIndex === 5 ? originalData.flowmeter_inst_val :
-                          tooltipItem.datasetIndex === 6 ? originalData.evalve_openrate_val :
-                            originalData.ctrlbox_temp_val;
+            if (tooltipItem.datasetIndex < btnToSensor.length) {
+              const value = originalData[btnToSensor[tooltipItem.datasetIndex]];
 
-            // 버튼 값 업데이트
-            const buttons = {
-              0: 'i5_cl_val',
-              1: 'i5_tu_val',
-              2: 'i5_ph_val',
-              3: 'i5_ec_val',
-              4: 'i5_water_temp_val',
-              5: 'flowmeter_inst_val',
-              6: 'evalve_openrate_val',
-              7: 'ctrlbox_temp_val'
-            };
+              document.querySelector(`button[key=sensor-${tooltipItem.datasetIndex + 1}] .val`).innerText = value;
+              status.onLableClick = true;
 
-            document.querySelector(`button[key=${buttons[tooltipItem.datasetIndex]}] .val`).innerText = value;
-            status.onLableClick = true;
+              return `${tooltipItem.dataset.label} [${value}]`;
+            }
 
-            return `${tooltipItem.dataset.label} [${value}]`;
+            return '';
           },
           title: (context) => {
             return formatTimeWithContext(new Date(context[0].label));
@@ -474,49 +457,47 @@ const updateChartTimeRange = async (end) => {
 
 const btnLabelUpdate = () => {
   if (status.onLableClick) return;
-  if (myChart.originalData.length) {
-    document.querySelector('button[key=i5_cl_val] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].i5_cl_val;
-    document.querySelector('button[key=i5_tu_val] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].i5_tu_val;
-    document.querySelector('button[key=i5_ph_val] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].i5_ph_val;
-    document.querySelector('button[key=i5_ec_val] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].i5_ec_val;
-    document.querySelector('button[key=i5_water_temp_val] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].i5_water_temp_val;
-    document.querySelector('button[key=flowmeter_inst_val] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].flowmeter_inst_val;
-    document.querySelector('button[key=evalve_openrate_val] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].evalve_openrate_val;
-    document.querySelector('button[key=ctrlbox_temp_val] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].ctrlbox_temp_val;
-  }
+  if (myChart.originalData && myChart.originalData.length) {
+    let index = 0;
+    const updateBtnLabel = (title, value, unit) => {
+      if (index < btnToSensor.length) {
+        const tit = document.querySelector(`button[key=sensor-${index + 1}] .tit`);
+        const val = document.querySelector(`button[key=sensor-${index + 1}] .val`);
+        const type = document.querySelector(`button[key=sensor-${index + 1}] .type`);
 
-  // const i5_cl_val = myChart.data.datasets[0].data;
-  // const i5_tu_val = myChart.data.datasets[1].data;
-  // const i5_ph_val = myChart.data.datasets[2].data;
-  // const i5_ec_val = myChart.data.datasets[3].data;
-  // const i5_water_temp_val = myChart.data.datasets[4].data;
-  // const flowmeter_inst_val = myChart.data.datasets[5].data;
-  // const evalve_openrate_val = myChart.data.datasets[6].data;
-  // const ctrlbox_temp_val = myChart.data.datasets[7].data;
-  // if (i5_cl_val.length)
-  //   document.querySelector('button[key=i5_cl_val] .val').innerText = i5_cl_val[i5_cl_val.length - 1];
-  // if (i5_tu_val.length)
-  //   document.querySelector('button[key=i5_tu_val] .val').innerText = i5_tu_val[i5_tu_val.length - 1];
-  // if (i5_ph_val.length)
-  //   document.querySelector('button[key=i5_ph_val] .val').innerText = i5_ph_val[i5_ph_val.length - 1];
-  // if (i5_ec_val.length)
-  //   document.querySelector('button[key=i5_ec_val] .val').innerText = i5_ec_val[i5_ec_val.length - 1];
-  // if (i5_water_temp_val.length)
-  //   document.querySelector('button[key=i5_water_temp_val] .val').innerText = i5_water_temp_val[i5_water_temp_val.length - 1];
-  // if (flowmeter_inst_val.length)
-  //   document.querySelector('button[key=flowmeter_inst_val] .val').innerText = flowmeter_inst_val[flowmeter_inst_val.length - 1];
-  // if (evalve_openrate_val.length)
-  //   document.querySelector('button[key=evalve_openrate_val] .val').innerText = evalve_openrate_val[evalve_openrate_val.length - 1];
-  // if (ctrlbox_temp_val.length)
-  //   document.querySelector('button[key=ctrlbox_temp_val] .val').innerText = ctrlbox_temp_val[ctrlbox_temp_val.length - 1];
+        tit.textContent = title;
+        val.textContent = value;
+        type.textContent = unit;
+      }
+    };
+
+    const ph_val = myChart.originalData[myChart.originalData.length - 1].ph_val;
+    updateBtnLabel(keyToInfo['ph_val'].title, ph_val, keyToInfo['ph_val'].unit);
+    const cl_val = myChart.originalData[myChart.originalData.length - 1].cl_val;
+    updateBtnLabel(keyToInfo['cl_val'].title, cl_val, keyToInfo['cl_val'].unit);
+    const tu_val = myChart.originalData[myChart.originalData.length - 1].tu_val;
+    updateBtnLabel(keyToInfo['tu_val'].title, tu_val, keyToInfo['tu_val'].unit);
+    const ec_val = myChart.originalData[myChart.originalData.length - 1].ec_val;
+    updateBtnLabel(keyToInfo['ec_val'].title, ec_val, keyToInfo['ec_val'].unit);
+    const watertemp_val = myChart.originalData[myChart.originalData.length - 1].watertemp_val;
+    updateBtnLabel(keyToInfo['watertemp_val'].title, watertemp_val, keyToInfo['watertemp_val'].unit);
+    const color_val = myChart.originalData[myChart.originalData.length - 1].color_val;
+    updateBtnLabel(keyToInfo['color_val'].title, color_val, keyToInfo['color_val'].unit);
+    const ph2_val = myChart.originalData[myChart.originalData.length - 1].ph2_val;
+    updateBtnLabel(keyToInfo['ph2_val'].title, ph2_val, keyToInfo['ph2_val'].unit);
+    const cl2_val = myChart.originalData[myChart.originalData.length - 1].cl2_val;
+    updateBtnLabel(keyToInfo['cl2_val'].title, cl2_val, keyToInfo['cl2_val'].unit);
+    const tu2_val = myChart.originalData[myChart.originalData.length - 1].tu2_val;
+    updateBtnLabel(keyToInfo['tu2_val'].title, tu2_val, keyToInfo['tu2_val'].unit);
+    const ec2_val = myChart.originalData[myChart.originalData.length - 1].ec2_val;
+    updateBtnLabel(keyToInfo['ec2_val'].title, ec2_val, keyToInfo['ec2_val'].unit);
+    const watertemp2_val = myChart.originalData[myChart.originalData.length - 1].watertemp2_val;
+    updateBtnLabel(keyToInfo['watertemp2_val'].title, watertemp2_val, keyToInfo['watertemp2_val'].unit);
+    const color2_val = myChart.originalData[myChart.originalData.length - 1].color2_val;
+    updateBtnLabel(keyToInfo['color2_val'].title, color2_val, keyToInfo['color2_val'].unit);
+    const sample_water_stts = myChart.originalData[myChart.originalData.length - 1].sample_water_stts;
+    updateBtnLabel(keyToInfo['sample_water_stts'].title, sample_water_stts, keyToInfo['sample_water_stts'].unit);
+  }
 };
 
 const btnEventGenerator = (index) => {
@@ -528,17 +509,12 @@ const btnEventGenerator = (index) => {
   };
 };
 
-document.querySelector('button[key=i5_cl_val]').addEventListener('click', btnEventGenerator(0));
-document.querySelector('button[key=i5_tu_val]').addEventListener('click', btnEventGenerator(1));
-document.querySelector('button[key=i5_ph_val]').addEventListener('click', btnEventGenerator(2));
-document.querySelector('button[key=i5_ec_val]').addEventListener('click', btnEventGenerator(3));
-document.querySelector('button[key=i5_water_temp_val]').addEventListener('click', btnEventGenerator(4));
-document.querySelector('button[key=flowmeter_inst_val]').addEventListener('click', btnEventGenerator(5));
-document.querySelector('button[key=evalve_openrate_val]').addEventListener('click', btnEventGenerator(6));
-document.querySelector('button[key=ctrlbox_temp_val]').addEventListener('click', btnEventGenerator(7));
+document.querySelector('button[key=sensor-1]').addEventListener('click', btnEventGenerator(0));
+document.querySelector('button[key=sensor-2]').addEventListener('click', btnEventGenerator(1));
+document.querySelector('button[key=sensor-3]').addEventListener('click', btnEventGenerator(2));
 
 const tdType = [
-  TargetDataType.ADS.AI
+  TargetDataType.UCX.AI
 ];
 
 // 장치 구독
@@ -608,25 +584,50 @@ const addDataToChart = (newData, isRealtime = false) => {
 /**
    * 
    * @param {Object} data 
-   * @param {number} data.i5_ph_val
-   * @param {number} data.i5_cl_val
-   * @param {number} data.i5_tu_val
-   * @param {number} data.i5_ec_val
-   * @param {number} data.i5_water_temp_val
-   * @param {number} data.flowmeter_inst_val
-   * @param {number} data.flowmeter_accum_val
-   * @param {number} data.evalve_openrate_val
-   * @param {number} data.pipe_pressure_val
-   * @param {number} data.ctrlbox_temp_val
-   * @param {number} data.driving_emission_val
+   * @param {number} data.ph_val
+   * @param {number} data.cl_val
+   * @param {number} data.tu_val
+   * @param {number} data.ec_val
+   * @param {number} data.watertemp_val
+   * @param {number} data.color_val
+   * @param {number} data.ph2_val
+   * @param {number} data.cl2_val
+   * @param {number} data.tu2_val
+   * @param {number} data.ec2_val
+   * @param {number} data.watertemp2_val
+   * @param {number} data.color2_val
+   * @param {number} data.sample_water_stts
    * @param {string} dt
    */
-const updateAnalogAdsData = (data, dt) => {
+const updateAnalogUcxData = (data, dt) => {
   const parsedDt = parseDt(dt);
 
   if (data === null) {
     openFailPop('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
+  }
+
+  if (!btnToSensor.length) {
+    if (data.ph_val !== undefined && btnToSensor.length < 3)
+      btnToSensor.push('ph_val');
+    if (data.cl_val !== undefined && btnToSensor.length < 3)
+      btnToSensor.push('cl_val');
+    if (data.tu_val !== undefined && btnToSensor.length < 3)
+      btnToSensor.push('tu_val');
+    if (data.ec_val !== undefined && btnToSensor.length < 3)
+      btnToSensor.push('ec_val');
+    if (data.watertemp_val !== undefined && btnToSensor.length < 3)
+      btnToSensor.push('watertemp_val');
+    if (data.ph2_val !== undefined && btnToSensor.length < 3)
+      btnToSensor.push('ph2_val');
+    if (data.cl2_val !== undefined && btnToSensor.length < 3)
+      btnToSensor.push('cl2_val');
+    if (data.tu2_val !== undefined && btnToSensor.length < 3)
+      btnToSensor.push('tu2_val');
+    if (data.ec2_val !== undefined && btnToSensor.length < 3)
+      btnToSensor.push('ec2_val');
+    if (data.watertemp2_val !== undefined && btnToSensor.length < 3)
+      btnToSensor.push('watertemp2_val');
   }
 
   const now = new Date();
@@ -655,8 +656,8 @@ const updateAnalogAdsData = (data, dt) => {
 
 // 구독된 장치에서 새로운 데이터 수신
 socket.on("deviceData", (data) => {
-  if (data.event === TargetDataType.ADS.AI) {
-    updateAnalogAdsData(data.data, data.dt);
+  if (data.event === TargetDataType.UCX.AI) {
+    updateAnalogUcxData(data.data, data.dt);
     btnLabelUpdate();
   }
   else {

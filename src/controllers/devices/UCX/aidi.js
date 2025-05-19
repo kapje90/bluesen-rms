@@ -23,7 +23,7 @@ const ERROR_CODES = {
   ),
   DEVICE_TYPE_MISMATCH: new errors.BadRequestError(
     'ERR_CTR_DVCS_IN_002',
-    'Device type is not ADS.'
+    'Device type is not UCX.'
   ),
   GET_LAST_AI_FAIL: new errors.InternalServerError(
     'ERR_CTR_DVCS_IN_003',
@@ -53,13 +53,13 @@ const getLastAI = wrapAsyncDBController(async (req, res, next) => {
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
 
-    if (device.type_name !== 'ADS')
+    if (device.type_name !== 'UCX')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
     const recive = await onem2m.core.get(`${deviceSrn}/AI/la`);
     if (recive.err) throw ERROR_CODES.GET_LAST_AI_FAIL;
 
-    const parsed = bluesen.parseAnalogHexString(recive.con, bluesen.ADS.define.ValidateSchema.AI.rawSchema);
+    const parsed = bluesen.parseAnalogHexString(recive.con, bluesen.UCX.define.ValidateSchema.AI.rawSchema);
     return res.success(SUCCESS_CODE.LAST_AI, parsed);
   }
   catch (err) {
@@ -77,7 +77,7 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
 
-    if (device.type_name !== 'ADS')
+    if (device.type_name !== 'UCX')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
     const { start, end } = req.query;
@@ -102,7 +102,7 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
             dt: onem2m.parseDateTime(cin.lt),
             data: bluesen.parseAnalogHexString(
               cin.con,
-              bluesen.ADS.define.ValidateSchema.AI.rawSchema
+              bluesen.UCX.define.ValidateSchema.AI.rawSchema
             )
           }));
           return [...accumulated, ...parsed];
