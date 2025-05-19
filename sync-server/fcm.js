@@ -258,7 +258,7 @@ const processFCMNotification = async (device, body, cntRn) => {
     return await sessionRep.findFCMTokensByDeviceSrnAndAlarmConfig(
       device.srn,
       body.con.alarm_level,
-      body.con.alarm_item
+      `${device.type_name}.${body.con.alarm_item}`
     );
   });
   const uIdxList = new Set();
