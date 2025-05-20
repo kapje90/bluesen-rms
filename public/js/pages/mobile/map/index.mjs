@@ -61,11 +61,13 @@ const getDateBefore2Hour = () => {
   return twoPreviousHours;
 };
 
-const getAllDeviceSrns = () => {
+const getAllDeviceWithSrnAndType = () => {
   const deviceElements = document.querySelectorAll('.con_list.text a[srn]');
   const srnList = Array.from(deviceElements)
-    .map(element => element.getAttribute('srn'))
-    .filter(srn => srn);
+    .map(element => ({
+      srn: element.getAttribute('srn'),
+      devicetype: element.getAttribute('type'),
+    }));
 
   return srnList;
 };
@@ -146,44 +148,64 @@ const updateAlarmCount = () => {
 // 디바운스된 버전의 카운트 함수
 const countAllAlarm = debounce(updateAlarmCount, 300);
 
-const srnList = getAllDeviceSrns();
-const tdType = [
-  TargetDataType.ADS.DI, // pc 통신 상태, 유량 상태
-  TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
-];
+const srnList = getAllDeviceWithSrnAndType();
+const tdTypes = {
+  ADS: [
+    TargetDataType.ADS.DI, // pc 통신 상태, 유량 상태
+    TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
+  ],
+  UCX: [TargetDataType.UCX.AI],
+  P2: [TargetDataType.P2.AI],
+  P3: [TargetDataType.P3.AI],
+};
 
 // 장치 구독
 socket.on("connect", () => {
   socket.emit(TargetDataType.ALARM_MONITORING, "sub");
 
-  for (const srn of srnList) {
-    socket.emit("subToDevice", { srn, tdType });
-  }
+  for (const device of srnList) {
+    const srn = device.srn;
 
-  Object.entries(currentAlarmObj).forEach(([key, value]) => {
-    for (const alarmId of value) {
-      socket.emit("subToDevice", {
-        srn: key,
-        tdType: TargetDataType.ADS.ALARM_MONITOR,
-        detail: alarmId
-      });
-      socket.emit("subToDevice", {
-        srn: key,
-        tdType: TargetDataType.ADS.ALARM_MONITOR,
-        detail: `${alarmId}/recog`
-      });
+    if (tdTypes[device.devicetype]) {
+      const tdType = tdTypes[device.devicetype];
+      socket.emit("subToDevice", { srn, tdType });
     }
-  });
+
+    if (currentAlarmObj[srn]) {
+      for (const alarmId of currentAlarmObj[srn]) {
+        const targetType = TargetDataType[device.devicetype];
+        if (targetType) {
+          socket.emit("subToDevice", {
+            srn,
+            tdType: targetType.ALARM_MONITOR,
+            detail: alarmId
+          });
+          socket.emit("subToDevice", {
+            srn,
+            tdType: targetType.ALARM_MONITOR,
+            detail: `${alarmId}/recog`
+          });
+        }
+      }
+    }
+  }
 });
 
 // 요청에 대한 응답: 성공
 socket.on("success", (data) => {
   if (data.event === 'subToDevice') {
-    for (const srn of srnList) {
-      if (data.request && data.request.detail)
-        socket.emit("requestData", { srn, tdType: 'Alarm/Monitor', detail: data.request.detail });
-      else
-        socket.emit("requestData", { srn, tdType });
+    for (const device of srnList) {
+      if (data.request) {
+        const requestData = {
+          srn: device.srn,
+          tdType: data.request.tdType,
+        };
+
+        if (data.request.tdType === "Alarm/Monitor" && data.request.detail)
+          requestData.detail = data.request.detail;
+
+        socket.emit("requestData", requestData);
+      }
     }
   }
   console.log('socket response succes', data);
@@ -195,6 +217,22 @@ socket.on("error", (data) => {
 });
 
 class Device {
+  UCXKeyToTitle = {
+    ph_val: '수소이온(1)',
+    cl_val: '잔류염소(1)',
+    tu_val: '탁도(1)',
+    ec_val: '전기전도도(1)',
+    watertemp_val: '수온(1)',
+    color_val: '수질계 색도(1)',
+    ph2_val: '수소이온(2)',
+    cl2_val: '잔류염소(2)',
+    tu2_val: '탁도(2)',
+    ec2_val: '전기전도도(2)',
+    watertemp2_val: '수온(2)',
+    color2_val: '색도(2)',
+    sample_water_stts: 'Flow',
+  };
+
   /**
    * 
    * @param {Array<Element>|Element} elements 
@@ -226,6 +264,7 @@ class Device {
   getLat() { return parseFloat(this._getAttribute("lat")); }
   getLng() { return parseFloat(this._getAttribute("lng")); }
   getAddress() { return this._getTextContent('.tit .text'); }
+  getDeviceType() { return this._getAttribute("type"); }
   getMeasurements() {
     return {
       turbidity: this._getTextContent('[key="i5_tu_val"]'),
@@ -285,6 +324,20 @@ class Device {
    * @param {number} data.i5_cl_val
    * @param {number} data.i5_tu_val
    * @param {number} data.i5_ec_val
+   * 
+   * @param {number} data.ph_val
+   * @param {number} data.cl_val
+   * @param {number} data.tu_val
+   * @param {number} data.ec_val
+   * @param {number} data.watertemp_val
+   * @param {number} data.color_val
+   * @param {number} data.ph2_val
+   * @param {number} data.cl2_val
+   * @param {number} data.tu2_val
+   * @param {number} data.ec2_val
+   * @param {number} data.watertemp2_val
+   * @param {number} data.color2_val
+   * @param {number} data.sample_water_stts
    * @param {string} dt
    */
   updateAnalogData(data, dt) {
@@ -297,19 +350,94 @@ class Device {
       return false;
     }
 
-    const updateValue = (element, key, value) => {
-      const targetElement = element.querySelector(`[key="${key}"].con`);
-      if (targetElement) {
-        targetElement.textContent = isValid(value) && value.toFixed(3) || '--';
-      }
-    };
+    const deviceType = this.getDeviceType();
 
-    this.elements.forEach(element => {
-      updateValue(element, 'i5_tu_val', data.i5_tu_val); // 탁도
-      updateValue(element, 'i5_cl_val', data.i5_cl_val); // 잔류염소
-      updateValue(element, 'i5_ph_val', data.i5_ph_val); // 수소이온
-      updateValue(element, 'i5_ec_val', data.i5_ec_val); // 전기전도도
-    });
+    if (deviceType === 'ADS') {
+      const updateValue = (element, key, value) => {
+        const targetElement = element.querySelector(`[key="${key}"].con`);
+        if (targetElement) {
+          targetElement.textContent = isValid(value) && value.toFixed(3) || '--';
+        }
+      };
+      this.elements.forEach(element => {
+        updateValue(element, 'i5_tu_val', data.i5_tu_val); // 탁도
+        updateValue(element, 'i5_cl_val', data.i5_cl_val); // 잔류염소
+        updateValue(element, 'i5_ph_val', data.i5_ph_val); // 수소이온
+        updateValue(element, 'i5_ec_val', data.i5_ec_val); // 전기전도도
+      });
+    }
+    else {
+      const updateValue = (element, key, title, value) => {
+        const targetElement = element.querySelector(`[key="${key}"].con`);
+        if (targetElement) {
+          targetElement.previousElementSibling.textContent = title;
+          targetElement.textContent = isValid(value) && value.toFixed(3) || '--';
+        }
+      };
+      this.elements.forEach(element => {
+        let index = 0;
+        if (data.ph_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['ph_val'], data.ph_val);
+          index += 1;
+        }
+        if (data.cl_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['cl_val'], data.cl_val);
+          index += 1;
+        }
+        if (data.tu_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['tu_val'], data.tu_val);
+          index += 1;
+        }
+        if (data.ec_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['ec_val'], data.ec_val);
+          index += 1;
+        }
+        if (data.watertemp_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['watertemp_val'], data.watertemp_val);
+          index += 1;
+        }
+        if (data.color_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['color_val'], data.color_val);
+          index += 1;
+        }
+        if (data.ph2_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['ph2_val'], data.ph2_val);
+          index += 1;
+        }
+        if (data.cl2_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['cl2_val'], data.cl2_val);
+          index += 1;
+        }
+        if (data.tu2_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['tu2_val'], data.tu2_val);
+          index += 1;
+        }
+        if (data.ec2_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['ec2_val'], data.ec2_val);
+          index += 1;
+        }
+        if (data.watertemp2_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['watertemp2_val'], data.watertemp2_val);
+          index += 1;
+        }
+        if (data.color2_val !== undefined && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['color2_val'], data.color2_val);
+          index += 1;
+        }
+        if (data.sample_water_stts !== undefined && index < 3) {
+          const targetElement = element.querySelector(`[key="sensor-${index + 1}"].con`);
+          if (targetElement) {
+            targetElement.previousElementSibling.textContent = this.UCXKeyToTitle['sample_water_stts'];
+            targetElement.textContent = data.sample_water_stts ? '정상' : '체크';
+            const parentLi = targetElement.closest('li') || null;
+            if (parentLi) {
+              data.sample_water_stts ? parentLi.classList.remove('chk_mark') : parentLi.classList.add('chk_mark');
+            }
+          }
+          index += 1;
+        }
+      });
+    }
 
     this.checkLongtimeAgo();
 
@@ -613,9 +741,9 @@ const createMap = () => {
 
 const checkTimer = setInterval(
   () => {
-    const srns = getAllDeviceSrns();
+    const srns = getAllDeviceWithSrnAndType();
     for (const srn of srns) {
-      const device = getDeviceBySrn(srn);
+      const device = getDeviceBySrn(srn.srn);
       device.checkLongtimeAgo();
     }
     console.log('장치 통신상태 확인 완료');
@@ -696,7 +824,13 @@ socket.on("deviceData", (data) => {
     return;
   }
 
-  if (!data.localEvent && device.getDataStatus() !== 'steady' && tdType.includes(data.event)) {
+  const deviceType = device.getDeviceType();
+  if (
+    !data.localEvent &&
+    device.getDataStatus() !== 'steady' &&
+    tdTypes[deviceType] &&
+    tdTypes[deviceType].includes(data.event)
+  ) {
     device.setDataStatus('steady');
   }
 
@@ -714,7 +848,7 @@ socket.on("deviceData", (data) => {
       const dataDt = parseDt(data.dt);
       if (currentAlarmObj[srn] && alarmStartDate <= dataDt) {
         if (!currentAlarmRecogObj[srn]) currentAlarmRecogObj[srn] = new Set();
-  
+
         currentAlarmRecogObj[srn].add(rn);
         countAllAlarm();
       }

@@ -122,26 +122,42 @@
 					</div>
 					<div class="info">
 						<ul>
-							<li>
-								<div class="tit">탁도</div>
-								<div key="i5_tu_val" class="con">--</div>
-							</li>
-							<li>
-								<div class="tit">잔류염소</div>
-								<div key="i5_cl_val" class="con">--</div>
-							</li>
-							<li>
-								<div class="tit">수소이온</div>
-								<div key="i5_ph_val" class="con">--</div>
-							</li>
-							<li>
-								<div class="tit">전기전도도</div>
-								<div key="i5_ec_val" class="con">--</div>
-							</li>
-							<li>
-								<div class="tit">Flow</div>
-								<div key="i5_sample_water_stts" class="con">--</div>
-							</li>
+							<% if (device.type_name === 'ADS') { %>
+								<li>
+									<div class="tit">탁도</div>
+									<div key="i5_tu_val" class="con">--</div>
+								</li>
+								<li>
+									<div class="tit">잔류염소</div>
+									<div key="i5_cl_val" class="con">--</div>
+								</li>
+								<li>
+									<div class="tit">수소이온</div>
+									<div key="i5_ph_val" class="con">--</div>
+								</li>
+								<li>
+									<div class="tit">전기전도도</div>
+									<div key="i5_ec_val" class="con">--</div>
+								</li>
+								<li>
+									<div class="tit">Flow</div>
+									<div key="i5_sample_water_stts" class="con">--</div>
+								</li>
+							<% } else { %>
+								<li>
+									<div class="tit">--</div>
+									<div key="sensor-1" class="con">--</div>
+								</li>
+								<li>
+									<div class="tit">--</div>
+									<div key="sensor-2" class="con">--</div>
+								</li>
+								<li>
+									<div class="tit">--</div>
+									<div key="sensor-3" class="con">--</div>
+								</li>
+							<% } %>
+							
 						</ul>
 					</div>
 				</a>
