@@ -96,6 +96,22 @@ socket.on("error", (data) => {
   console.error("socket response error", data.code);
 });
 
+const keyToInfo = {
+  ph_val: '수소이온(1)',
+  cl_val: '잔류염소(1)',
+  tu_val: '탁도(1)',
+  ec_val: '전기전도도(1)',
+  watertemp_val: '수온(1)',
+  color_val: '수질계 색도(1)',
+  ph2_val: '수소이온(2)',
+  cl2_val: '잔류염소(2)',
+  tu2_val: '탁도(2)',
+  ec2_val: '전기전도도(2)',
+  watertemp2_val: '수온(2)',
+  color2_val: '색도(2)',
+  sample_water_stts: 'Flow',
+};
+
 class Device {
   /**
    * 
@@ -170,11 +186,19 @@ class Device {
   /**
    * 
    * @param {Object} data 
-   * @param {number} data.i5_ph_val
-   * @param {number} data.i5_cl_val
-   * @param {number} data.i5_tu_val
-   * @param {number} data.i5_ec_val
-   * @param {number} data.i5_sample_water_stts
+   * @param {number} data.ph_val
+   * @param {number} data.cl_val
+   * @param {number} data.tu_val
+   * @param {number} data.ec_val
+   * @param {number} data.watertemp_val
+   * @param {number} data.color_val
+   * @param {number} data.ph2_val
+   * @param {number} data.cl2_val
+   * @param {number} data.tu2_val
+   * @param {number} data.ec2_val
+   * @param {number} data.watertemp2_val
+   * @param {number} data.color2_val
+   * @param {number} data.sample_water_stts
    * @param {string} dt
    */
   updateAnalogData(data, dt) {
@@ -187,29 +211,75 @@ class Device {
       return false;
     }
 
-    const updateValue = (element, key, value) => {
+    const updateValue = (element, key, title, value) => {
       const targetElement = element.querySelector(`[key="${key}"].con`);
       if (targetElement) {
+        targetElement.previousElementSibling.textContent = title;
         targetElement.textContent = isValid(value) && value.toFixed(3) || '--';
       }
     };
 
     this.elements.forEach(element => {
-      updateValue(element, 'i5_tu_val', data.i5_tu_val); // 탁도
-      updateValue(element, 'i5_cl_val', data.i5_cl_val); // 잔류염소
-      updateValue(element, 'i5_ph_val', data.i5_ph_val); // 수소이온
-      updateValue(element, 'i5_ec_val', data.i5_ec_val); // 전기전도도
-
-      // Flow 상태 업데이트
-      {
-        const targetElement = element.querySelector(`[key="i5_sample_water_stts"].con`);
+      let index = 0;
+      if (data.ph_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['ph_val'], data.ph_val)
+        index += 1;
+      }
+      if (data.cl_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['cl_val'], data.cl_val)
+        index += 1;
+      }
+      if (data.tu_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['tu_val'], data.tu_val)
+        index += 1;
+      }
+      if (data.ec_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['ec_val'], data.ec_val)
+        index += 1;
+      }
+      if (data.watertemp_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['watertemp_val'], data.watertemp_val)
+        index += 1;
+      }
+      if (data.color_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['color_val'], data.color_val)
+        index += 1;
+      }
+      if (data.ph2_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['ph2_val'], data.ph2_val)
+        index += 1;
+      }
+      if (data.cl2_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['cl2_val'], data.cl2_val)
+        index += 1;
+      }
+      if (data.tu2_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['tu2_val'], data.tu2_val)
+        index += 1;
+      }
+      if (data.ec2_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['ec2_val'], data.ec2_val)
+        index += 1;
+      }
+      if (data.watertemp2_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['watertemp2_val'], data.watertemp2_val)
+        index += 1;
+      }
+      if (data.color2_val !== undefined && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['color2_val'], data.color2_val)
+        index += 1;
+      }
+      if (data.sample_water_stts !== undefined && index < 3) {
+        const targetElement = element.querySelector(`[key="sensor-${index + 1}"].con`);
         if (targetElement) {
-          targetElement.textContent = data.i5_sample_water_stts ? '정상' : '체크';
+          targetElement.previousElementSibling.textContent = keyToInfo['sample_water_stts']
+          targetElement.textContent = data.sample_water_stts ? '정상' : '체크';
           const parentLi = targetElement.closest('li') || null;
           if (parentLi) {
-            data.i5_sample_water_stts ? parentLi.classList.remove('chk_mark') : parentLi.classList.add('chk_mark');
+            data.sample_water_stts ? parentLi.classList.remove('chk_mark') : parentLi.classList.add('chk_mark');
           }
         }
+        index += 1;
       }
     });
 

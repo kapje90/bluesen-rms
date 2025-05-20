@@ -78,7 +78,7 @@ const ListByUCX = wrapAsyncDBController(async (req, res) => {
     req.user.id, 'UCX'
   );
 
-  res.render('pages/mobile/list/index', {
+  res.render('pages/mobile/list/UCX', {
     deviceList,
     cityList,
     title: 'UCX',
