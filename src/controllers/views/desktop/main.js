@@ -23,7 +23,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const { area, type } = req.query;
   const checkedDeviceType = new Set();
   let checkedDeviceTypeTitle = [];
-  const UCX_SERIES = ['UCX', 'P2', 'P3', 'AQUA2000-5X'];
+  const UCX_SERIES = ['UCX', 'P2', 'P3', 'AQUA20005X', 'AQUA20006P'];
   if (type) {
     const type2 = Array.isArray(type) ? type : [type];
     type2.forEach(t => {

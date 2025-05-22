@@ -10,8 +10,8 @@ import {
 } from "/js/common/socketClient.mjs";
 
 const urlManager = {
-  DEFAULT_TYPE_LIST: ['ADS', 'DISPENSER', 'AQUA2000-5X', 'UCX', 'P2', 'P3'],
-  UCX_TYPE_LIST: ['AQUA2000-5X', 'UCX', 'P2', 'P3'],
+  DEFAULT_TYPE_LIST: ['ADS', 'DISPENSER', 'AQUA20005X', 'UCX', 'P2', 'P3', 'AQUA20006P'],
+  UCX_TYPE_LIST: ['AQUA20005X', 'UCX', 'P2', 'P3', 'AQUA20006P'],
   getUrlParams() {
     const searchParams = new URLSearchParams(window.location.search);
     const typeList = searchParams.getAll('type');
@@ -140,6 +140,14 @@ const tdTypes = {
     TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
   ],
   UCX: [TargetDataType.UCX.AI],
+  AQUA20005X: [
+    TargetDataType.AQUA20005X.DI,
+    TargetDataType.AQUA20005X.AI
+  ],
+  AQUA20006P: [
+    TargetDataType.AQUA20006P.DI,
+    TargetDataType.AQUA20006P.AI
+  ],
   P2: [TargetDataType.P2.AI],
   P3: [TargetDataType.P3.AI],
 };
