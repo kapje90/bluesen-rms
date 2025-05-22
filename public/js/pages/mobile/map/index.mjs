@@ -154,6 +154,14 @@ const tdTypes = {
     TargetDataType.ADS.DI, // pc 통신 상태, 유량 상태
     TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
   ],
+  AQUA20005X: [
+    TargetDataType.AQUA20005X.DI,
+    TargetDataType.AQUA20005X.AI,
+  ],
+  AQUA20006P: [
+    TargetDataType.AQUA20006P.DI,
+    TargetDataType.AQUA20006P.AI,
+  ],
   UCX: [TargetDataType.UCX.AI],
   P2: [TargetDataType.P2.AI],
   P3: [TargetDataType.P3.AI],
@@ -337,7 +345,6 @@ class Device {
    * @param {number} data.ec2_val
    * @param {number} data.watertemp2_val
    * @param {number} data.color2_val
-   * @param {number} data.sample_water_stts
    * @param {string} dt
    */
   updateAnalogData(data, dt) {
@@ -424,18 +431,6 @@ class Device {
           updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['color2_val'], data.color2_val);
           index += 1;
         }
-        if (data.sample_water_stts !== undefined && index < 3) {
-          const targetElement = element.querySelector(`[key="sensor-${index + 1}"].con`);
-          if (targetElement) {
-            targetElement.previousElementSibling.textContent = this.UCXKeyToTitle['sample_water_stts'];
-            targetElement.textContent = data.sample_water_stts ? '정상' : '체크';
-            const parentLi = targetElement.closest('li') || null;
-            if (parentLi) {
-              data.sample_water_stts ? parentLi.classList.remove('chk_mark') : parentLi.classList.add('chk_mark');
-            }
-          }
-          index += 1;
-        }
       });
     }
 
@@ -448,6 +443,7 @@ class Device {
    * 
    * @param {Object} data 
    * @param {boolean} data.i5_sample_water_stts
+   * @param {boolean} data.sample_water_stts
    * @param {string} dt
    */
   updateDigitalData(data, dt) {
@@ -460,19 +456,22 @@ class Device {
       return false;
     }
 
-    this.elements.forEach(element => {
-      // Flow 통신 상태 업데이트
-      {
-        const targetElement = element.querySelector(`[key="i5_sample_water_stts"].con`);
-        if (targetElement) {
-          targetElement.textContent = data.i5_sample_water_stts ? '정상' : '체크';
-          const parentLi = targetElement.closest('li') || null;
-          if (parentLi) {
-            data.i5_sample_water_stts ? parentLi.classList.remove('chk_mark') : parentLi.classList.add('chk_mark');
-          }
+    const updateSampleWaterStts = (element, value) => {
+      const targetElement = element.querySelector(`[key="i5_sample_water_stts"].con`);
+      if (targetElement) {
+        targetElement.textContent = value ? '정상' : '체크';
+        const parentLi = targetElement.closest('li') || null;
+        if (parentLi) {
+          value ? parentLi.classList.remove('chk_mark') : parentLi.classList.add('chk_mark');
         }
       }
-    });
+    };
+
+    if (data.i5_sample_water_stts !== undefined)
+      this.elements.forEach(element => updateSampleWaterStts(element, data.i5_sample_water_stts));
+
+    if (data.sample_water_stts !== undefined)
+      this.elements.forEach(element => updateSampleWaterStts(element, data.sample_water_stts));
 
     this.checkLongtimeAgo();
 
