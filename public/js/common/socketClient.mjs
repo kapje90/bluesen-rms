@@ -25,6 +25,17 @@ export const getMobileDeviceSrnByUrl = () => {
   return null;
 };
 
+export const getMobileDeviceTypeByUrl = () => {
+  const pathname = window.location.pathname;
+  const pathSegments = pathname.split('/');
+  if (pathSegments.length > 3) {
+    const deviceSrn = pathSegments[3];
+    return deviceSrn;
+  }
+
+  return null;
+};
+
 export const getDeviceSrnByUrl = () => {
   if (window.location.pathname.startsWith('/m/list'))
     return getMobileDeviceSrnByUrl();

@@ -5,13 +5,39 @@ import {
   parseDt,
   getDiDt,
   setDiDt,
+  getAiDt,
+  setAiDt,
 } from "/js/common/socketClient.mjs";
 
 const srn = getMobileDeviceSrnByUrl();
+const deviceType = getMobileDeviceTypeByUrl();
 
-const tdType = [
-  TargetDataType.ADS.DI, // pc 통신 상태
-];
+const tdTypes = {
+  ADS: [TargetDataType.ADS.DI],
+  UCX: [
+    TargetDataType.UCX.AI,
+    TargetDataType.UCX.DI
+  ],
+  AQUA20005X: [
+    TargetDataType.AQUA20005X.AI,
+    TargetDataType.AQUA20005X.DI
+  ],
+  AQUA20006P: [
+    TargetDataType.AQUA20006P.AI,
+    TargetDataType.AQUA20006P.DI
+  ],
+  P2: [
+    TargetDataType.P2.AI,
+    TargetDataType.P2.DI
+  ],
+  P3: [
+    TargetDataType.P3.AI,
+    TargetDataType.P3.DI
+  ],
+};
+const tdType = tdTypes[deviceType];
+const TYPE_OF_COMM = ['ADS'];
+const isCommType = TYPE_OF_COMM.includes(deviceType);
 
 socket.on("connect", () => {
   socket.emit("subToDevice", { srn, tdType });
@@ -43,13 +69,18 @@ const getDateBefore2Hour = () => {
 };
 
 const checkLongtimeAgo = () => {
+  const aiDt = getAiDt(fixedBottomState);
   const diDt = getDiDt(fixedBottomState);
-  
+
   const before2Hour = getDateBefore2Hour();
-  
-  if (diDt < before2Hour) {
+
+  if (diDt < before2Hour && (!isCommType || aiDt < before2Hour)) {
     i5ToPlc.classList.add('problem');
     plcToApp.classList.add('problem');
+  }
+  else if (!isCommType) {
+    i5ToPlc.classList.remove('problem');
+    plcToApp.classList.remove('problem');
   }
 };
 /**
@@ -84,6 +115,21 @@ const updateDigitalData = (data, dt) => {
   checkLongtimeAgo();
 };
 
+/**
+   * 
+   * @param {Object} data 
+   * @param {boolean} data.plc_comm_stts
+   * @param {boolean} data.i5_comm_stts
+   * @param {string} dt
+   */
+const updateAnalogData = (data, dt) => {
+  const parsedDt = parseDt(dt);
+  if (parsedDt <= getAiDt(fixedBottomState)) return false;
+  setAiDt(fixedBottomState, parsedDt.getTime());
+
+  checkLongtimeAgo();
+};
+
 const checkTimer = setInterval(
   () => {
     checkLongtimeAgo();
@@ -112,7 +158,10 @@ socket.on("disconnect", (reason) => {
 
 
 socket.on("deviceData", (data) => {
-  if (data.event === TargetDataType.ADS.DI) {
+  if (data.event === 'DI') {
     updateDigitalData(data.data, data.dt);
+  }
+  if (data.event === 'AI') {
+    updateAnalogData(data.data, data.dt);
   }
 });
