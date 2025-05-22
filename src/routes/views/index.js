@@ -37,14 +37,14 @@ if (config.runEnv === 'development') { // 아직 개발중
 
 router.get(['/', '/main'],
   requireAccessTokenWithRefresh({
-    checkRole: "ADMIN",
+    checkRole: "USER",
   }),
   DesktopViewController.main
 );
 
 router.get('/list/ADS/:deviceSrn',
   requireAccessTokenWithRefresh({
-    checkRole: "ADMIN",
+    checkRole: "USER",
   }),
   DesktopViewController.list.ADS
 );
@@ -70,7 +70,7 @@ router.get('/logger',
 router.get(
   '/alarm',
   requireAccessTokenWithRefresh({
-    checkRole: "ADMIN",
+    checkRole: "USER",
     permissions: ["ALARM_MONITORING"],
   }),
   DesktopViewController.alarm
@@ -79,7 +79,7 @@ router.get(
 router.get(
   '/history',
   requireAccessTokenWithRefresh({
-    checkRole: "ADMIN",
+    checkRole: "USER",
     permissions: ["ALARM_HISTORY"],
   }),
   DesktopViewController.history
