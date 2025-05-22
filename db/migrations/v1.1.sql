@@ -8,7 +8,7 @@
 SET @VERSION_FROM = '1.0';  -- 필요 버전 (이전 버전)
 SET @VERSION_TO = '1.1';    -- 업데이트 버전 (목표 버전)
 SET @VERSION_DESCRIPTION = '1. db_version 테이블에 description 컬럼 추가
-2. rms_device_type 테이블의 TU90을 UCX로 변경 및 P2, P3 타입 추가
+2. rms_device_type 테이블의 TU90을 UCX로, AQUA2000-5X를 AQUA20005X로 변경 및 Aqua2000-6p, P2, P3 타입 추가
 3. rms_device 테이블에 extra_json 컬럼 추가
 4. rms_alarm_items 테이블에 device_type을 기본키에 추가 및 새 장치 타입 지원
 5. rms_user_default_setting의 "alarm" 기본값 수정, rms_user_setting 에 `ADS.` 접두사 추가';
@@ -45,6 +45,13 @@ BEGIN
             UPDATE rms_device_type 
             SET name = 'UCX', description = 'UCX' 
             WHERE idx = 3 AND name = 'TU90';
+            UPDATE rms_device_type 
+            SET name = 'AQUA20005X'
+            WHERE idx = 4 AND name = 'AQUA2000-5X';
+
+            INSERT INTO rms_device_type (name, description)
+            SELECT 'AQUA20006P', 'Aqua2000-6p'
+            WHERE NOT EXISTS (SELECT 1 FROM rms_device_type WHERE name = 'AQUA20006P');
             
             INSERT INTO rms_device_type (name, description)
             SELECT 'P2', 'P2'
@@ -74,72 +81,56 @@ BEGIN
             ADD PRIMARY KEY (`name`, `d_type`);
             ALTER TABLE `rms_alarm_items` 
             ALTER COLUMN `d_type` DROP DEFAULT;
+            -- UCX start
             INSERT INTO `rms_alarm_items` (`name`, `d_type`, `type`, `ad_type`, `description`, `activation`) VALUES
+            -- DI
+            ('sensor1_cleaning_stts', 3, 1, 1, '센서1 세정 상태', b'1'),
+            ('sensor2_cleaning_stts', 3, 1, 1, '센서2 세정 상태', b'1'),
+            -- AI
             ('ph_val', 3, 1, 2, '계측기 pH', b'1'),
             ('cl_val', 3, 1, 2, '계측기 CL', b'1'),
             ('tu_val', 3, 1, 2, '계측기 TU', b'1'),
             ('ec_val', 3, 1, 2, '계측기 EC', b'1'),
             ('watertemp_val', 3, 1, 2, '계측기 수온', b'1'),
-            ('color_val', 3, 1, 2, '계측기 색도', b'1'),
             ('ph2_val', 3, 1, 2, '계측기 pH 2', b'1'),
             ('cl2_val', 3, 1, 2, '계측기 CL 2', b'1'),
             ('tu2_val', 3, 1, 2, '계측기 TU 2', b'1'),
             ('ec2_val', 3, 1, 2, '계측기 EC 2', b'1'),
             ('watertemp2_val', 3, 1, 2, '계측기 수온 2', b'1'),
-            ('color2_val', 3, 1, 2, '계측기 색도 2', b'1'),
-            ('sample_water_stts', 3, 1, 2, '샘플수감시', b'1'),
-            ('evalve_fclose_stts', 3, 1, 1, '밸브 FullClose', b'1'),
-            ('evalve_fopen_stts', 3, 1, 1, '밸브 FullOpen', b'1'),
-            ('evalve_stop_stts', 3, 1, 1, '밸브 Stop', b'1'),
-            ('evalve_closing_stts', 3, 1, 1, '밸브 Closing', b'1'),
-            ('evalve_opening_stts', 3, 1, 1, '밸브 Opening', b'1'),
-            ('evalve_auto_stts', 3, 1, 1, '밸브 자동 모드', b'1'),
-            ('evalve_manual_stts', 3, 1, 1, '밸브 수동 모드', b'1'),
-            ('evalve_auto_quality_mode', 3, 1, 1, '밸브 자동 수질 모드', b'1'),
-            ('tu_cleaning_stts', 3, 1, 1, '탁도 세정 상태', b'1'),
-            ('cl_cleaning_stts', 3, 1, 1, '염소 세정 상태', b'1'),
+            -- Extra
             ('CONTROL', 3, 2, 3, '장치제어', b'1'),
             ('SETTING', 3, 2, 3, '장치설정', b'1');
+
+            -- Aqua2000-5x start
             INSERT INTO `rms_alarm_items` (`name`, `d_type`, `type`, `ad_type`, `description`, `activation`) VALUES
-            ('ph_val', 5, 1, 2, '계측기 pH', b'1'),
-            ('cl_val', 5, 1, 2, '계측기 CL', b'1'),
+            -- DI
+            ('sensor1_cleaning_stts', 4, 1, 1, '센서1 세정 상태', b'1'),
+            ('sensor2_cleaning_stts', 4, 1, 1, '센서2 세정 상태', b'1'),
+            ('sample_water_stts', 4, 1, 1, '샘플수 감시', b'1'),
+            -- AI
+            ('ph_val', 4, 1, 2, '계측기 pH', b'1'),
+            ('cl_val', 4, 1, 2, '계측기 CL', b'1'),
+            ('tu_val', 4, 1, 2, '계측기 TU', b'1'),
+            ('ec_val', 4, 1, 2, '계측기 EC', b'1'),
+            ('watertemp_val', 4, 1, 2, '계측기 수온', b'1'),
+            -- Extra
+            ('CONTROL', 4, 2, 3, '장치제어', b'1'),
+            ('SETTING', 4, 2, 3, '장치설정', b'1');
+
+            -- P2 start
+            INSERT INTO `rms_alarm_items` (`name`, `d_type`, `type`, `ad_type`, `description`, `activation`) VALUES
+            -- DI
+            ('sensor1_cleaning_stts', 5, 1, 1, '센서1 세정 상태', b'1'),
+            ('sensor2_cleaning_stts', 5, 1, 1, '센서2 세정 상태', b'1'),
+            -- AI
             ('tu_val', 5, 1, 2, '계측기 TU', b'1'),
-            ('ec_val', 5, 1, 2, '계측기 EC', b'1'),
-            ('watertemp_val', 5, 1, 2, '계측기 수온', b'1'),
-            ('color_val', 5, 1, 2, '계측기 색도', b'1'),
-            ('ph2_val', 5, 1, 2, '계측기 pH 2', b'1'),
-            ('cl2_val', 5, 1, 2, '계측기 CL 2', b'1'),
-            ('tu2_val', 5, 1, 2, '계측기 TU 2', b'1'),
-            ('ec2_val', 5, 1, 2, '계측기 EC 2', b'1'),
-            ('watertemp2_val', 5, 1, 2, '계측기 수온 2', b'1'),
-            ('color2_val', 5, 1, 2, '계측기 색도 2', b'1'),
-            ('sample_water_stts', 5, 1, 2, '샘플수감시', b'1'),
-            ('evalve_fclose_stts', 5, 1, 1, '밸브 FullClose', b'1'),
-            ('evalve_fopen_stts', 5, 1, 1, '밸브 FullOpen', b'1'),
-            ('evalve_stop_stts', 5, 1, 1, '밸브 Stop', b'1'),
-            ('evalve_closing_stts', 5, 1, 1, '밸브 Closing', b'1'),
-            ('evalve_opening_stts', 5, 1, 1, '밸브 Opening', b'1'),
-            ('evalve_auto_stts', 5, 1, 1, '밸브 자동 모드', b'1'),
-            ('evalve_manual_stts', 5, 1, 1, '밸브 수동 모드', b'1'),
-            ('evalve_auto_quality_mode', 5, 1, 1, '밸브 자동 수질 모드', b'1'),
-            ('tu_cleaning_stts', 5, 1, 1, '탁도 세정 상태', b'1'),
-            ('cl_cleaning_stts', 5, 1, 1, '염소 세정 상태', b'1'),
+            -- Extra
             ('CONTROL', 5, 2, 3, '장치제어', b'1'),
             ('SETTING', 5, 2, 3, '장치설정', b'1');
+
+            -- P3 start
             INSERT INTO `rms_alarm_items` (`name`, `d_type`, `type`, `ad_type`, `description`, `activation`) VALUES
-            ('ph_val', 6, 1, 2, '계측기 pH', b'1'),
-            ('cl_val', 6, 1, 2, '계측기 CL', b'1'),
-            ('tu_val', 6, 1, 2, '계측기 TU', b'1'),
-            ('ec_val', 6, 1, 2, '계측기 EC', b'1'),
-            ('watertemp_val', 6, 1, 2, '계측기 수온', b'1'),
-            ('color_val', 6, 1, 2, '계측기 색도', b'1'),
-            ('ph2_val', 6, 1, 2, '계측기 pH 2', b'1'),
-            ('cl2_val', 6, 1, 2, '계측기 CL 2', b'1'),
-            ('tu2_val', 6, 1, 2, '계측기 TU 2', b'1'),
-            ('ec2_val', 6, 1, 2, '계측기 EC 2', b'1'),
-            ('watertemp2_val', 6, 1, 2, '계측기 수온 2', b'1'),
-            ('color2_val', 6, 1, 2, '계측기 색도 2', b'1'),
-            ('sample_water_stts', 6, 1, 2, '샘플수감시', b'1'),
+            -- DI
             ('evalve_fclose_stts', 6, 1, 1, '밸브 FullClose', b'1'),
             ('evalve_fopen_stts', 6, 1, 1, '밸브 FullOpen', b'1'),
             ('evalve_stop_stts', 6, 1, 1, '밸브 Stop', b'1'),
@@ -148,10 +139,28 @@ BEGIN
             ('evalve_auto_stts', 6, 1, 1, '밸브 자동 모드', b'1'),
             ('evalve_manual_stts', 6, 1, 1, '밸브 수동 모드', b'1'),
             ('evalve_auto_quality_mode', 6, 1, 1, '밸브 자동 수질 모드', b'1'),
-            ('tu_cleaning_stts', 6, 1, 1, '탁도 세정 상태', b'1'),
-            ('cl_cleaning_stts', 6, 1, 1, '염소 세정 상태', b'1'),
+            -- AI
+            ('tu_val', 6, 1, 2, '계측기 TU', b'1'),
+            -- Extra
             ('CONTROL', 6, 2, 3, '장치제어', b'1'),
             ('SETTING', 6, 2, 3, '장치설정', b'1');
+
+            -- Aqua2000-6p start
+            INSERT INTO `rms_alarm_items` (`name`, `d_type`, `type`, `ad_type`, `description`, `activation`) VALUES
+            -- DI
+            ('sensor1_cleaning_stts', 7, 1, 1, '센서1 세정 상태', b'1'),
+            ('sensor2_cleaning_stts', 7, 1, 1, '센서2 세정 상태', b'1'),
+            ('sample_water_stts', 7, 1, 1, '샘플수 감시', b'1'),
+            -- AI
+            ('ph_val', 7, 1, 2, '계측기 pH', b'1'),
+            ('cl_val', 7, 1, 2, '계측기 CL', b'1'),
+            ('tu_val', 7, 1, 2, '계측기 TU', b'1'),
+            ('ec_val', 7, 1, 2, '계측기 EC', b'1'),
+            ('watertemp_val', 7, 1, 2, '계측기 수온', b'1'),
+            ('color_val', 7, 1, 2, '계측기 색도', b'1'),
+            -- Extra
+            ('CONTROL', 7, 2, 3, '장치제어', b'1'),
+            ('SETTING', 7, 2, 3, '장치설정', b'1');
             --
 
             -- 5. rms_user_default_setting의 "alarm" 기본값 수정, rms_user_setting 에 `ADS.` 접두사 추가
