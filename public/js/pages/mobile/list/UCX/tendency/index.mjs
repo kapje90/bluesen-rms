@@ -78,10 +78,6 @@ const keyToInfo = {
     title: '수온(1)',
     unit: '℃',
   },
-  color_val: {
-    title: '수질계 색도(1)',
-    unit: '',
-  },
   ph2_val: {
     title: '수소이온(2)',
     unit: 'pH',
@@ -101,14 +97,6 @@ const keyToInfo = {
   watertemp2_val: {
     title: '수온(2)',
     unit: '℃',
-  },
-  color2_val: {
-    title: '색도(2)',
-    unit: '',
-  },
-  sample_water_stts: {
-    title: '유량',
-    unit: '',
   },
 };
 
@@ -481,8 +469,6 @@ const btnLabelUpdate = () => {
     updateBtnLabel(keyToInfo['ec_val'].title, ec_val, keyToInfo['ec_val'].unit);
     const watertemp_val = myChart.originalData[myChart.originalData.length - 1].watertemp_val;
     updateBtnLabel(keyToInfo['watertemp_val'].title, watertemp_val, keyToInfo['watertemp_val'].unit);
-    const color_val = myChart.originalData[myChart.originalData.length - 1].color_val;
-    updateBtnLabel(keyToInfo['color_val'].title, color_val, keyToInfo['color_val'].unit);
     const ph2_val = myChart.originalData[myChart.originalData.length - 1].ph2_val;
     updateBtnLabel(keyToInfo['ph2_val'].title, ph2_val, keyToInfo['ph2_val'].unit);
     const cl2_val = myChart.originalData[myChart.originalData.length - 1].cl2_val;
@@ -493,10 +479,6 @@ const btnLabelUpdate = () => {
     updateBtnLabel(keyToInfo['ec2_val'].title, ec2_val, keyToInfo['ec2_val'].unit);
     const watertemp2_val = myChart.originalData[myChart.originalData.length - 1].watertemp2_val;
     updateBtnLabel(keyToInfo['watertemp2_val'].title, watertemp2_val, keyToInfo['watertemp2_val'].unit);
-    const color2_val = myChart.originalData[myChart.originalData.length - 1].color2_val;
-    updateBtnLabel(keyToInfo['color2_val'].title, color2_val, keyToInfo['color2_val'].unit);
-    const sample_water_stts = myChart.originalData[myChart.originalData.length - 1].sample_water_stts;
-    updateBtnLabel(keyToInfo['sample_water_stts'].title, sample_water_stts, keyToInfo['sample_water_stts'].unit);
   }
 };
 
@@ -589,14 +571,11 @@ const addDataToChart = (newData, isRealtime = false) => {
    * @param {number} data.tu_val
    * @param {number} data.ec_val
    * @param {number} data.watertemp_val
-   * @param {number} data.color_val
    * @param {number} data.ph2_val
    * @param {number} data.cl2_val
    * @param {number} data.tu2_val
    * @param {number} data.ec2_val
    * @param {number} data.watertemp2_val
-   * @param {number} data.color2_val
-   * @param {number} data.sample_water_stts
    * @param {string} dt
    */
 const updateAnalogUcxData = (data, dt) => {

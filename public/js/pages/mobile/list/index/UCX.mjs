@@ -102,14 +102,11 @@ const keyToInfo = {
   tu_val: '탁도(1)',
   ec_val: '전기전도도(1)',
   watertemp_val: '수온(1)',
-  color_val: '수질계 색도(1)',
   ph2_val: '수소이온(2)',
   cl2_val: '잔류염소(2)',
   tu2_val: '탁도(2)',
   ec2_val: '전기전도도(2)',
   watertemp2_val: '수온(2)',
-  color2_val: '색도(2)',
-  sample_water_stts: 'Flow',
 };
 
 class Device {
@@ -191,14 +188,11 @@ class Device {
    * @param {number} data.tu_val
    * @param {number} data.ec_val
    * @param {number} data.watertemp_val
-   * @param {number} data.color_val
    * @param {number} data.ph2_val
    * @param {number} data.cl2_val
    * @param {number} data.tu2_val
    * @param {number} data.ec2_val
    * @param {number} data.watertemp2_val
-   * @param {number} data.color2_val
-   * @param {number} data.sample_water_stts
    * @param {string} dt
    */
   updateAnalogData(data, dt) {
@@ -241,10 +235,6 @@ class Device {
         updateValue(element, `sensor-${index + 1}`, keyToInfo['watertemp_val'], data.watertemp_val)
         index += 1;
       }
-      if (data.color_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['color_val'], data.color_val)
-        index += 1;
-      }
       if (data.ph2_val !== undefined && index < 3) {
         updateValue(element, `sensor-${index + 1}`, keyToInfo['ph2_val'], data.ph2_val)
         index += 1;
@@ -263,22 +253,6 @@ class Device {
       }
       if (data.watertemp2_val !== undefined && index < 3) {
         updateValue(element, `sensor-${index + 1}`, keyToInfo['watertemp2_val'], data.watertemp2_val)
-        index += 1;
-      }
-      if (data.color2_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['color2_val'], data.color2_val)
-        index += 1;
-      }
-      if (data.sample_water_stts !== undefined && index < 3) {
-        const targetElement = element.querySelector(`[key="sensor-${index + 1}"].con`);
-        if (targetElement) {
-          targetElement.previousElementSibling.textContent = keyToInfo['sample_water_stts']
-          targetElement.textContent = data.sample_water_stts ? '정상' : '체크';
-          const parentLi = targetElement.closest('li') || null;
-          if (parentLi) {
-            data.sample_water_stts ? parentLi.classList.remove('chk_mark') : parentLi.classList.add('chk_mark');
-          }
-        }
         index += 1;
       }
     });

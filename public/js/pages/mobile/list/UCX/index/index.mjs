@@ -112,14 +112,11 @@ const keyToInfo = {
    * @param {number} data.tu_val
    * @param {number} data.ec_val
    * @param {number} data.watertemp_val
-   * @param {number} data.color_val
    * @param {number} data.ph2_val
    * @param {number} data.cl2_val
    * @param {number} data.tu2_val
    * @param {number} data.ec2_val
    * @param {number} data.watertemp2_val
-   * @param {number} data.color2_val
-   * @param {number} data.sample_water_stts
    * @param {string} dt
    */
 const updateAnalogData = (data, dt) => {
@@ -160,8 +157,6 @@ const updateAnalogData = (data, dt) => {
     updateValue('ec_val', data.ec_val, 2);
   if (data.watertemp_val !== undefined)
     updateValue('watertemp_val', data.watertemp_val, 2);
-  if (data.color_val !== undefined)
-    updateValue('color_val', data.color_val);
   if (data.ph2_val !== undefined)
     updateValue('ph2_val', data.ph2_val, 3);
   if (data.cl2_val !== undefined)
@@ -172,28 +167,6 @@ const updateAnalogData = (data, dt) => {
     updateValue('ec2_val', data.ec2_val, 2);
   if (data.watertemp2_val !== undefined)
     updateValue('watertemp2_val', data.watertemp2_val, 2);
-  if (data.color2_val !== undefined)
-    updateValue('color2_val', data.color2_val);
-
-  if (data.sample_water_stts !== undefined) {
-    const targetElement = contents.querySelector(`[key="sensor-${count}"]`);
-    if (targetElement) {
-      const title = targetElement.querySelector('.title')
-      const num = targetElement.querySelector('.num')
-
-      title.textContent = keyToInfo[key].title;
-      num.classList = 'cnter_text'
-      if (data.sample_water_stts) {
-        sample_water_stts.textContent = 'Normal Flow';
-      }
-      else {
-        num.textContent = 'Check Flow';
-        num.classList.add('orange');
-      }
-
-      count += 1;
-    }
-  }
 
   document.getElementById('data-refresh-date').textContent =
     parsedDt.toLocaleString('sv').replace(/[-]/g, '.').replace(/[,]/g, '');
