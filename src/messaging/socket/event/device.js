@@ -6,7 +6,10 @@ const bluesen = require('../../../utils/bluesen');
 const onem2m = require('../../../utils/onem2m/core');
 const { REQUIRED_SUBSCRIPTION_LIST: ADS_REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/ads/define');
 const { REQUIRED_SUBSCRIPTION_LIST: UCX_REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/ucx/define');
-const { REQUIRED_SUBSCRIPTION_LIST_WITHOUT_AO: UCX_REQUIRED_SUBSCRIPTION_LIST_WITHOUT_AO } = require('../../../utils/bluesen/ucx/define');
+const { REQUIRED_SUBSCRIPTION_LIST: AQUA5X_REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/aqua2000-5x/define');
+const { REQUIRED_SUBSCRIPTION_LIST: AQUA6P_REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/aqua2000-6p/define');
+const { REQUIRED_SUBSCRIPTION_LIST: P2_REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/p2/define');
+const { REQUIRED_SUBSCRIPTION_LIST: P3_REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/p3/define');
 const { withConnection } = require('../../../../config/db');
 const DeviceRepository = require('../../../core/repository/device');
 const AlarmCountRepository = require('../../../core/repository/alarmCount');
@@ -48,9 +51,11 @@ const ERROR_CODE = {
 
 const DEVICE_DATA_TYPE = {
   ADS: new Set(ADS_REQUIRED_SUBSCRIPTION_LIST),
-  UCX: new Set(UCX_REQUIRED_SUBSCRIPTION_LIST_WITHOUT_AO),
-  P2: new Set(UCX_REQUIRED_SUBSCRIPTION_LIST),
-  P3: new Set(UCX_REQUIRED_SUBSCRIPTION_LIST),
+  UCX: new Set(UCX_REQUIRED_SUBSCRIPTION_LIST),
+  AQUA20005X: new Set(AQUA5X_REQUIRED_SUBSCRIPTION_LIST),
+  AQUA20006P: new Set(AQUA6P_REQUIRED_SUBSCRIPTION_LIST),
+  P2: new Set(P2_REQUIRED_SUBSCRIPTION_LIST),
+  P3: new Set(P3_REQUIRED_SUBSCRIPTION_LIST),
 };
 
 /**
