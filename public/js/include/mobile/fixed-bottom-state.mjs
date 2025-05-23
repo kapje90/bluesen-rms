@@ -2,6 +2,7 @@ import {
   socket,
   TargetDataType,
   getMobileDeviceSrnByUrl,
+  getMobileDeviceTypeByUrl,
   parseDt,
   getDiDt,
   setDiDt,

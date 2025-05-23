@@ -446,39 +446,19 @@ const updateChartTimeRange = async (end) => {
 const btnLabelUpdate = () => {
   if (status.onLableClick) return;
   if (myChart.originalData && myChart.originalData.length) {
-    let index = 0;
-    const updateBtnLabel = (title, value, unit) => {
-      if (index < btnToSensor.length) {
-        const tit = document.querySelector(`button[key=sensor-${index + 1}] .tit`);
-        const val = document.querySelector(`button[key=sensor-${index + 1}] .val`);
-        const type = document.querySelector(`button[key=sensor-${index + 1}] .type`);
+    for (const [index, key] of btnToSensor.entries()) {
+      const title = keyToInfo[key].title;
+      const value = myChart.originalData[myChart.originalData.length - 1][key];
+      const unit = keyToInfo[key].unit;
 
-        tit.textContent = title;
-        val.textContent = value;
-        type.textContent = unit;
-      }
-    };
+      const tit = document.querySelector(`button[key=sensor-${index + 1}] .tit`);
+      const val = document.querySelector(`button[key=sensor-${index + 1}] .val`);
+      const type = document.querySelector(`button[key=sensor-${index + 1}] .type`);
 
-    const ph_val = myChart.originalData[myChart.originalData.length - 1].ph_val;
-    updateBtnLabel(keyToInfo['ph_val'].title, ph_val, keyToInfo['ph_val'].unit);
-    const cl_val = myChart.originalData[myChart.originalData.length - 1].cl_val;
-    updateBtnLabel(keyToInfo['cl_val'].title, cl_val, keyToInfo['cl_val'].unit);
-    const tu_val = myChart.originalData[myChart.originalData.length - 1].tu_val;
-    updateBtnLabel(keyToInfo['tu_val'].title, tu_val, keyToInfo['tu_val'].unit);
-    const ec_val = myChart.originalData[myChart.originalData.length - 1].ec_val;
-    updateBtnLabel(keyToInfo['ec_val'].title, ec_val, keyToInfo['ec_val'].unit);
-    const watertemp_val = myChart.originalData[myChart.originalData.length - 1].watertemp_val;
-    updateBtnLabel(keyToInfo['watertemp_val'].title, watertemp_val, keyToInfo['watertemp_val'].unit);
-    const ph2_val = myChart.originalData[myChart.originalData.length - 1].ph2_val;
-    updateBtnLabel(keyToInfo['ph2_val'].title, ph2_val, keyToInfo['ph2_val'].unit);
-    const cl2_val = myChart.originalData[myChart.originalData.length - 1].cl2_val;
-    updateBtnLabel(keyToInfo['cl2_val'].title, cl2_val, keyToInfo['cl2_val'].unit);
-    const tu2_val = myChart.originalData[myChart.originalData.length - 1].tu2_val;
-    updateBtnLabel(keyToInfo['tu2_val'].title, tu2_val, keyToInfo['tu2_val'].unit);
-    const ec2_val = myChart.originalData[myChart.originalData.length - 1].ec2_val;
-    updateBtnLabel(keyToInfo['ec2_val'].title, ec2_val, keyToInfo['ec2_val'].unit);
-    const watertemp2_val = myChart.originalData[myChart.originalData.length - 1].watertemp2_val;
-    updateBtnLabel(keyToInfo['watertemp2_val'].title, watertemp2_val, keyToInfo['watertemp2_val'].unit);
+      tit.textContent = title;
+      val.textContent = value;
+      type.textContent = unit;
+    }
   }
 };
 
@@ -587,26 +567,30 @@ const updateAnalogUcxData = (data, dt) => {
   }
 
   if (!btnToSensor.length) {
-    if (data.ph_val !== undefined && btnToSensor.length < 3)
+    if (data.ph_val !== undefined && data.ph_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('ph_val');
-    if (data.cl_val !== undefined && btnToSensor.length < 3)
+    if (data.cl_val !== undefined && data.cl_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('cl_val');
-    if (data.tu_val !== undefined && btnToSensor.length < 3)
+    if (data.tu_val !== undefined && data.tu_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('tu_val');
-    if (data.ec_val !== undefined && btnToSensor.length < 3)
+    if (data.ec_val !== undefined && data.ec_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('ec_val');
-    if (data.watertemp_val !== undefined && btnToSensor.length < 3)
+    if (data.watertemp_val !== undefined && data.watertemp_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('watertemp_val');
-    if (data.ph2_val !== undefined && btnToSensor.length < 3)
+    if (data.ph2_val !== undefined && data.ph2_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('ph2_val');
-    if (data.cl2_val !== undefined && btnToSensor.length < 3)
+    if (data.cl2_val !== undefined && data.cl2_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('cl2_val');
-    if (data.tu2_val !== undefined && btnToSensor.length < 3)
+    if (data.tu2_val !== undefined && data.tu2_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('tu2_val');
-    if (data.ec2_val !== undefined && btnToSensor.length < 3)
+    if (data.ec2_val !== undefined && data.ec2_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('ec2_val');
-    if (data.watertemp2_val !== undefined && btnToSensor.length < 3)
+    if (data.watertemp2_val !== undefined && data.watertemp2_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('watertemp2_val');
+
+    for (const [index, key] of btnToSensor.entries()) {
+      myChart.data.datasets[index].label = keyToInfo[key].title;
+    }
   }
 
   const now = new Date();

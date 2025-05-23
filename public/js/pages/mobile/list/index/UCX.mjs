@@ -159,13 +159,13 @@ class Device {
 
   checkLongtimeAgo() {
     const aiDt = this.getAiDt();
-    
+
     const before2Hour = getDateBefore2Hour();
-    
+
     let isConnected = true;
     if (aiDt < before2Hour) isConnected = false;
     // TODO: 가끔 장치 연결 표시가 이상하게 뜰 때가 있음 그때를 위한 로그, 버그 수정후 삭제해야함
-    console.log(`srn: ${this.getSrn()}, ai: ${new Date(aiDt).toISOString()}, isConnected: ${isConnected}`)
+    console.log(`srn: ${this.getSrn()}, ai: ${new Date(aiDt).toISOString()}, isConnected: ${isConnected}`);
 
     for (const element of this.elements) {
       const stateDiv = element.querySelector('.state');
@@ -200,8 +200,8 @@ class Device {
     if (parsedDt <= this.getAiDt()) return false;
     this.setAiDt(parsedDt.getTime());
 
-    if(data === null) {
-      openFailPop(`${this.getSrn()}장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.`)
+    if (data === null) {
+      openFailPop(`${this.getSrn()}장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.`);
       return false;
     }
 
@@ -215,44 +215,44 @@ class Device {
 
     this.elements.forEach(element => {
       let index = 0;
-      if (data.ph_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['ph_val'], data.ph_val)
+      if (data.ph_val !== undefined && data.ph_val !== 0 && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['ph_val'], data.ph_val);
         index += 1;
       }
-      if (data.cl_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['cl_val'], data.cl_val)
+      if (data.cl_val !== undefined && data.cl_val !== 0 && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['cl_val'], data.cl_val);
         index += 1;
       }
-      if (data.tu_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['tu_val'], data.tu_val)
+      if (data.tu_val !== undefined && data.tu_val !== 0 && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['tu_val'], data.tu_val);
         index += 1;
       }
-      if (data.ec_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['ec_val'], data.ec_val)
+      if (data.ec_val !== undefined && data.ec_val !== 0 && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['ec_val'], data.ec_val);
         index += 1;
       }
-      if (data.watertemp_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['watertemp_val'], data.watertemp_val)
+      if (data.watertemp_val !== undefined && data.watertemp_val !== 0 && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['watertemp_val'], data.watertemp_val);
         index += 1;
       }
-      if (data.ph2_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['ph2_val'], data.ph2_val)
+      if (data.ph2_val !== undefined && data.ph2_val !== 0 && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['ph2_val'], data.ph2_val);
         index += 1;
       }
-      if (data.cl2_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['cl2_val'], data.cl2_val)
+      if (data.cl2_val !== undefined && data.cl2_val !== 0 && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['cl2_val'], data.cl2_val);
         index += 1;
       }
-      if (data.tu2_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['tu2_val'], data.tu2_val)
+      if (data.tu2_val !== undefined && data.tu2_val !== 0 && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['tu2_val'], data.tu2_val);
         index += 1;
       }
-      if (data.ec2_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['ec2_val'], data.ec2_val)
+      if (data.ec2_val !== undefined && data.ec2_val !== 0 && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['ec2_val'], data.ec2_val);
         index += 1;
       }
-      if (data.watertemp2_val !== undefined && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['watertemp2_val'], data.watertemp2_val)
+      if (data.watertemp2_val !== undefined && data.watertemp2_val !== 0 && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['watertemp2_val'], data.watertemp2_val);
         index += 1;
       }
     });
@@ -518,9 +518,9 @@ const createMap = () => {
 const checkTimer = setInterval(
   () => {
     const srns = getAllDeviceSrns();
-    for(const srn of srns) {
+    for (const srn of srns) {
       const device = getDeviceBySrn(srn);
-      device.checkLongtimeAgo()
+      device.checkLongtimeAgo();
     }
     console.log('장치 통신상태 확인 완료');
   },

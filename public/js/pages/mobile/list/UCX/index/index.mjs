@@ -134,9 +134,9 @@ const updateAnalogData = (data, dt) => {
   const updateValue = (key, value, fixed = 2) => {
     const targetElement = contents.querySelector(`[key="sensor-${count}"]`);
     if (targetElement) {
-      const title = targetElement.querySelector('.title')
-      const num = targetElement.querySelector('.num')
-      const unit = targetElement.querySelector('.unit')
+      const title = targetElement.querySelector('.title');
+      const num = targetElement.querySelector('.num');
+      const unit = targetElement.querySelector('.unit');
 
       title.textContent = keyToInfo[key].title;
       num.textContent = isValid(value) && value.toFixed(fixed) || '--';
@@ -147,25 +147,25 @@ const updateAnalogData = (data, dt) => {
   };
 
   // 계측기, 추후 확정되면 작업 예정
-  if (data.ph_val !== undefined)
+  if (data.ph_val !== undefined && data.ph_val !== 0)
     updateValue('ph_val', data.ph_val, 3);
-  if (data.cl_val !== undefined)
+  if (data.cl_val !== undefined && data.cl_val !== 0)
     updateValue('cl_val', data.cl_val, 3);
-  if (data.tu_val !== undefined)
+  if (data.tu_val !== undefined && data.tu_val !== 0)
     updateValue('tu_val', data.tu_val, 3);
-  if (data.ec_val !== undefined)
+  if (data.ec_val !== undefined && data.ec_val !== 0)
     updateValue('ec_val', data.ec_val, 2);
-  if (data.watertemp_val !== undefined)
+  if (data.watertemp_val !== undefined && data.watertemp_val !== 0)
     updateValue('watertemp_val', data.watertemp_val, 2);
-  if (data.ph2_val !== undefined)
+  if (data.ph2_val !== undefined && data.ph2_val !== 0)
     updateValue('ph2_val', data.ph2_val, 3);
-  if (data.cl2_val !== undefined)
+  if (data.cl2_val !== undefined && data.cl2_val !== 0)
     updateValue('cl2_val', data.cl2_val, 3);
-  if (data.tu2_val !== undefined)
+  if (data.tu2_val !== undefined && data.tu2_val !== 0)
     updateValue('tu2_val', data.tu2_val, 3);
-  if (data.ec2_val !== undefined)
+  if (data.ec2_val !== undefined && data.ec2_val !== 0)
     updateValue('ec2_val', data.ec2_val, 2);
-  if (data.watertemp2_val !== undefined)
+  if (data.watertemp2_val !== undefined && data.watertemp2_val !== 0)
     updateValue('watertemp2_val', data.watertemp2_val, 2);
 
   document.getElementById('data-refresh-date').textContent =
@@ -177,8 +177,8 @@ const updateAnalogData = (data, dt) => {
 /**
    * 
    * @param {Object} data 
-   * @param {boolean} data.tu_cleaning_stts
-   * @param {boolean} data.cl_cleaning_stts
+   * @param {boolean} data.sensor1_cleaning_stts
+   * @param {boolean} data.sensor2_cleaning_stts
    * @param {string} dt
    */
 const updateDigitalData = (data, dt) => {
@@ -209,14 +209,14 @@ const updateDigitalData = (data, dt) => {
   };
 
   // 탁도세정
-  updateCleaner(contents, 'tu_cleaning_stts', data.tu_cleaning_stts);
+  updateCleaner(contents, 'sensor1_cleaning_stts', data.sensor1_cleaning_stts);
   // 잔류염소세정
-  updateCleaner(contents, 'cl_cleaning_stts', data.cl_cleaning_stts);
+  updateCleaner(contents, 'sensor2_cleaning_stts', data.sensor2_cleaning_stts);
 };
 
 /**
  * 세정시작 버튼
- * @param {"tu_cleaning_open_ctrl"|"cl_cleaning_open_ctrl"} key 
+ * @param {"sensor1_cleaning_open_ctrl"|"sensor2_cleaning_open_ctrl"} key 
  */
 const requestCleaning = (key, okAction, restoreAction) => {
   const deviceSrn = getMobileDeviceSrnByUrl();
@@ -357,15 +357,15 @@ const _createCleaningAction = async (element, startKey, stopKey) => {
   }
 };
 
-contents.querySelector('[key="tu_cleaning_stts"].state button')
+contents.querySelector('[key="sensor1_cleaning_stts"].state button')
   .addEventListener(
     'click',
-    (e) => _createCleaningAction(e.currentTarget, 'tu_cleaning_open_ctrl', 'tu_cleaning_close_ctrl')
+    (e) => _createCleaningAction(e.currentTarget, 'sensor1_cleaning_open_ctrl', 'sensor1_cleaning_close_ctrl')
   );
-contents.querySelector('[key="cl_cleaning_stts"].state button')
+contents.querySelector('[key="sensor2_cleaning_stts"].state button')
   .addEventListener(
     'click',
-    (e) => _createCleaningAction(e.currentTarget, 'cl_cleaning_open_ctrl', 'cl_cleaning_close_ctrl')
+    (e) => _createCleaningAction(e.currentTarget, 'sensor2_cleaning_open_ctrl', 'sensor2_cleaning_close_ctrl')
   );
 document.getElementById('data-refresh-btn').addEventListener('click', (e) => {
   const element = e.currentTarget;
