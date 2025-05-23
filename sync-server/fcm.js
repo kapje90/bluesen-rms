@@ -424,6 +424,82 @@ const processADSDataSend = async (device, sub, body, cntRn = undefined) => {
 };
 
 /**
+ * 
+ * @param {import("mysql2/promise").PoolConnection} conn 
+ * @param {Object} device 
+ * @param {string} sub 
+ * @param {Object} body 
+ * @param {string} [cntRn] 
+ * @returns 
+ */
+const processUCXDataSend = async (device, sub, body, cntRn = undefined) => {
+  let data = null;
+  if (sub.startsWith('Alarm/Setting')) {
+    data = body.con;
+  }
+  else if (sub.startsWith('Alarm/Monitor')) {
+    data = body.con;
+    if (sub.endsWith('/recog')) {
+      const subParts = sub.split('/');
+      const createdDt = new Date(subParts[subParts.length - 2]);
+      AlarmService.recog(device.srn, createdDt, data)
+        .catch((err) => logger.error('recog fail', err));
+    }
+    else {
+      if (data.alarm_state) {
+        if (data.extra_info &&
+          data.extra_info.action && (
+            data.extra_info.action.recog || data.extra_info.action.recognition_time
+          )
+        ) {
+          data = undefined;
+        }
+        else {
+          processFCMNotification(device, body, cntRn ?? body.rn)
+            .catch(() => logger.error('processFCMNotification fail', err));
+          processAlarmCounting(device.srn, body, cntRn ?? body.rn, onem2m.parseDateTime(body.lt))
+            .then(() => logger.info('processAlarmCounting success', body.lt))
+            .catch(() => logger.error('processAlarmCounting fail', err));
+        }
+      }
+
+      const subParts = sub.split('/');
+      const createdDt = new Date(subParts[subParts.length - 1]);
+      AlarmService.create(device, createdDt, body.con)
+        .catch((err) => logger.error('AlarmService.create fail', err));
+    }
+  }
+  else if (sub.startsWith('Info/')) {
+    data = body.con;
+  }
+  else {
+    data = bluesen.parseHexString('UCX', sub, body.con);
+  }
+
+  const roomIds = getDeviceRoomId({
+    srn: device.srn,
+    tdType: sub,
+  });
+
+  if (data) {
+    const response = createDataResponse(sub, device.srn, data, body.lt, body.st);
+    socketRoomEmit(roomIds, SEND_EVENT_NAME, [response])
+      .then(() => {
+        logger.debug(`NOIP - WS emit ${roomIds[0]} true`);
+      })
+      .catch(() => {
+        logger.info(`NOIP - WS emit ${roomIds[0]} false`);
+      });
+
+    return response;
+  }
+  else
+    logger.info(`NOIP - WS emitFail ${roomIds[0]} ${data}`);
+
+  return null;
+};
+
+/**
    * 
    * @param {import("mysql2/promise").PoolConnection} conn 
    * @param {Object} device 
@@ -439,6 +515,9 @@ const processContentDataSend = async (device, sub, body, cntRn = undefined) => {
     duplicateCheckCache.set(body.ri, true);
     if (device.type_name === 'ADS') {
       return await executeOnce(body.ri, () => processADSDataSend(device, sub, body, cntRn));
+    }
+    else if (device.type_name === 'UCX') {
+      return await executeOnce(body.ri, () => processUCXDataSend(device, sub, body, cntRn));
     }
     else if (device.type_name === '') {
 
