@@ -10,8 +10,6 @@ const errors = require('../../../utils/response/errors');
 const DeviceRepository = require('../../../core/repository/device');
 const DownloadService = require('../../../core/service/download');
 
-const socketJwt = require('../../../messaging/socket/middleware/jwt');
-
 const SUCCESS_CODE = {
   LAST_AI: `CTR_DVCS_IN_001`,
   LAST_DI: `CTR_DVCS_IN_002`,
@@ -64,8 +62,7 @@ const getLastAI = wrapAsyncDBController(async (req, res, next) => {
     if (recive.err) throw ERROR_CODES.GET_LAST_AI_FAIL;
 
     const parsed = bluesen.parseAnalogHexString(recive.con, bluesen.ADS.define.ValidateSchema.AI.rawSchema);
-    const filtered = socketJwt.filterDataByPermissions(parsed, req.user.userPermissions)
-    return res.success(SUCCESS_CODE.LAST_AI, filtered);
+    return res.success(SUCCESS_CODE.LAST_AI, parsed);
   }
   catch (err) {
     if (err instanceof errors.BaseCustomError) {
@@ -89,8 +86,7 @@ const getLastDI = wrapAsyncDBController(async (req, res, next) => {
     if (recive.err) throw ERROR_CODES.GET_LAST_DI_FAIL;
 
     const parsed = bluesen.parseDigitalHexString(recive.con, bluesen.ADS.define.ValidateSchema.DI.rawSchema);
-    const filtered = socketJwt.filterDataByPermissions(parsed, req.user.userPermissions)
-    return res.success(SUCCESS_CODE.LAST_DI, filtered);
+    return res.success(SUCCESS_CODE.LAST_DI, parsed);
   }
   catch (err) {
     if (err instanceof errors.BaseCustomError) {
@@ -128,17 +124,13 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
           return response['m2m:rsp']?.['m2m:cin'] ?? [];
         },
         (accumulated, cinList) => {
-          const parsed = cinList.map(cin => {
-            const data = bluesen.parseAnalogHexString(
+          const parsed = cinList.map(cin => ({
+            dt: onem2m.parseDateTime(cin.lt),
+            data: bluesen.parseAnalogHexString(
               cin.con,
               bluesen.ADS.define.ValidateSchema.AI.rawSchema
             )
-            const filtered = socketJwt.filterDataByPermissions(data, req.user.userPermissions)
-            return {
-              dt: onem2m.parseDateTime(cin.lt),
-              data: filtered
-            }
-          });
+          }));
           return [...accumulated, ...parsed];
         }
       ),
@@ -181,7 +173,7 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
     const ms = start ? onem2m.stringfyDateTime(start) : undefined;
     const us = end ? onem2m.stringfyDateTime(end) : undefined;
 
-    const [diResponse, firstRecive, lastRecive] = await Promise.all([
+    const [aiResponse, firstRecive, lastRecive] = await Promise.all([
       onem2m.fetchAllOnem2mData(
         `${deviceSrn}/DI`,
         {
@@ -194,30 +186,26 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
           return response['m2m:rsp']?.['m2m:cin'] ?? [];
         },
         (accumulated, cinList) => {
-          const parsed = cinList.map(cin => {
-            const data = bluesen.parseDigitalHexString(
+          const parsed = cinList.map(cin => ({
+            dt: onem2m.parseDateTime(cin.lt),
+            data: bluesen.parseDigitalHexString(
               cin.con,
               bluesen.ADS.define.ValidateSchema.DI.rawSchema
             )
-            const filtered = socketJwt.filterDataByPermissions(data, req.user.userPermissions)
-            return {
-              dt: onem2m.parseDateTime(cin.lt),
-              data: filtered
-            }
-          });
+          }));
           return [...accumulated, ...parsed];
         }
       ),
       onem2m.core.get(`${deviceSrn}/DI/ol`),
       onem2m.core.get(`${deviceSrn}/DI/la`),
     ]);
-    if (diResponse.err || firstRecive.err || lastRecive.err)
+    if (aiResponse.err || firstRecive.err || lastRecive.err)
       throw ERROR_CODES.GET_LIST_DI_FAIL;
 
     return res.success(
       SUCCESS_CODE.LIST_DI,
       {
-        data: diResponse,
+        data: aiResponse,
         limitRange: {
           start: onem2m.parseDateTime(firstRecive['m2m:cin'].lt),
           end: onem2m.parseDateTime(lastRecive['m2m:cin'].lt),
@@ -338,17 +326,13 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
           return response['m2m:rsp']?.['m2m:cin'] ?? [];
         },
         (accumulated, cinList) => {
-          const parsed = cinList.map(cin => {
-            const data = bluesen.parseAnalogHexString(
+          const parsed = cinList.map(cin => ({
+            dt: onem2m.parseDateTime(cin.lt),
+            data: bluesen.parseAnalogHexString(
               cin.con,
               bluesen.ADS.define.ValidateSchema.AI.rawSchema
             )
-            const filtered = socketJwt.filterDataByPermissions(data, req.user.userPermissions)
-            return {
-              dt: onem2m.parseDateTime(cin.lt),
-              data: filtered
-            }
-          });
+          }));
           return [...accumulated, ...parsed];
         }
       ),
@@ -369,17 +353,13 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
           return response['m2m:rsp']?.['m2m:cin'] ?? [];
         },
         (accumulated, cinList) => {
-          const parsed = cinList.map(cin => {
-            const data = bluesen.parseDigitalHexString(
+          const parsed = cinList.map(cin => ({
+            dt: onem2m.parseDateTime(cin.lt),
+            data: bluesen.parseDigitalHexString(
               cin.con,
               bluesen.ADS.define.ValidateSchema.DI.rawSchema
             )
-            const filtered = socketJwt.filterDataByPermissions(data, req.user.userPermissions)
-            return {
-              dt: onem2m.parseDateTime(cin.lt),
-              data: filtered
-            }
-          });
+          }));
           return [...accumulated, ...parsed];
         }
       ),
