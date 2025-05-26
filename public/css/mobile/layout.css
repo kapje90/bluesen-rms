@@ -174,6 +174,48 @@ bt_tabbar : 101
   .page_name.data.alarm {
 	height: calc(100dvh - 16.667vw);
   }
+  .page_name.data.history .contents .item_wrap .item .top_tit .left{
+  
+  }
+  .page_name.data.history .contents .item_wrap .item .top_tit .left .adr_wrap{
+  
+  }
+  .page_name.data.history .contents .item_wrap .item .top_tit .right::before{
+	  display: none;
+  }
+  .page_name.data.history .contents .item_wrap .item .top_tit .right .name_tag{
+	font-size: 3.611vw;
+	font-weight: 500;
+	color: #344A9A;
+	padding-right: 2vw;
+  }
+  .page_name.data.history .contents .item_wrap .item .center_adr{
+	padding-top: 3.0vw;
+  }
+  .page_name.data.history .contents .item_wrap .item .center_adr .adr_wrap{
+	width: 70%;
+	display: flex;
+	align-items: center;
+  }
+  .page_name.data.history .contents .item_wrap .item .center_adr .adr_wrap span{
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 3.611vw;
+	color: #5F7497;
+	display: block;
+  }
+  .page_name.data.history .contents .item_wrap .item .center_adr .adr_wrap::before {
+	content: "";
+	position: relative;
+	background: url(/images/mobile/icon_spot_sky.svg) no-repeat;
+	background-size: contain;
+	display: inline-block;
+	width: 3.333vw;
+	min-width: 3.3333vw;
+	height: 4.167vw;
+	margin-right: 1.389vw;
+  }
   
   .page_name.data_tendency .contents {
 	padding-bottom: 0px;
@@ -615,6 +657,15 @@ bt_tabbar : 101
   .page_name.home_list .con_list.text .box .info ul li:last-child {
 	margin-right: 0;
 	width: calc(20% - 5vw);
+  }
+  .device_UCX .page_name.home_list .con_list.text .box .info ul{
+	display: flex;
+  }
+  .device_UCX .page_name.home_list .con_list.text .box .info ul li{
+	width: auto;
+  }
+  .device_UCX .page_name.home_list .con_list.text .box .info ul li:last-child{
+	width: auto;
   }
   .page_name.home_list .con_list.text .box .info ul li .tit {
 	color: #8f9ccb;
@@ -1109,6 +1160,7 @@ bt_tabbar : 101
 	font-weight: 500;
 	font-size: 4.167vw;
   }
+  .page_name.data_water .contents .list_val
   .page_name.data_water
 	.contents
 	.list_val
@@ -1117,7 +1169,13 @@ bt_tabbar : 101
 	.cnter_text.orange {
 	color: #ff4e00;
   }
-  
+  .device_UCX .page_name.data_water .contents .list_val{
+	flex-direction: column;
+  }
+  .device_UCX .page_name.data_water .contents .list_val{}
+  .device_UCX .page_name.data_water .contents .list_val .item{
+	width: 100%;
+  }
   .page_name.data_water .contents .btn_refresh_box {
 	display: flex;
 	align-items: center;
@@ -2277,6 +2335,24 @@ bt_tabbar : 101
 	border: 1px solid #fff;
 	color: #222;
 	font-weight: 600;
+  }
+  .page_name.data_tendency .select_btn .download_style{
+	width: 40px;
+	background-color: #18A90B;
+	border-radius: 9px;
+	border: 1px solid #159209;
+	margin-left: 1vw;
+  }
+  .page_name.data_tendency .select_btn .download_style i{
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 17px;
+  }
+  .page_name.data_tendency .select_btn .download_style i img{
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
   }
   .page_name.data_tendency .status_area {
 	background: #374371;
