@@ -110,6 +110,13 @@ router.route('/UCX/:deviceSrn/DO')
     DevicesControllers.UCX.aodo.createDO,
   );
 
+router.route('/UCX/:deviceSrn/AO')
+  .post(
+    csrfValveControlMiddleware,
+    validateSchema(UCXDeviceDTO.control.UCXDevicAORequestDTO),
+    DevicesControllers.UCX.aodo.createAO
+  );
+
 router.get(
   '/UCX/:deviceSrn/AI',
   requireAccessToken(),
@@ -124,4 +131,4 @@ router.get(
 );
 
 
-module.exports = router
+module.exports = router;

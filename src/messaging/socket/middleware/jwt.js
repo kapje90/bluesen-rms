@@ -1,17 +1,25 @@
 const AuthService = require('../../../core/service/auth');
 const jwt = require('../../../utils/jwt');
 
+// TODO : DB로?
 const PERMISSION_RESTRICTED_FIELDS = {
   1: [
     // ADS
     'i5_tu_cleaning_open_ctrl', 'i5_tu_cleaning_close_ctrl',
-    'i5_cl_cleaning_open_ctrl', 'i5_cl_cleaning_close_ctrl'
+    'i5_cl_cleaning_open_ctrl', 'i5_cl_cleaning_close_ctrl',
+
+    // UCX
+    'sensor1_cleaning_open_ctrl', 'sensor1_cleaning_close_ctrl',
+    'sensor2_cleaning_open_ctrl', 'sensor2_cleaning_close_ctrl',
   ],
   2: [
     // ADS
     'evalve_auto_ctrl', 'evalve_manual_ctrl', 'evalve_step_manual_ctrl',
     'evalve_open_ctrl', 'evalve_stop_ctrl', 'evalve_close_ctrl',
-    'evalve_step_apply_ctrl'
+    'evalve_step_apply_ctrl',
+
+    // UCX
+    'evalve_auto_quality_ctrl', 'evalve_auto_time_ctrl',
   ],
   3: [
     // ADS
@@ -43,6 +51,18 @@ const PERMISSION_RESTRICTED_FIELDS = {
     'local_driving_ctrl',
     'remote_driving_ctrl',
     'time_drving_enable_ctrl',
+
+    // UCX
+    'sensor1_cleaning_interval',
+    'sensor1_cleaning_period',
+    'sensor1_cleaning_delay',
+    'sensor1_cleaning_high',
+    'sensor1_cleaning_low',
+    'sensor2_cleaning_interval',
+    'sensor2_cleaning_period',
+    'sensor2_cleaning_delay',
+    'sensor2_cleaning_high',
+    'sensor2_cleaning_low',
   ],
   5: [
     // ADS

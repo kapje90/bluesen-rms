@@ -176,6 +176,17 @@ const UCXDevicDORequestDTO = {
   body: UCXSchemas.DO.humanSchema
 };
 
+const UCXDevicAORequestDTO = {
+  summary: 'UCX 타입 장치 작업 요청',
+  description: `UCX 타입의 장치로 아날로그 정보와 함께 작업 요청을 전송합니다.`,
+  tags: ['장치제어'],
+  ...CsrfAccessTokenDTO,
+  params: Joi.object({
+    deviceSrn: DeviceSrnDTO,
+  }).required(),
+  body: UCXSchemas.AO.humanSchema
+};
+
 module.exports = {
   manage: {
     UCXDeviceCreateRequestDTO,
@@ -195,5 +206,6 @@ module.exports = {
     UCXDeviceRefreshRequestDTO,
     UCXDevicReboodRequestDTO,
     UCXDevicDORequestDTO,
+    UCXDevicAORequestDTO,
   },
 };
