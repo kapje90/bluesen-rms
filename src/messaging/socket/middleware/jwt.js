@@ -3,24 +3,27 @@ const jwt = require('../../../utils/jwt');
 
 const PERMISSION_RESTRICTED_FIELDS = {
   1: [
+    // ADS
     'i5_tu_cleaning_open_ctrl', 'i5_tu_cleaning_close_ctrl',
     'i5_cl_cleaning_open_ctrl', 'i5_cl_cleaning_close_ctrl'
   ],
   2: [
+    // ADS
     'evalve_auto_ctrl', 'evalve_manual_ctrl', 'evalve_step_manual_ctrl',
     'evalve_open_ctrl', 'evalve_stop_ctrl', 'evalve_close_ctrl',
     'evalve_step_apply_ctrl'
   ],
   3: [
+    // ADS
     'ctrlbox_heater_temp_set',
     'ctrlbox_fan_temp_set',
   ],
   4: [
+    // ADS
     'cl_select_enable_ctrl',
     'tu_select_enable_ctrl',
     'ph_select_enable_ctrl',
     'ec_select_enable_ctrl',
-    // 'manual_openrate_set', // 이건 보여줘야할듯
     'cl_th_set',
     'cl_avr_set',
     'cl_delaytime_set',
@@ -37,14 +40,12 @@ const PERMISSION_RESTRICTED_FIELDS = {
     'ec_discount_set',
     'ec_surcharge_set',
     'ec_delaytime_set',
-    // 'time_driving_hh_set', // 시간운전 정보는 보여줘야함
-    // 'time_driving_mm_set',
-    // 'time_driving_duration_set',
     'local_driving_ctrl',
     'remote_driving_ctrl',
     'time_drving_enable_ctrl',
   ],
   5: [
+    // ADS
     'pipe_depth_set',
     'step1_pipe_len_set',
     'step2_pipe_len_set',
@@ -58,6 +59,7 @@ const PERMISSION_RESTRICTED_FIELDS = {
     'step5_openrate_set',
   ],
   6: [
+    // ADS
     'em_closing_enable_ctrl',
     'em_closing_time_set',
     'ctrlbox_lotemp_set',

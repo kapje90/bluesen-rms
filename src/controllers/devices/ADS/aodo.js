@@ -10,6 +10,8 @@ const deviceCache = require('../../../messaging/deviceCacheManager');
 const DeviceRepository = require('../../../core/repository/device');
 const AlarmService = require('../../../core/service/alarm');
 
+const socketJwt = require('../../../messaging/socket/middleware/jwt');
+
 const SUCCESS_CODE = `CTR_DVCS_OUT_001`;
 
 const ERROR_CODES = {
@@ -22,8 +24,12 @@ const ERROR_CODES = {
     'Device type is not ADS.'
   ),
   CREATE_FAIL: new errors.BadRequestError(
-    'ERR_CTR_DVCS_OUT_002',
+    'ERR_CTR_DVCS_OUT_003',
     'Failed to add device data.'
+  ),
+  FORBIDDEN: new errors.ForbiddenError(
+    'ERR_CTR_DVCS_OUT_004',
+    'Contains fields for permissions that cannot be worked.'
   ),
 };
 
@@ -65,6 +71,10 @@ const createDO = wrapAsyncDBController(async (req, res) => {
 
     if (device.type_name !== 'ADS')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
+
+    const filterd = socketJwt.filterDataByPermissions(req.body, req.user.userPermissions);
+    if (Object.keys(filterd).length !== Object.keys(req.body).length)
+      throw ERROR_CODES.FORBIDDEN;
 
     const con = bluesen.serializeDigitalHexString(req.body, bluesen.ADS.define.ValidateSchema.DO.rawSchema);
 
@@ -121,6 +131,10 @@ const createAO = wrapAsyncDBController(async (req, res) => {
 
     if (device.type_name !== 'ADS')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
+
+    const filterd = socketJwt.filterDataByPermissions(req.body, req.user.userPermissions);
+    if (Object.keys(filterd).length !== Object.keys(req.body).length)
+      throw ERROR_CODES.FORBIDDEN;
 
     const con = bluesen.serializeAnalogHexString(req.body, bluesen.ADS.define.ValidateSchema.AO.rawSchema);
 

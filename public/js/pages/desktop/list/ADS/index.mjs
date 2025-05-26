@@ -250,7 +250,8 @@ const requestCleaning = (key, okAction, restoreAction) => {
       }
       else {
         restoreAction && restoreAction();
-        if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
+        if (data.code === 'ERR_SRV_AUTH_018') alert('작업을 수행할 수 있는 권한이 할당되지 않았습니다. 관리자에게 문의해 주십시오.');
+        else if (data.code === 'ERR_CTR_DVCS_OUT_004') alert('작업을 수행할 수 있는 권한이 할당되지 않았습니다. 관리자에게 문의해 주십시오.');
         else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
 
@@ -656,7 +657,8 @@ const requestFanTemperature = (key, name, value, okAction, restoreAction) => {
       }
       else {
         restoreAction && restoreAction();
-        if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
+        if (data.code === 'ERR_SRV_AUTH_018') alert('작업을 수행할 수 있는 권한이 할당되지 않았습니다. 관리자에게 문의해 주십시오.');
+        else if (data.code === 'ERR_CTR_DVCS_OUT_004') alert('작업을 수행할 수 있는 권한이 할당되지 않았습니다. 관리자에게 문의해 주십시오.');
         else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
@@ -932,7 +934,8 @@ const requestValve = (key, okAction, restoreAction) => {
       }
       else {
         restoreAction && restoreAction();
-        if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
+        if (data.code === 'ERR_SRV_AUTH_018') alert('작업을 수행할 수 있는 권한이 할당되지 않았습니다. 관리자에게 문의해 주십시오.');
+        else if (data.code === 'ERR_CTR_DVCS_OUT_004') alert('작업을 수행할 수 있는 권한이 할당되지 않았습니다. 관리자에게 문의해 주십시오.');
         else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })
@@ -981,7 +984,8 @@ const requestValveSetting = (value, okAction, restoreAction) => {
       }
       else {
         restoreAction && restoreAction();
-        if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
+        if (data.code === 'ERR_SRV_AUTH_018') alert('작업을 수행할 수 있는 권한이 할당되지 않았습니다. 관리자에게 문의해 주십시오.');
+        else if (data.code === 'ERR_CTR_DVCS_OUT_004') alert('작업을 수행할 수 있는 권한이 할당되지 않았습니다. 관리자에게 문의해 주십시오.');
         else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
       }
     })

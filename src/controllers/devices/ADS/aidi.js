@@ -10,6 +10,8 @@ const errors = require('../../../utils/response/errors');
 const DeviceRepository = require('../../../core/repository/device');
 const DownloadService = require('../../../core/service/download');
 
+const socketJwt = require('../../../messaging/socket/middleware/jwt');
+
 const SUCCESS_CODE = {
   LAST_AI: `CTR_DVCS_IN_001`,
   LAST_DI: `CTR_DVCS_IN_002`,
@@ -62,7 +64,8 @@ const getLastAI = wrapAsyncDBController(async (req, res, next) => {
     if (recive.err) throw ERROR_CODES.GET_LAST_AI_FAIL;
 
     const parsed = bluesen.parseAnalogHexString(recive.con, bluesen.ADS.define.ValidateSchema.AI.rawSchema);
-    return res.success(SUCCESS_CODE.LAST_AI, parsed);
+    const filtered = socketJwt.filterDataByPermissions(parsed, req.user.userPermissions)
+    return res.success(SUCCESS_CODE.LAST_AI, filtered);
   }
   catch (err) {
     if (err instanceof errors.BaseCustomError) {
@@ -86,7 +89,8 @@ const getLastDI = wrapAsyncDBController(async (req, res, next) => {
     if (recive.err) throw ERROR_CODES.GET_LAST_DI_FAIL;
 
     const parsed = bluesen.parseDigitalHexString(recive.con, bluesen.ADS.define.ValidateSchema.DI.rawSchema);
-    return res.success(SUCCESS_CODE.LAST_DI, parsed);
+    const filtered = socketJwt.filterDataByPermissions(parsed, req.user.userPermissions)
+    return res.success(SUCCESS_CODE.LAST_DI, filtered);
   }
   catch (err) {
     if (err instanceof errors.BaseCustomError) {
@@ -139,10 +143,12 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
     ]);
     if (aiResponse.err || firstRecive.err || lastRecive.err) throw ERROR_CODES.GET_LIST_AI_FAIL;
 
+    const filtered = socketJwt.filterDataByPermissions(aiResponse, aiResponse)
+
     return res.success(
       SUCCESS_CODE.LIST_AI,
       {
-        data: aiResponse,
+        data: filtered,
         limitRange: {
           start: onem2m.parseDateTime(firstRecive['m2m:cin'].lt),
           end: onem2m.parseDateTime(lastRecive['m2m:cin'].lt),
@@ -173,7 +179,7 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
     const ms = start ? onem2m.stringfyDateTime(start) : undefined;
     const us = end ? onem2m.stringfyDateTime(end) : undefined;
 
-    const [aiResponse, firstRecive, lastRecive] = await Promise.all([
+    const [diResponse, firstRecive, lastRecive] = await Promise.all([
       onem2m.fetchAllOnem2mData(
         `${deviceSrn}/DI`,
         {
@@ -199,13 +205,15 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
       onem2m.core.get(`${deviceSrn}/DI/ol`),
       onem2m.core.get(`${deviceSrn}/DI/la`),
     ]);
-    if (aiResponse.err || firstRecive.err || lastRecive.err)
+    if (diResponse.err || firstRecive.err || lastRecive.err)
       throw ERROR_CODES.GET_LIST_DI_FAIL;
+
+    const filtered = socketJwt.filterDataByPermissions(diResponse, req.user.userPermissions)
 
     return res.success(
       SUCCESS_CODE.LIST_DI,
       {
-        data: aiResponse,
+        data: filtered,
         limitRange: {
           start: onem2m.parseDateTime(firstRecive['m2m:cin'].lt),
           end: onem2m.parseDateTime(lastRecive['m2m:cin'].lt),
@@ -561,18 +569,21 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
       return;
     }
 
+    const aiFiltered = socketJwt.filterDataByPermissions(aiResponse, req.user.userPermissions)
+    const diFiltered = socketJwt.filterDataByPermissions(diResponse, req.user.userPermissions)
+
     return res.success(
       SUCCESS_CODE.LIST_AIDI,
       {
         ai: {
-          data: aiResponse,
+          data: aiFiltered,
           limitRange: {
             start: onem2m.parseDateTime(aiFirstReceive['m2m:cin'].lt),
             end: onem2m.parseDateTime(aiLastReceive['m2m:cin'].lt),
           }
         },
         di: {
-          data: diResponse,
+          data: diFiltered,
           limitRange: {
             start: onem2m.parseDateTime(diFirstReceive['m2m:cin'].lt),
             end: onem2m.parseDateTime(diLastReceive['m2m:cin'].lt),
