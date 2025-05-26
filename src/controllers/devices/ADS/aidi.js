@@ -380,6 +380,9 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
       throw ERROR_CODES.GET_LIST_AI_DI_FAIL;
     }
 
+    const aiFiltered = socketJwt.filterDataByPermissions(aiResponse, req.user.userPermissions)
+    const diFiltered = socketJwt.filterDataByPermissions(diResponse, req.user.userPermissions)
+
     if (mode === 'download') {
       const downloadService = new DownloadService();
 
@@ -444,7 +447,7 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
       const keyToDescription = null;
 
       const dataLoader = async function* () {
-        const combinedData = mergeAndFlattenTimeSeriesData(aiResponse, diResponse);
+        const combinedData = mergeAndFlattenTimeSeriesData(aiFiltered, diFiltered);
 
         const chunkSize = 1000;
         for (let i = 0; i < combinedData.length; i += chunkSize) {
@@ -568,9 +571,6 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
       }
       return;
     }
-
-    const aiFiltered = socketJwt.filterDataByPermissions(aiResponse, req.user.userPermissions)
-    const diFiltered = socketJwt.filterDataByPermissions(diResponse, req.user.userPermissions)
 
     return res.success(
       SUCCESS_CODE.LIST_AIDI,
