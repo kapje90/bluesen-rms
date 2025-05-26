@@ -82,6 +82,46 @@ const UCXDeviceAILastRequestDTO = {
   }).required(),
 };
 
+const UCXDeviceDIListRequestDTO = {
+  summary: 'UCX 타입 장치 DI 기록 목록',
+  description: 'UCX 타입의 장치에서 DI 데이터의 기록들을 가져옵니다.',
+  tags: ['장치관리'],
+  ...AccessTokenDTO,
+  params: Joi.object({
+    deviceSrn: DeviceSrnDTO,
+  }).required(),
+  query: Joi.object({
+    start: Joi.date(),
+    end: Joi.date(),
+  }).required(),
+};
+
+const UCXDeviceDILastRequestDTO = {
+  summary: 'UCX 타입 장치 DI 마지막 값',
+  description: 'UCX 타입의 장치에서 DI 데이터의 마지막 값을 가져옵니다.',
+  tags: ['장치관리'],
+  ...AccessTokenDTO,
+  params: Joi.object({
+    deviceSrn: DeviceSrnDTO,
+  }).required(),
+};
+
+const UCXDeviceAIDIListRequestDTO = {
+  summary: 'UCX 타입 장치 AI, DI 기록 목록',
+  description: 'UCX 타입의 장치에서 AI, DI 데이터의 기록들을 가져옵니다.',
+  tags: ['장치관리'],
+  ...AccessTokenDTO,
+  params: Joi.object({
+    deviceSrn: DeviceSrnDTO,
+  }).required(),
+  query: Joi.object({
+    start: Joi.date(),
+    end: Joi.date(),
+    mode: Joi.string().valid('api', 'download').default('api').description('요청 모드를 설정'),
+    format: Joi.string().valid('xlsx', 'csv', 'json').default('xlsx').description('<b>mode<b>가 <b>download</b>일 때 다운로드할 파일 서식 지정')
+  }).required(),
+};
+
 // alarm
 const UCXAlarmCreateRequestDTO = {
   summary: 'UCX 타입 장치 경보 설정 추가',
@@ -194,6 +234,9 @@ module.exports = {
     UCXDeviceDeleteRequestDTO,
     UCXDeviceAIListRequestDTO,
     UCXDeviceAILastRequestDTO,
+    UCXDeviceDIListRequestDTO,
+    UCXDeviceDILastRequestDTO,
+    UCXDeviceAIDIListRequestDTO,
   },
   alarm: {
     UCXAlarmCreateRequestDTO,

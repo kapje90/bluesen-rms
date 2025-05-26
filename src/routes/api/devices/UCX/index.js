@@ -129,6 +129,24 @@ router.get(
   validateSchema(UCXDeviceDTO.manage.UCXDeviceAILastRequestDTO),
   DevicesControllers.UCX.aidi.getLastAI
 );
+router.get(
+  '/UCX/:deviceSrn/DI',
+  requireAccessToken(),
+  validateSchema(UCXDeviceDTO.manage.UCXDeviceDIListRequestDTO),
+  DevicesControllers.UCX.aidi.getDI
+);
+router.get(
+  '/UCX/:deviceSrn/DI/last',
+  requireAccessToken(),
+  validateSchema(UCXDeviceDTO.manage.UCXDeviceDILastRequestDTO),
+  DevicesControllers.UCX.aidi.getLastDI
+);
+router.get(
+  '/UCX/:deviceSrn/AIDI',
+  requireAccessToken(),
+  validateSchema(UCXDeviceDTO.manage.UCXDeviceAIDIListRequestDTO),
+  DevicesControllers.UCX.aidi.getAIDI
+);
 
 
 module.exports = router;
