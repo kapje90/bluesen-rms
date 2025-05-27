@@ -67,12 +67,8 @@ const keyToInfo = {
     unit: '㎲/㎝',
   },
   watertemp_val: {
-    title: '수온(1)',
+    title: '수온',
     unit: '℃',
-  },
-  color_val: {
-    title: '수질계 색도(1)',
-    unit: '',
   },
   ph2_val: {
     title: '수소이온(2)',
@@ -91,16 +87,8 @@ const keyToInfo = {
     unit: '㎲/㎝',
   },
   watertemp2_val: {
-    title: '수온(2)',
+    title: '수온',
     unit: '℃',
-  },
-  color2_val: {
-    title: '색도(2)',
-    unit: '',
-  },
-  sample_water_stts: {
-    title: '유량',
-    unit: '',
   },
 };
 
@@ -155,8 +143,6 @@ const updateAnalogData = (data, dt) => {
     updateValue('tu_val', data.tu_val, 3);
   if (data.ec_val !== undefined && data.ec_val !== 0)
     updateValue('ec_val', data.ec_val, 2);
-  if (data.watertemp_val !== undefined && data.watertemp_val !== 0)
-    updateValue('watertemp_val', data.watertemp_val, 2);
   if (data.ph2_val !== undefined && data.ph2_val !== 0)
     updateValue('ph2_val', data.ph2_val, 3);
   if (data.cl2_val !== undefined && data.cl2_val !== 0)
@@ -165,6 +151,8 @@ const updateAnalogData = (data, dt) => {
     updateValue('tu2_val', data.tu2_val, 3);
   if (data.ec2_val !== undefined && data.ec2_val !== 0)
     updateValue('ec2_val', data.ec2_val, 2);
+  if (data.watertemp_val !== undefined && data.watertemp_val !== 0)
+    updateValue('watertemp_val', data.watertemp_val, 2);
   if (data.watertemp2_val !== undefined && data.watertemp2_val !== 0)
     updateValue('watertemp2_val', data.watertemp2_val, 2);
 

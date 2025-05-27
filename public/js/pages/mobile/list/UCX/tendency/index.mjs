@@ -75,7 +75,7 @@ const keyToInfo = {
     unit: '㎲/㎝',
   },
   watertemp_val: {
-    title: '수온(1)',
+    title: '수온',
     unit: '℃',
   },
   ph2_val: {
@@ -95,7 +95,7 @@ const keyToInfo = {
     unit: '㎲/㎝',
   },
   watertemp2_val: {
-    title: '수온(2)',
+    title: '수온',
     unit: '℃',
   },
 };
@@ -575,8 +575,6 @@ const updateAnalogUcxData = (data, dt) => {
       btnToSensor.push('tu_val');
     if (data.ec_val !== undefined && data.ec_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('ec_val');
-    if (data.watertemp_val !== undefined && data.watertemp_val !== 0 && btnToSensor.length < 3)
-      btnToSensor.push('watertemp_val');
     if (data.ph2_val !== undefined && data.ph2_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('ph2_val');
     if (data.cl2_val !== undefined && data.cl2_val !== 0 && btnToSensor.length < 3)
@@ -585,6 +583,8 @@ const updateAnalogUcxData = (data, dt) => {
       btnToSensor.push('tu2_val');
     if (data.ec2_val !== undefined && data.ec2_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('ec2_val');
+    if (data.watertemp_val !== undefined && data.watertemp_val !== 0 && btnToSensor.length < 3)
+      btnToSensor.push('watertemp_val');
     if (data.watertemp2_val !== undefined && data.watertemp2_val !== 0 && btnToSensor.length < 3)
       btnToSensor.push('watertemp2_val');
 

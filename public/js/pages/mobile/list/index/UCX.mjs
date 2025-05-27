@@ -101,12 +101,12 @@ const keyToInfo = {
   cl_val: '잔류염소(1)',
   tu_val: '탁도(1)',
   ec_val: '전기전도도(1)',
-  watertemp_val: '수온(1)',
+  watertemp_val: '수온',
   ph2_val: '수소이온(2)',
   cl2_val: '잔류염소(2)',
   tu2_val: '탁도(2)',
   ec2_val: '전기전도도(2)',
-  watertemp2_val: '수온(2)',
+  watertemp2_val: '수온',
 };
 
 class Device {
@@ -231,10 +231,6 @@ class Device {
         updateValue(element, `sensor-${index + 1}`, keyToInfo['ec_val'], data.ec_val);
         index += 1;
       }
-      if (data.watertemp_val !== undefined && data.watertemp_val !== 0 && index < 3) {
-        updateValue(element, `sensor-${index + 1}`, keyToInfo['watertemp_val'], data.watertemp_val);
-        index += 1;
-      }
       if (data.ph2_val !== undefined && data.ph2_val !== 0 && index < 3) {
         updateValue(element, `sensor-${index + 1}`, keyToInfo['ph2_val'], data.ph2_val);
         index += 1;
@@ -249,6 +245,10 @@ class Device {
       }
       if (data.ec2_val !== undefined && data.ec2_val !== 0 && index < 3) {
         updateValue(element, `sensor-${index + 1}`, keyToInfo['ec2_val'], data.ec2_val);
+        index += 1;
+      }
+      if (data.watertemp_val !== undefined && data.watertemp_val !== 0 && index < 3) {
+        updateValue(element, `sensor-${index + 1}`, keyToInfo['watertemp_val'], data.watertemp_val);
         index += 1;
       }
       if (data.watertemp2_val !== undefined && data.watertemp2_val !== 0 && index < 3) {
