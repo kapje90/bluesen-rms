@@ -1129,6 +1129,11 @@ bt_tabbar : 101
 	padding: 2.778vw;
 	padding-top: 35px;
   }
+  .device_UCX .page_name.data_water .contents .list_val .item .info{
+	padding: 0;
+	padding: 4.778vw 2.778vw;
+	text-align: center;
+  }
   .page_name.data_water .contents .list_val .item .info .num {
 	color: #344a9a;
 	font-size: 5.556vw;
