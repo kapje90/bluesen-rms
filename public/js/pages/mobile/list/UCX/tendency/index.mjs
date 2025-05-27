@@ -137,7 +137,7 @@ const renormalizeAllData = () => {
   if (!myChart.originalData || !myChart.originalData.length) return;
 
   myChart.data.datasets.forEach((dataset, index) => {
-    const key = Object.keys(dataRanges)[index];
+    const key = btnToSensor[index]
     const { min, max } = dataRanges[key];
 
     dataset.data = myChart.originalData.map(data =>
@@ -513,7 +513,11 @@ const addDataToChart = (newData, isRealtime = false) => {
     return false;
   }
 
-  const data = newData.data || newData;
+  const originalData = newData.data || newData;
+  const data = {};
+  for (const sensor of btnToSensor) {
+    data[sensor] = originalData[sensor];
+  }
 
   // 원본 데이터 저장
   myChart.originalData = myChart.originalData || [];
