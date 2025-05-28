@@ -83,7 +83,11 @@ const ERROR_CODES = {
   DUPLICATE_ALARM: new errors.BadRequestError(
     'ERR_CTR_DVCS_ALRM_014',
     'Duplicate alarms'
-  )
+  ),
+  NO_CHANGES: new errors.BadRequestError(
+    'ERR_CTR_DVCS_ALRM_015',
+    'No changes have been made to the alarm settings'
+  ),
 };
 
 const _validateSetting = (data) => {
@@ -196,6 +200,10 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
     const originRecive = await onem2m.core.get(`${baseRn}/${rn}/la`);
     if (originRecive.err) throw ERROR_CODES.UPDATE_FAIL;
 
+    const originCinRecive = originRecive['m2m:cin']
+    if (dataUtils.objectEquals(originCinRecive.con, req.body))
+      throw ERROR_CODES.NO_CHANGES
+
     let cinRecive = null;
     if (alarmItem !== req.body.alarm_item || Number(alarmType) !== req.body.alarm_type) {
       const newRn = `${req.body.alarm_item}:${req.body.alarm_type}`;
@@ -229,7 +237,7 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
       if (cinRecive.err)
         throw ERROR_CODES.UPDATE_FAIL;
 
-        cinRecive = cinRecive['m2m:cin'] || {};;
+      cinRecive = cinRecive['m2m:cin'] || {};;
     }
 
     AlarmService.userAlarmGenerate({
@@ -244,12 +252,12 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
         target_device_address: device.address,
         type_description: '경보설정 수정',
         action: {
-          alarm_item: originRecive['m2m:cin'].con.alarm_item,
-          description: AlarmItemsRepository.UCX.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음',
+          alarm_item: originCinRecive.con.alarm_item,
+          description: AlarmItemsRepository.UCX.nameToData[originCinRecive.con.alarm_item]?.description ?? '알수없음',
           changes: dataUtils.trackChanges(
             {
-              ...originRecive['m2m:cin'].con,
-              description: AlarmItemsRepository.UCX.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음'
+              ...originCinRecive.con,
+              description: AlarmItemsRepository.UCX.nameToData[originCinRecive.con.alarm_item]?.description ?? '알수없음'
             },
             {
               ...cinRecive.con,

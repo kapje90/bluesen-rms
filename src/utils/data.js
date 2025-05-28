@@ -528,6 +528,70 @@ const hexToARGB = (hexColor, alpha = 255) => {
   return alphaHex + hex.toUpperCase();
 }
 
+
+/**
+ * 두 객체가 같은지 비교하는 함수 (얕은 비교만)
+ * @param {any} obj1 - 첫 번째 객체
+ * @param {any} obj2 - 두 번째 객체
+ * @returns {boolean} 두 객체가 같으면 true, 다르면 false
+ */
+const objectEquals = (obj1, obj2) => {
+  // 같은 참조인 경우
+  if (obj1 === obj2) {
+    return true;
+  }
+
+  // null 또는 undefined 체크
+  if (obj1 == null || obj2 == null) {
+    return obj1 === obj2;
+  }
+
+  // 타입이 다른 경우
+  if (typeof obj1 !== typeof obj2) {
+    return false;
+  }
+
+  // primitive 타입인 경우
+  if (typeof obj1 !== 'object') {
+    return obj1 === obj2;
+  }
+
+  // 배열인 경우
+  if (Array.isArray(obj1) && Array.isArray(obj2)) {
+    if (obj1.length !== obj2.length) {
+      return false;
+    }
+    for (let i = 0; i < obj1.length; i++) {
+      if (obj1[i] !== obj2[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // 한쪽만 배열인 경우
+  if (Array.isArray(obj1) || Array.isArray(obj2)) {
+    return false;
+  }
+
+  // 객체인 경우 - 키 개수 비교
+  const keys1 = Object.keys(obj1);
+  const keys2 = Object.keys(obj2);
+
+  if (keys1.length !== keys2.length) {
+    return false;
+  }
+
+  // 각 키의 값 비교
+  for (let key of keys1) {
+    if (!obj2.hasOwnProperty(key) || obj1[key] !== obj2[key]) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 module.exports = {
   chunk,
   delay,
@@ -540,4 +604,5 @@ module.exports = {
   isEmail,
   trackChanges,
   hexToARGB,
+  objectEquals,
 };
