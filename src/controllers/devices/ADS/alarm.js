@@ -228,10 +228,9 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
       );
       if (cinRecive.err)
         throw ERROR_CODES.UPDATE_FAIL;
+
+        cinRecive = cinRecive['m2m:cin'] || {};
     }
-
-
-    const cin = cinRecive['m2m:cin'] || {};
 
     AlarmService.userAlarmGenerate({
       deviceType: device.type_name,
@@ -253,8 +252,8 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
               description: AlarmItemsRepository.ADS.nameToData[originRecive['m2m:cin'].con.alarm_item]?.description ?? '알수없음'
             },
             {
-              ...cin.con,
-              description: AlarmItemsRepository.ADS.nameToData[cin.con.alarm_item]?.description ?? '알수없음'
+              ...cinRecive.con,
+              description: AlarmItemsRepository.ADS.nameToData[cinRecive.con.alarm_item]?.description ?? '알수없음'
             }
           )
         }
@@ -262,9 +261,9 @@ const updateSetting = wrapAsyncDBController(async (req, res) => {
     });
 
     res.success(SUCCESS_CODES.UPDATE_SETTING, {
-      lt: cin.lt,
-      rn: cin.rn,
-      con: cin.con
+      lt: cinRecive.lt,
+      rn: cinRecive.rn,
+      con: cinRecive.con
     });
   }
   catch (err) {
