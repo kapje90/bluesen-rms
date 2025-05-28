@@ -230,7 +230,7 @@ class Device {
     cl_val: '잔류염소(1)',
     tu_val: '탁도(1)',
     ec_val: '전기전도도(1)',
-    watertemp_val: '수온(1)',
+    watertemp_val: '수온',
     color_val: '수질계 색도(1)',
     ph2_val: '수소이온(2)',
     cl2_val: '잔류염소(2)',
@@ -383,52 +383,44 @@ class Device {
       };
       this.elements.forEach(element => {
         let index = 0;
-        if (data.ph_val !== undefined && index < 3) {
+        if (!isNaN(data.ph_val) && data.ph_val !== 0 && index < 3) {
           updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['ph_val'], data.ph_val);
           index += 1;
         }
-        if (data.cl_val !== undefined && index < 3) {
+        if (!isNaN(data.cl_val) && data.cl_val !== 0 && index < 3) {
           updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['cl_val'], data.cl_val);
           index += 1;
         }
-        if (data.tu_val !== undefined && index < 3) {
+        if (!isNaN(data.tu_val) && data.tu_val !== 0 && index < 3) {
           updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['tu_val'], data.tu_val);
           index += 1;
         }
-        if (data.ec_val !== undefined && index < 3) {
+        if (!isNaN(data.ec_val) && data.ec_val !== 0 && index < 3) {
           updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['ec_val'], data.ec_val);
           index += 1;
         }
-        if (data.watertemp_val !== undefined && index < 3) {
-          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['watertemp_val'], data.watertemp_val);
-          index += 1;
-        }
-        if (data.color_val !== undefined && index < 3) {
-          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['color_val'], data.color_val);
-          index += 1;
-        }
-        if (data.ph2_val !== undefined && index < 3) {
+        if (!isNaN(data.ph2_val) && data.ph2_val !== 0 && index < 3) {
           updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['ph2_val'], data.ph2_val);
           index += 1;
         }
-        if (data.cl2_val !== undefined && index < 3) {
+        if (!isNaN(data.cl2_val) && data.cl2_val !== 0 && index < 3) {
           updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['cl2_val'], data.cl2_val);
           index += 1;
         }
-        if (data.tu2_val !== undefined && index < 3) {
+        if (!isNaN(data.tu2_val) && data.tu2_val !== 0 && index < 3) {
           updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['tu2_val'], data.tu2_val);
           index += 1;
         }
-        if (data.ec2_val !== undefined && index < 3) {
+        if (!isNaN(data.ec2_val) && data.ec2_val !== 0 && index < 3) {
           updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['ec2_val'], data.ec2_val);
           index += 1;
         }
-        if (data.watertemp2_val !== undefined && index < 3) {
-          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['watertemp2_val'], data.watertemp2_val);
+        if (!isNaN(data.watertemp_val) && data.watertemp_val !== 0 && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['watertemp_val'], data.watertemp_val);
           index += 1;
         }
-        if (data.color2_val !== undefined && index < 3) {
-          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['color2_val'], data.color2_val);
+        if (!isNaN(data.watertemp2_val) && data.watertemp2_val !== 0 && index < 3) {
+          updateValue(element, `sensor-${index + 1}`, this.UCXKeyToTitle['watertemp2_val'], data.watertemp2_val);
           index += 1;
         }
       });
