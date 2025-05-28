@@ -828,6 +828,8 @@ dataSelectButtonList.forEach(btn => {
     updateDataRangeText();
   });
 });
+const dataSelectButton = document.querySelector('.page_name.data_tendency .select_btn .btn.active')
+dataSelectButton.click();
 const downloadBtn = document.querySelector('.page_name.data_tendency .select_btn .download_style');
 downloadBtn.addEventListener('click', async (e) => {
   const { minLabel, maxLabel } = getMinMaxLabels();
