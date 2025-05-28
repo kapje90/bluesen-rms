@@ -2351,11 +2351,13 @@ const renormalizeAllData = () => {
 
   myChart.data.datasets.forEach((dataset, index) => {
     const key = Object.keys(dataRanges)[index];
-    const { min, max } = dataRanges[key];
+    if (key !== undefined) {
+      const { min, max } = dataRanges[key];
 
-    dataset.data = myChart.originalData.map(data =>
-      minMaxNormalize(data[key], min, max)
-    );
+      dataset.data = myChart.originalData.map(data =>
+        minMaxNormalize(data[key], min, max)
+      );
+    }
   });
 };
 

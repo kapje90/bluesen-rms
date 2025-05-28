@@ -137,12 +137,14 @@ const renormalizeAllData = () => {
   if (!myChart.originalData || !myChart.originalData.length) return;
 
   myChart.data.datasets.forEach((dataset, index) => {
-    const key = btnToSensor[index]
-    const { min, max } = dataRanges[key];
+    const key = btnToSensor[index];
+    if (key !== undefined) {
+      const { min, max } = dataRanges[key];
 
-    dataset.data = myChart.originalData.map(data =>
-      minMaxNormalize(data[key], min, max)
-    );
+      dataset.data = myChart.originalData.map(data =>
+        minMaxNormalize(data[key], min, max)
+      );
+    }
   });
 };
 
@@ -828,7 +830,7 @@ dataSelectButtonList.forEach(btn => {
     updateDataRangeText();
   });
 });
-const dataSelectButton = document.querySelector('.page_name.data_tendency .select_btn .btn.active')
+const dataSelectButton = document.querySelector('.page_name.data_tendency .select_btn .btn.active');
 dataSelectButton.click();
 const downloadBtn = document.querySelector('.page_name.data_tendency .select_btn .download_style');
 downloadBtn.addEventListener('click', async (e) => {
