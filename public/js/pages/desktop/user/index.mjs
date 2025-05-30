@@ -556,7 +556,7 @@ const excelDownloadBtn = document.getElementById('excel-download-btn');
 const excelDownloadQuery = excelDownloadBtn.getAttribute('query');
 excelDownloadBtn.addEventListener('click', (e) => {
   if (!confirm('사용자 리스트를 다운로드하시겠습니까?')) return;
-  const url = `api/users?${excelDownloadQuery}&mode=download`;
+  const url = `api/users?${excelDownloadQuery}&mode=download&format=xlsx`;
   const method = 'GET';
 
   authenticatedFetch(url, {

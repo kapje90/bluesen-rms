@@ -3131,7 +3131,7 @@ excelDownloadBtn.addEventListener('click', (e) => {
 
   const startQuery = chartState.tendencyTimeRange.start.toISOString();
   const endQuery = chartState.tendencyTimeRange.end.toISOString();
-  const url = `/api/devices/ADS/${srn}/AIDI?mode=download&start=${startQuery}&end=${endQuery}`;
+  const url = `/api/devices/ADS/${srn}/AIDI?mode=download&format=xlsx&start=${startQuery}&end=${endQuery}`;
   const method = 'GET';
 
   authenticatedFetch(url, {

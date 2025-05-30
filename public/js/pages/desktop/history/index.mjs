@@ -53,7 +53,7 @@ const excelDownloadBtn = document.getElementById('excel-download-btn');
 const excelDownloadQuery = excelDownloadBtn.getAttribute('query');
 excelDownloadBtn.addEventListener('click', (e) => {
   if (!confirm('경보 이력을 다운로드하시겠습니까?')) return;
-  const url = `api/devices/history/alarm?${excelDownloadQuery}&mode=download`;
+  const url = `api/devices/history/alarm?${excelDownloadQuery}&mode=download&format=xlsx`;
   const method = 'GET';
 
   authenticatedFetch(url, {

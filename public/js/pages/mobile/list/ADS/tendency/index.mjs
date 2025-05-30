@@ -877,7 +877,7 @@ downloadBtn.addEventListener('click', async (e) => {
 
   const startQuery = start.toISOString();
   const endQuery = end.toISOString();
-  const url = `/api/devices/ADS/${srn}/AIDI?mode=download&start=${startQuery}&end=${endQuery}`;
+  const url = `/api/devices/ADS/${srn}/AIDI?mode=download&format=xlsx&start=${startQuery}&end=${endQuery}`;
   const method = 'GET';
 
   authenticatedFetch(url, {
