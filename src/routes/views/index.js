@@ -49,6 +49,13 @@ router.get('/list/ADS/:deviceSrn',
   DesktopViewController.list.ADS
 );
 
+router.get('/list/UCX/:deviceSrn',
+  requireAccessTokenWithRefresh({
+    checkRole: "USER",
+  }),
+  DesktopViewController.list.UCX
+);
+
 router.get('/monitoring',
   requireAccessTokenWithRefresh({
     checkRole: 'SUPER_ADMIN'
