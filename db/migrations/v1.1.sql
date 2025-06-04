@@ -11,7 +11,7 @@ SET @VERSION_DESCRIPTION = '1. db_version 테이블에 description 컬럼 추가
 2. rms_device_type 테이블의 TU90을 UCX로, AQUA2000-5X를 AQUA20005X로 변경 및 Aqua2000-6p, P2, P3 타입 추가
 3. rms_device 테이블에 extra_json 컬럼 추가
 4. rms_alarm_items 테이블에 device_type을 기본키에 추가 및 새 장치 타입 지원
-5. rms_user_default_setting의 "alarm" 기본값 수정, rms_user_setting 에 `ADS.` 접두사 추가';
+5. rms_user_default_setting의 "alarm" 기본값 수정, rms_user_setting 에 `ADS.` 접두사 추가, UCX 기본값 추가';
 
 -- 마이그레이션 시작
 DELIMITER //
@@ -163,9 +163,9 @@ BEGIN
             ('SETTING', 7, 2, 3, '장치설정', b'1');
             --
 
-            -- 5. rms_user_default_setting의 "alarm" 기본값 수정, rms_user_setting 에 `ADS.` 접두사 추가
+            -- 5. rms_user_default_setting의 "alarm" 기본값 수정, rms_user_setting 에 `ADS.` 접두사 추가, UCX 기본값 추가
             UPDATE rms_user_default_setting
-            SET json = '["1","2","3","4","5","6","7","8","9","CONTROL","ADS.i5_cl_val","ADS.i5_ec_val","ADS.i5_ph_val","ADS.i5_tu_val","ADS.i5_water_temp_val","ADS.i5_comm_stts"]'
+            SET json = '["1","2","3","4","5","6","7","8","9","CONTROL","ADS.i5_cl_val","ADS.i5_ec_val","ADS.i5_ph_val","ADS.i5_tu_val","ADS.i5_water_temp_val","ADS.i5_comm_stts", "UCX.ph_val", "UCX.cl_val", "UCX.tu_val", "UCX.ec_val", "UCX.watertemp_val", "UCX.ph2_val", "UCX.cl2_val", "UCX.tu2_val", "UCX.ec2_val"]'
             WHERE `key` = 'alarm';
             UPDATE rms_user_setting
             SET json = REGEXP_REPLACE(json, '"([a-zA-Z0-9]+_[a-zA-Z0-9_]+)"', '"ADS.\\1"');
