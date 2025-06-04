@@ -2088,7 +2088,6 @@ const renormalizeAllData = () => {
 
     if (key !== undefined) {
       const { min, max } = dataRanges[key];
-
       dataset.data = myChart.originalData.map(data =>
         minMaxNormalize(data[key], min, max)
       );
@@ -2797,7 +2796,6 @@ const updateChartTimeRange = async (end, hours) => {
         let updated = false;
         for (const data of newData) {
           if (addDataToChart(data)) {
-
             updated = true;
           }
         }
@@ -2897,13 +2895,40 @@ try {
 
     let updated = false;
     for (const data of initialData) {
+      if (!btnToSensor.length) {
+        if (data.ph_val !== undefined && data.ph_val !== 0 && btnToSensor.length < 3)
+          btnToSensor.push('ph_val');
+        if (data.cl_val !== undefined && data.cl_val !== 0 && btnToSensor.length < 3)
+          btnToSensor.push('cl_val');
+        if (data.tu_val !== undefined && data.tu_val !== 0 && btnToSensor.length < 3)
+          btnToSensor.push('tu_val');
+        if (data.ec_val !== undefined && data.ec_val !== 0 && btnToSensor.length < 3)
+          btnToSensor.push('ec_val');
+        if (data.ph2_val !== undefined && data.ph2_val !== 0 && btnToSensor.length < 3)
+          btnToSensor.push('ph2_val');
+        if (data.cl2_val !== undefined && data.cl2_val !== 0 && btnToSensor.length < 3)
+          btnToSensor.push('cl2_val');
+        if (data.tu2_val !== undefined && data.tu2_val !== 0 && btnToSensor.length < 3)
+          btnToSensor.push('tu2_val');
+        if (data.ec2_val !== undefined && data.ec2_val !== 0 && btnToSensor.length < 3)
+          btnToSensor.push('ec2_val');
+        if (data.watertemp_val !== undefined && data.watertemp_val !== 0 && btnToSensor.length < 3)
+          btnToSensor.push('watertemp_val');
+        if (data.watertemp2_val !== undefined && data.watertemp2_val !== 0 && btnToSensor.length < 3)
+          btnToSensor.push('watertemp2_val');
+
+        for (const [index, key] of btnToSensor.entries()) {
+          myChart.data.datasets[index].label = keyToInfo[key].title;
+        }
+      }
+
       if (addDataToChart(data)) {
-        renormalizeAllData();
         updated = true;
       }
     }
 
     if (updated) {
+      renormalizeAllData();
       myChart.update();
       btnLabelUpdate();
     }
