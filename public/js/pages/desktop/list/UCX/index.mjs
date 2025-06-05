@@ -77,12 +77,12 @@ const getDateBefore2Hour = () => {
 };
 
 const checkLongtimeAgo = () => {
-  // const diDt = getDiDt(dashboardView);
   const aiDt = getAiDt(dashboardView);
+  const diDt = getDiDt(dashboardView);
 
   const before2Hour = getDateBefore2Hour();
 
-  if (aiDt < before2Hour) {
+  if (aiDt < before2Hour && diDt < before2Hour) {
     dashboardView.querySelector(`[key="i5_comm_stts"].line`).classList.add('problem');
     dashboardView.querySelector(`[key="plc_comm_stts"].line`).classList.add('problem');
   }
@@ -620,6 +620,8 @@ const updateDigitalData = (data, dt) => {
       updateDataRangeText(chartState.currentRange.start, chartState.currentRange.limitRange.end);
     }
   }
+
+  checkLongtimeAgo();
 
   // 캐쉬 갱신
   Object.assign(DI_CACHE, data);

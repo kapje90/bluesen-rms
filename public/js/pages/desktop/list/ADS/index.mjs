@@ -77,13 +77,18 @@ const getDateBefore2Hour = () => {
 };
 
 const checkLongtimeAgo = () => {
+  const aiDt = getAiDt(dashboardView);
   const diDt = getDiDt(dashboardView);
 
   const before2Hour = getDateBefore2Hour();
 
-  if (diDt < before2Hour) {
+  if (aiDt < before2Hour && diDt < before2Hour) {
     dashboardView.querySelector(`[key="i5_comm_stts"].line`).classList.add('problem');
     dashboardView.querySelector(`[key="plc_comm_stts"].line`).classList.add('problem');
+  }
+  else {
+    dashboardView.querySelector(`[key="i5_comm_stts"].line`).classList.remove('problem');
+    dashboardView.querySelector(`[key="plc_comm_stts"].line`).classList.remove('problem');
   }
 };
 
@@ -204,6 +209,8 @@ const updateAnalogData = (data, dt) => {
       updateDataRangeText(chartState.currentRange.start, chartState.currentRange.limitRange.end);
     }
   }
+
+  checkLongtimeAgo();
 
   Object.assign(AI_CACHE, data);
   return true;
