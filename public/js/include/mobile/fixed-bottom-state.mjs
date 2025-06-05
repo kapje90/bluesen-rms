@@ -37,8 +37,8 @@ const tdTypes = {
   ],
 };
 const tdType = tdTypes[deviceType];
-const TYPE_OF_COMM = ['ADS'];
-const isCommType = TYPE_OF_COMM.includes(deviceType);
+// const TYPE_OF_COMM = ['ADS'];
+// const isCommType = TYPE_OF_COMM.includes(deviceType);
 
 socket.on("connect", () => {
   socket.emit("subToDevice", { srn, tdType });
@@ -75,11 +75,11 @@ const checkLongtimeAgo = () => {
 
   const before2Hour = getDateBefore2Hour();
 
-  if (diDt < before2Hour && (!isCommType || aiDt < before2Hour)) {
+  if (diDt < before2Hour || aiDt < before2Hour) {
     i5ToPlc.classList.add('problem');
     plcToApp.classList.add('problem');
   }
-  else if (!isCommType) {
+  else {
     i5ToPlc.classList.remove('problem');
     plcToApp.classList.remove('problem');
   }
@@ -96,22 +96,22 @@ const updateDigitalData = (data, dt) => {
   if (parsedDt <= getDiDt(fixedBottomState)) return false;
   setDiDt(fixedBottomState, parsedDt.getTime());
 
-  if (data.i5_comm_stts === true) {
-    i5ToPlc.classList.remove('problem');
-  }
-  else {
-    i5ToPlc.classList.add('problem');
-  }
+  // if (data.i5_comm_stts === true) {
+  //   i5ToPlc.classList.remove('problem');
+  // }
+  // else {
+  //   i5ToPlc.classList.add('problem');
+  // }
 
-  if (data.plc_comm_stts === true) {
-    plcToApp.classList.remove('problem');
-  }
-  else {
-    plcToApp.classList.add('problem');
-  }
+  // if (data.plc_comm_stts === true) {
+  //   plcToApp.classList.remove('problem');
+  // }
+  // else {
+  //   plcToApp.classList.add('problem');
+  // }
 
-  lastData.plc_comm_stts = data.plc_comm_stts;
-  lastData.i5_comm_stts = data.i5_comm_stts;
+  // lastData.plc_comm_stts = data.plc_comm_stts;
+  // lastData.i5_comm_stts = data.i5_comm_stts;
 
   checkLongtimeAgo();
 };

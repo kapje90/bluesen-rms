@@ -536,18 +536,18 @@ const updateDigitalData = (data, dt) => {
   // 잔류염소세정
   updateCleaner('i5_cl_cleaning_stts', data.i5_cl_cleaning_stts);
 
-  const updateCommStts = (key, value) => {
-    for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
-      const targetElements = mainElement.querySelectorAll(`[key="${key}"].line`);
-      for (const targetElement of targetElements) {
-        if (value) targetElement.classList.remove('problem');
-        else targetElement.classList.add('problem');
-      }
-    }
-  };
+  // const updateCommStts = (key, value) => {
+  //   for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
+  //     const targetElements = mainElement.querySelectorAll(`[key="${key}"].line`);
+  //     for (const targetElement of targetElements) {
+  //       if (value) targetElement.classList.remove('problem');
+  //       else targetElement.classList.add('problem');
+  //     }
+  //   }
+  // };
 
-  updateCommStts('plc_comm_stts', data.plc_comm_stts);  // 현장장비 통신상태
-  updateCommStts('i5_comm_stts', data.i5_comm_stts);    // 수질계측기 통신상태
+  // updateCommStts('plc_comm_stts', data.plc_comm_stts);  // 현장장비 통신상태
+  // updateCommStts('i5_comm_stts', data.i5_comm_stts);    // 수질계측기 통신상태
   // 연결상태 시간 갱신
   dashboardView.querySelector('[key="di-update-date"]').textContent =
     parsedDt.toISOString().slice(0, 10);
