@@ -42,6 +42,7 @@ socket.on('connect', () => {
   document.querySelectorAll('.contents .item_wrap .item').forEach(item => {
     const srn = item.getAttribute('srn');
     const alarmId = item.getAttribute('key');
+    const deviceType = item.getAttribute('deviceType');
     const isClear = item.getAttribute('alarm_state') === '0';
     if (!observers.has(`${srn}/${alarmId}`)) {
       if (isClear) {
@@ -50,12 +51,12 @@ socket.on('connect', () => {
       else {
         socket.emit("subToDevice", {
           srn,
-          tdType: TargetDataType.ADS.ALARM_MONITOR,
+          tdType: TargetDataType[deviceType].ALARM_MONITOR,
           detail: alarmId
         });
         socket.emit("subToDevice", {
           srn,
-          tdType: TargetDataType.ADS.ALARM_MONITOR,
+          tdType: TargetDataType[deviceType].ALARM_MONITOR,
           detail: `${alarmId}/recog`
         });
       }
@@ -414,12 +415,12 @@ const createAlarm = (data) => {
   if (data.alarm_state === 1) {
     socket.emit("subToDevice", {
       srn: data.srn,
-      tdType: TargetDataType.ADS.ALARM_MONITOR,
+      tdType: TargetDataType[data.deviceType].ALARM_MONITOR,
       detail: data.key
     });
     socket.emit("subToDevice", {
       srn: data.srn,
-      tdType: TargetDataType.ADS.ALARM_MONITOR,
+      tdType: TargetDataType[data.deviceType].ALARM_MONITOR,
       detail: `${data.key}/recog`
     });
   }

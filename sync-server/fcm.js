@@ -255,10 +255,11 @@ const processFindDataAfterContainerSubscription = async (cache, noti, device, cn
 const processFCMNotification = async (device, body, cntRn) => {
   const tokenObjectList = await withConnection(async (conn) => {
     const sessionRep = new SessionRepository(conn);
+    const prefix = body.con.alarm_item.includes('_') ? `${device.type_name}.` : ''
     return await sessionRep.findFCMTokensByDeviceSrnAndAlarmConfig(
       device.srn,
       body.con.alarm_level,
-      `${device.type_name}.${body.con.alarm_item}`
+      `${prefix}${body.con.alarm_item}`
     );
   });
   const uIdxList = new Set();
