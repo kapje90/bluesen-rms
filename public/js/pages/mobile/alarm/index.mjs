@@ -403,7 +403,7 @@ const createAlarm = (data) => {
 
   // alarmItem.addEventListener('click', alarmItemClick);
   const recogBtn = alarmItem.querySelector('.tag.occurrence_0, .tag.occurrence_1')
-  if(recogBtn) {
+  if (recogBtn) {
     recogBtn.addEventListener('click', alarmRecognitionAction);
     recogBtn.click();
   }
@@ -750,3 +750,126 @@ document.querySelectorAll('.contents .item_wrap .item').forEach(item => {
   const alarm = new Alarm(item);
   alarm.setAlarmLevel(alarm._getAttribute('alarm_level'));
 });
+
+
+
+
+
+
+
+
+
+
+const alarmItem = document.querySelector('.alarm_item');
+const allBtn = alarmItem.querySelector('.all_close_btn');
+const listWrap = alarmItem.querySelector('.list_wrap');
+
+function slideToggle(element, duration = 200) {
+    if (element.style.display === 'none' || !element.style.display) {
+        slideDown(element, duration);
+    } else {
+        slideUp(element, duration);
+    }
+}
+
+function slideUp(element, duration = 200) {
+    element.style.transitionProperty = 'height, margin, padding';
+    element.style.transitionDuration = duration + 'ms';
+    element.style.boxSizing = 'border-box';
+    element.style.height = element.offsetHeight + 'px';
+    element.offsetHeight; // 리플로우 강제 발생
+    element.style.overflow = 'hidden';
+    element.style.height = '0';
+    element.style.paddingTop = '0';
+    element.style.paddingBottom = '0';
+    element.style.marginTop = '0';
+    element.style.marginBottom = '0';
+    
+    setTimeout(() => {
+        element.style.display = 'none';
+        element.style.removeProperty('height');
+        element.style.removeProperty('padding-top');
+        element.style.removeProperty('padding-bottom');
+        element.style.removeProperty('margin-top');
+        element.style.removeProperty('margin-bottom');
+        element.style.removeProperty('overflow');
+        element.style.removeProperty('transition-duration');
+        element.style.removeProperty('transition-property');
+    }, duration);
+}
+
+function slideDown(element, duration = 200) {
+    element.style.removeProperty('display');
+    let display = window.getComputedStyle(element).display;
+    if (display === 'none') display = 'block';
+    element.style.display = display;
+    
+    const height = element.offsetHeight;
+    element.style.overflow = 'hidden';
+    element.style.height = '0';
+    element.style.paddingTop = '0';
+    element.style.paddingBottom = '0';
+    element.style.marginTop = '0';
+    element.style.marginBottom = '0';
+    element.offsetHeight;
+    element.style.boxSizing = 'border-box';
+    element.style.transitionProperty = 'height, margin, padding';
+    element.style.transitionDuration = duration + 'ms';
+    element.style.height = height + 'px';
+    element.style.removeProperty('padding-top');
+    element.style.removeProperty('padding-bottom');
+    element.style.removeProperty('margin-top');
+    element.style.removeProperty('margin-bottom');
+    
+    setTimeout(() => {
+        element.style.removeProperty('height');
+        element.style.removeProperty('overflow');
+        element.style.removeProperty('transition-duration');
+        element.style.removeProperty('transition-property');
+    }, duration);
+}
+
+function updateAllToggleText() {
+    const visibleBoxes = alarmItem.querySelectorAll('.box_wrap');
+    const isAnyOpen = Array.from(visibleBoxes).some(box => 
+        box.style.display !== 'none' && window.getComputedStyle(box).display !== 'none'
+    );
+    
+    const spanElement = allBtn.querySelector('span');
+    spanElement.textContent = isAnyOpen ? '닫기' : '열기';
+    listWrap.classList.toggle('active', isAnyOpen);
+}
+
+alarmItem.addEventListener('click', function(e) {
+    if (e.target.closest('.box_top_tit')) {
+        const btn = e.target.closest('.box_top_tit');
+        const boxWrap = btn.closest('.box_outer_wrap').querySelector('.box_wrap');
+        
+        slideToggle(boxWrap, 200);
+        
+        setTimeout(() => {
+            btn.classList.toggle('active');
+            updateAllToggleText();
+        }, 220);
+    }
+});
+
+allBtn.addEventListener('click', function() {
+    const spanText = allBtn.querySelector('span').textContent;
+    const isOpen = spanText === '닫기';
+    
+    const allBoxWraps = alarmItem.querySelectorAll('.box_wrap');
+    const allBoxTitles = alarmItem.querySelectorAll('.box_top_tit');
+    
+    if (isOpen) {
+        allBoxWraps.forEach(box => slideUp(box, 200));
+        allBoxTitles.forEach(title => title.classList.remove('active'));
+    } else {
+        allBoxWraps.forEach(box => slideDown(box, 200));
+        allBoxTitles.forEach(title => title.classList.add('active'));
+    }
+
+    setTimeout(updateAllToggleText, 220);
+});
+
+updateAllToggleText();

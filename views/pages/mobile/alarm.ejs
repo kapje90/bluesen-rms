@@ -177,16 +177,48 @@
 						<% } %>
 					</div>
 				</div>
-				<div class="item item03">
-					<div class="title">경보 항목</div>
-					<div class="box_wrap">
-						<% for(const item of ADSAlarmItems.filter(value => value.type_name === 'System')) { %>
-							<label class="box">
-								<input name="type03" type="checkbox" key="ADS.<%=item.name%>"></input>
-								<div class="text"><%=item.description%></div>
-							</label>
-						<% } %>
+				<div class="item item03 alarm_item">
+					<div class="title">
+						<div class="left">경보 항목</div>
+						<button type="button" class="right all_close_btn">
+							전체<span>열기</span>
+						</button>
 					</div>
+					<div class="list_wrap">
+						<div class="box_outer_wrap">
+							<button type="button" class="box_top_tit">
+								<div class="toggle_tit">ADS</div>
+								<div class="toggle_btn">
+									<img src="/images/mobile/icon_toggle_arrow_white.svg" alt="">
+								</div>
+							</button>
+							<div class="box_wrap">
+								<% for(const item of ADSAlarmItems.filter(value => value.type_name === 'System')) { %>
+									<label class="box">
+										<input name="type03" type="checkbox" key="ADS.<%=item.name%>"></input>
+										<div class="text"><%=item.description%></div>
+									</label>
+								<% } %>
+							</div>
+						</div>
+						<div class="box_outer_wrap">
+							<button type="button" class="box_top_tit">
+								<div class="toggle_tit">UCX</div>
+								<div class="toggle_btn">
+									<img src="/images/mobile/icon_toggle_arrow_white.svg" alt="">
+								</div>
+							</button>
+							<div class="box_wrap">
+								<% for(const item of UCXAlarmItems.filter(value => value.type_name === 'System')) { %>
+									<label class="box">
+										<input name="type03" type="checkbox" key="UCX.<%=item.name%>"></input>
+										<div class="text"><%=item.description%></div>
+									</label>
+								<% } %>
+							</div>
+						</div>
+					</div>
+					
 				</div>
 				<div class="item item02">
 					<div class="title">이벤트 종류</div>
