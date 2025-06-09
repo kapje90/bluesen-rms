@@ -765,75 +765,72 @@ const alarmItem = document.querySelector('.alarm_item');
 const allBtn = alarmItem.querySelector('.all_close_btn');
 const listWrap = alarmItem.querySelector('.list_wrap');
 
-function slideToggle(element, duration = 200) {
-    if (element.style.display === 'none' || !element.style.display) {
-        slideDown(element, duration);
+function slideToggle(element, duration = 300, callback) {
+    if (element.style.display === 'none' || window.getComputedStyle(element).display === 'none') {
+        slideDown(element, duration, callback);
     } else {
-        slideUp(element, duration);
+        slideUp(element, duration, callback);
     }
 }
 
-function slideUp(element, duration = 200) {
-    element.style.transitionProperty = 'height, margin, padding';
-    element.style.transitionDuration = duration + 'ms';
-    element.style.boxSizing = 'border-box';
-    element.style.height = element.offsetHeight + 'px';
-    element.offsetHeight; // 리플로우 강제 발생
+function slideUp(element, duration = 300, callback) {
+    element.style.transition = `height ${duration}ms ease, opacity ${duration}ms ease`;
     element.style.overflow = 'hidden';
-    element.style.height = '0';
-    element.style.paddingTop = '0';
-    element.style.paddingBottom = '0';
-    element.style.marginTop = '0';
-    element.style.marginBottom = '0';
+    element.style.height = element.offsetHeight + 'px';
+    element.style.opacity = '1';
     
-    setTimeout(() => {
+    // 다음 프레임에서 애니메이션 시작
+    requestAnimationFrame(() => {
+        element.style.height = '0px';
+        element.style.opacity = '0';
+    });
+    
+    const cleanup = () => {
         element.style.display = 'none';
         element.style.removeProperty('height');
-        element.style.removeProperty('padding-top');
-        element.style.removeProperty('padding-bottom');
-        element.style.removeProperty('margin-top');
-        element.style.removeProperty('margin-bottom');
+        element.style.removeProperty('opacity');
         element.style.removeProperty('overflow');
-        element.style.removeProperty('transition-duration');
-        element.style.removeProperty('transition-property');
-    }, duration);
+        element.style.removeProperty('transition');
+        if (callback) callback();
+    };
+    
+    element.addEventListener('transitionend', cleanup, { once: true });
+    // fallback for safety
+    setTimeout(cleanup, duration + 50);
 }
 
-function slideDown(element, duration = 200) {
-    element.style.removeProperty('display');
-    let display = window.getComputedStyle(element).display;
-    if (display === 'none') display = 'block';
-    element.style.display = display;
-    
-    const height = element.offsetHeight;
+function slideDown(element, duration = 300, callback) {
+    element.style.display = 'block';
+    element.style.height = '0px';
+    element.style.opacity = '0';
     element.style.overflow = 'hidden';
-    element.style.height = '0';
-    element.style.paddingTop = '0';
-    element.style.paddingBottom = '0';
-    element.style.marginTop = '0';
-    element.style.marginBottom = '0';
-    element.offsetHeight;
-    element.style.boxSizing = 'border-box';
-    element.style.transitionProperty = 'height, margin, padding';
-    element.style.transitionDuration = duration + 'ms';
-    element.style.height = height + 'px';
-    element.style.removeProperty('padding-top');
-    element.style.removeProperty('padding-bottom');
-    element.style.removeProperty('margin-top');
-    element.style.removeProperty('margin-bottom');
     
-    setTimeout(() => {
+    const targetHeight = element.scrollHeight;
+    element.style.transition = `height ${duration}ms ease, opacity ${duration}ms ease`;
+    
+    // 다음 프레임에서 애니메이션 시작
+    requestAnimationFrame(() => {
+        element.style.height = targetHeight + 'px';
+        element.style.opacity = '1';
+    });
+    
+    const cleanup = () => {
         element.style.removeProperty('height');
+        element.style.removeProperty('opacity');
         element.style.removeProperty('overflow');
-        element.style.removeProperty('transition-duration');
-        element.style.removeProperty('transition-property');
-    }, duration);
+        element.style.removeProperty('transition');
+        if (callback) callback();
+    };
+    
+    element.addEventListener('transitionend', cleanup, { once: true });
+    // fallback for safety
+    setTimeout(cleanup, duration + 50);
 }
 
 function updateAllToggleText() {
     const visibleBoxes = alarmItem.querySelectorAll('.box_wrap');
     const isAnyOpen = Array.from(visibleBoxes).some(box => 
-        box.style.display !== 'none' && window.getComputedStyle(box).display !== 'none'
+        window.getComputedStyle(box).display !== 'none' && box.offsetHeight > 0
     );
     
     const spanElement = allBtn.querySelector('span');
@@ -841,20 +838,30 @@ function updateAllToggleText() {
     listWrap.classList.toggle('active', isAnyOpen);
 }
 
+// 개별 토글 - 이벤트 위임 사용
 alarmItem.addEventListener('click', function(e) {
     if (e.target.closest('.box_top_tit')) {
         const btn = e.target.closest('.box_top_tit');
         const boxWrap = btn.closest('.box_outer_wrap').querySelector('.box_wrap');
         
-        slideToggle(boxWrap, 200);
+        // 현재 상태 확인 (닫히는 중인지 열리는 중인지)
+        const isCurrentlyVisible = window.getComputedStyle(boxWrap).display !== 'none' && boxWrap.offsetHeight > 0;
         
-        setTimeout(() => {
-            btn.classList.toggle('active');
+        slideToggle(boxWrap, 300, () => {
+            // 애니메이션 완료 후 상태에 따라 클래스 설정
+            if (isCurrentlyVisible) {
+                // 닫혔으므로 active 제거
+                btn.classList.remove('active');
+            } else {
+                // 열렸으므로 active 추가
+                btn.classList.add('active');
+            }
             updateAllToggleText();
-        }, 220);
+        });
     }
 });
 
+// 전체 열기/닫기 토글
 allBtn.addEventListener('click', function() {
     const spanText = allBtn.querySelector('span').textContent;
     const isOpen = spanText === '닫기';
@@ -862,15 +869,28 @@ allBtn.addEventListener('click', function() {
     const allBoxWraps = alarmItem.querySelectorAll('.box_wrap');
     const allBoxTitles = alarmItem.querySelectorAll('.box_top_tit');
     
+    let completedAnimations = 0;
+    const totalAnimations = allBoxWraps.length;
+    
+    const onAnimationComplete = () => {
+        completedAnimations++;
+        if (completedAnimations === totalAnimations) {
+            updateAllToggleText();
+        }
+    };
+    
     if (isOpen) {
-        allBoxWraps.forEach(box => slideUp(box, 200));
+        allBoxWraps.forEach(box => {
+            slideUp(box, 300, onAnimationComplete);
+        });
         allBoxTitles.forEach(title => title.classList.remove('active'));
     } else {
-        allBoxWraps.forEach(box => slideDown(box, 200));
+        allBoxWraps.forEach(box => {
+            slideDown(box, 300, onAnimationComplete);
+        });
         allBoxTitles.forEach(title => title.classList.add('active'));
     }
-
-    setTimeout(updateAllToggleText, 220);
 });
 
+// 초기 상태 반영
 updateAllToggleText();
