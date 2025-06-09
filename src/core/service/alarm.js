@@ -245,7 +245,7 @@ class AlarmService {
       if (isInt)
         acc.alarmLevels.push(parseInt(curr, 10));
       else
-        acc.alarmItems.push(curr);
+        acc.alarmItems.push(curr.includes('.') ? curr.split('.').pop() : curr);
 
       return acc;
     }, { alarmLevels: [], alarmItems: [] });
