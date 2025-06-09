@@ -150,9 +150,9 @@ class Device {
   checkLongtimeAgo() {
     const aiDt = this.getAiDt();
     const diDt = this.getDiDt();
-    
+
     const before2Hour = getDateBefore2Hour();
-    
+
     let isConnected = true;
     if (aiDt < before2Hour && diDt < before2Hour) isConnected = false;
     // TODO: 가끔 장치 연결 표시가 이상하게 뜰 때가 있음 그때를 위한 로그, 버그 수정후 삭제해야함
@@ -185,7 +185,7 @@ class Device {
     if (parsedDt <= this.getAiDt()) return false;
     this.setAiDt(parsedDt.getTime());
 
-    if(data === null) {
+    if (data === null) {
       openFailPop(`${this.getSrn()}장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.`)
       return false;
     }
@@ -221,7 +221,7 @@ class Device {
     if (parsedDt <= this.getDiDt()) return false;
     this.setDiDt(parsedDt.getTime());
 
-    if(data === null) {
+    if (data === null) {
       openFailPop(`${this.getSrn()}장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.`)
       return false;
     }
@@ -374,7 +374,9 @@ class MarkerManager {
     const bounds = new kakao.maps.LatLngBounds();
     const markers = this.clusterer.getMarkers();
     markers.forEach(marker => {
-      bounds.extend(marker.getPosition());
+      const pos = marker.getPosition();
+      if (!(pos.La < 124 || pos.La > 132 || pos.Ma < 33 || pos.Ma > 43))
+        bounds.extend(pos);
     });
 
     if (!markers.length) {
@@ -501,7 +503,7 @@ const createMap = () => {
 const checkTimer = setInterval(
   () => {
     const srns = getAllDeviceSrns();
-    for(const srn of srns) {
+    for (const srn of srns) {
       const device = getDeviceBySrn(srn);
       device.checkLongtimeAgo()
     }

@@ -391,7 +391,9 @@ class MarkerManager {
     const bounds = new kakao.maps.LatLngBounds();
     const markers = this.clusterer.getMarkers();
     markers.forEach(marker => {
-      bounds.extend(marker.getPosition());
+      const pos = marker.getPosition();
+      if (!(pos.La < 124 || pos.La > 132 || pos.Ma < 33 || pos.Ma > 43))
+        bounds.extend(pos);
     });
 
     if (!markers.length) {
