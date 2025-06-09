@@ -776,5 +776,138 @@ pageRightBtn.addEventListener('click', () => {
   redirect(currentURL.toString());
 });
 
+const alarmItem = document.querySelector('.alarm_item');
+const allBtn = alarmItem.querySelector('.all_close_btn');
+const listWrap = alarmItem.querySelector('.list_wrap');
+
+function slideToggle(element, duration = 300, callback) {
+    if (element.style.display === 'none' || window.getComputedStyle(element).display === 'none') {
+        slideDown(element, duration, callback);
+    } else {
+        slideUp(element, duration, callback);
+    }
+}
+
+function slideUp(element, duration = 300, callback) {
+    element.style.transition = `height ${duration}ms ease, opacity ${duration}ms ease`;
+    element.style.overflow = 'hidden';
+    element.style.height = element.offsetHeight + 'px';
+    element.style.opacity = '1';
+    
+    // 다음 프레임에서 애니메이션 시작
+    requestAnimationFrame(() => {
+        element.style.height = '0px';
+        element.style.opacity = '0';
+    });
+    
+    const cleanup = () => {
+        element.style.display = 'none';
+        element.style.removeProperty('height');
+        element.style.removeProperty('opacity');
+        element.style.removeProperty('overflow');
+        element.style.removeProperty('transition');
+        if (callback) callback();
+    };
+    
+    element.addEventListener('transitionend', cleanup, { once: true });
+    // fallback for safety
+    setTimeout(cleanup, duration + 50);
+}
+
+function slideDown(element, duration = 300, callback) {
+    element.style.display = 'block';
+    element.style.height = '0px';
+    element.style.opacity = '0';
+    element.style.overflow = 'hidden';
+    
+    const targetHeight = element.scrollHeight;
+    element.style.transition = `height ${duration}ms ease, opacity ${duration}ms ease`;
+    
+    // 다음 프레임에서 애니메이션 시작
+    requestAnimationFrame(() => {
+        element.style.height = targetHeight + 'px';
+        element.style.opacity = '1';
+    });
+    
+    const cleanup = () => {
+        element.style.removeProperty('height');
+        element.style.removeProperty('opacity');
+        element.style.removeProperty('overflow');
+        element.style.removeProperty('transition');
+        if (callback) callback();
+    };
+    
+    element.addEventListener('transitionend', cleanup, { once: true });
+    // fallback for safety
+    setTimeout(cleanup, duration + 50);
+}
+
+function updateAllToggleText() {
+    const visibleBoxes = alarmItem.querySelectorAll('.box_wrap');
+    const isAnyOpen = Array.from(visibleBoxes).some(box => 
+        window.getComputedStyle(box).display !== 'none' && box.offsetHeight > 0
+    );
+    
+    const spanElement = allBtn.querySelector('span');
+    spanElement.textContent = isAnyOpen ? '닫기' : '열기';
+    listWrap.classList.toggle('active', isAnyOpen);
+}
+
+// 개별 토글 - 이벤트 위임 사용
+alarmItem.addEventListener('click', function(e) {
+    if (e.target.closest('.box_top_tit')) {
+        const btn = e.target.closest('.box_top_tit');
+        const boxWrap = btn.closest('.box_outer_wrap').querySelector('.box_wrap');
+        
+        // 현재 상태 확인 (닫히는 중인지 열리는 중인지)
+        const isCurrentlyVisible = window.getComputedStyle(boxWrap).display !== 'none' && boxWrap.offsetHeight > 0;
+        
+        slideToggle(boxWrap, 300, () => {
+            // 애니메이션 완료 후 상태에 따라 클래스 설정
+            if (isCurrentlyVisible) {
+                // 닫혔으므로 active 제거
+                btn.classList.remove('active');
+            } else {
+                // 열렸으므로 active 추가
+                btn.classList.add('active');
+            }
+            updateAllToggleText();
+        });
+    }
+});
+
+// 전체 열기/닫기 토글
+allBtn.addEventListener('click', function() {
+    const spanText = allBtn.querySelector('span').textContent;
+    const isOpen = spanText === '닫기';
+    
+    const allBoxWraps = alarmItem.querySelectorAll('.box_wrap');
+    const allBoxTitles = alarmItem.querySelectorAll('.box_top_tit');
+    
+    let completedAnimations = 0;
+    const totalAnimations = allBoxWraps.length;
+    
+    const onAnimationComplete = () => {
+        completedAnimations++;
+        if (completedAnimations === totalAnimations) {
+            updateAllToggleText();
+        }
+    };
+    
+    if (isOpen) {
+        allBoxWraps.forEach(box => {
+            slideUp(box, 300, onAnimationComplete);
+        });
+        allBoxTitles.forEach(title => title.classList.remove('active'));
+    } else {
+        allBoxWraps.forEach(box => {
+            slideDown(box, 300, onAnimationComplete);
+        });
+        allBoxTitles.forEach(title => title.classList.add('active'));
+    }
+});
+
+// 초기 상태 반영
+updateAllToggleText();
 
 // document.querySelector('.turn_off_alarm').addEventListener('click', () => alert('기능 준비 중 입니다.'));

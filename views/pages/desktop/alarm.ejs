@@ -108,42 +108,100 @@
 					</tbody>
 				</table>
 			</div>
-			<div class="box">
-				<button type="button" id="itmFold" class="title menu_toggle_btn <%=foldOption.itmFold ? 'fold' : ''%>">
+			<div class="box alarm_item">
+				<div type="button" id="itmFold" class="title menu_toggle_btn <%=foldOption.itmFold ? 'fold' : ''%>">
 					경보 항목
-					<span class="arrow"></span>
-				</button>
-				<table class="cont">
-					<tbody>
-						<%
-							const systemAlarmItems = ADSAlarmItems.filter(value => value.type_name === 'System');
-							const systemAlarmRemainingNumbers = systemAlarmItems.length;
-							const systemAlarmAdditionalRows = Math.ceil(systemAlarmRemainingNumbers / 2);
-						%>
-						<% for(let row = 0; row < systemAlarmAdditionalRows; row++) { %>
-							<tr>
-								<% for(let col = 0; col < 2; col++) { %>
-									<% const index = row * 2 + col; %>
-									<% if (index < systemAlarmItems.length) { 
-										const alarmItemName = `ADS.${systemAlarmItems[index].name}`
+					<button type="button" class="right all_close_btn">
+						전체
+						<span>닫기</span>
+					</button>
+				</div>
+				<div class="list_wrap">
+					<div class="box_outer_wrap">
+						<button type="button" class="box_top_tit">
+							<div class="toggle_tit">ADS</div>
+							<div class="toggle_btn">
+								<img src="/images/desktop/icon_toggle_arrow_white.svg" alt="">
+							</div>
+						</button>
+						<div class="box_wrap">
+							<table class="cont">
+								<tbody>
+									<%
+										const systemADSAlarmItems = ADSAlarmItems.filter(value => value.type_name === 'System');
+										const systemADSAlarmRemainingNumbers = systemADSAlarmItems.length;
+										const systemADSAlarmAdditionalRows = Math.ceil(systemADSAlarmRemainingNumbers / 2);
 									%>
-										<td>
-											<label class="item">
-												<input 
-													key="<%=alarmItemName%>" 
-													type="checkbox"
-													name="type02"
-													<%-isFilterChecked.has(alarmItemName) ? 'checked' : ''%>
-												>
-												<div class="text"><%=systemAlarmItems[index].description%></div>
-											</label>
-										</td>
+									<% for(let row = 0; row < systemADSAlarmAdditionalRows; row++) { %>
+										<tr>
+											<% for(let col = 0; col < 2; col++) { %>
+												<% const index = row * 2 + col; %>
+												<% if (index < systemADSAlarmItems.length) { 
+													const alarmItemADSName = `ADS.${systemADSAlarmItems[index].name}`
+												%>
+													<td>
+														<label class="item">
+															<input 
+																key="<%=alarmItemADSName%>" 
+																type="checkbox"
+																name="type02"
+																<%-isFilterChecked.has(alarmItemADSName) ? 'checked' : ''%>
+															>
+															<div class="text"><%=systemADSAlarmItems[index].description%></div>
+														</label>
+													</td>
+												<% } %>
+											<% } %>
+										</tr>
 									<% } %>
-								<% } %>
-							</tr>
-						<% } %>
-					</tbody>
-				</table>
+								</tbody>
+							</table>
+						</div>
+					</div>
+					<div class="box_outer_wrap">
+						<button type="button" class="box_top_tit">
+							<div class="toggle_tit">UCX</div>
+							<div class="toggle_btn">
+								<img src="/images/desktop/icon_toggle_arrow_white.svg" alt="">
+							</div>
+						</button>
+						<div class="box_wrap">
+							<table class="cont">
+								<tbody>
+									<%
+										const systemUCXAlarmItems = UCXAlarmItems.filter(value => value.type_name === 'System');
+										const systemUCXAlarmRemainingNumbers = systemUCXAlarmItems.length;
+										const systemUCXAlarmAdditionalRows = Math.ceil(systemUCXAlarmRemainingNumbers / 2);
+									%>
+									<% for(let row = 0; row < systemUCXAlarmAdditionalRows; row++) { %>
+										<tr>
+											<% for(let col = 0; col < 2; col++) { %>
+												<% const index = row * 2 + col; %>
+												<% if (index < systemUCXAlarmItems.length) { 
+													const alarmItemUCXName = `UCX.${systemUCXAlarmItems[index].name}`
+												%>
+													<td>
+														<label class="item">
+															<input 
+																key="<%=alarmItemUCXName%>" 
+																type="checkbox"
+																name="type02"
+																<%-isFilterChecked.has(alarmItemUCXName) ? 'checked' : ''%>
+															>
+															<div class="text"><%=systemUCXAlarmItems[index].description%></div>
+														</label>
+													</td>
+												<% } %>
+											<% } %>
+										</tr>
+									<% } %>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				
+				
 			</div>
 			<div class="box">
 				<button type="button" id="evnFold" class="title menu_toggle_btn <%=foldOption.evnFold ? 'fold' : ''%>">
