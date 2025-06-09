@@ -125,7 +125,27 @@
 								<div class="options-container" hidden>
 										<div class="option" data-value="$none">항목 선택</div>
 										<%
-											const sortedItems = [...alarmItems].sort((a, b) => a.type - b.type);
+											const sortedItems = [...alarmItems].sort((a, b) => {
+												if (a.type !== b.type) {
+													return a.type - b.type;
+												}
+
+												if (a.ad_type !== b.ad_type) {
+													return b.ad_type - a.ad_type;
+												}
+												
+												const aEndsWithTwo = a.description.endsWith(' 2');
+												const bEndsWithTwo = b.description.endsWith(' 2');
+												
+												if (aEndsWithTwo && !bEndsWithTwo) {
+													return 1;
+												}
+												if (!aEndsWithTwo && bEndsWithTwo) {
+													return -1;
+												}
+												
+												return a.description.localeCompare(b.description);
+											});
 											let typeGreaterThanTwoStartIndex = -1;
 											let typeGreaterThanTwoEndIndex = -1;
 											
