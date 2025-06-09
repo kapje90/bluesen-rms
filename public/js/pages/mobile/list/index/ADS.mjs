@@ -379,7 +379,7 @@ class MarkerManager {
         bounds.extend(pos);
     });
 
-    if (!markers.length) {
+    if (!markers.length || bounds.isEmpty()) {
       bounds.extend(MarkerManager.CENTER);
     }
 
