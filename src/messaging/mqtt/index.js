@@ -14,12 +14,16 @@ module.exports = (io) => {
     clientId: `client-${process.pid}:${process.env.pm_id}`,
     ...config.onem2m.mqtt
   });
-  
-  mqttClient.on('connect', () => {
+
+  const mqttConnectCallback = () => {
     logger.info('MQTT broker connect successful');
-    
+
     mqttSubscribe(mqttClient, io);
-  });
+  }
+
+  mqttClient.on('connect', mqttConnectCallback);
+  if(mqttClient.listenerCount('connect') > 1) 
+    mqttClient.removeListener('connect', mqttConnectCallback)
 
   return mqttClient;
 };
