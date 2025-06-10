@@ -108,7 +108,7 @@ class RmsAlarmItemsRepository extends BaseRepository {
           ON ai.type = ait.idx
         JOIN rms_device_type dt 
           ON ai.d_type = dt.idx
-        ORDER BY ai.description ASC`
+        ORDER BY ai.order ASC, ai.description ASC`
       );
       return rows;
     });

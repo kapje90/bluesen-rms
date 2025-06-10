@@ -25,6 +25,9 @@ class RmsAlarmItems extends AbstractBaseModel {
     /** @type {number} */
     this.ad_type = validatedData.ad_type;
 
+    /** @type {number} */
+    this.order = validatedData.order;
+
     /** @type {string} */
     this.description = validatedData.description;
   }
@@ -34,6 +37,7 @@ class RmsAlarmItems extends AbstractBaseModel {
     type: Joi.number().integer().positive().required(),
     d_type: Joi.number().integer().positive().required(),
     ad_type: Joi.number().integer().positive().required(),
+    order: Joi.number().integer().positive().required(),
     description: Joi.string().max(50).required()
   });
 
@@ -66,6 +70,7 @@ class RmsAlarmItems extends AbstractBaseModel {
       type: this.type,
       d_type: this.d_type,
       ad_type: this.ad_type,
+      order: this.order,
       description: this.description,
     };
   }
