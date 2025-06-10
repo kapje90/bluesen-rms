@@ -67,6 +67,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       alarmList,
       recogCount,
       startDate,
+      KAKAO_MAP_API_KEY: config.KAKAO_MAP_API_KEY,
     }
   );
 });

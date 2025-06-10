@@ -84,7 +84,8 @@ const ListByUCX = wrapAsyncDBController(async (req, res) => {
     title: 'UCX',
     showTopHeaderRight: false,
     bottomTabbarTargetOn: 'main',
-    backUrl: '/m/main'
+    backUrl: '/m/main',
+    KAKAO_MAP_API_KEY: config.KAKAO_MAP_API_KEY,
   });
 });
 const UCX = {

@@ -17,6 +17,8 @@ const onem2m = require('./onem2m');
 
 const faviconUrl = process.env.FAVICON_URL;
 if (!faviconUrl) throw new Error('Please set FAVICON_URL in your environment variables.');
+const KAKAO_MAP_API_KEY = process.env.KAKAO_MAP_API_KEY;
+if (!KAKAO_MAP_API_KEY) throw new Error('Please set KAKAO_MAP_API_KEY in your environment variables.');
 
 const SLOW_DOWN_DELAY_AFTER = isNaN(process.env.SLOW_DOWN_DELAY_AFTER) ? 100 : parseInt(process.env.SLOW_DOWN_DELAY_AFTER);
 const MAX_MEMORY_RESTART_MEGA_BYTE = isNaN(process.env.MAX_MEMORY_RESTART_MEGA_BYTE) ? 500 : parseInt(process.env.MAX_MEMORY_RESTART_MEGA_BYTE);
@@ -50,4 +52,5 @@ module.exports = {
   SYNC_SERVER_MAX_MEMORY_RESTART_MEGA_BYTE,
   ALARM_CHECK_NOTIFICATION_INTERVAL_MS,
   LAST_MUNUAL_FILE_NAME,
+  KAKAO_MAP_API_KEY,
 };

@@ -83,7 +83,8 @@ const ListByP3 = wrapAsyncDBController(async (req, res) => {
     title: 'P3',
     showTopHeaderRight: false,
     bottomTabbarTargetOn: 'main',
-    backUrl: '/m/main'
+    backUrl: '/m/main',
+    KAKAO_MAP_API_KEY: config.KAKAO_MAP_API_KEY,
   });
 });
 
