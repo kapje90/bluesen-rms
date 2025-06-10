@@ -10,8 +10,10 @@ const mqttSubscribe = require('./sub');
  * @returns 
  */
 module.exports = (io) => {
+  const instanceId = process.env.NODE_APP_INSTANCE || process.env.PM2_INSTANCE_ID || Date.now();
+  const clientId = `client-${process.pid}-${instanceId}`;
   const mqttClient = mqtt.connect({
-    clientId: `client-${process.pid}:${process.env.pm_id}`,
+    clientId,
     ...config.onem2m.mqtt
   });
 
@@ -22,7 +24,7 @@ module.exports = (io) => {
   }
 
   mqttClient.on('connect', mqttConnectCallback);
-  if(mqttClient.listenerCount('connect') > 1) 
+  if (mqttClient.listenerCount('connect') > 1)
     mqttClient.removeListener('connect', mqttConnectCallback)
 
   return mqttClient;
