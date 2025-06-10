@@ -23,9 +23,8 @@ module.exports = (io) => {
     mqttSubscribe(mqttClient, io);
   }
 
-  mqttClient.on('connect', mqttConnectCallback);
-  if (mqttClient.listenerCount('connect') > 1)
-    mqttClient.removeListener('connect', mqttConnectCallback)
+  if (mqttClient.listenerCount('connect') === 1)
+    mqttClient.on('connect', mqttConnectCallback);
 
   return mqttClient;
 };
