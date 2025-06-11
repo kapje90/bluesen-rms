@@ -84,9 +84,13 @@ socket.on("connect", () => {
 // 요청에 대한 응답: 성공
 socket.on("success", (data) => {
   if (data.event === 'subToDevice') {
-    for (const srn of srnList) {
-      socket.emit("requestData", { srn, tdType });
-    }
+    socket.emit(
+      "requestData",
+      {
+        srn: data.request.srn,
+        tdType: data.request.tdType,
+      }
+    );
   }
   console.log('socket response succes', data);
 });
@@ -146,9 +150,9 @@ class Device {
 
   checkLongtimeAgo() {
     const aiDt = this.getAiDt();
-    
+
     const before2Hour = getDateBefore2Hour();
-    
+
     let isConnected = true;
     if (aiDt < before2Hour) isConnected = false;
     // TODO: 가끔 장치 연결 표시가 이상하게 뜰 때가 있음 그때를 위한 로그, 버그 수정후 삭제해야함
@@ -182,7 +186,7 @@ class Device {
     if (parsedDt <= this.getAiDt()) return false;
     this.setAiDt(parsedDt.getTime());
 
-    if(data === null) {
+    if (data === null) {
       openFailPop(`${this.getSrn()}장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.`)
       return false;
     }
@@ -474,7 +478,7 @@ const createMap = () => {
 const checkTimer = setInterval(
   () => {
     const srns = getAllDeviceSrns();
-    for(const srn of srns) {
+    for (const srn of srns) {
       const device = getDeviceBySrn(srn);
       device.checkLongtimeAgo()
     }

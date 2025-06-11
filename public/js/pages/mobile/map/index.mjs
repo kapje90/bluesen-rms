@@ -202,19 +202,15 @@ socket.on("connect", () => {
 // 요청에 대한 응답: 성공
 socket.on("success", (data) => {
   if (data.event === 'subToDevice') {
-    for (const device of srnList) {
-      if (data.request) {
-        const requestData = {
-          srn: device.srn,
-          tdType: data.request.tdType,
-        };
+    const requestData = {
+      srn: data.request.srn,
+      tdType: data.request.tdType,
+    };
 
-        if (data.request.tdType === "Alarm/Monitor" && data.request.detail)
-          requestData.detail = data.request.detail;
+    if (data.request.tdType === "Alarm/Monitor" && data.request.detail)
+      requestData.detail = data.request.detail;
 
-        socket.emit("requestData", requestData);
-      }
-    }
+    socket.emit("requestData", requestData);
   }
   console.log('socket response succes', data);
 });

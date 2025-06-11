@@ -85,9 +85,13 @@ socket.on("connect", () => {
 // 요청에 대한 응답: 성공
 socket.on("success", (data) => {
   if (data.event === 'subToDevice') {
-    for (const srn of srnList) {
-      socket.emit("requestData", { srn, tdType });
-    }
+    socket.emit(
+      "requestData",
+      {
+        srn: data.request.srn,
+        tdType: data.request.tdType,
+      }
+    );
   }
   console.log('socket response succes', data);
 });
