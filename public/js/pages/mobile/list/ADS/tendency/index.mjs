@@ -15,11 +15,13 @@ const srn = getMobileDeviceSrnByUrl();
 const timeSet = new Set();
 
 const BEFORE_DAY = 1;
+const DEFAULT_START_DATE = new Date(new Date(now).setDate(now.getDate() - BEFORE_DAY))
+DEFAULT_START_DATE.setHours(0, 0, 0, 0);
 
 const now = new Date();
 const chartState = {
   currentRange: {
-    start: new Date(new Date(now).setDate(now.getDate() - BEFORE_DAY)),
+    start: DEFAULT_START_DATE,
     end: now,
     limitRange: {
       start: new Date(2024, 0, 1),
@@ -796,17 +798,17 @@ const getDateByPeriod = (date, period, direction = 1) => {
   }
 
   const dateCopy = new Date(date);
-  
+
   if ('months' in period) {
     dateCopy.setMonth(date.getMonth() - (direction * period.months));
   }
-  
+
   if ('days' in period) {
     dateCopy.setDate(date.getDate() - (direction * period.days));
   }
-  
+
   dateCopy.setHours(0, 0, 0, 0);
-  
+
   return dateCopy;
 };
 
