@@ -7,20 +7,29 @@ const { createNotiUrl, NET, SUB_NAME } = require('../utils');
 
 const _getCntList = async (deviceSrn) => {
   try {
-    const allUrl = await Promise.all(
-      REQUIRED_SUBSCRIPTION_LIST.map(async value => {
-        const baseUrl = `${deviceSrn}/${value}`;
-        const urls = [baseUrl];
-        const result = await onem2m.get(baseUrl, {
-          fu: 1,
-          ty: 3,
-        });
-        if (result.err) return [];
+    const requests = REQUIRED_SUBSCRIPTION_LIST.map(async value => {
+      const baseUrl = `${deviceSrn}/${value}`;
+      const urls = [baseUrl];
+      const result = await onem2m.get(baseUrl, {
+        fu: 1,
+        ty: 3,
+      });
+      if (result.err) return [];
 
-        result["m2m:uril"].forEach(value => urls.push(value.replace(`${config.onem2m.csebase}/`, '')));
-        return urls;
-      })
-    );
+      result["m2m:uril"].forEach(value => urls.push(value.replace(`${config.onem2m.csebase}/`, '')));
+      return urls;
+    })
+    const aeRequest = async () => {
+      const baseUrl = `${deviceSrn}`;
+      const urls = [baseUrl + "/"];
+      const result = await onem2m.get(baseUrl);
+      if (result.err) return [];
+
+      return urls;
+    }
+    requests.push(aeRequest());
+
+    const allUrl = await Promise.all(requests);
 
     return allUrl.flat();
   }

@@ -10,7 +10,8 @@ const OMEN2M_TOPIC = `/oneM2M/req/+/${config.onem2m.aeRn}/json`;
 const isOmem2mTopic = (topic) => topic.startsWith('/oneM2M/req');
 
 const REQUIRED_SUBSCRIPTION_LIST = {
-  ADS: ADS.define.REQUIRED_SUBSCRIPTION_LIST
+  ADS: ADS.define.REQUIRED_SUBSCRIPTION_LIST,
+  UCX: UCX.define.REQUIRED_SUBSCRIPTION_LIST,
 };
 
 /**
@@ -282,4 +283,5 @@ module.exports = {
   dateTimeStrToDateObj,
   alarmMonitor: require('./alarm'),
   ae: require('./ae'),
+  utils: require('./utils'),
 };

@@ -75,6 +75,28 @@ const createContainerAndContent = async (baseResource, newResourceName, content,
 };
 
 /**
+ * 
+ * @param {string} aeName 
+ * @param {string} cntName 
+ * @param {string} subscribeName 
+ * @param {string} notiUrl 
+ */
+const createSub = async (aeName, cntName, subscribeName, notiUrl) => {
+  const result = await onem2m.create(
+    23,
+    aeName,
+    cntName,
+    {
+      rn: subscribeName,
+      nu: notiUrl,
+      net: 3,
+    }
+  );
+
+  return result
+}
+
+/**
  * CNT 생성과 동시에 CIN 생성
  * @param {string} baseResource 
  * @param {string} newResourceName 
@@ -86,16 +108,7 @@ const createContainerAndContent = async (baseResource, newResourceName, content,
  */
 const createContainerAndContentAndSub = async (baseResource, newResourceName, subscribeName, notiUrl, content, cntOptions) => {
   const result = await createContainerAndContent(baseResource, newResourceName, content, cntOptions);
-  await onem2m.create(
-    23,
-    baseResource,
-    newResourceName,
-    {
-      rn: subscribeName,
-      nu: notiUrl,
-      net: 3,
-    }
-  );
+  await createSub(baseResource, newResourceName, subscribeName, notiUrl);
 
   return result;
 };
@@ -154,16 +167,7 @@ const createContainerWithLblAndContent = async (baseResource, newResourceName, l
 
 const createContainerWithLblAndContentAndSub = async (baseResource, newResourceName, lbl, subscribeName, notiUrl, content, cntOptions) => {
   const result = await createContainerWithLblAndContent(baseResource, newResourceName, lbl, content, cntOptions);
-  await onem2m.create(
-    23,
-    baseResource,
-    newResourceName,
-    {
-      rn: subscribeName,
-      nu: notiUrl,
-      net: 3,
-    }
-  );
+  await createSub(baseResource, newResourceName, subscribeName, notiUrl);
   return result;
 };
 
@@ -441,6 +445,7 @@ const fetchAllOnem2mData = async (
 
 module.exports = {
   createAE,
+  createSub,
   createContainerAndContent,
   createContainerWithLblAndContent,
   createContainer,

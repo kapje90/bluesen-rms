@@ -93,6 +93,13 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
     }
     if (deviceAE.err) throw ERROR_CODES.CREATE_FAILED;
 
+    let deviceSub = await onem2m.core.get(`${serial_number}/${bluesen.utils.SUB_NAME}`);
+    if (deviceSub.err) {
+      deviceSub = await onem2m.createSub(serial_number, '', bluesen.utils.SUB_NAME, bluesen.UCX.sub.createNotiUrl())
+    }
+    if (deviceSub.err)
+      throw ERROR_CODES.CREATE_FAILED;
+
     const cntAndcin = await onem2m.createContentOrLastContainer(serial_number, 'Info', {
       serial_number,
       installation_date,
