@@ -15,14 +15,14 @@ const srn = getMobileDeviceSrnByUrl();
 const timeSet = new Set();
 
 const BEFORE_DAY = 1;
-const DEFAULT_START_DATE = new Date(new Date(now).setDate(now.getDate() - BEFORE_DAY))
+const NOW = new Date();
+const DEFAULT_START_DATE = new Date(new Date(NOW).setDate(NOW.getDate() - BEFORE_DAY))
 DEFAULT_START_DATE.setHours(0, 0, 0, 0);
 
-const now = new Date();
 const chartState = {
   currentRange: {
     start: DEFAULT_START_DATE,
-    end: now,
+    end: NOW,
     limitRange: {
       start: new Date(2024, 0, 1),
       end: null
