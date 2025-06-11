@@ -123,6 +123,9 @@ module.exports = {
               if (sub.err && sub.err.status !== 409) {
                 logger.info('subscript failed : ', sub.err);
               }
+              if (sub.err === undefined) {
+                logger.info(`subscribe success, target: ${device.type_name}:${noti.aeId}/${noti.cnt}/${noti.rn}`)
+              }
 
               // if (!(sub.err && sub.err.status === 409)) {
               // await dataUtils.delay(50);
@@ -221,6 +224,7 @@ const processFindDataAfterContainerSubscription = async (cache, noti, device, cn
   const recive = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
   logger.debug('processFindDataAfterContainerSubscription recive', `${noti.aeId}/${noti.cnt}/${noti.rn}/la`, recive);
   if (recive.err) {
+    logger.info(`processFindDataAfterContainerSubscription fail: ${noti.aeId}/${noti.cnt}/${noti.rn}/la, ${recive.err.data}`)
     return;
   }
   const cinContent = recive["m2m:cin"];
