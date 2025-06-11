@@ -764,7 +764,6 @@ const getDateByPeriod = (date, period, direction = 1) => {
   }
 
   const dateCopy = new Date(date);
-  dateCopy.setHours(0, 0, 0, 0);
 
   if ('months' in period) {
     dateCopy.setMonth(date.getMonth() - (direction * period.months));
@@ -773,6 +772,8 @@ const getDateByPeriod = (date, period, direction = 1) => {
   if ('days' in period) {
     dateCopy.setDate(date.getDate() - (direction * period.days));
   }
+
+  dateCopy.setHours(0, 0, 0, 0);
 
   return dateCopy;
 };
