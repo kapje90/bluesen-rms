@@ -652,6 +652,7 @@ try {
       const endDate = new Date(chartState.currentRange.limitRange.end);
       const startDate = new Date(endDate);
       startDate.setDate(endDate.getDate() - BEFORE_DAY); // 이전 2일간의 데이터
+      startDate.setHours(0, 0, 0, 0);
 
       initialData = await fetchChartData(startDate, endDate);
 
@@ -830,8 +831,8 @@ dataSelectButtonList.forEach(btn => {
     updateDataRangeText();
   });
 });
-const dataSelectButton = document.querySelector('.page_name.data_tendency .select_btn .btn.active');
-dataSelectButton.click();
+// const dataSelectButton = document.querySelector('.page_name.data_tendency .select_btn .btn.active');
+// dataSelectButton.click();
 const downloadBtn = document.querySelector('.page_name.data_tendency .select_btn .download_style');
 downloadBtn.addEventListener('click', async (e) => {
   const { minLabel, maxLabel } = getMinMaxLabels();
