@@ -2925,25 +2925,25 @@ try {
     let updated = false;
     for (const data of initialData) {
       if (!btnToSensor.length) {
-        if (data.ph_val !== undefined && data.ph_val !== 0 && btnToSensor.length < 3)
+        if (data.data.ph_val !== undefined && data.data.ph_val !== 0 && btnToSensor.length < 3)
           btnToSensor.push('ph_val');
-        if (data.cl_val !== undefined && data.cl_val !== 0 && btnToSensor.length < 3)
+        if (data.data.cl_val !== undefined && data.data.cl_val !== 0 && btnToSensor.length < 3)
           btnToSensor.push('cl_val');
-        if (data.tu_val !== undefined && data.tu_val !== 0 && btnToSensor.length < 3)
+        if (data.data.tu_val !== undefined && data.data.tu_val !== 0 && btnToSensor.length < 3)
           btnToSensor.push('tu_val');
-        if (data.ec_val !== undefined && data.ec_val !== 0 && btnToSensor.length < 3)
+        if (data.data.ec_val !== undefined && data.data.ec_val !== 0 && btnToSensor.length < 3)
           btnToSensor.push('ec_val');
-        if (data.ph2_val !== undefined && data.ph2_val !== 0 && btnToSensor.length < 3)
+        if (data.data.ph2_val !== undefined && data.data.ph2_val !== 0 && btnToSensor.length < 3)
           btnToSensor.push('ph2_val');
-        if (data.cl2_val !== undefined && data.cl2_val !== 0 && btnToSensor.length < 3)
+        if (data.data.cl2_val !== undefined && data.data.cl2_val !== 0 && btnToSensor.length < 3)
           btnToSensor.push('cl2_val');
-        if (data.tu2_val !== undefined && data.tu2_val !== 0 && btnToSensor.length < 3)
+        if (data.data.tu2_val !== undefined && data.data.tu2_val !== 0 && btnToSensor.length < 3)
           btnToSensor.push('tu2_val');
-        if (data.ec2_val !== undefined && data.ec2_val !== 0 && btnToSensor.length < 3)
+        if (data.data.ec2_val !== undefined && data.data.ec2_val !== 0 && btnToSensor.length < 3)
           btnToSensor.push('ec2_val');
-        if (data.watertemp_val !== undefined && data.watertemp_val !== 0 && btnToSensor.length < 3)
+        if (data.data.watertemp_val !== undefined && data.data.watertemp_val !== 0 && btnToSensor.length < 3)
           btnToSensor.push('watertemp_val');
-        if (data.watertemp2_val !== undefined && data.watertemp2_val !== 0 && btnToSensor.length < 3)
+        if (data.data.watertemp2_val !== undefined && data.data.watertemp2_val !== 0 && btnToSensor.length < 3)
           btnToSensor.push('watertemp2_val');
 
         for (const [index, key] of btnToSensor.entries()) {
