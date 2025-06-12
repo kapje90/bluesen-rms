@@ -707,12 +707,12 @@ try {
     let updated = false;
     for (const data of initialData) {
       if (addDataToChart(data)) {
-        renormalizeAllData();
         updated = true;
       }
     }
-
+    
     if (updated) {
+      renormalizeAllData();
       myChart.update();
       btnLabelUpdate();
     }
