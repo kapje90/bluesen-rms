@@ -351,11 +351,11 @@ const myChart = new Chart(ctx, {
           onZoomComplete: (ctx) => updateDataRangeText(),
 
         },
-        // limits: {
-        //   x: {
-        //     minRange: 1000 * 60 * 60 * 24 * 1,
-        //   }
-        // }
+        limits: {
+          x: {
+            minRange: 3,
+          }
+        }
       },
     },
     scales: {

@@ -2339,6 +2339,11 @@ const myChart = new Chart(ctx, {
           mode: 'x',
           scaleMode: 'x',
         },
+        limits: {
+          x: {
+            minRange: 3,
+          }
+        }
       },
     },
     scales: {
@@ -2611,7 +2616,11 @@ realtimeWatchBtn.addEventListener('click', async (e) => {
     min: startIndex,
     max: myChart.data.labels.length - 1,
   };
-  myChart.options.plugins.zoom.limits = undefined;
+  myChart.options.plugins.zoom.limits = {
+    x: {
+      minRange: 3,
+    }
+  };
   myChart.update();
 
   updateDataRangeText(chartState.currentRange.start, chartState.currentRange.limitRange.end);
