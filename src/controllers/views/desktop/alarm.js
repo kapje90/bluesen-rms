@@ -31,8 +31,14 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   let {
     page = 1,                                       // 페이지 번호
     pageSize = 10,                                  // 페이지 크기
-    dtSort, ilSort, otSort, duSort, lvSort,         // 정렬
-    lvlFold, itmFold, evnFold,                      // 필터 폴드
+
+    // 정렬
+    dtSort, ilSort, otSort, duSort, lvSort,         
+
+    // 필터 폴드
+    lvlFold, itmADSFold, itmUCXFold, 
+    itmDISPENSERFold, itmAQUA20005XFold, itmP2Fold, 
+    itmP3Fold, itmAQUA20006PFold, evnFold,
   } = req.query;
 
   page = isNaN(page) || page < 0 ? undefined : parseInt(page);
@@ -72,7 +78,13 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       if (!!lvSort) queryParams.append('lvSort', lvSort);
 
       if (!!lvlFold) queryParams.append('lvlFold', lvlFold);
-      if (!!itmFold) queryParams.append('itmFold', itmFold);
+      if (!!itmADSFold) queryParams.append('itmADSFold', itmADSFold);
+      if (!!itmUCXFold) queryParams.append('itmUCXFold', itmUCXFold);
+      if (!!itmDISPENSERFold) queryParams.append('itmDISPENSERFold', itmDISPENSERFold);
+      if (!!itmAQUA20005XFold) queryParams.append('itmAQUA20005XFold', itmAQUA20005XFold);
+      if (!!itmP2Fold) queryParams.append('itmP2Fold', itmP2Fold);
+      if (!!itmP3Fold) queryParams.append('itmP3Fold', itmP3Fold);
+      if (!!itmAQUA20006PFold) queryParams.append('itmAQUA20006PFold', itmAQUA20006PFold);
       if (!!evnFold) queryParams.append('evnFold', evnFold);
 
       if (!!page) queryParams.append('page', page);
@@ -108,7 +120,13 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       pageSize,
       foldOption: {
         lvlFold: !!lvlFold ? lvlFold === 'true' : false,
-        itmFold: !!itmFold ? itmFold === 'true' : true,
+        itmADSFold: !!itmADSFold ? itmADSFold === 'true' : true,
+        itmUCXFold: !!itmUCXFold ? itmUCXFold === 'true' : true,
+        itmDISPENSERFold: !!itmDISPENSERFold ? itmDISPENSERFold === 'true' : true,
+        itmAQUA20005XFold: !!itmAQUA20005XFold ? itmAQUA20005XFold === 'true' : true,
+        itmP2Fold: !!itmP2Fold ? itmP2Fold === 'true' : true,
+        itmP3Fold: !!itmP3Fold ? itmP3Fold === 'true' : true,
+        itmAQUA20006PFold: !!itmAQUA20006PFold ? itmAQUA20006PFold === 'true' : true,
         evnFold: !!evnFold ? evnFold === 'true' : true,
       }
     }

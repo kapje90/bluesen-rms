@@ -709,7 +709,7 @@ document.querySelectorAll('.page_name.alarm .box.level input[key][type="checkbox
 
 const currentURL = new URL(location.href);
 
-document.querySelectorAll('button.title.menu_toggle_btn')
+document.querySelectorAll('button.title.menu_toggle_btn, button.box_top_tit')
   .forEach(element => {
     element.addEventListener('click', (e) => {
       element.classList.toggle('fold');
@@ -906,8 +906,5 @@ allBtn.addEventListener('click', function() {
         allBoxTitles.forEach(title => title.classList.add('active'));
     }
 });
-
-// 초기 상태 반영
-updateAllToggleText();
 
 // document.querySelector('.turn_off_alarm').addEventListener('click', () => alert('기능 준비 중 입니다.'));

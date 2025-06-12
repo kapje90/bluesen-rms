@@ -109,22 +109,35 @@
 				</table>
 			</div>
 			<div class="box alarm_item">
-				<div type="button" id="itmFold" class="title menu_toggle_btn <%=foldOption.itmFold ? 'fold' : ''%>">
+				<% 
+					const itmFold = foldOption.itmADSFold &&
+						foldOption.itmUCXFold &&
+						foldOption.itmDISPENSERFold &&
+						foldOption.itmAQUA20005XFold &&
+						foldOption.itmP2Fold &&
+						foldOption.itmP3Fold &&
+						foldOption.itmAQUA20006PFold;
+				%>
+				<div type="button" class="title menu_toggle_btn">
 					경보 항목
 					<button type="button" class="right all_close_btn">
 						전체
-						<span>닫기</span>
+						<span><%=itmFold ? '닫기' : '열기'%></span>
 					</button>
 				</div>
-				<div class="list_wrap">
+				<div class="list_wrap <%=itmFold ? '' : 'active'%>">
 					<div class="box_outer_wrap">
-						<button type="button" class="box_top_tit">
+						<button 
+							id="itmADSFold" 
+							type="button" 
+							class="box_top_tit <%=foldOption.itmADSFold ? 'fold' : 'active'%>"
+						>
 							<div class="toggle_tit">ADS</div>
 							<div class="toggle_btn">
 								<img src="/images/desktop/icon_toggle_arrow_white.svg" alt="">
 							</div>
 						</button>
-						<div class="box_wrap">
+						<div class="box_wrap" <%-foldOption.itmADSFold ? '' : 'style="display: block;"'%>>
 							<table class="cont">
 								<tbody>
 									<%
@@ -159,13 +172,17 @@
 						</div>
 					</div>
 					<div class="box_outer_wrap">
-						<button type="button" class="box_top_tit">
+						<button 
+							id="itmUCXFold" 
+							type="button" 
+							class="box_top_tit <%=foldOption.itmUCXFold ? 'fold' : 'active'%>"
+						>
 							<div class="toggle_tit">UCX</div>
 							<div class="toggle_btn">
 								<img src="/images/desktop/icon_toggle_arrow_white.svg" alt="">
 							</div>
 						</button>
-						<div class="box_wrap">
+						<div class="box_wrap" <%-foldOption.itmUCXFold ? '' : 'style="display: block;"'%>>
 							<table class="cont">
 								<tbody>
 									<%
