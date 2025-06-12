@@ -556,10 +556,10 @@ const updateDigitalData = (data, dt) => {
   // updateCommStts('plc_comm_stts', data.plc_comm_stts);  // 현장장비 통신상태
   // updateCommStts('i5_comm_stts', data.i5_comm_stts);    // 수질계측기 통신상태
   // 연결상태 시간 갱신
-  dashboardView.querySelector('[key="di-update-date"]').textContent =
-    parsedDt.toISOString().slice(0, 10);
-  dashboardView.querySelector('[key="di-update-time"]').textContent =
-    parsedDt.toTimeString().slice(0, 8);
+  const refreshTimeStr = parsedDt.toLocaleString('sv').replace(/[-]/g, '.').replace(/[,]/g, '');
+  const refreshTimeStrSplit = refreshTimeStr.split(' ')
+  dashboardView.querySelector('[key="di-update-date"]').textContent = refreshTimeStrSplit[0];
+  dashboardView.querySelector('[key="di-update-time"]').textContent = refreshTimeStrSplit[1];
 
   checkLongtimeAgo();
 

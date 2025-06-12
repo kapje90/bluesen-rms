@@ -197,10 +197,10 @@ const updateAnalogData = (data, dt) => {
   }
 
   // 연결상태 시간 갱신
-  dashboardView.querySelector('[key="di-update-date"]').textContent =
-    parsedDt.toISOString().slice(0, 10);
-  dashboardView.querySelector('[key="di-update-time"]').textContent =
-    parsedDt.toTimeString().slice(0, 8);
+  const refreshTimeStr = parsedDt.toLocaleString('sv').replace(/[-]/g, '.').replace(/[,]/g, '');
+  const refreshTimeStrSplit = refreshTimeStr.split(' ')
+  dashboardView.querySelector('[key="di-update-date"]').textContent = refreshTimeStrSplit[0];
+  dashboardView.querySelector('[key="di-update-time"]').textContent = refreshTimeStrSplit[1];
 
   checkLongtimeAgo();
 
