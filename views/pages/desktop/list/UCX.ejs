@@ -370,14 +370,14 @@
 				</div>
 			</div>
 			<div class="tab_zone">
-				<button class="btn btn01 active" type="button">운전설정</button>
-				<button class="btn btn02" type="button">단계설정</button>
-				<button class="btn btn03" type="button">강제설정</button>
-				<button class="btn btn04" type="button">경보설정</button>
+				<button class="btn btn01 disabled forbidden" type="button">운전설정</button>
+				<button class="btn btn02 disabled forbidden" type="button">단계설정</button>
+				<button class="btn btn03 disabled forbidden" type="button">강제설정</button>
+				<button class="btn btn04 active" type="button">경보설정</button>
 			</div>
 		</div>
 		<div class="bottom_cont">
-			<div class="tab_con con01 active <%=userPermissions.includes(permissionToIdx['OPERATION_SETTINGS']) ? '' :"forbidden" %>">
+			<div class="tab_con con01 forbidden <%=userPermissions.includes(permissionToIdx['OPERATION_SETTINGS']) ? '' :"forbidden" %>">
 				<div class="item_wrap">
 					<div class="item item01">
 						<div class="left_tit">
@@ -594,7 +594,7 @@
 					<button type="submit">저장</button>
 				</div>
 			</div>
-			<div class="tab_con con02  <%=userPermissions.includes(permissionToIdx['PHASE_SETTINGS']) ? '' :"forbidden" %>">
+			<div class="tab_con con02 forbidden <%=userPermissions.includes(permissionToIdx['PHASE_SETTINGS']) ? '' :"forbidden" %>">
 				<div class="item_wrap">
 					<div class="item item01">
 						<div class="left_tit">
@@ -702,7 +702,7 @@
 					<button type="submit">저장</button>
 				</div>
 			</div>
-			<div class="tab_con con03  <%=userPermissions.includes(permissionToIdx['FORCE_SETTINGS']) ? '' :"forbidden" %>">
+			<div class="tab_con con03 forbidden <%=userPermissions.includes(permissionToIdx['FORCE_SETTINGS']) ? '' :"forbidden" %>">
 				<div class="item_wrap">
 					<div class="item item01">
 						<div class="left_tit">
@@ -805,7 +805,7 @@
 					<button type="submit">저장</button>
 				</div>
 			</div>
-			<div class="tab_con con04  <%=userPermissions.includes(permissionToIdx['ALARM_SETTINGS']) ? '' :"forbidden" %>">
+			<div class="tab_con con04 active <%=userPermissions.includes(permissionToIdx['ALARM_SETTINGS']) ? '' :"forbidden" %>">
 				<div class="divide_top">
 					<div class="left">
 						<div class="line_tit">경보 목록</div>

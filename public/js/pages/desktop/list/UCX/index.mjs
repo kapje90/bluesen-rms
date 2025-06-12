@@ -1517,6 +1517,24 @@ const handleForbiddenEvent = (e) => {
       }
     }
   }
+
+  const forbiddenButton = e.target.closest('button.forbidden');
+  if (forbiddenButton) {
+    // 이벤트 취소
+    e.preventDefault();
+    e.stopPropagation();
+    forbiddenButton.blur();
+
+    if (!forbiddenButton.hasAttribute('aria-disabled')) {
+      forbiddenButton.setAttribute('aria-disabled', 'true');
+      forbiddenButton.dataset.originalTabindex = forbiddenButton.getAttribute('tabindex') || '';
+      forbiddenButton.setAttribute('tabindex', '-1');
+      forbiddenButton.disabled = true;
+      forbiddenButton.readOnly = true;
+      forbiddenButton.style.cursor = 'not-allowed';
+      forbiddenButton.setAttribute('title', 'UCX 타입은 현재 해당 메뉴를 지원하지 않습니다.'); // TODO 분할필요
+    }
+  }
 };
 
 const ALARM_SETTING_AUTO_STD_BTN = `

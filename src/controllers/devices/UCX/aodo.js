@@ -30,6 +30,10 @@ const ERROR_CODES = {
     'ERR_CTR_DVCS_OUT_004',
     'Contains fields for permissions that cannot be worked.'
   ),
+  NOT_IMPLEMENT: new errors.NotFoundError(
+    'ERR_CTR_DVCS_OUT_005',
+    'It is not currently implemented.'
+  ),
 };
 
 /**
@@ -124,6 +128,7 @@ const createDO = wrapAsyncDBController(async (req, res) => {
 
 const createAO = wrapAsyncDBController(async (req, res) => {
   try {
+    throw ERROR_CODES.NOT_IMPLEMENT;
     const { deviceSrn } = req.params;
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
