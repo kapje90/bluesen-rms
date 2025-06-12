@@ -144,9 +144,11 @@ const renormalizeAllData = () => {
     if (key !== undefined) {
       const { min, max } = dataRanges[key];
 
-      dataset.data = myChart.originalData.map(data =>
-        minMaxNormalize(data[key], min, max)
-      );
+      if(min <= max) {
+        dataset.data = myChart.originalData.map(data =>
+          minMaxNormalize(data[key], min, max)
+        );
+      }
     }
   });
 };
