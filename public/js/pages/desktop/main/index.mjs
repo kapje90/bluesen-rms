@@ -330,41 +330,31 @@ class Device {
       updateValue('evalve_openrate_val', data.evalve_openrate_val, 2);
 
     // 계측기, 추후 확정되면 작업 예정
-    // if (data.ph_val !== undefined)
-    //   updateValue();
-    // if (data.cl_val !== undefined)
-    //   updateValue();
-    // if (data.tu_val !== undefined)
-    //   updateValue();
-    // if (data.ec_val !== undefined)
-    //   updateValue();
-    // if (data.watertemp_val !== undefined)
-    //   updateValue();
+    if (data.ph_val !== undefined) {
+      if (data.ph_val !== 0) updateValue('i5_cl_val', data.ph_val);
+      else updateValue('i5_cl_val', '--');
+    }
+
+    if (data.cl_val !== undefined) {
+      if (data.cl_val !== 0) updateValue('i5_ph_val', data.cl_val);
+      else updateValue('i5_ph_val', '--')
+    }
+
+    if (data.tu_val !== undefined) {
+      if (data.tu_val !== 0) updateValue('i5_tu_val', data.tu_val);
+      else updateValue('i5_tu_val', '--');
+    }
+
+    if (data.ec_val !== undefined) {
+      if (data.ec_val !== 0) updateValue('i5_ec_val', data.ec_val, 1);
+      else updateValue('i5_ec_val', '--');
+    }
+
     // if (data.color_val !== undefined)
     //   updateValue();
-    // if (data.ph2_val !== undefined)
-    //   updateValue();
-    // if (data.cl2_val !== undefined)
-    //   updateValue();
-    // if (data.tu2_val !== undefined)
-    //   updateValue();
-    // if (data.ec2_val !== undefined)
-    //   updateValue();
-    // if (data.watertemp2_val !== undefined)
-    //   updateValue();
-    // if (data.color2_val !== undefined)
-    //   updateValue();
-    if (data.sample_water_stts !== undefined) {
-      {
-        const targetElement = this.element.querySelector(`td[key="i5_sample_water_stts"] .in_text`);
-        if (targetElement) {
-          targetElement.classList.remove('red');
-          let tag = data.sample_water_stts ? 'blue' : 'red';
-
-          targetElement.classList = `in_text ${tag}`;
-          targetElement.textContent = data.sample_water_stts ? '정상' : '체크';
-        }
-      }
+    if (data.watertemp_val !== undefined) {
+      if (data.watertemp_val !== 0) updateValue('i5_water_temp_val', data.watertemp_val, 2);
+      else updateValue('i5_water_temp_val', '--');
     }
 
     this.checkLongtimeAgo();
@@ -387,7 +377,7 @@ class Device {
     this.setDiDt(parsedDt.getTime());
 
     // Flow 상태 업데이트
-    {
+    if (data.i5_sample_water_stts !== undefined) {
       const targetElement = this.element.querySelector(`td[key="i5_sample_water_stts"] .in_text`);
       if (targetElement) {
         targetElement.classList.remove('red');
