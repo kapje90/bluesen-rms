@@ -2451,10 +2451,19 @@ const showTooltipAtIndex = (index) => {
   myChart.update();
   const makeArray = (index) => {
     const datasetCount = myChart.data.datasets.length;
-    return Array.from({ length: datasetCount }, (_, i) => ({
-      datasetIndex: i,
-      index: index
-    }));
+    const validElements = [];
+    
+    for (let i = 0; i < datasetCount; i++) {
+      const dataset = myChart.data.datasets[i];
+      if (dataset && dataset.data && dataset.data[index] !== undefined && dataset.data[index] !== null) {
+        validElements.push({
+          datasetIndex: i,
+          index: index
+        });
+      }
+    }
+    
+    return validElements;
   };
   const option = makeArray(index);
 
