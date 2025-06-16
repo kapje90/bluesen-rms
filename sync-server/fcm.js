@@ -333,17 +333,18 @@ const processFCMNotification = async (device, body, cntRn) => {
  * 
  * @param {import("mysql2/promise").PoolConnection} conn 
  */
-const processAlarmCounting = async (deviceSrn, body, rn, dt) => {
+const processAlarmCounting = async (device, body, rn, dt) => {
   const alarmCountList = await withConnection(async (conn) => {
     const alarmCountRep = new AlarmCountRepository(conn);
+    const prefix = body.con.alarm_item.includes('_') ? `${device.type_name}.` : ''
     await alarmCountRep.createByDeviceSrn(
-      deviceSrn,
+      device.srn,
       rn,
       dt,
       body.con.alarm_level,
-      body.con.alarm_item
+      `${prefix}${body.con.alarm_item}`
     );
-    return await alarmCountRep.getAllCountByDeviceSrn(deviceSrn);
+    return await alarmCountRep.getAllCountByDeviceSrn(device.srn);
   });
 
   alarmCountList.forEach(value => {
@@ -386,7 +387,7 @@ const processADSDataSend = async (device, sub, body, cntRn = undefined) => {
         else {
           processFCMNotification(device, body, cntRn ?? body.rn)
             .catch(() => logger.error('processFCMNotification fail', err));
-          processAlarmCounting(device.srn, body, cntRn ?? body.rn, onem2m.parseDateTime(body.lt))
+          processAlarmCounting(device, body, cntRn ?? body.rn, onem2m.parseDateTime(body.lt))
             .then(() => logger.info('processAlarmCounting success', body.lt))
             .catch(() => logger.error('processAlarmCounting fail', err));
         }
@@ -462,7 +463,7 @@ const processUCXDataSend = async (device, sub, body, cntRn = undefined) => {
         else {
           processFCMNotification(device, body, cntRn ?? body.rn)
             .catch(() => logger.error('processFCMNotification fail', err));
-          processAlarmCounting(device.srn, body, cntRn ?? body.rn, onem2m.parseDateTime(body.lt))
+          processAlarmCounting(device, body, cntRn ?? body.rn, onem2m.parseDateTime(body.lt))
             .then(() => logger.info('processAlarmCounting success', body.lt))
             .catch(() => logger.error('processAlarmCounting fail', err));
         }
