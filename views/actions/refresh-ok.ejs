@@ -139,6 +139,21 @@
         });
 
         if (!response.ok) {
+          switch (result.code) {
+            case 'ERR_SRV_AUTH_011':
+              redirectToSuccessUrl();
+              return;
+            case 'ERR_SRV_AUTH_005':
+            case 'ERR_SRV_AUTH_012':
+            case 'ERR_SRV_AUTH_013':
+            case 'ERR_SRV_AUTH_014':
+              redirectToFailedUrl();
+              return;
+          }
+          if (response.status === 403) {
+            redirectToFailedUrl();
+            return;
+          }
           throw new Error(`HTTP error! status: ${response.status}`);
         }
 
@@ -196,4 +211,5 @@
     document.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
+
 </html>
