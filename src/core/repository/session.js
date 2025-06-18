@@ -257,6 +257,7 @@ class RmsSessionRepository extends BaseRepository {
 
     const [currentSession] = await this._getConn().execute('SELECT current_id FROM rms_session WHERE id = ?', [id]);
     if (currentSession[0] && currentSession[0].current_id !== parentId) {
+      logger.info(`session hijacking error log, session_id: ${id}, ip: ${info.ip}, current_session_id: ${currentSession[0].current_id}, token_parent: ${parentId}`);
       throw new Error('Possible session hijacking detected');
     }
 

@@ -306,6 +306,7 @@ const tokenRefresh = wrapAsyncDBController(async (req, res, next) => {
           const refreshToken = tokenService.getToken("refresh");
           const rClaims = decodedToken(refreshToken)
 
+          logger.info(`session hijaked ip:${info.ip$}, token: ${JSON.stringify(rClaims)}`);
           await authService.logout(rClaims, info);
           if (usage === "browser" || usage === "webview") {
             tokenService.clearJwtTokens();
@@ -392,6 +393,7 @@ const freshTokenRefresh = wrapAsyncDBController(async (req, res, next) => {
           const refreshToken = tokenService.getToken("refresh");
           const rClaims = decodedToken(refreshToken)
 
+          logger.info(`session hijaked ip:${info.ip$}, token: ${JSON.stringify(rClaims)}`);
           await authService.logout(rClaims, info);
           if (usage === "browser" || usage === "webview") {
             tokenService.clearJwtTokens();
