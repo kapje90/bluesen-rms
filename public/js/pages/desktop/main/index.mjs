@@ -139,7 +139,10 @@ const tdTypes = {
     TargetDataType.ADS.DI, // pc 통신 상태, 유량 상태
     TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
   ],
-  UCX: [TargetDataType.UCX.AI],
+  UCX: [
+    TargetDataType.UCX.DI,
+    TargetDataType.UCX.AI,
+  ],
   AQUA20005X: [
     TargetDataType.AQUA20005X.DI,
     TargetDataType.AQUA20005X.AI
