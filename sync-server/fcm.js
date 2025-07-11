@@ -124,7 +124,7 @@ module.exports = {
                 logger.info('subscript failed : ', sub.err);
               }
               if (sub.err === undefined) {
-                logger.info(`subscribe success, target: ${device.type_name}:${noti.aeId}/${noti.cnt}/${noti.rn}`)
+                logger.info(`subscribe success, target: ${device.type_name}:${noti.aeId}${noti.cnt ? '/': ''}${noti.cnt}/${noti.rn}`)
               }
 
               // if (!(sub.err && sub.err.status === 409)) {
@@ -208,7 +208,7 @@ const processContainerCreation = async (deviceStore, device, noti) => {
 const processContainerSubscription = async (srn, cnt, rn) => {
   const sub = await onem2m.core.create(
     23,
-    `${srn}/${cnt}`,
+    `${srn}${cnt ? '/' : ''}${cnt}`,
     rn,
     {
       rn: bluesen.SUB_NAME,
@@ -221,17 +221,17 @@ const processContainerSubscription = async (srn, cnt, rn) => {
 };
 
 const processFindDataAfterContainerSubscription = async (cache, noti, device, cntRn) => {
-  const recive = await onem2m.core.get(`${noti.aeId}/${noti.cnt}/${noti.rn}/la`);
-  logger.debug('processFindDataAfterContainerSubscription recive', `${noti.aeId}/${noti.cnt}/${noti.rn}/la`, recive);
+  const recive = await onem2m.core.get(`${noti.aeId}${noti.cnt ? '/': ''}${noti.cnt}/${noti.rn}/la`);
+  logger.debug('processFindDataAfterContainerSubscription recive', `${noti.aeId}${noti.cnt ? '/': ''}${noti.cnt}/${noti.rn}/la`, recive);
   if (recive.err) {
-    logger.info(`processFindDataAfterContainerSubscription fail: ${noti.aeId}/${noti.cnt}/${noti.rn}/la, ${recive.err.data}`)
+    logger.info(`processFindDataAfterContainerSubscription fail: ${noti.aeId}${noti.cnt ? '/': ''}${noti.cnt}/${noti.rn}/la, ${recive.err.data}`)
     return;
   }
   const cinContent = recive["m2m:cin"];
   logger.debug('cinContent', cinContent);
   const newNoti = {
     aeId: noti.aeId,
-    sur: `${noti.sur.split('/')[0]}/${noti.aeId}/${noti.cnt}/${noti.rn}/${bluesen.SUB_NAME}`,
+    sur: `${noti.sur.split('/')[0]}/${noti.aeId}${noti.cnt ? '/': ''}${noti.cnt}/${noti.rn}/${bluesen.SUB_NAME}`,
     net: bluesen.NET.CREATE_CHILD,
     cnt: `${noti.cnt}/${noti.rn}`,
     rn: cinContent?.rn,
