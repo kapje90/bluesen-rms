@@ -1,7 +1,7 @@
 require('dotenv').config();
 
 const runEnv = process.env.NODE_ENV || 'production';
-const version = '1.1.23'; // 웹 변경 이력
+const version = '1.1.24'; // 웹 변경 이력
 const dbVersion = '1.3'; // 웹 버전에 따른 필요 db 버전
 const port = isNaN(process.env.APP_PORT) ? 9449 : parseInt(process.env.APP_PORT);
 const key = process.env.KEY;
