@@ -449,7 +449,12 @@ class AlarmService {
             let duration_time = null;
             if (alarm.cin.con.alarm_duration_time) {
               duration_time = alarm.cin.con.alarm_duration_time;
-              duration_time = `${duration_time.slice(0, 2)}:${duration_time.slice(2, 4)}:${duration_time.slice(4, 6)}`;
+              
+              const hours = duration_time.slice(0, -4);
+              const minutes = duration_time.slice(-4, -2);
+              const seconds = duration_time.slice(-2);
+              
+              duration_time = `${hours}:${minutes}:${seconds}`;
             }
 
             let is_event = false;
