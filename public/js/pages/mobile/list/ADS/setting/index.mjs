@@ -116,10 +116,10 @@ const parseModalData = (modal) => {
       return null;
     };
 
-    if (data.hihi_value !== undefined) err = validator(data.hihi_value);
-    if (data.high_value !== undefined) err = validator(data.high_value);
-    if (data.low_value !== undefined) err = validator(data.low_value);
-    if (data.lolo_value !== undefined) err = validator(data.lolo_value);
+    if (data.hihi_value !== undefined && err === null) err = validator(data.hihi_value);
+    if (data.high_value !== undefined && err === null) err = validator(data.high_value);
+    if (data.low_value !== undefined && err === null) err = validator(data.low_value);
+    if (data.lolo_value !== undefined && err === null) err = validator(data.lolo_value);
   }
 
   return { data, err };
