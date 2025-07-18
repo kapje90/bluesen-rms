@@ -134,7 +134,7 @@ const ValidateSchema = {
       ph_val: Joi.number().min(0).max(14),
       cl_val: Joi.number().min(0).max(10),
       tu_val: Joi.number().min(0).max(200),
-      ec_val: Joi.number().min(0).max(500),
+      ec_val: Joi.number().min(0).max(655),
       watertemp_val: Joi.number().min(0).max(100),
       color_val: Joi.number().min(0).max(40),
       ph2_val: Joi.number().min(0).max(14),

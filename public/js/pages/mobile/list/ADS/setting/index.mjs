@@ -81,7 +81,7 @@ const parseModalData = (modal) => {
       min = 0; max = 200;
     }
     if (data.alarm_item === 'i5_ec_val') {
-      min = 0; max = 500;
+      min = 0; max = 655;
     }
     if (data.alarm_item === 'i5_water_temp_val') {
       min = 0; max = 100;

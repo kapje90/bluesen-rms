@@ -243,7 +243,7 @@ const ValidateSchema = {
       i5_ph_val: Joi.number().min(0).max(14),
       i5_cl_val: Joi.number().min(0).max(10),
       i5_tu_val: Joi.number().min(0).max(200),
-      i5_ec_val: Joi.number().min(0).max(500),
+      i5_ec_val: Joi.number().min(0).max(655),
       i5_water_temp_val: Joi.number().min(0).max(100),
       flowmeter_inst_val: Joi.number().min(0).max(4294967295),
       flowmeter_accum_val: Joi.number().min(0).max(4294967295),
