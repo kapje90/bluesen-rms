@@ -1167,47 +1167,49 @@ const parsePopupDataForAlarmSetting = (popup) => {
 
   if (
     [
-      'i5_ph_val', 'i5_cl_val', 'i5_tu_val', 'i5_ec_val', 'i5_water_temp_val',
-      'flowmeter_inst_val', 'flowmeter_accum_val', 'evalve_openrate_val',
-      'pipe_pressure_val', 'ctrlbox_temp_val', 'driving_emission_val',
+      'ph_val', 'cl_val', 'tu_val', 'ec_val', 'watertemp_val', 'color_val',
+      'ph2_val', 'cl2_val', 'tu2_val', 'ec2_val', 'watertemp2_val',
     ].includes(data.alarm_item)
   ) {
     let min = null;
     let max = null;
     let typeChecker = null;
 
-    if (data.alarm_item === 'i5_ph_val') {
+    if (data.alarm_item === 'ph_val') {
       min = 0; max = 14;
     }
-    if (data.alarm_item === 'i5_cl_val') {
+    if (data.alarm_item === 'cl_val') {
       min = 0; max = 10;
     }
-    if (data.alarm_item === 'i5_tu_val') {
+    if (data.alarm_item === 'tu_val') {
       min = 0; max = 200;
     }
-    if (data.alarm_item === 'i5_ec_val') {
+    if (data.alarm_item === 'ec_val') {
       min = 0; max = 655;
     }
-    if (data.alarm_item === 'i5_water_temp_val') {
+    if (data.alarm_item === 'watertemp_val') {
       min = 0; max = 100;
     }
-    if (data.alarm_item === 'flowmeter_inst_val') {
-      min = 0; max = 4294967295;
+    if (data.alarm_item === 'color_val') {
+      min = 0; max = 40;
     }
-    if (data.alarm_item === 'flowmeter_accum_val') {
-      min = 0; max = 4294967295; typeChecker = isInt;
+    if (data.alarm_item === 'ph2_val') {
+      min = 0; max = 14;
     }
-    if (data.alarm_item === 'evalve_openrate_val') {
-      min = 0; max = 100;
-    }
-    if (data.alarm_item === 'pipe_pressure_val') {
+    if (data.alarm_item === 'cl2_val') {
       min = 0; max = 10;
     }
-    if (data.alarm_item === 'ctrlbox_temp_val') {
-      min = -30; max = 80;
+    if (data.alarm_item === 'tu2_val') {
+      min = 0; max = 200;
     }
-    if (data.alarm_item === 'driving_emission_val') {
-      min = 0; max = 4294967295;
+    if (data.alarm_item === 'ec2_val') {
+      min = 0; max = 655;
+    }
+    if (data.alarm_item === 'watertemp2_val') {
+      min = 0; max = 100;
+    }
+    if (data.alarm_item === 'color2_val') {
+      min = 0; max = 40;
     }
 
     const validator = (v) => {
