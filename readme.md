@@ -447,8 +447,8 @@ EOF
 # Nginx 설정 테스트
 nginx -t
 
-# Nginx용 Certbot 플러그인 설치
-apt install -y certbot python3-certbot-nginx
+# Certbot 설치
+apt install -y certbot
 
 # 기본 Nginx 설정 생성
 cat > /etc/nginx/sites-available/bluesen-rms << EOF
@@ -486,7 +486,7 @@ systemctl restart nginx
 
 # 인증서 발급
 # Certbot이 자동으로 Nginx 설정을 수정하여 SSL 설정을 추가합니다
-certbot --nginx -d remote.bluesen.com --agree-tos --redirect --non-interactive
+certbot certonly --webroot -w /var/www/html -d remote.bluesen.com --agree-tos --non-interactive
 
 # 자동 갱신 확인
 certbot renew --dry-run
