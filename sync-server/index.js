@@ -271,12 +271,12 @@ function setupShutdownHandlers() {
 
   process.on('uncaughtException', (err) => {
     logger.error('Uncaught exception:', err);
-    initiateShutdown('uncaught exception');
+    // initiateShutdown('uncaught exception');
   });
 
   process.on('unhandledRejection', (reason, promise) => {
     logger.error('Unhandled Promise rejection:', reason);
-    initiateShutdown('unhandled promise rejection');
+    // initiateShutdown('unhandled promise rejection');
   });
 }
 
