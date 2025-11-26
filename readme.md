@@ -455,6 +455,11 @@ cat > /etc/nginx/sites-available/bluesen-rms << EOF
 server {
     listen 80;
     server_name remote.bluesen.com;
+
+    location /.well-known/ {
+        root /var/www/html;
+        try_files $uri $uri/ =404;
+    }
     
     location / {
         proxy_pass http://localhost:9449;
