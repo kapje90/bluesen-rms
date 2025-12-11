@@ -50,7 +50,7 @@ const checkOperationTime = () => {
         const endMin = parseInt(INFO_CACHE.operation_end_time.substring(2, 4));
         const endMinutes = endHour * 60 + endMin;
 
-        if (currentMinutes >= startMinutes && startMinutes <= endMinutes) isOn = true;
+        if (currentMinutes >= startMinutes && currentMinutes <= endMinutes) isOn = true;
       }
 
       if (isOn) {
