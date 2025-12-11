@@ -112,7 +112,7 @@
 				<% 
 					const itmFold = foldOption.itmADSFold &&
 						foldOption.itmUCXFold &&
-						foldOption.itmDISPENSERFold &&
+						foldOption.itmSWFFold &&
 						foldOption.itmAQUA20005XFold &&
 						foldOption.itmP2Fold &&
 						foldOption.itmP3Fold &&
@@ -161,6 +161,51 @@
 																<%-isFilterChecked.has(alarmItemADSName) ? 'checked' : ''%>
 															>
 															<div class="text"><%=systemADSAlarmItems[index].description%></div>
+														</label>
+													</td>
+												<% } %>
+											<% } %>
+										</tr>
+									<% } %>
+								</tbody>
+							</table>
+						</div>
+					</div>
+					<div class="box_outer_wrap">
+						<button 
+							id="itmSWFFold" 
+							type="button" 
+							class="box_top_tit <%=foldOption.itmSWFFold ? 'fold' : 'active'%>"
+						>
+							<div class="toggle_tit">SWF</div>
+							<div class="toggle_btn">
+								<img src="/images/desktop/icon_toggle_arrow_white.svg" alt="">
+							</div>
+						</button>
+						<div class="box_wrap" <%-foldOption.itmSWFFold ? '' : 'style="display: block;"'%>>
+							<table class="cont">
+								<tbody>
+									<%
+										const systemSWFAlarmItems = SWFAlarmItems.filter(value => value.type_name === 'System');
+										const systemSWFAlarmRemainingNumbers = systemSWFAlarmItems.length;
+										const systemSWFAlarmAdditionalRows = Math.ceil(systemSWFAlarmRemainingNumbers / 2);
+									%>
+									<% for(let row = 0; row < systemSWFAlarmAdditionalRows; row++) { %>
+										<tr>
+											<% for(let col = 0; col < 2; col++) { %>
+												<% const index = row * 2 + col; %>
+												<% if (index < systemSWFAlarmItems.length) { 
+													const alarmItemSWFName = `SWF.${systemSWFAlarmItems[index].name}`
+												%>
+													<td>
+														<label class="item">
+															<input 
+																key="<%=alarmItemSWFName%>" 
+																type="checkbox"
+																name="type02"
+																<%-isFilterChecked.has(alarmItemSWFName) ? 'checked' : ''%>
+															>
+															<div class="text"><%=systemSWFAlarmItems[index].description%></div>
 														</label>
 													</td>
 												<% } %>

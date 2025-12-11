@@ -1124,10 +1124,10 @@ body.ios-padding .page_name.home_index {
   position: relative;
   flex: 1;
   background-color: #fff;
-  box-shadow: 0px 0px 5px #b2c1d833;
+  box-shadow: 0 0 1.38vw #b2c1d833;
   border-radius: 2.778vw;
   padding: 2.778vw;
-  padding-top: 35px;
+  padding-top: 9.722vw;
 }
 .device_UCX .page_name.data_water .contents .list_val .item .info{
   padding: 0;
@@ -1307,7 +1307,64 @@ body.ios-padding .page_name.home_index {
   height: 10vw;
 }
 .page_name.data_water .contents .sensor_btn .box_wrap .box .img_zone img {
+
 }
+
+.page_name.data_water .contents .sensor_btn .water_quality_status{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width:100%;
+  padding: 2.7vw 5.5vw;
+  box-shadow: 0 0 1.3vw #B2C1D833;
+  border-radius: 2.7vw;
+  margin-top: 2.77vw;
+}
+.page_name.data_water .contents .sensor_btn .water_quality_status.status01{
+  background-color: #006DD9;
+}
+.page_name.data_water .contents .sensor_btn .water_quality_status.status02{
+  background-color: #16A800;
+}
+.page_name.data_water .contents .sensor_btn .water_quality_status.status03{
+  background-color: #EE1C04;
+}
+.page_name.data_water .contents .sensor_btn .water_quality_status .left .big_t{
+  color: #fff; 
+  font-size: 5.5vw;
+  font-weight: 500;
+}
+.page_name.data_water .contents .sensor_btn .water_quality_status .left .small_t{
+  color: #fff; 
+  font-size: 3.9vw;
+  font-weight: 500;
+  margin-top: 1.3vw;
+  opacity: 0.75;
+}
+.page_name.data_water .contents .sensor_btn .water_quality_status .right{
+
+}
+.page_name.data_water .contents .sensor_btn .water_quality_status .right .circle{
+  height: 16.6vw;
+  aspect-ratio: 1/1;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 50%;
+  padding: 3.7vw;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* 장비 데이터 수질값 end */
 
 /* 장비 데이터 - 관로 start */
@@ -1941,18 +1998,18 @@ body.ios-padding .page_name.home_index {
 }
 .page_name.data_control .contents .in_control .btn_zone button {
   flex: 1;
-  border: 1px solid #b7c3db;
+  border: 0.27vw solid #b7c3db;
   border-radius: 1.389vw;
   font-size: 3.889vw;
   font-weight: 500;
   background-color: #fff;
-  padding: 4.167vw 0;
+  padding: 3.8vw 0;
 }
 .page_name.data_control .contents .in_control .btn_zone button.active {
   background-color: #ff6600;
-  border: 1px solid #dc5800;
+  border: 0.27vw solid #dc5800;
   color: #ffffff;
-  box-shadow: 0 3px 1.944vw rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0.83vw 1.944vw rgba(0, 0, 0, 0.2);
 }
 .page_name.data_control .contents .in_control .cont_zone {
 }
@@ -2315,7 +2372,22 @@ body.ios-padding .page_name.home_index {
   background-color: #ea02ee;
   border: 1px solid #ca02cd;
 }
-
+.page_name.data_tendency .info_area .box.type09.active {
+  background-color: #f3cb12;
+  border: 1px solid #f3cb12;
+}
+.page_name.data_tendency .info_area .box.type10.active {
+  background-color: #b65959;
+  border: 1px solid #b65959;
+}
+.page_name.data_tendency .info_area .box.type11.active {
+  background-color: #1a50bc;
+  border: 1px solid #1a50bc;
+}
+.page_name.data_tendency .info_area .box.type12.active {
+  background-color: #0d4e08;
+  border: 1px solid #0d4e08;
+}
 .page_name.data_tendency #myChart {
 }
 .page_name.data_tendency .chart_box {
@@ -2334,6 +2406,7 @@ body.ios-padding .page_name.home_index {
   border-radius: 10px;
   padding: 2vw 1vw;
   background-color: #13204e;
+  font-size: 3.61vw;
 }
 .page_name.data_tendency .select_btn .btn.active {
   background-color: #aec5e7;
@@ -2352,7 +2425,7 @@ body.ios-padding .page_name.home_index {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 17px;
+  width: 4.72vw;
 }
 .page_name.data_tendency .select_btn .download_style i img{
   width: 100%;
@@ -4714,3 +4787,303 @@ body.login-bg::after {
 	color: #000;
 }
 /* 이력 레이어팝업 스타일 end */
+
+
+
+
+
+
+
+
+
+
+
+/* 음수기 상태 페이지 */
+.water_info_status{
+  display: flex;
+  padding: 6.66vw 5.55vw;
+  gap: 5.55vw;
+}
+.water_info_status > img{
+  width: 50%;
+  border-radius: 1.38vw;
+}
+.water_info_status .info{
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 1.38vw #B2C1D833;
+  border-radius: 1.38vw;
+  background-color: #FFFFFF;
+  flex: 1;
+  overflow: hidden;
+}
+.water_info_status .info .white{
+  display: flex;
+  flex-direction: column;
+  gap: 6.66vw;
+  padding-top: 3.33vw;
+  padding-bottom: 6.11vw;
+}
+.water_info_status .info .white .box{
+  position: relative;
+}
+.water_info_status .info .white .box:not(.last){
+}
+.water_info_status .info .white .box::before{
+  content: "";
+  position: absolute;
+  bottom: -3.33vw;
+  width: 100%;
+  height: 0.27vw;
+  background-color: #EEEEEE;
+}
+.water_info_status .info .white .box:last-of-type:before{
+  display: none;
+}
+.water_info_status .info .white .box .tit{
+  font-weight: 600;
+  font-size: 3.61vw;
+  color: #374371;
+  margin-bottom: 2.7vw;
+  padding: 0 3.33vw;
+}
+.water_info_status .info .white .box .carbon_val{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #374371;
+  border-radius: 0.83vw;
+  padding: 1.66vw 3.33vw;
+}
+.water_info_status .info .white .box .carbon_val .left{
+  color: #FFFFFF;
+  font-size: 5.00vw;
+}
+.water_info_status .info .white .box .carbon_val .right{
+  color: #B7C3DB;
+  font-size: 3.61vw;
+}
+.water_info_status .info .white .box .image{
+  position: relative;
+  padding-bottom: 24%;
+  padding-left: 3.33vw;
+  padding-right: 3.33vw;
+}
+.water_info_status .info .white .box .image .circle{
+
+}
+.water_info_status .info .white .box .image .direct{
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+}
+
+.water_info_status .info .white .box.disinfection .image .direct.type01{
+  transform: translateX(-50%) rotate(45deg);
+}
+.water_info_status .info .white .box.disinfection .image .direct.type02{
+  transform: translateX(-50%) rotate(135deg);
+}
+
+.water_info_status .info .white .box.food_poison .image .direct.type01{
+  transform: translateX(-50%) rotate(21deg);
+}
+.water_info_status .info .white .box.food_poison .image .direct.type02{
+  transform: translateX(-50%) rotate(67deg);
+}
+.water_info_status .info .white .box.food_poison .image .direct.type03{
+  transform: translateX(-50%) rotate(114deg);
+}
+.water_info_status .info .white .box.food_poison .image .direct.type04{
+  transform: translateX(-50%) rotate(157deg);
+}
+
+
+
+.water_info_status .info .white .box .image .val{
+  position: absolute;
+  bottom: 26%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 5vw;
+  font-weight: 500;
+  color: #fff;
+}
+.water_info_status .info .white .box.last{
+  padding-left: 0.83vw;
+  padding-right: 0.83vw;
+}
+.water_info_status .info .blue{
+  padding: 3.61vw 3.61vw 5.55vw;
+  flex: 1;
+  background-color: #344A9A;
+  color: #FFFFFF;
+}
+.water_info_status .info .blue .tit{
+  display: flex;
+  align-items: center;
+  gap: 1.11vw;
+  font-size: 3.6vw;
+  margin-bottom: 3.88vw;
+}
+.water_info_status .info .blue .tit i{
+    width: 5vw;
+    aspect-ratio: 1 / 1;
+    display: inline-flex;
+}
+.water_info_status .info .blue ul{
+  position: relative;
+  padding-bottom: 6.11vw;
+}
+.water_info_status .info .blue ul::before{
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 3.05vw;
+  width: 100%;
+  height: 0.27vw;
+  background-color: #4058AF;
+}
+.water_info_status .info .blue ul li{}
+.water_info_status .info .blue ul li .text{
+  font-size: 3.6vw;
+  margin-bottom: 0.83vw;
+}
+.water_info_status .info .blue ul li .time{
+  font-size: 4.44vw;
+}
+.water_info_status .info .blue .on_off{
+
+}
+.water_info_status .info .blue .on_off dl{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.water_info_status .info .blue .on_off dl dt{
+  font-size: 3.6vw;
+  font-weight: 500;
+}
+.water_info_status .info .blue .on_off dl dd{
+  display: flex;
+  border: .27vw solid #fffFFF1A;
+  border-radius: 4.16vw;
+  background-color: #445cb1;
+  padding: 1.66vw 2.22vw;
+  align-items: center;
+  gap: 0.97vw;
+  font-size: 3.33vw;
+  color: #AEC5E7;
+}
+.water_info_status .info .blue .on_off.on dl dd{
+  color: #fff;
+  background-color: #5BD400;
+}
+.water_info_status .info .blue .on_off dl dd i{
+  width: 3.33vw;
+  display: inline-flex;
+}
+.water_info_status .info .blue .on_off.on dl dd i img{
+  content: url(/images/mobile/operation_g_02_white.svg);
+}
+
+.door_wrap{
+  padding-left: 1.389vw;
+  padding-right: 1.389vw;
+  margin-top: 5.56vw;
+}
+.door_wrap .wrap{
+  display: flex;
+  background-color: #374371;
+  padding: 1.39vw;
+  padding-left: 0;
+  border-radius: 1.39vw;
+}
+.door_wrap .wrap .tit{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #D1DBFF;
+  font-size: 3.88vw;
+  font-weight: 500;
+  width: 18vw;
+  text-align: center;
+}
+.door_wrap .wrap .in{
+  width: calc(100% - 18vw);
+  display: flex;
+  gap: 1.39vw;
+}
+.door_wrap .wrap .in .btn{
+  box-shadow: 0px 0.83vw 1.94vw #00000014;
+  border-radius: 0.83vw;
+  font-size: 3.61vw;
+  font-weight: 500;
+  color: #8189A8;
+  min-height: 8.89vw;
+  flex: 1;
+  background-color: #fff;
+}
+.door_wrap .wrap .in .btn.active{
+  background-color: #9CF339;
+  font-weight: 500;
+  color: #222222;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+.illu{
+  position: relative;
+}
+.illu .in_out_mark{
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 19.44vw;
+  aspect-ratio: 1/1;
+  border-radius: 4.17vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0px 0px 2.77vw #00000029;
+  border: 0.28vw solid #FFFFFF;
+  background-color: #FFFFFFB3;
+}
+.illu .in_out_mark.in{
+  background-color: #5BD400;
+  border: 0.28vw solid #FFFFFF26;
+}
+.illu .in_out_mark .box{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.illu .in_out_mark .box i{
+  display: inline-block;
+  width: 6.94vw;
+}
+.illu .in_out_mark .box .text{
+  font-size: 3.61vw;
+  font-weight: 600;
+  margin-top: 0.42vw;
+  color: #374371;
+}
+.illu .in_out_mark.in .box .text{
+  color: #FFFFFF;
+}

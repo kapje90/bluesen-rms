@@ -22,12 +22,19 @@ class DeviceService {
     this.#device = new DeviceRepository(this.#conn);
   }
 
-  async getDeviceListWithUtils(uIdx, type_name=undefined) {
+  async getDeviceListWithUtils(uIdx, type_name = undefined) {
     const deviceList = await this.#device.findListWithTypeNameByUIdx(uIdx, type_name) || [];
     const cityList = new Set();
     const srnToTypeObj = Object.fromEntries(
       deviceList.map(value => {
         cityList.add(value.city);
+        try {
+          value.extra_json = JSON.parse(value.extra_json);
+        }
+        catch {
+          value.extra_json = {};
+        }
+
         return [
           value.srn,
           {
@@ -74,6 +81,39 @@ class DeviceService {
       logger.info(`${device.type_name} ${device.srn} subscriptions delete result :`, result);
     }
   };
+
+  static async getBySrn(src) {
+    const device = await withConnection(async (conn) => {
+      const deviceRep = new DeviceRepository(conn);
+      return await deviceRep.findWithTypeNameBySrn(src);
+    });
+
+    return device;
+  }
+
+  static async update(srn, city, address, lat, lng, install_dt, extra_json) {
+    const success = await withConnection(async (conn) => {
+      const deviceRep = new DeviceRepository(conn);
+      const device = await deviceRep.findBySrn(srn);
+      if (!device) return false;
+
+      return await deviceRep.updateDevice(
+        device.idx,
+        {
+          srn, 
+          type: device.type,
+          city, 
+          address, 
+          lat, 
+          lng, 
+          install_dt, 
+          extra_json: typeof extra_json === "string" ? extra_json : JSON.stringify(extra_json)
+        }
+      );
+    });
+
+    return success;
+  }
 }
 
 module.exports = DeviceService;

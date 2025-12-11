@@ -26,6 +26,10 @@ router.get('/list/ADS',
   requireAccessTokenWithRefresh(),
   MobileViewController.list.ListByADS
 );
+router.get('/list/SWF',
+  requireAccessTokenWithRefresh(),
+  MobileViewController.list.ListBySWF
+);
 router.get('/list/UCX',
   requireAccessTokenWithRefresh(),
   MobileViewController.list.ListByUCX

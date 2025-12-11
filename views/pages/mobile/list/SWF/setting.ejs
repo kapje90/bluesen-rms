@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센 - 설정</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+	<script defer type="module" src="/js/pages/mobile/list/ADS/setting/index.mjs"></script>
+</head>
+<body class="device_<%=device.type_name%>">
+		<!-- 상단 헤더 start-->
+		<%- include('../../../../include/mobile/top-header') %>
+		<!-- 상단 헤더 end-->
+
+		<!-- 컨텐츠 start -->
+		<div class="page_name data data_setting prevTop layout_max no_padding">
+			<%- include('../../../../include/mobile/top-menu') %>
+			<div class="contents">
+				<div class="top_title">
+					<div class="left box">경보설정</div>
+					<div class="right box"><button type="button" class="add_btn">경보추가</button></div>
+				</div>
+
+				<div class="bottom_con">
+					<div class="div_table">
+						<div class="div_thead">
+							<div class="div_tr">
+								<div class="div_th">항목</div>
+								<div class="div_th">경보여부</div>
+								<div class="div_th">레벨</div>
+								<div class="div_th">경보문자열</div>
+							</div>
+						</div>
+						<div class="div_tbody">
+							<% for(const data of alarmSettings.items) { %>
+								<div class="div_tr" 
+										 rn="<%=data.rn%>" 
+										 lt="<%=data.cin.lt%>" 
+										 alarm_item="<%=data.cin.con.alarm_item%>" 
+										 alarm_enable="<%=data.cin.con.alarm_enable%>" 
+										 alarm_level="<%=data.cin.con.alarm_level%>" 
+										 alarm_occ_string="<%=data.cin.con.alarm_occ_string%>" 
+										 alarm_type="<%=data.cin.con.alarm_type%>" 
+										 alarm_delay="<%=data.cin.con.alarm_delay%>" 
+										 alarm_free_string="<%=data.cin.con.alarm_free_string%>" 
+										 hihi_value="<%=data.cin.con.hihi_value%>" 
+										 high_value="<%=data.cin.con.high_value%>" 
+										 low_value="<%=data.cin.con.low_value%>" 
+										 lolo_value="<%=data.cin.con.lolo_value%>">
+									<div class="div_td"><%=alarmItemToData[data.cin.con.alarm_item]?.description ?? ''%></div>
+									<div class="div_td textAC"><%=data.cin.con.alarm_enable ? 'Y' : 'N'%></div>
+									<div class="div_td textAC"><%=data.cin.con.alarm_level%></div>
+									<div class="div_td">
+										<%=data.cin.con.alarm_occ_string%>
+										<button type="button" class="btn_move" title="경보 자세히 보기">
+											<img src="/images/mobile/icon_arrow_right_small.svg" alt="경보 정보 보기 버튼">
+										</button>
+									</div>
+								</div>
+							<% } %>
+						</div>
+					</div>
+				</div>
+
+				<div class="pagination_st01">
+					<ul class="one">
+						<% 
+							const startPage = Math.max(1, alarmSettings.page - 2);
+							const endPage = Math.min(alarmSettings.totalPages, startPage + 4);
+							const returnActionText = `onclick="return false"`;
+							const onclickActionText = `onclick="event.preventDefault();history.replaceState ? (history.replaceState(null, document.title, this.href), history.go(0)) : location.replace(this.href);"`
+						%>
+						<li 
+							class="pagingPrev <%= alarmSettings.page <= 1 ? 'disable' : '' %>"
+						>
+							<a 
+								href="?page=<%= alarmSettings.page - 1 %>" 
+								title="이전 페이지로 이동" <%= alarmSettings.page <= 1 ? returnActionText : onclickActionText %>
+							>
+								<img src="/images/mobile/icon_pagination_arrow_white.svg" alt="이전 페이지">
+							</a>
+						</li>
+						<% for(let i = startPage; i <= endPage; i++) { %>
+							<li class="num">
+								<ul>
+									<li>
+										<a <%- i === alarmSettings.page ? `class="on"`: `href="?page=${i}" ${onclickActionText}` %>>
+											<span><%= i %></span>
+										</a>
+									</li>
+								</ul>
+							</li>
+						<% } %>
+						<li 
+							class="pagingNext <%= alarmSettings.page >= alarmSettings.totalPages ? 'disable' : '' %>"
+						>
+							<a 
+								href="?page=<%= alarmSettings.page + 1 %>" 
+								title="다음 페이지로 이동" <%- alarmSettings.page >= alarmSettings.totalPages ? returnActionText : onclickActionText %>
+							>
+								<img src="/images/mobile/icon_pagination_arrow_white.svg" alt="다음 페이지">
+							</a>
+						</li>
+					</ul>
+				</div>
+
+			</div>
+		</div>
+		<!-- 컨텐츠 end -->
+		<div id="base-setting-alarm-template-modal" class="side_plate">
+			<div class="in">
+				<div class="top_zone">
+					<button type="button" class="close_btn"><img src="/images/mobile/icon_side_plate_close_btn.svg" alt="레이어 팝업 닫기 버튼"></button>
+					<div key="title" class="tit">경보 정보</div>
+				</div>
+				<div class="blue_line"></div>
+				<div class="item_wrap">
+					<div class="item">
+						<div class="left_t">경보 항목</div>
+						<div class="right_c">
+							<div class="custom-select">
+								<div class="selected-option" data-value="$none">항목 선택</div>
+								<div class="options-container" hidden>
+										<div class="option" data-value="$none">항목 선택</div>
+										<%
+											const sortedItems = [...alarmItems].sort((a, b) => a.type - b.type);
+											let typeGreaterThanTwoStartIndex = -1;
+											let typeGreaterThanTwoEndIndex = -1;
+											
+											for (let i = 0; i < sortedItems.length; i++) {
+												if (sortedItems[i].type >= 2) {
+													if (typeGreaterThanTwoStartIndex === -1) {
+														typeGreaterThanTwoStartIndex = i;
+													}
+													typeGreaterThanTwoEndIndex = i;
+												}
+											}
+										%>
+
+										<% for(let i = 0; i < sortedItems.length; i++) { 
+											const item = sortedItems[i];
+											let additionalClass = '';
+											
+											if (i === typeGreaterThanTwoStartIndex) {
+												additionalClass = 'cancel_line_start';
+											} else if (i === typeGreaterThanTwoEndIndex) {
+												additionalClass = 'cancel_line_end';
+											}
+										%>
+											<div 
+												class="option <%= additionalClass %>" 
+												data-value="<%= item.name %>"
+												data-type="<%= item.type %>"
+												data-dtype="<%= item.ad_type %>"
+											>
+													<%= item.description %>
+											</div>
+										<% } %>
+								</div>
+								<select name="alarm_item" hidden>
+										<option value="$none">항목 선택</option>
+										<% for(const item of alarmItems) { %>
+												<option 
+														type="<%=item.type%>" 
+														dtype="<%=item.ad_type%>" 
+														value="<%=item.name%>">
+																<%=item.description%>
+												</option>
+										<% } %>
+								</select>
+							</div>
+							<div class="arrow"></div>
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">경보 레벨</div>
+						<div class="right_c">
+							<div class="custom-select">
+								<div class="selected-option" data-value="">Level</div>
+								<div class="options-container" hidden>
+										<% for(const item of alarmLevel) { %>
+												<div class="option" 
+														data-value="<%=item.level%>"
+														data-type="<%=item.ai_type%>">
+																<%=item.level%>
+												</div>
+										<% } %>
+								</div>
+								<select name="alarm_level" hidden>
+										<% for(const item of alarmLevel) { %>
+												<option type="<%=item.ai_type%>" value="<%=item.level%>"><%=item.level%></option>
+										<% } %>
+								</select>
+							</div>
+							<div class="arrow"></div>
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">경보 문자열</div>
+						<div class="right_c">
+							<input key="alarm_occ_string" type="text">
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">해제 문자열</div>
+						<div class="right_c">
+							<input key="alarm_free_string" type="text">
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">경보 지연(초)</div>
+						<div class="right_c">
+							<input key="alarm_delay" type="number" value="0">
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">경보 여부</div>
+						<div class="right_c">
+							<div class="custom-select">
+								<div class="selected-option" data-value="Y">Y</div>
+								<div class="options-container" hidden>
+										<div class="option" data-value="Y">Y</div>
+										<div class="option" data-value="N">N</div>
+								</div>
+								<select name="alarm_enable" hidden>
+										<option value="Y">Y</option>
+										<option value="N">N</option>
+								</select>
+							</div>
+							<div class="arrow"></div>
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">경보 종류</div>
+						<div class="right_c">
+							<div class="custom-select">
+								<div class="selected-option" data-value="$none">종류 선택</div>
+								<div class="options-container" hidden>
+										<div class="option" data-value="$none">종류 선택</div>
+										<% for(const item of alarmType) { %>
+												<div class="option" 
+														data-value="<%=item.name%>"
+														data-type="<%=item.ai_type%>"
+														data-dtype="<%=item.ad_type%>">
+																<%=item.description%>
+												</div>
+										<% } %>
+								</div>
+								<select name="alarm_type" hidden>
+										<option value="$none">종류 선택</option>
+										<% for(const item of alarmType) { %>
+												<option 
+														type="<%=item.ai_type%>" 
+														dtype="<%=item.ad_type%>" 
+														value="<%=item.name%>">
+																<%=item.description%>
+												</option>
+										<% } %>
+								</select>
+							</div>
+							<div class="arrow"></div>
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">HiHi</div>
+						<div class="right_c">
+							<input key="hihi_value" type="number" dtype="2" atypes="0,4" value="0">
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">High</div>
+						<div class="right_c">
+							<input key="high_value" type="number" dtype="2" atypes="1,5" value="0">
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">Low</div>
+						<div class="right_c">
+							<input key="low_value" type="number" dtype="2" atypes="2,5" value="0">
+						</div>
+					</div>
+					<div class="item">
+						<div class="left_t">LoLo</div>
+						<div class="right_c">
+							<input key="lolo_value" type="number" dtype="2" atypes="3,4" value="0">
+						</div>
+					</div>
+				</div>
+				<div class="save_wrap">
+					<div class="inner">
+						<button type="submit" class="save">저장</button>
+						<button type="button" class="remove"><img src="/images/mobile/icon_recycle_bin.svg" alt="삭제버튼"></button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- 로딩 start -->
+		<%- include('../../../../include/mobile/loading-wrap') %>
+		<!-- 로딩 end -->
+
+		<!-- 안내 모달 start -->
+		<%- include('../../../../include/mobile/fail-pop') %>
+		<!-- 안내 모달 emd -->
+</body>
+</html>

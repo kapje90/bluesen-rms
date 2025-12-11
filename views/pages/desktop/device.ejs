@@ -41,6 +41,12 @@
 						<input key="srn" type="text" />
 					</div>
 				</li>
+				<li style="display: none;">
+					<div class="left_zone">장치 별칭</div>
+					<div class="right_zone">
+						<input key="device_name" type="text" required/>
+					</div>
+				</li>
 				<li>
 					<div class="left_zone">장치타입</div>
 					<div class="right_zone">
@@ -49,7 +55,7 @@
 							<% for(const deviceType of deviceTypes) { %>
 								<% if (deviceType.name === 'ADS') { %>
 									<option selected value="<%=deviceType.name%>">
-								<% } else if (deviceType.name === 'DISPENSER' || deviceType.name === 'AQUA2000-5X') { %>
+								<% } else if (deviceType.name === 'AQUA2000-5X') { %>
 									<option disabled value="<%=deviceType.name%>">
 								<% } else { %>
 									<option value="<%=deviceType.name%>">
@@ -76,6 +82,39 @@
 					<div class="left_zone">경도</div>
 					<div class="right_zone">
 						<input key="lng" type="number" step="0.001" class="half"/>
+					</div>
+				</li>
+				<li style="display: none;">
+					<div class="left_zone">운영시간</div>
+					<div key="operation_time" class="right_zone">
+						<input key="operation_start_time" type="time" value="08:00">
+						<i>&nbsp~&nbsp</i>
+						<input key="operation_end_time" type="time" value="20:00">
+					</div>
+				</li>
+				<li style="display: none;">
+					<div class="left_zone">계측기 타입</div>
+					<div class="right_zone">
+						<select name="instrument_type" required="required">
+							<option value="None">선택</option>
+							<option value="Aqua2000-i5">Aqua2000-i5</option>
+						</select>
+					</div>
+				</li>
+				<li style="display: none;">
+					<div class="left_zone">부스형 타입</div>
+					<div class="right_zone">
+						<select name="booth_type" required="required">
+							<option value="None">선택</option>
+							<option value="wf_mc1">wf_mc1</option>
+							<option value="wf_mc2">wf_mc2</option>
+						</select>
+					</div>
+				</li>
+				<li style="display: none;">
+					<div class="left_zone">부모장치 S/N</div>
+					<div class="right_zone">
+						<input key="parent_ae_name" type="text" />
 					</div>
 				</li>
 				<li style="display: none;">

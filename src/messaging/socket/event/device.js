@@ -5,6 +5,7 @@ const logger = require('../../../../logger');
 const bluesen = require('../../../utils/bluesen');
 const onem2m = require('../../../utils/onem2m/core');
 const { REQUIRED_SUBSCRIPTION_LIST: ADS_REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/ads/define');
+const { REQUIRED_SUBSCRIPTION_LIST: SWF_REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/swf/define');
 const { REQUIRED_SUBSCRIPTION_LIST: UCX_REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/ucx/define');
 const { REQUIRED_SUBSCRIPTION_LIST: AQUA5X_REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/aqua2000-5x/define');
 const { REQUIRED_SUBSCRIPTION_LIST: AQUA6P_REQUIRED_SUBSCRIPTION_LIST } = require('../../../utils/bluesen/aqua2000-6p/define');
@@ -51,6 +52,7 @@ const ERROR_CODE = {
 
 const DEVICE_DATA_TYPE = {
   ADS: new Set(ADS_REQUIRED_SUBSCRIPTION_LIST),
+  SWF: new Set(SWF_REQUIRED_SUBSCRIPTION_LIST),
   UCX: new Set(UCX_REQUIRED_SUBSCRIPTION_LIST),
   AQUA20005X: new Set(AQUA5X_REQUIRED_SUBSCRIPTION_LIST),
   AQUA20006P: new Set(AQUA6P_REQUIRED_SUBSCRIPTION_LIST),

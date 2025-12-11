@@ -10,7 +10,7 @@ import {
 } from "/js/common/socketClient.mjs";
 
 const urlManager = {
-  DEFAULT_TYPE_LIST: ['ADS', 'DISPENSER', 'AQUA20005X', 'UCX', 'P2', 'P3', 'AQUA20006P'],
+  DEFAULT_TYPE_LIST: ['ADS', 'SWF', 'AQUA20005X', 'UCX', 'P2', 'P3', 'AQUA20006P'],
   UCX_TYPE_LIST: ['AQUA20005X', 'UCX', 'P2', 'P3', 'AQUA20006P'],
   getUrlParams() {
     const searchParams = new URLSearchParams(window.location.search);
@@ -901,7 +901,7 @@ document.querySelectorAll('.top_tab_btn .left label input[key]').forEach(element
     const keySplit = key.split('-');
     let value = null;
     if (keySplit[keySplit.length - 1] === 'ads') value = ['ADS'];
-    else if (keySplit[keySplit.length - 1] === 'dispenser') value = ['DISPENSER'];
+    else if (keySplit[keySplit.length - 1] === 'swf') value = ['SWF'];
     else if (keySplit[keySplit.length - 1] === 'aqua') value = urlManager.UCX_TYPE_LIST;
     return value;
   };
@@ -913,7 +913,7 @@ document.querySelectorAll('.top_tab_btn .left label input[key]').forEach(element
     let checkedDeviceTypeTitle = [];
     currentStatus.typeFilter.forEach(t => {
       if (t === 'ADS') checkedDeviceTypeTitle.push('ADS');
-      else if (t === 'DISPENSER') checkedDeviceTypeTitle.push('음수기');
+      else if (t === 'SWF') checkedDeviceTypeTitle.push('음수기');
       else if (urlManager.UCX_TYPE_LIST.includes(t) && !checkedDeviceTypeTitle.includes('계측기'))
         checkedDeviceTypeTitle.push('계측기');
     });

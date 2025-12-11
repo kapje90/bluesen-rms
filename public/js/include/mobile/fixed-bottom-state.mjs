@@ -15,6 +15,7 @@ const deviceType = getMobileDeviceTypeByUrl();
 
 const tdTypes = {
   ADS: [TargetDataType.ADS.DI],
+  SWF: [TargetDataType.SWF.DI],
   UCX: [
     TargetDataType.UCX.AI,
     TargetDataType.UCX.DI

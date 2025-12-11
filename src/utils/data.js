@@ -592,6 +592,12 @@ const objectEquals = (obj1, obj2) => {
   return true;
 }
 
+const popKey = (obj, key) => {
+  const val = obj[key];
+  delete obj[key];
+  return val;
+}
+
 module.exports = {
   chunk,
   delay,
@@ -605,4 +611,5 @@ module.exports = {
   trackChanges,
   hexToARGB,
   objectEquals,
+  popKey,
 };

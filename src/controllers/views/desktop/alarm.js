@@ -37,7 +37,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
 
     // 필터 폴드
     lvlFold, itmADSFold, itmUCXFold, 
-    itmDISPENSERFold, itmAQUA20005XFold, itmP2Fold, 
+    itmSWFFold, itmAQUA20005XFold, itmP2Fold, 
     itmP3Fold, itmAQUA20006PFold, evnFold,
   } = req.query;
 
@@ -80,7 +80,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       if (!!lvlFold) queryParams.append('lvlFold', lvlFold);
       if (!!itmADSFold) queryParams.append('itmADSFold', itmADSFold);
       if (!!itmUCXFold) queryParams.append('itmUCXFold', itmUCXFold);
-      if (!!itmDISPENSERFold) queryParams.append('itmDISPENSERFold', itmDISPENSERFold);
+      if (!!itmSWFFold) queryParams.append('itmSWFFold', itmSWFFold);
       if (!!itmAQUA20005XFold) queryParams.append('itmAQUA20005XFold', itmAQUA20005XFold);
       if (!!itmP2Fold) queryParams.append('itmP2Fold', itmP2Fold);
       if (!!itmP3Fold) queryParams.append('itmP3Fold', itmP3Fold);
@@ -105,6 +105,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       alarmLevels: RmsAlarmLevelRepository.list,
       alarmLevelToData: RmsAlarmLevelRepository.levelToData,
       ADSAlarmItems: RmsAlarmItemsRepository.ADS.list,
+      SWFAlarmItems: RmsAlarmItemsRepository.SWF.list,
       UCXAlarmItems: RmsAlarmItemsRepository.UCX.list,
       P2AlarmItems: RmsAlarmItemsRepository.P2.list,
       P3AlarmItems: RmsAlarmItemsRepository.P3.list,
@@ -122,7 +123,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
         lvlFold: !!lvlFold ? lvlFold === 'true' : false,
         itmADSFold: !!itmADSFold ? itmADSFold === 'true' : true,
         itmUCXFold: !!itmUCXFold ? itmUCXFold === 'true' : true,
-        itmDISPENSERFold: !!itmDISPENSERFold ? itmDISPENSERFold === 'true' : true,
+        itmSWFFold: !!itmSWFFold ? itmSWFFold === 'true' : true,
         itmAQUA20005XFold: !!itmAQUA20005XFold ? itmAQUA20005XFold === 'true' : true,
         itmP2Fold: !!itmP2Fold ? itmP2Fold === 'true' : true,
         itmP3Fold: !!itmP3Fold ? itmP3Fold === 'true' : true,

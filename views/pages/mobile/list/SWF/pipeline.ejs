@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>블루센 - 관로</title>
+	<link rel="stylesheet" href="/css/mobile/common.css">
+	<link rel="stylesheet" href="/css/mobile/layout.css">
+
+	<script defer type="module" src="/js/pages/mobile/list/SWF/pipline/index.mjs"></script>
+</head>
+
+<body class="device_<%=device.type_name%>">
+	<style>
+		.page_name.data .contents::before{
+			display: none;
+		}
+	</style>
+
+	<!-- 상단 헤더 start-->
+	<%- include('../../../../include/mobile/top-header') %>
+		<!-- 상단 헤더 end-->
+
+		<!-- 컨텐츠 start -->
+		<div class="page_name data data_pipeline prevTop layout_max no_padding">
+			<%- include('../../../../include/mobile/top-menu') %>
+			<div class="contents">
+				<div class="water_info_status">
+					<img src="/images/mobile/img_dispenser.png" alt="">
+					<div id="contents" class="info" ai-ads-dt="0" di-ads-dt="0">
+						<div class="white">
+							<div class="box disinfection">
+								<div class="tit">소독능 판정</div>
+								<div key="virus_inactivation_rate"  class="image">
+									<img class="circle" src="/images/mobile/water_info_01.svg" alt="">
+									<img class="direct" src="/images/mobile/blue_direct.svg" alt="">
+									<div class="val">--</div>
+								</div>
+							</div>
+							<div class="box food_poison">
+								<div class="tit">식중독 지수</div>
+								<div class="image">
+									<img class="circle" src="/images/mobile/water_info_02.svg" alt="">
+									<!-- 
+										TODO 
+										blue_direct , green_direct , orange_direct , red_direct
+										4가지 색상이 있음
+										type01 blue(관심)
+										type02 green(주의)
+										type03 orange(경고)
+										type04 red(위험)
+									-->
+									<img key="food_poison_level" class="direct" src="/images/mobile/blue_direct.svg" alt="">
+									<div key="food_poison_index" class="val">--</div>
+								</div>
+							</div>
+							<div class="box last">
+								<div class="tit">절감 탄소량</div>
+								<div class="carbon_val">
+									<div key="total_saved_carbon_amount" class="left">--</div>
+									<div class="right">gCO2</div>
+								</div>
+							</div>
+						</div>
+						<div class="blue">
+							<div class="tit">
+								<i><img src="/images/mobile/operation_g_01.svg" alt=""></i>
+								운영 안내
+							</div>
+							<ul>
+								<li>
+									<div class="text">운영 시간</div>
+									<div class="time">
+										<span key="operation_start_time">--:--</span>
+										 ~ 
+										<span key="operation_end_time">--:--</span>
+									</div>
+								</li>
+							</ul>
+							<div key="operation_state" class="on_off">
+								<dl>
+									<dt>운영 상태</dt>
+									<dd>
+										ON
+										<i><img src="/images/mobile/operation_g_02.svg" alt=""></i>
+									</dd>
+								</dl>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- 컨텐츠 end -->
+
+		<!-- 안내 모달 start -->
+		<%- include('../../../../include/mobile/fail-pop') %>
+		<!-- 안내 모달 emd -->
+</body>
+
+</html>

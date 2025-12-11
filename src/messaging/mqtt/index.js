@@ -26,5 +26,9 @@ module.exports = (io) => {
   if (mqttClient.listenerCount('connect') === 1)
     mqttClient.on('connect', mqttConnectCallback);
 
+  mqttClient.on('error', (err) => {
+    logger.error(`MQTT Error: ${err.message}`, err);
+  });
+
   return mqttClient;
 };

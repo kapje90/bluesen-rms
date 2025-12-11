@@ -33,6 +33,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     alarmLevels: RmsAlarmLevelRepository.list,
     alarmLevelToData: RmsAlarmLevelRepository.levelToData,
     ADSAlarmItems: RmsAlarmItemsRepository.ADS.list,
+    SWFAlarmItems: RmsAlarmItemsRepository.SWF.list,
     UCXAlarmItems: RmsAlarmItemsRepository.UCX.list,
     P2AlarmItems: RmsAlarmItemsRepository.P2.list,
     P3AlarmItems: RmsAlarmItemsRepository.P3.list,

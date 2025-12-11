@@ -21,6 +21,21 @@ class RmsAlarmItemsRepository extends BaseRepository {
     adtypeToName: {},
   };
 
+  static SWF = {
+    /**
+     * @type {Array<{name: string, d_type:number, type:number, ad_type:number, description:string, type_name:string}>}
+     */
+    list: [],
+    /**
+     * @type {Object<string, {name: string, d_type:number, type:number, ad_type:number, description:string, type_name:string}>}}
+     */
+    nameToData: {},
+    /**
+     * @type {Object<number, Set<string>>}
+     */
+    adtypeToName: {},
+  };
+
   static UCX = {
     /**
      * @type {Array<{name: string, d_type:number, type:number, ad_type:number, description:string, type_name:string}>}
@@ -35,6 +50,7 @@ class RmsAlarmItemsRepository extends BaseRepository {
      */
     adtypeToName: {},
   };
+
   static AQUA20005X = {
     /**
      * @type {Array<{name: string, d_type:number, type:number, ad_type:number, description:string, type_name:string}>}

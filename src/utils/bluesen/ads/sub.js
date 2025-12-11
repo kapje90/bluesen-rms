@@ -10,6 +10,8 @@ const _getCntList = async (deviceSrn) => {
     const requests = REQUIRED_SUBSCRIPTION_LIST.map(async value => {
       const baseUrl = `${deviceSrn}/${value}`;
       const urls = [baseUrl];
+      if (value === "Info") return urls;
+
       const result = await onem2m.get(baseUrl, {
         fu: 1,
         ty: 3,
@@ -45,6 +47,7 @@ const _getCntWithoutSubList = async (deviceSrn) => {
       REQUIRED_SUBSCRIPTION_LIST.map(async value => {
         const baseUrl = `${deviceSrn}/${value}`;
         const urls = [baseUrl];
+      if (value === "Info") return urls;
 
         const cntResult = await onem2m.get(baseUrl, {
           fu: 1,

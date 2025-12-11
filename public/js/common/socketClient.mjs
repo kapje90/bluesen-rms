@@ -106,6 +106,17 @@ export const TargetDataType = {
     AO: "AO",
     // ALARM_SETTING: "Alarm/Setting",
     ALARM_MONITOR: "Alarm/Monitor",
+    INFO: "Info",
+    INFO_REQUEST: "Info/Request",
+  },
+  SWF: {
+    DI: "DI",
+    AI: "AI",
+    DO: "DO",
+    AO: "AO",
+    // ALARM_SETTING: "Alarm/Setting",
+    ALARM_MONITOR: "Alarm/Monitor",
+    INFO: "Info",
     INFO_REQUEST: "Info/Request",
   },
   UCX: {
@@ -115,6 +126,7 @@ export const TargetDataType = {
     AO: "AO",
     // ALARM_SETTING: "Alarm/Setting",
     ALARM_MONITOR: "Alarm/Monitor",
+    INFO: "Info",
     INFO_REQUEST: "Info/Request",
   },
   AQUA20005X: {
@@ -124,6 +136,7 @@ export const TargetDataType = {
     AO: "AO",
     // ALARM_SETTING: "Alarm/Setting",
     ALARM_MONITOR: "Alarm/Monitor",
+    INFO: "Info",
     INFO_REQUEST: "Info/Request",
   },
   AQUA20006P: {
@@ -133,6 +146,7 @@ export const TargetDataType = {
     AO: "AO",
     // ALARM_SETTING: "Alarm/Setting",
     ALARM_MONITOR: "Alarm/Monitor",
+    INFO: "Info",
     INFO_REQUEST: "Info/Request",
   },
   P2: {
@@ -142,6 +156,7 @@ export const TargetDataType = {
     AO: "AO",
     // ALARM_SETTING: "Alarm/Setting",
     ALARM_MONITOR: "Alarm/Monitor",
+    INFO: "Info",
     INFO_REQUEST: "Info/Request",
   },
   P3: {
@@ -151,6 +166,7 @@ export const TargetDataType = {
     AO: "AO",
     // ALARM_SETTING: "Alarm/Setting",
     ALARM_MONITOR: "Alarm/Monitor",
+    INFO: "Info",
     INFO_REQUEST: "Info/Request",
   },
   ALARM_COUNT: "alarmCount",
@@ -178,6 +194,8 @@ export const getDiDt = (ele) => Number(ele.getAttribute("di-dt") || '0');
 export const setDiDt = (ele, value) => { ele.setAttribute('di-dt', value); };
 export const getDoDt = (ele) => Number(ele.getAttribute("do-dt") || '0');
 export const setDoDt = (ele, value) => { ele.setAttribute('do-dt', value); };
+export const getInfoDt = (ele) => Number(ele.getAttribute("info-dt") || '0');
+export const setInfoDt = (ele, value) => { ele.setAttribute('info-dt', value); };
 
 export const isValid = (v) => v !== null && !isNaN(v);
 

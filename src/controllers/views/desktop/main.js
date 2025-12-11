@@ -28,7 +28,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     const type2 = Array.isArray(type) ? type : [type];
     type2.forEach(t => {
       if (t === 'ADS') checkedDeviceTypeTitle.push('ADS');
-      else if (t === 'DISPENSER') checkedDeviceTypeTitle.push('음수기');
+      else if (t === 'SWF') checkedDeviceTypeTitle.push('음수기');
       else if (UCX_SERIES.includes(t) && !checkedDeviceTypeTitle.includes('계측기')) {
         checkedDeviceTypeTitle.push('계측기');
       }
@@ -37,7 +37,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   }
   else {
     checkedDeviceType.add('ADS');
-    checkedDeviceType.add('DISPENSER');
+    checkedDeviceType.add('SWF');
     UCX_SERIES.forEach((type => checkedDeviceType.add(type)));
     checkedDeviceTypeTitle.push('전체');
   }

@@ -8,6 +8,7 @@ const { requireAccessToken } = require('../../../middleware/jwt');
 const DevicesControllers = require('../../../controllers/devices');
 
 const ADSRouter = require('./ADS')
+const SWFRouter = require('./SWF')
 const UCXRouter = require('./UCX')
 
 const deviceControlMiddleware = requireAccessToken({
@@ -34,6 +35,7 @@ router.post(
 
 
 router.use(ADSRouter);
+router.use(SWFRouter);
 router.use(UCXRouter);
 
 

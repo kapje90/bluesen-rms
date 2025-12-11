@@ -10,6 +10,7 @@ const _getCntList = async (deviceSrn) => {
     const requests = REQUIRED_SUBSCRIPTION_LIST.map(async value => {
       const baseUrl = `${deviceSrn}/${value}`;
       const urls = [baseUrl];
+      if (value === "Info") return urls;
       const result = await onem2m.get(baseUrl, {
         fu: 1,
         ty: 3,
@@ -18,7 +19,7 @@ const _getCntList = async (deviceSrn) => {
 
       result["m2m:uril"].forEach(value => urls.push(value.replace(`${config.onem2m.csebase}/`, '')));
       return urls;
-    })
+    });
     const aeRequest = async () => {
       const baseUrl = `${deviceSrn}`;
       const urls = [baseUrl + "/"];
@@ -26,7 +27,7 @@ const _getCntList = async (deviceSrn) => {
       if (result.err) return [];
 
       return urls;
-    }
+    };
     requests.push(aeRequest());
 
     const allUrl = await Promise.all(requests);
@@ -45,6 +46,7 @@ const _getCntWithoutSubList = async (deviceSrn) => {
       REQUIRED_SUBSCRIPTION_LIST.map(async value => {
         const baseUrl = `${deviceSrn}/${value}`;
         const urls = [baseUrl];
+        if (value === "Info") return urls;
 
         const cntResult = await onem2m.get(baseUrl, {
           fu: 1,

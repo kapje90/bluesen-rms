@@ -3,6 +3,7 @@ const Joi = require('joi');
 const config = require('../../../config');
 const logger = require('../../../logger');
 const ADS = require('./ads');
+const SWF = require('./swf');
 const UCX = require('./ucx');
 
 const OMEN2M_TOPIC = `/oneM2M/req/+/${config.onem2m.aeRn}/json`;
@@ -11,6 +12,7 @@ const isOmem2mTopic = (topic) => topic.startsWith('/oneM2M/req');
 
 const REQUIRED_SUBSCRIPTION_LIST = {
   ADS: ADS.define.REQUIRED_SUBSCRIPTION_LIST,
+  SWF: SWF.define.REQUIRED_SUBSCRIPTION_LIST,
   UCX: UCX.define.REQUIRED_SUBSCRIPTION_LIST,
 };
 
@@ -70,6 +72,8 @@ const serializeDigitalHexString = (object, FIELD_ORDER) => {
  * @returns {Object<string, number>}
  */
 const parseAnalogHexString = (hexString, FIELD_ORDER) => {
+  if (typeof value === 'object' && value !== null) return hexString;
+
   const result = {};
   if (hexString.length !== FIELD_ORDER.stringLength) {
     logger.error('Invalid hex string length : ', hexString.length, FIELD_ORDER.stringLength);
@@ -190,6 +194,13 @@ const dateObjToDateTimeStr = (date) => {
   return `${dateStr}${hh}${mm}${ss}`;
 };
 
+const dateStrToDateFormat = (str) => {
+  return str.replace(
+    /(\d{4})(\d{2})(\d{2})/,
+    '$1-$2-$3'
+  );
+};
+
 const dateTimeStrToDateObj = (str) => {
   return new Date(
     str.replace(
@@ -225,11 +236,11 @@ const parseHexString = (deviceType, sub, con, isErrKeySetNull = true) => {
         data = tmp;
       } catch (err) {
         logger.error('parseHexStringError1', { deviceType, sub, msg: err.message, err: err.stack });
-        
+
         if (isErrKeySetNull && tmp) {
           const errorDetails = err.details || [];
           data = { ...tmp };
-          
+
           errorDetails.forEach(detail => {
             const fieldPath = detail.path[0];
             if (fieldPath && data[fieldPath] !== undefined) {
@@ -245,11 +256,11 @@ const parseHexString = (deviceType, sub, con, isErrKeySetNull = true) => {
         data = con;
       } catch (err) {
         logger.error('parseHexStringError2', { deviceType, sub, msg: err.message, err: err.stack });
-        
+
         if (isErrKeySetNull && typeof con === 'object') {
           const errorDetails = err.details || [];
           data = { ...con };
-          
+
           errorDetails.forEach(detail => {
             const fieldPath = detail.path[0];
             if (fieldPath && data[fieldPath] !== undefined) {
@@ -266,6 +277,7 @@ const parseHexString = (deviceType, sub, con, isErrKeySetNull = true) => {
 
 module.exports = {
   ADS,
+  SWF,
   UCX,
   P2: UCX,
   P3: UCX,
@@ -280,6 +292,7 @@ module.exports = {
   parseHexString,
   dateObjToDateStr,
   dateObjToDateTimeStr,
+  dateStrToDateFormat,
   dateTimeStrToDateObj,
   alarmMonitor: require('./alarm'),
   ae: require('./ae'),

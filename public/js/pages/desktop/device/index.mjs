@@ -88,6 +88,13 @@ class DeviceModal {
     this.deviceAddressEle = this.infoWrapEle.querySelector('input[key=address]');
     this.deviceLatEle = this.infoWrapEle.querySelector('input[key=lat]');
     this.deviceLngEle = this.infoWrapEle.querySelector('input[key=lng]');
+    this.operationTimeEle = this.infoWrapEle.querySelector('div[key=operation_time]');
+    this.operationStartTimeEle = this.infoWrapEle.querySelector('input[key=operation_start_time]');
+    this.operationEndTimeEle = this.infoWrapEle.querySelector('input[key=operation_end_time]');
+    this.deviceNameEle = this.infoWrapEle.querySelector('input[key=device_name]');
+    this.instrumentTypeEle = this.infoWrapEle.querySelector('select[name=instrument_type]');
+    this.boothTypeEle = this.infoWrapEle.querySelector('select[name=booth_type]');
+    this.parentAeNameEle = this.infoWrapEle.querySelector('input[key=parent_ae_name]');
     this.deviceSensorNoEle = this.infoWrapEle.querySelector('input[key=sensor_no]');
     this.deviceProtocolVersionEle = this.infoWrapEle.querySelector('input[key=protocol_version]');
     this.deviceInstallDtEle = this.infoWrapEle.querySelector('input[key=installDt]');
@@ -108,6 +115,24 @@ class DeviceModal {
       this.deviceLngEle.value = this.config.data.lng;
       this.deviceInstallDtEle.value = this.config.data.installDt;
       if (Object.keys(this.config.data.extra_json)) {
+        if (this.config.data.extra_json["device_name"]) {
+          this.deviceNameEle.value = this.config.data.extra_json["device_name"];
+        }
+        if (this.config.data.extra_json["operation_start_time"]) {
+          this.operationStartTimeEle.value = this.config.data.extra_json["operation_start_time"].replace(/(\d{2})(\d{2})/, '$1:$2');
+        }
+        if (this.config.data.extra_json["operation_end_time"]) {
+          this.operationEndTimeEle.value = this.config.data.extra_json["operation_end_time"].replace(/(\d{2})(\d{2})/, '$1:$2');
+        }
+        if (this.config.data.extra_json["instrument_type"]) {
+          this.instrumentTypeEle.value = this.config.data.extra_json["instrument_type"];
+        }
+        if (this.config.data.extra_json["booth_type"]) {
+          this.boothTypeEle.value = this.config.data.extra_json["booth_type"];
+        }
+        if (this.config.data.extra_json["parent_ae_name"]) {
+          this.parentAeNameEle.value = this.config.data.extra_json["parent_ae_name"];
+        }
         if (this.config.data.extra_json["sensor_no"]) {
           this.deviceSensorNoEle.value = this.config.data.extra_json["sensor_no"];
         }
@@ -161,13 +186,37 @@ class DeviceModal {
   }
 
   elementChanger() {
+    const operationTimeEleParent = this.operationTimeEle.closest('li');
+    const deviceNameEleParent = this.deviceNameEle.closest('li');
+    const instrumentTypeEleParent = this.instrumentTypeEle.closest('li');
+    const boothTypeEleParent = this.boothTypeEle.closest('li');
+    const parentAeNameEleParent = this.parentAeNameEle.closest('li');
     const deviceSensorNoEleParent = this.deviceSensorNoEle.closest('li');
     const deviceProtocolVersionEleParent = this.deviceProtocolVersionEle.closest('li');
-    if (DeviceModal.UCX_TYPE_SERIES.includes(this.deviceTypeEle.value)) {
+    if (this.deviceTypeEle.value === "SWF") {
+      operationTimeEleParent.style.display = '';
+      deviceNameEleParent.style.display = '';
+      instrumentTypeEleParent.style.display = '';
+      boothTypeEleParent.style.display = '';
+      parentAeNameEleParent.style.display = '';
+      deviceSensorNoEleParent.style.display = 'none';
+      deviceProtocolVersionEleParent.style.display = '';
+    }
+    else if (DeviceModal.UCX_TYPE_SERIES.includes(this.deviceTypeEle.value)) {
+      operationTimeEleParent.style.display = 'none';
+      deviceNameEleParent.style.display = 'none';
+      instrumentTypeEleParent.style.display = 'none';
+      boothTypeEleParent.style.display = 'none';
+      parentAeNameEleParent.style.display = 'none';
       deviceSensorNoEleParent.style.display = '';
       deviceProtocolVersionEleParent.style.display = '';
     }
     else {
+      operationTimeEleParent.style.display = 'none';
+      deviceNameEleParent.style.display = 'none';
+      instrumentTypeEleParent.style.display = 'none';
+      boothTypeEleParent.style.display = 'none';
+      parentAeNameEleParent.style.display = 'none';
       deviceSensorNoEleParent.style.display = 'none';
       deviceProtocolVersionEleParent.style.display = 'none';
     }
@@ -304,6 +353,12 @@ class DeviceModal {
     const city = parseSido(address);
     const lat = this.deviceLatEle.value;
     const lng = this.deviceLngEle.value;
+    const operation_start_time = this.operationStartTimeEle.value;
+    const operation_end_time = this.operationEndTimeEle.value;
+    const device_name = this.deviceNameEle.value;
+    const instrument_type = this.instrumentTypeEle.value;
+    const booth_type = this.boothTypeEle.value;
+    const parent_ae_name = this.parentAeNameEle.value;
     const sensor_no = this.deviceSensorNoEle.value;
     const protocol_version = this.deviceProtocolVersionEle.value;
     const installDt = this.deviceInstallDtEle.value;
@@ -313,17 +368,29 @@ class DeviceModal {
       value => userList.push(Number(value.getAttribute('key')))
     );
 
-    if (!srn) return createErr('일련번호를 입력해 주세요.');
+    if (!srn) return createErr('일련번호를 입력해주세요.');
     if (this.config.modalType == 'regist' && !/^[A-Z]{3}-[0-9]{2}-[0-9]{3}$/.test(srn))
       return createErr('일련번호는 [대문자 알파벳 3자리]-[2자리년도]-[3자리일련번호] 형식으로 이루어 져야 합니다.');
     if (!deviceType) return createErr('장치 타입을 선택해 주세요.');
     if (!address) return createErr('설치장소를 입력해주세요.');
     if (!city) return createErr('설치 장소로 부터 시/도를 확인할 수 없습니다.');
-    if (!lat) return createErr('위도를 입력해 주세요.');
-    if (!lng) return createErr('경도를 입력 해주세요.');
+    if (!lat) return createErr('위도를 입력해주세요.');
+    if (!lng) return createErr('경도를 입력해주세요.');
+    if (deviceType === "SWF") {
+      if (!device_name) return createErr('장치 별칭을 입력해주세요.');
+      if (!protocol_version) return createErr('프로토콜 버전을 입력해주세요.');
+
+      extra_json.device_name = device_name;
+      extra_json.instrument_type = instrument_type;
+      extra_json.booth_type = booth_type;
+      extra_json.parent_ae_name = parent_ae_name;
+      extra_json.operation_start_time = operation_start_time.replace(':', '');
+      extra_json.operation_end_time = operation_end_time.replace(':', '');
+      extra_json.protocol_version = protocol_version;
+    }
     if (DeviceModal.UCX_TYPE_SERIES.includes(deviceType)) {
-      if (sensor_no < 1) return createErr('센서개수를 입력해 주세요.');
-      if (!protocol_version) return createErr('프로토콜 버전을 입력 해주세요.');
+      if (sensor_no < 1) return createErr('센서개수를 입력해주세요.');
+      if (!protocol_version) return createErr('프로토콜 버전을 입력해주세요.');
 
       extra_json.sensor_no = sensor_no;
       extra_json.protocol_version = protocol_version;

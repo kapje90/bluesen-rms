@@ -49,6 +49,13 @@ router.get('/list/ADS/:deviceSrn',
   DesktopViewController.list.ADS
 );
 
+router.get('/list/SWF/:deviceSrn',
+  requireAccessTokenWithRefresh({
+    checkRole: "USER",
+  }),
+  DesktopViewController.list.SWF
+);
+
 router.get('/list/UCX/:deviceSrn',
   requireAccessTokenWithRefresh({
     checkRole: "USER",

@@ -1,6 +1,6 @@
 const NodeCache = require('node-cache');
 
-const DeviceRepository = require('../src/core/repository/device');
+const DeviceService = require('../src/core/service/device');
 const SessionRepository = require('../src/core/repository/session');
 const AlarmService = require('../src/core/service/alarm');
 const AlarmHistoryRepository = require('../src/core/repository/alarmHistory');
@@ -95,10 +95,7 @@ module.exports = {
       const noti = parseNotification(topic, msgJSON);
       logger.debug('noti', noti);
       try {
-        const device = await withConnection(async (conn) => {
-          const deviceRep = new DeviceRepository(conn);
-          return await deviceRep.findWithTypeNameBySrn(noti.aeId);
-        });
+        const device = await DeviceService.getBySrn(noti.aeId);
 
         if (device) {
           if (noti.net === bluesen.NET.UPDATE) {
@@ -110,7 +107,6 @@ module.exports = {
           else if (noti.net === bluesen.NET.CREATE_CHILD) {
             // ContentInstance 생성일 경우
             if (noti.resourceType === 'cin') {
-
               const data = await processContentDataSend(device, noti.cnt, noti, noti.prn);
               if (data) {
                 deviceStore.update(noti.aeId, noti.cnt, data);
@@ -124,7 +120,7 @@ module.exports = {
                 logger.info('subscript failed : ', sub.err);
               }
               if (sub.err === undefined) {
-                logger.info(`subscribe success, target: ${device.type_name}:${noti.aeId}${noti.cnt ? '/': ''}${noti.cnt}/${noti.rn}`)
+                logger.info(`subscribe success, target: ${device.type_name}:${noti.aeId}${noti.cnt ? '/' : ''}${noti.cnt}/${noti.rn}`);
               }
 
               // if (!(sub.err && sub.err.status === 409)) {
@@ -221,17 +217,17 @@ const processContainerSubscription = async (srn, cnt, rn) => {
 };
 
 const processFindDataAfterContainerSubscription = async (cache, noti, device, cntRn) => {
-  const recive = await onem2m.core.get(`${noti.aeId}${noti.cnt ? '/': ''}${noti.cnt}/${noti.rn}/la`);
-  logger.debug('processFindDataAfterContainerSubscription recive', `${noti.aeId}${noti.cnt ? '/': ''}${noti.cnt}/${noti.rn}/la`, recive);
+  const recive = await onem2m.core.get(`${noti.aeId}${noti.cnt ? '/' : ''}${noti.cnt}/${noti.rn}/la`);
+  logger.debug('processFindDataAfterContainerSubscription recive', `${noti.aeId}${noti.cnt ? '/' : ''}${noti.cnt}/${noti.rn}/la`, recive);
   if (recive.err) {
-    logger.info(`processFindDataAfterContainerSubscription fail: ${noti.aeId}${noti.cnt ? '/': ''}${noti.cnt}/${noti.rn}/la, ${recive.err.data}`)
+    logger.info(`processFindDataAfterContainerSubscription fail: ${noti.aeId}${noti.cnt ? '/' : ''}${noti.cnt}/${noti.rn}/la, ${recive.err.data}`);
     return;
   }
   const cinContent = recive["m2m:cin"];
   logger.debug('cinContent', cinContent);
   const newNoti = {
     aeId: noti.aeId,
-    sur: `${noti.sur.split('/')[0]}/${noti.aeId}${noti.cnt ? '/': ''}${noti.cnt}/${noti.rn}/${bluesen.SUB_NAME}`,
+    sur: `${noti.sur.split('/')[0]}/${noti.aeId}${noti.cnt ? '/' : ''}${noti.cnt}/${noti.rn}/${bluesen.SUB_NAME}`,
     net: bluesen.NET.CREATE_CHILD,
     cnt: `${noti.cnt}/${noti.rn}`,
     rn: cinContent?.rn,
@@ -259,7 +255,7 @@ const processFindDataAfterContainerSubscription = async (cache, noti, device, cn
 const processFCMNotification = async (device, body, cntRn) => {
   const tokenObjectList = await withConnection(async (conn) => {
     const sessionRep = new SessionRepository(conn);
-    const prefix = body.con.alarm_item.includes('_') ? `${device.type_name}.` : ''
+    const prefix = body.con.alarm_item.includes('_') ? `${device.type_name}.` : '';
     return await sessionRep.findFCMTokensByDeviceSrnAndAlarmConfig(
       device.srn,
       body.con.alarm_level,
@@ -336,7 +332,7 @@ const processFCMNotification = async (device, body, cntRn) => {
 const processAlarmCounting = async (device, body, rn, dt) => {
   const alarmCountList = await withConnection(async (conn) => {
     const alarmCountRep = new AlarmCountRepository(conn);
-    const prefix = body.con.alarm_item.includes('_') ? `${device.type_name}.` : ''
+    const prefix = body.con.alarm_item.includes('_') ? `${device.type_name}.` : '';
     await alarmCountRep.createByDeviceSrn(
       device.srn,
       rn,
@@ -398,6 +394,25 @@ const processADSDataSend = async (device, sub, body, cntRn = undefined) => {
       AlarmService.create(device, createdDt, body.con)
         .catch((err) => logger.error('AlarmService.create fail', err));
     }
+  }
+  else if (sub == 'Info') {
+    const updatedTargetData = { ...body.con };
+    const srn = dataUtils.popKey(updatedTargetData, "serial_number");
+    const city = dataUtils.popKey(updatedTargetData, "city");
+    const address = dataUtils.popKey(updatedTargetData, "address");
+    const lat = dataUtils.popKey(updatedTargetData, "latitude");
+    const lng = dataUtils.popKey(updatedTargetData, "longitude");
+    const install_dt = dataUtils.popKey(updatedTargetData, "installation_date");
+
+    await DeviceService.update(
+      srn,
+      city,
+      address,
+      lat,
+      lng,
+      bluesen.dateStrToDateFormat(install_dt),
+      updatedTargetData,
+    );
   }
   else if (sub.startsWith('Info/')) {
     data = body.con;
@@ -475,6 +490,25 @@ const processUCXDataSend = async (device, sub, body, cntRn = undefined) => {
         .catch((err) => logger.error('AlarmService.create fail', err));
     }
   }
+  else if (sub == 'Info') {
+    const updatedTargetData = { ...body.con };
+    const srn = dataUtils.popKey(updatedTargetData, "serial_number");
+    const city = dataUtils.popKey(updatedTargetData, "city");
+    const address = dataUtils.popKey(updatedTargetData, "address");
+    const lat = dataUtils.popKey(updatedTargetData, "latitude");
+    const lng = dataUtils.popKey(updatedTargetData, "longitude");
+    const install_dt = dataUtils.popKey(updatedTargetData, "installation_date");
+
+    await DeviceService.update(
+      srn,
+      city,
+      address,
+      lat,
+      lng,
+      bluesen.dateStrToDateFormat(install_dt),
+      updatedTargetData,
+    );
+  }
   else if (sub.startsWith('Info/')) {
     data = body.con;
   }
@@ -506,6 +540,104 @@ const processUCXDataSend = async (device, sub, body, cntRn = undefined) => {
 };
 
 /**
+ * 
+ * @param {import("mysql2/promise").PoolConnection} conn 
+ * @param {Object} device 
+ * @param {string} sub 
+ * @param {Object} body 
+ * @param {string} [cntRn] 
+ * @returns 
+ */
+const processSWFDataSend = async (device, sub, body, cntRn = undefined) => {
+  let data = null;
+  if (sub.startsWith('Alarm/Setting')) {
+    data = body.con;
+  }
+  else if (sub.startsWith('Alarm/Monitor')) {
+    data = body.con;
+    if (sub.endsWith('/recog')) {
+      const subParts = sub.split('/');
+      const createdDt = new Date(subParts[subParts.length - 2]);
+      AlarmService.recog(device.srn, createdDt, data)
+        .catch((err) => logger.error('recog fail', err));
+    }
+    else {
+      if (data.alarm_state) {
+        if (data.extra_info &&
+          data.extra_info.action && (
+            data.extra_info.action.recog || data.extra_info.action.recognition_time
+          )
+        ) {
+          data = undefined;
+        }
+        else {
+          processFCMNotification(device, body, cntRn ?? body.rn)
+            .catch(() => logger.error('processFCMNotification fail', err));
+          processAlarmCounting(device, body, cntRn ?? body.rn, onem2m.parseDateTime(body.lt))
+            .then(() => logger.info('processAlarmCounting success', body.lt))
+            .catch(() => logger.error('processAlarmCounting fail', err));
+        }
+      }
+
+      const subParts = sub.split('/');
+      const createdDt = new Date(subParts[subParts.length - 1]);
+      AlarmService.create(device, createdDt, body.con)
+        .catch((err) => logger.error('AlarmService.create fail', err));
+    }
+  }
+  else if (sub == 'Info') {
+    data = body.con;
+
+    const updatedTargetData = { ...body.con };
+    const srn = dataUtils.popKey(updatedTargetData, "serial_number");
+    const city = dataUtils.popKey(updatedTargetData, "city");
+    const address = dataUtils.popKey(updatedTargetData, "address");
+    const lat = dataUtils.popKey(updatedTargetData, "latitude");
+    const lng = dataUtils.popKey(updatedTargetData, "longitude");
+    const install_dt = dataUtils.popKey(updatedTargetData, "installation_date");
+
+    await DeviceService.update(
+      srn,
+      city,
+      address,
+      lat,
+      lng,
+      bluesen.dateStrToDateFormat(install_dt),
+      updatedTargetData,
+    );
+  }
+  else if (sub.startsWith('Info/')) {
+    data = body.con;
+  }
+  else {
+    data = typeof body.con === 'string' ? bluesen.parseHexString('SWF', sub, body.con) : body.con;
+  }
+
+  const roomIds = getDeviceRoomId({
+    srn: device.srn,
+    tdType: sub,
+  });
+
+  if (data) {
+    const response = createDataResponse(sub, device.srn, data, body.lt, body.st);
+    socketRoomEmit(roomIds, SEND_EVENT_NAME, [response])
+      .then(() => {
+        logger.debug(`NOIP - WS emit ${roomIds[0]} true`);
+      })
+      .catch(() => {
+        logger.info(`NOIP - WS emit ${roomIds[0]} false`);
+      });
+
+    return response;
+  }
+  else
+    logger.info(`NOIP - WS emitFail ${roomIds[0]} ${data}`);
+
+  return null;
+};
+
+
+/**
    * 
    * @param {import("mysql2/promise").PoolConnection} conn 
    * @param {Object} device 
@@ -524,6 +656,9 @@ const processContentDataSend = async (device, sub, body, cntRn = undefined) => {
     }
     else if (device.type_name === 'UCX') {
       return await executeOnce(body.ri, () => processUCXDataSend(device, sub, body, cntRn));
+    }
+    else if (device.type_name === 'SWF') {
+      return await executeOnce(body.ri, () => processSWFDataSend(device, sub, body, cntRn));
     }
     else if (device.type_name === '') {
 
