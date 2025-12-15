@@ -1239,6 +1239,7 @@ const adjustPopupOperationEvent = (popup) => {
       }
     };
     const restoreAction = () => {
+      tab.classList.remove('disabled');
       return '운전설정 정보 저장';
     };
     if (isAOChanged) {
