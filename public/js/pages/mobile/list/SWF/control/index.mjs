@@ -77,23 +77,16 @@ document.addEventListener('click', (e) => {
 
 const remoteControlAutomaticBtn = document.getElementById('remote-control-automatic-btn');
 const remoteControlManualBtn = document.getElementById('remote-control-manual-btn');
-const remoteControlGaedoBtn = document.getElementById('remote-control-gaedo-btn');
 const remoteControlAutomatic = document.getElementById('remote-control-automatic');
 const remoteControlManual = document.getElementById('remote-control-manual');
 const remoteControlManualOpen = document.getElementById('remote-control-manual-open');
 const remoteControlManualClose = document.getElementById('remote-control-manual-close');
-const remoteControlGaedo = document.getElementById('remote-control-gaedo');
-const remoteControlGaedoApplyValue = document.getElementById('remote-control-gaedo-apply-value');
-const remoteControlGaedoApplyBtn = document.getElementById('remote-control-gaedo-apply-btn');
 const deviceRemoteRebootBtn = document.getElementById('device-remote-reboot-btn');
 const resetRemoteController = () => {
   remoteControlAutomaticBtn.classList.remove('active');
   remoteControlManualBtn.classList.remove('active');
-  remoteControlGaedoBtn.classList.remove('active');
-
   remoteControlAutomatic.style.display = 'none';
   remoteControlManual.style.display = 'none';
-  remoteControlGaedo.style.display = 'none';
 
   resetManualRemoteController();
 };
@@ -121,16 +114,6 @@ const resetManualRemoteController = () => {
   remoteControlManualOpen.classList.remove('active');
   // remoteControlManualStop.classList.remove('active');
   remoteControlManualClose.classList.remove('active');
-};
-
-const onGaedoRemoteController = () => {
-  resetRemoteController();
-  remoteControlGaedoBtn.classList.add('active');
-  remoteControlGaedo.style.display = 'block';
-  const manual_openrate_set = contents.querySelector('input[key="manual_openrate_set"]');
-  if (manual_openrate_set && lastData.ao) {
-    manual_openrate_set.value = lastData.ao.manual_openrate_set;
-  }
 };
 
 remoteControlAutomaticBtn.addEventListener("click", async (e) => {
