@@ -148,6 +148,7 @@ const updateAnalogData = (data, dt) => {
   if (virusInactivationRateEle) {
     const directEle = virusInactivationRateEle.querySelector('img.direct');
     const valEle = virusInactivationRateEle.querySelector('div.val');
+    valEle.textContent = getFormatter(1).format(Number(data.virus_inactivation_rate.toFixed(1)))
     if (data.virus_inactivation_rate >= 1) {
       directEle.classList = `direct type01`;
       directEle.src = '/images/mobile/blue_direct.svg';
@@ -156,7 +157,7 @@ const updateAnalogData = (data, dt) => {
       directEle.classList = `direct type02`;
       directEle.src = '/images/mobile/red_direct.svg';
     }
-
+    
     foodPoisonLevelEle = contents.querySelector(`img[key="food_poison_level"]`);
     if (foodPoisonLevelEle) {
       if (data.virus_inactivation_rate === 0) {
