@@ -65,6 +65,7 @@ const parseModalData = (modal) => {
       'i5_ph_val', 'i5_cl_val', 'i5_tu_val', 'i5_ec_val', 'i5_water_temp_val',
       'flowmeter_inst_val', 'flowmeter_accum_val', 'evalve_openrate_val',
       'pipe_pressure_val', 'ctrlbox_temp_val', 'driving_emission_val',
+      'driking_water_quality_result', 'virus_inactivation_rate', 'food_poison_level'
     ].includes(data.alarm_item)
   ) {
     let min = null;
@@ -103,6 +104,15 @@ const parseModalData = (modal) => {
     }
     if (data.alarm_item === 'driving_emission_val') {
       min = 0; max = 4294967295;
+    }
+    if (data.alarm_item === 'driking_water_quality_result') {
+      min = 1; max = 3;
+    }
+    if (data.alarm_item === 'virus_inactivation_rate') {
+      min = 0; max = 25.5;
+    }
+    if (data.alarm_item === 'food_poison_level') {
+      min = 0; max = 3;
     }
 
     const validator = (v) => {
