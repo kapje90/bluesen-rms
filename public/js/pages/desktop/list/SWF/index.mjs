@@ -12,6 +12,8 @@ import {
   setAoDt,
   getDiDt,
   setDiDt,
+  getInfoDt,
+  setInfoDt,
   isValid,
 } from "/js/common/socketClient.mjs";
 
@@ -48,9 +50,11 @@ const tdType = [
   TargetDataType.SWF.DI,
   TargetDataType.SWF.AI,
   TargetDataType.SWF.AO,
+  TargetDataType.SWF.DO,
+  TargetDataType.SWF.INFO,
 ];
 
-const isLoadedData = { ai: false, di: false, ao: false };
+const isLoadedData = { ai: false, di: false, ao: false, do: false, info: false };
 const loadingState = {};
 
 const PIPE_HEATER_HTML = `<img src="/images/desktop/icon_orange_up.svg" alt="" title="히터 작동 중" aria-label="히터 작동 중">`;
@@ -62,6 +66,42 @@ const SETTING_LAYER_POPOUP_TEMPLATE = document.getElementById('setting-layer-pop
 const AI_CACHE = {};
 const AO_CACHE = {};
 const DI_CACHE = {};
+const DO_CACHE = {};
+const INFO_CACHE = {};
+
+
+const operationStateELe = dashboardView.querySelector(`[key="operation_state"]`);
+let operationCheckTimer = null;
+const checkOperationTime = () => {
+  if (operationCheckTimer) clearInterval(operationCheckTimer);
+
+  operationCheckTimer = setInterval(
+    () => {
+      let isOn = false;
+      if (INFO_CACHE.operation_start_time && INFO_CACHE.operation_end_time) {
+        const now = new Date();
+        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+        const startHour = parseInt(INFO_CACHE.operation_start_time.substring(0, 2));
+        const startMin = parseInt(INFO_CACHE.operation_start_time.substring(2, 4));
+        const startMinutes = startHour * 60 + startMin;
+        const endHour = parseInt(INFO_CACHE.operation_end_time.substring(0, 2));
+        const endMin = parseInt(INFO_CACHE.operation_end_time.substring(2, 4));
+        const endMinutes = endHour * 60 + endMin;
+
+        if (currentMinutes >= startMinutes && currentMinutes < endMinutes) isOn = true;
+      }
+
+      if (isOn) {
+        operationStateELe.classList.add('on');
+      }
+      else {
+        operationStateELe.classList.remove('on');
+      }
+    },
+    2
+  );
+};
 
 let chartState;
 
@@ -165,7 +205,7 @@ const updateAnalogData = (data, dt) => {
 
   const updateValue = (key, value, fixed = 2) => {
     for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
-      const targetElements = mainElement.querySelectorAll(`[key="${key}"].num`);
+      const targetElements = mainElement.querySelectorAll(`[key="${key}"].num, [key="${key}"].val`);
       for (const targetElement of targetElements) {
         if (isValid(value)) {
           const roundedValue = Number(value.toFixed(fixed));
@@ -198,6 +238,69 @@ const updateAnalogData = (data, dt) => {
   updateValue('ec_1hour_avr_val', data.ec_1hour_avr_val, 1);        // 전기전도도 1시간 평균값
   updateValue('ec_1hour_avr_lo_val', data.ec_1hour_avr_lo_val, 1);  // 전기전도도 1시간 평균기준LO값
   updateValue('ec_1hour_avr_hi_val', data.ec_1hour_avr_hi_val, 1);  // 전기전도도 1시간 평균기준HI값
+  updateValue('food_poison_index', data.food_poison_index, 2);
+
+  const drikingWaterQualityResultElement = dashboardView.querySelector(`[key=driking_water_quality_result]"`);
+  if (drikingWaterQualityResultElement && data.driking_water_quality_result) {
+    const titleEle = drikingWaterQualityResultElement.querySelector('div.big_t');
+    const descriptionEle = drikingWaterQualityResultElement.querySelector('div.small_t');
+
+    if (data.driking_water_quality_result === 1) {
+      titleEle.textContent = "매우좋음";
+      descriptionEle.textContent = "정기 점검만 필요, 문제없음";
+      drikingWaterQualityResultElement.classList = `water_quality_status status01`;
+    }
+    else if (data.driking_water_quality_result === 2) {
+      titleEle.textContent = "좋음";
+      descriptionEle.textContent = "관찰 필요, 추가 모니터링 권장";
+      drikingWaterQualityResultElement.classList = `water_quality_status status02`;
+    }
+    else if (data.driking_water_quality_result === 3) {
+      titleEle.textContent = "점검중";
+      descriptionEle.textContent = "장치 점검 중, 음용 금지";
+      drikingWaterQualityResultElement.classList = `water_quality_status status03`;
+    }
+    else {
+      titleEle.textContent = "나쁨";
+      descriptionEle.textContent = "즉시 조치 필요, 음용 금지";
+      drikingWaterQualityResultElement.classList = `water_quality_status status03`;
+    }
+  }
+
+  virusInactivationRateEle = dashboardView.querySelector(`[key="virus_inactivation_rate"]`);
+  if (virusInactivationRateEle) {
+    const directEle = virusInactivationRateEle.querySelector('img.direct');
+    const valEle = virusInactivationRateEle.querySelector('div.val');
+    valEle.textContent = getFormatter(1).format(Number(data.virus_inactivation_rate.toFixed(1)))
+    if (data.virus_inactivation_rate >= 1) {
+      directEle.classList = `direct type01`;
+      directEle.src = '/images/mobile/blue_direct.svg';
+    }
+    else {
+      directEle.classList = `direct type02`;
+      directEle.src = '/images/mobile/red_direct.svg';
+    }
+
+    foodPoisonLevelEle = dashboardView.querySelector(`img[key="food_poison_level"]`);
+    if (foodPoisonLevelEle) {
+      if (data.virus_inactivation_rate === 0) {
+        foodPoisonLevelEle.classList = 'direct type01';
+        foodPoisonLevelEle.src = '/images/mobile/blue_direct.svg';
+      }
+      if (data.virus_inactivation_rate === 1) {
+        foodPoisonLevelEle.classList = 'direct type02';
+        foodPoisonLevelEle.src = '/images/mobile/green_direct.svg';
+      }
+      if (data.virus_inactivation_rate === 2) {
+        foodPoisonLevelEle.classList = 'direct type03';
+        foodPoisonLevelEle.src = '/images/mobile/orange_direct.svg';
+      }
+      if (data.virus_inactivation_rate === 3) {
+        foodPoisonLevelEle.classList = 'direct type04';
+        foodPoisonLevelEle.src = '/images/mobile/red_direct.svg';
+      }
+    }
+  }
 
   if (addDataToChart({ data, lt: parsedDt.toISOString() }, true)) {
     if (chartState && chartState.isRealtime) {
@@ -557,7 +660,7 @@ const updateDigitalData = (data, dt) => {
   // updateCommStts('i5_comm_stts', data.i5_comm_stts);    // 수질계측기 통신상태
   // 연결상태 시간 갱신
   const refreshTimeStr = parsedDt.toLocaleString('sv').replace(/[-]/g, '.').replace(/[,]/g, '');
-  const refreshTimeStrSplit = refreshTimeStr.split(' ')
+  const refreshTimeStrSplit = refreshTimeStr.split(' ');
   dashboardView.querySelector('[key="di-update-date"]').textContent = refreshTimeStrSplit[0];
   dashboardView.querySelector('[key="di-update-time"]').textContent = refreshTimeStrSplit[1];
 
@@ -621,6 +724,60 @@ const updateDigitalData = (data, dt) => {
   return true;
 };
 
+/**
+   * 
+   * @param {Object} data 
+   * @param {number} data.operation_start_time
+   * @param {number} data.operation_end_time
+   * @param {string} dt
+   */
+const updateInfoData = (data, dt) => {
+  const parsedDt = parseDt(dt);
+  if (parsedDt <= getInfoDt(dashboardView)) return false;
+  setInfoDt(dashboardView, parsedDt.getTime());
+
+  if (data === null) {
+    openFailPop('장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
+    return false;
+  }
+
+  const updateTime = (key, value) => {
+    const targetElement = dashboardView.querySelector(`span[key="${key}"]`);
+    if (targetElement) {
+      if (typeof value === 'string' && value.length === 4) {
+        targetElement.textContent = `${value[0]}${value[1]}:${value[2]}${value[3]}`;
+      } else {
+        targetElement.textContent = '--:--';
+      }
+    }
+    const hhTargetElement = SETTING_LAYER_POPOUP_TEMPLATE.querySelector(`input[key="${key}_hh"]`);
+    if (hhTargetElement) {
+      if (typeof value === 'string' && value.length === 4) {
+        hhTargetElement.value = Number(`${value[0]}${value[1]}`);
+      } else {
+        hhTargetElement.textContent = '';
+      }
+    }
+
+    const mmTargetElement = SETTING_LAYER_POPOUP_TEMPLATE.querySelector(`input[key="${key}_mm"]`);
+    if (mmTargetElement) {
+      if (typeof value === 'string' && value.length === 4) {
+        mmTargetElement.value = Number(`${value[2]}${value[3]}`);
+      } else {
+        mmTargetElement.textContent = '';
+      }
+    }
+
+  };
+
+  updateTime(`operation_start_time`, data.operation_start_time);
+  updateTime(`operation_end_time`, data.operation_end_time);
+
+  Object.assign(INFO_CACHE, data);
+
+  checkOperationTime();
+  return true;
+};
 
 const requestFanTemperature = (key, name, value, okAction, restoreAction) => {
   const url = `/api/devices/SWF/${srn}/AO`;
@@ -701,22 +858,18 @@ for (const key of ['ctrlbox_fan_temp_set', 'ctrlbox_heater_temp_set']) {
 
 const remoteControlAutomaticBtn = document.getElementById('remote-control-automatic-btn');
 const remoteControlManualBtn = document.getElementById('remote-control-manual-btn');
-const remoteControlGaedoBtn = document.getElementById('remote-control-gaedo-btn');
 const remoteControlAutomatic = document.getElementById('remote-control-automatic');
 const remoteControlManual = document.getElementById('remote-control-manual');
 const remoteControlManualOpen = document.getElementById('remote-control-manual-open');
 const remoteControlManualStop = document.getElementById('remote-control-manual-stop');
 const remoteControlManualClose = document.getElementById('remote-control-manual-close');
-const remoteControlGaedo = document.getElementById('remote-control-gaedo');
 const deviceRemoteRebootBtn = document.getElementById('device-remote-reboot-btn');
 const resetRemoteController = () => {
   remoteControlAutomaticBtn.classList.remove('active');
   remoteControlManualBtn.classList.remove('active');
-  remoteControlGaedoBtn.classList.remove('active');
 
   remoteControlAutomatic.style.display = 'none';
   remoteControlManual.style.display = 'none';
-  remoteControlGaedo.style.display = 'none';
 
   resetManualRemoteController();
 };
@@ -832,10 +985,10 @@ const requestValve = (key, okAction, restoreAction) => {
   body[key] = true;
 
   let name = '"제어"';
-  if(key === 'booth_door_auto_ctrl') name = '"부스문열림 자동 제어';
-  else if(key === 'booth_door_manual_ctrl') name = '"부스문열림 수동 제어';
-  else if(key === 'booth_door_lock_ctrl') name = '"부스문열림 잠금 제어';
-  else if(key === 'booth_door_unlock_ctrl') name = '"부스문열림 잠금 해제 ';
+  if (key === 'booth_door_auto_ctrl') name = '"부스문열림 자동 제어';
+  else if (key === 'booth_door_manual_ctrl') name = '"부스문열림 수동 제어';
+  else if (key === 'booth_door_lock_ctrl') name = '"부스문열림 잠금 제어';
+  else if (key === 'booth_door_unlock_ctrl') name = '"부스문열림 잠금 해제 ';
 
   authenticatedFetch(url, {
     method,
@@ -984,6 +1137,10 @@ socket.on("deviceData", (data) => {
     updateDigitalData(data.data, data.dt);
     isLoadedData.di = true;
   }
+  else if (data.event === TargetDataType.SWF.INFO) {
+    updateInfoData(data.data, data.dt);
+    isLoadedData.info = true;
+  }
   else if (data.event && data.event.startsWith(TargetDataType.SWF.INFO_REQUEST)) {
     if (!data.event.endsWith('/result')) return;
 
@@ -1042,7 +1199,7 @@ const findChangedValues = (originalObj, comparedObj) => {
 
 /**
  * 
- * @param {"AO"|"DO"} type 
+ * @param {"AO"|"DO"|"INFO"} type 
  * @param {{}} body 
  */
 const outputRequest = (
@@ -1101,14 +1258,15 @@ const parsePopupDataForOperSetting = (popup) => {
   const tab = popup.querySelector('.tab_con.con01');
   const DO = {};
   const AO = {};
+  const INFO = {};
 
   const item1 = tab.querySelector('.item.item01');
   item1.querySelectorAll('li[key]')
     .forEach(e => {
       const head = e.getAttribute('key');
-      const base = `_select_enable_ctrl`;
+      const base = `_cleaning_auto_set`;
 
-      DO[head.slice(0, 2) + base] = e.classList.contains('on');
+      AO[head.slice(0, 2) + base] = e.classList.contains('on') ? 1 : 0;
     });
 
   const item2 = tab.querySelector('.item.item02');
@@ -1116,15 +1274,16 @@ const parsePopupDataForOperSetting = (popup) => {
     AO[e.getAttribute('key')] = Number(e.value);
   });
 
-  const item3 = tab.querySelector('.item.item03');
-  AO.time_driving_hh_set = Number(item3.querySelector('input[key="time_driving_hh_set"]').value);
-  AO.time_driving_mm_set = Number(item3.querySelector('input[key="time_driving_mm_set"]').value);
-  AO.time_driving_duration_set = Number(item3.querySelector('input[key="time_driving_duration_set"]').value);
-  DO.time_drving_enable_ctrl = item3.querySelector('input[key="time_driving_sel_stts"]').checked;
+  // const item3 = tab.querySelector('.item.item03');
+  // AO.time_driving_hh_set = Number(item3.querySelector('input[key="time_driving_hh_set"]').value);
+  // AO.time_driving_mm_set = Number(item3.querySelector('input[key="time_driving_mm_set"]').value);
+  // AO.time_driving_duration_set = Number(item3.querySelector('input[key="time_driving_duration_set"]').value);
+  // DO.time_drving_enable_ctrl = item3.querySelector('input[key="time_driving_sel_stts"]').checked;
 
   return {
     DO,
-    AO
+    AO,
+    INFO
   };
 };
 
@@ -1146,16 +1305,19 @@ const adjustPopupOperationEvent = (popup) => {
 
     const aoBody = findChangedValues(popup.orgOpData.AO, newData.AO);
     const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
+    const infoBody = findChangedValues(popup.orgOpData.INFO, newData.INFO);
     const isAOChanged = Object.keys(aoBody).length ? true : false;
     const isDOChanged = Object.keys(doBody).length ? true : false;
-    if (!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
-    if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
+    const isINFOChanged = Object.keys(infoBody).length ? true : false;
+    if (!(isAOChanged || isDOChanged || isINFOChanged)) return alert('변경한 정보가 없습니다.');
+    if ((isAOChanged || isDOChanged || isINFOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
       return;
 
     tab.classList.add('disabled');
     let state = {
       isAOSuccess: isAOChanged ? false : true,
       isDOSuccess: isDOChanged ? false : true,
+      isINFOSuccess: isDOChanged ? false : true,
     };
 
     const okAction = () => {
@@ -1165,6 +1327,7 @@ const adjustPopupOperationEvent = (popup) => {
       }
     };
     const restoreAction = () => {
+      tab.classList.remove('disabled');
       return '운전설정 정보 저장';
     };
     if (isAOChanged) {
@@ -1189,6 +1352,17 @@ const adjustPopupOperationEvent = (popup) => {
         restoreAction
       );
     }
+    if (isINFOChanged) {
+      await outputRequest(
+        "INFO",
+        doBody,
+        () => {
+          state.isDOSuccess = true;
+          okAction();
+        },
+        restoreAction
+      );
+    }
   });
 };
 
@@ -1196,11 +1370,12 @@ const parsePopupDataForPhaseSetting = (popup) => {
   const tab = popup.querySelector('.tab_con.con02');
   const AO = {};
   const DO = {};
+  const INFO = {};
   tab.querySelectorAll('input[key][type="number"]').forEach(e => {
     AO[e.getAttribute('key')] = Number(e.value);
   });
 
-  return { AO, DO };
+  return { AO, DO, INFO };
 };
 
 const adjustPopupPhaseEvent = (popup) => {
@@ -1212,28 +1387,32 @@ const adjustPopupPhaseEvent = (popup) => {
   saveBtn && saveBtn.addEventListener('click', async (e) => {
     const newData = parsePopupDataForPhaseSetting(popup);
 
-    const aoBody = findChangedValues(popup.orgPhData.AO, newData.AO);
-    const doBody = findChangedValues(popup.orgPhData.DO, newData.DO);
+    const aoBody = findChangedValues(popup.orgOpData.AO, newData.AO);
+    const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
+    const infoBody = findChangedValues(popup.orgOpData.INFO, newData.INFO);
     const isAOChanged = Object.keys(aoBody).length ? true : false;
     const isDOChanged = Object.keys(doBody).length ? true : false;
-    if (!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
-    if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
+    const isINFOChanged = Object.keys(infoBody).length ? true : false;
+    if (!(isAOChanged || isDOChanged || isINFOChanged)) return alert('변경한 정보가 없습니다.');
+    if ((isAOChanged || isDOChanged || isINFOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
       return;
 
     tab.classList.add('disabled');
     let state = {
       isAOSuccess: isAOChanged ? false : true,
       isDOSuccess: isDOChanged ? false : true,
+      isINFOSuccess: isDOChanged ? false : true,
     };
+
     const okAction = () => {
       if (state.isAOSuccess && state.isDOSuccess) {
         tab.classList.remove('disabled');
-        alert('단계설정 정보가 저장되었습니다.');
+        alert('운전설정 정보가 저장되었습니다.');
       }
     };
     const restoreAction = () => {
       tab.classList.remove('disabled');
-      return '단계설정 정보 저장';
+      return '운전설정 정보 저장';
     };
     if (isAOChanged) {
       await outputRequest(
@@ -1257,6 +1436,17 @@ const adjustPopupPhaseEvent = (popup) => {
         restoreAction
       );
     }
+    if (isINFOChanged) {
+      await outputRequest(
+        "INFO",
+        doBody,
+        () => {
+          state.isDOSuccess = true;
+          okAction();
+        },
+        restoreAction
+      );
+    }
   });
 };
 
@@ -1265,12 +1455,20 @@ const parsePopupDataForForceSetting = (popup) => {
   const tab = popup.querySelector('.tab_con.con03');
   const AO = {};
   const DO = {};
-  tab.querySelectorAll('input[key][type="number"]').forEach(e => {
-    AO[e.getAttribute('key')] = Number(e.value);
-  });
-  DO.em_closing_enable_ctrl = tab.querySelector('input[key="em_closure_sel_stts"]').checked;
+  const INFO = {}
+  
+  const operation_start_time_hh = tab.querySelector('input[key="operation_start_time_hh"]').value
+  const operation_start_time_mm = tab.querySelector('input[key="operation_start_time_mm"]').value
+  const operation_end_time_hh = tab.querySelector('input[key="operation_end_time_hh"]').value
+  const operation_end_time_mm = tab.querySelector('input[key="operation_end_time_mm"]').value
+  const operation_start_time = operation_start_time_hh.padStart(2, '0') + operation_start_time_mm.padStart(2, '0')
+  const operation_end_time = operation_end_time_hh.padStart(2, '0') + operation_end_time_mm.padStart(2, '0')
+  INFO['operation_start_time'] = operation_start_time
+  INFO['operation_end_time'] = operation_end_time
 
-  return { AO, DO };
+  // DO.em_closing_enable_ctrl = tab.querySelector('input[key="em_closure_sel_stts"]').checked;
+
+  return { AO, DO, INFO };
 };
 
 const adjustPopupForceeEvent = (popup) => {
@@ -1282,28 +1480,32 @@ const adjustPopupForceeEvent = (popup) => {
   saveBtn && saveBtn.addEventListener('click', async (e) => {
     const newData = parsePopupDataForForceSetting(popup);
 
-    const aoBody = findChangedValues(popup.orgFoData.AO, newData.AO);
-    const doBody = findChangedValues(popup.orgFoData.DO, newData.DO);
+    const aoBody = findChangedValues(popup.orgOpData.AO, newData.AO);
+    const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
+    const infoBody = findChangedValues(popup.orgOpData.INFO, newData.INFO);
     const isAOChanged = Object.keys(aoBody).length ? true : false;
     const isDOChanged = Object.keys(doBody).length ? true : false;
-    if (!(isAOChanged || isDOChanged)) return alert('변경한 정보가 없습니다.');
-    if ((isAOChanged || isDOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
+    const isINFOChanged = Object.keys(infoBody).length ? true : false;
+    if (!(isAOChanged || isDOChanged || isINFOChanged)) return alert('변경한 정보가 없습니다.');
+    if ((isAOChanged || isDOChanged || isINFOChanged) && !confirm('변경한 정보를 저장하시겠습니까?'))
       return;
 
     tab.classList.add('disabled');
     let state = {
       isAOSuccess: isAOChanged ? false : true,
       isDOSuccess: isDOChanged ? false : true,
+      isINFOSuccess: isDOChanged ? false : true,
     };
+
     const okAction = () => {
       if (state.isAOSuccess && state.isDOSuccess) {
         tab.classList.remove('disabled');
-        alert('강제설정 정보가 저장되었습니다.');
+        alert('운전설정 정보가 저장되었습니다.');
       }
     };
     const restoreAction = () => {
       tab.classList.remove('disabled');
-      return '강제설정 정보 저장';
+      return '운전설정 정보 저장';
     };
     if (isAOChanged) {
       await outputRequest(
@@ -1319,6 +1521,17 @@ const adjustPopupForceeEvent = (popup) => {
     if (isDOChanged) {
       await outputRequest(
         "DO",
+        doBody,
+        () => {
+          state.isDOSuccess = true;
+          okAction();
+        },
+        restoreAction
+      );
+    }
+    if (isINFOChanged) {
+      await outputRequest(
+        "INFO",
         doBody,
         () => {
           state.isDOSuccess = true;
@@ -1374,6 +1587,7 @@ const parsePopupDataForAlarmSetting = (popup) => {
       'i5_ph_val', 'i5_cl_val', 'i5_tu_val', 'i5_ec_val', 'i5_water_temp_val',
       'flowmeter_inst_val', 'flowmeter_accum_val', 'evalve_openrate_val',
       'pipe_pressure_val', 'ctrlbox_temp_val', 'driving_emission_val',
+      'driking_water_quality_result', 'virus_inactivation_rate', 'food_poison_level'
     ].includes(data.alarm_item)
   ) {
     let min = null;
@@ -1412,6 +1626,15 @@ const parsePopupDataForAlarmSetting = (popup) => {
     }
     if (data.alarm_item === 'driving_emission_val') {
       min = 0; max = 4294967295;
+    }
+    if (data.alarm_item === 'driking_water_quality_result') {
+      min = 1; max = 3;
+    }
+    if (data.alarm_item === 'virus_inactivation_rate') {
+      min = 0; max = 25.5;
+    }
+    if (data.alarm_item === 'food_poison_level') {
+      min = 0; max = 3;
     }
 
     const validator = (v) => {
@@ -2000,13 +2223,14 @@ const adjustPopupAlarmEvent = (popup) => {
 };
 
 const openSettingPopup = () => {
-  if (!(
-    (AI_CACHE && Object.keys(AI_CACHE).length) &&
-    (DI_CACHE && Object.keys(DI_CACHE).length) &&
-    (AO_CACHE && Object.keys(AO_CACHE).length))
-  ) {
-    return alert('데이터가 로드되기 전에 설정버튼을 누르셨습니다. 잠시 후 다시 시도해주세요.');
-  }
+  // if (!(
+  //   (AI_CACHE && Object.keys(AI_CACHE).length) &&
+  //   (DI_CACHE && Object.keys(DI_CACHE).length) &&
+  //   (AO_CACHE && Object.keys(AO_CACHE).length) &&
+  //   (INFO_CACHE && Object.keys(INFO_CACHE).length))
+  // ) {
+  //   return alert('데이터가 로드되기 전에 설정버튼을 누르셨습니다. 잠시 후 다시 시도해주세요.');
+  // }
 
 
   const popup = SETTING_LAYER_POPOUP_TEMPLATE.cloneNode(true);
@@ -2409,7 +2633,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '관압',
+        label: '탁도',
         data: [],
         borderColor: '#F37635',
         backgroundColor: '#F37635',
@@ -2421,7 +2645,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '탁도',
+        label: '전기전도도',
         data: [],
         borderColor: '#4ED402',
         backgroundColor: '#4ED402',
@@ -2433,7 +2657,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '전기전도도',
+        label: '수온',
         data: [],
         borderColor: '#E5B004',
         backgroundColor: '#E5B004',
@@ -2445,7 +2669,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '수온',
+        label: '유량',
         data: [],
         borderColor: '#B953FF',
         backgroundColor: '#B953FF',
@@ -2457,7 +2681,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '유량',
+        label: '소독능',
         data: [],
         borderColor: '#01BACF',
         backgroundColor: '#01BACF',
@@ -2469,7 +2693,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '개도율',
+        label: '식중독',
         data: [],
         borderColor: '#FFFFFF',
         backgroundColor: '#FFFFFF',
@@ -2481,7 +2705,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '내부온도',
+        label: '절감 탄소량',
         data: [],
         borderColor: '#EA02EE',
         backgroundColor: '#EA02EE',
@@ -2493,7 +2717,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: 'FLOW',
+        label: '냉수 음용량',
         data: [],
         borderColor: '#93B290',
         backgroundColor: '#93B290',
@@ -2505,7 +2729,7 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '탁도세정',
+        label: '온수 음용량',
         data: [],
         borderColor: '#D27852',
         backgroundColor: '#D27852',
@@ -2517,10 +2741,46 @@ const myChart = new Chart(ctx, {
         spanGaps: true,
       },
       {
-        label: '염소세정',
+        label: '이용자 수',
         data: [],
         borderColor: '#757A03',
         backgroundColor: '#757A03',
+        borderWidth: 2,
+        pointRadius: 1,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: 'FLOW',
+        data: [],
+        borderColor: '#893f3f',
+        backgroundColor: '#893f3f',
+        borderWidth: 2,
+        pointRadius: 1,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '탁도세정',
+        data: [],
+        borderColor: '#1a50bc',
+        backgroundColor: '#1a50bc',
+        borderWidth: 2,
+        pointRadius: 1,
+        pointHoverRadius: 3,
+        fill: false,
+        hidden: defaultHidden,
+        spanGaps: true,
+      },
+      {
+        label: '염소세정',
+        data: [],
+        borderColor: '#0d4e08',
+        backgroundColor: '#0d4e08',
         borderWidth: 2,
         pointRadius: 1,
         pointHoverRadius: 3,

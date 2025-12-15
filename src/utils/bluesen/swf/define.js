@@ -231,6 +231,18 @@ const enrichDeviceOutputs = (obj) => {
         description: AO_FIELDS_DESCRIPTIONS[key],
       };
     }
+    else if (key == 'operation_start_time') {
+      result[key] = {
+        value: `${obj[key].slice(0, 2)}:${2, 4}`,
+        description: '음수기 운영 시작시간',
+      };
+    }
+    else if (key === 'operation_end_time') {
+      result[key] = {
+        value: `${obj[key].slice(0, 2)}:${2, 4}`,
+        description: '음수기 운영 종료시간',
+      };
+    }
     else {
       result[key] = '알수없는 요청';
     }

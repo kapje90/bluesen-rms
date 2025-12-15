@@ -150,7 +150,13 @@
               deviceType="<%=device.type_name%>"
               data-status="problem"
             >
-              <td key="address" class="borderLN in_text position_td"><%=device.address%></td>
+              <td key="address" class="borderLN in_text position_td">
+                <% if (device.type_name === 'SWF') { %>
+                 <%=device.extra_json.device_name%>
+                <% } else { %>
+                  <%=device.address%>
+                <% } %>
+              </td>
               <td key="is_longtime_ago_data">
                 <div class="in_text communication deactive">
                   <img src="/images/desktop/icon_spread_gray.svg" alt="">

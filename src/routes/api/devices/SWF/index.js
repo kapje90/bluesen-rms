@@ -116,6 +116,13 @@ router.route('/SWF/:deviceSrn/AO')
     validateSchema(SWFDeviceDTO.control.SWFDevicAORequestDTO),
     DevicesControllers.SWF.aodo.createAO
   );
+  
+router.route('/SWF/:deviceSrn/INFO')
+  .post(
+    csrfValveControlMiddleware,
+    validateSchema(SWFDeviceDTO.control.SWFDevicINFORequestDTO),
+    DevicesControllers.SWF.aodo.createINFO
+  );
 
 router.get(
   '/SWF/:deviceSrn/AI',

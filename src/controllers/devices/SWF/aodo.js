@@ -128,7 +128,6 @@ const createDO = wrapAsyncDBController(async (req, res) => {
 
 const createAO = wrapAsyncDBController(async (req, res) => {
   try {
-    throw ERROR_CODES.NOT_IMPLEMENT;
     const { deviceSrn } = req.params;
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
@@ -184,7 +183,68 @@ const createAO = wrapAsyncDBController(async (req, res) => {
   }
 });
 
+const createINFO = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn } = req.params;
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    if (device.type_name !== 'SWF')
+      throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
+
+    const filterd = socketJwt.filterDataByPermissions(req.body, req.user.userPermissions);
+    if (Object.keys(filterd).length !== Object.keys(req.body).length)
+      throw ERROR_CODES.FORBIDDEN;
+
+    const recive = await onem2m.core.create(
+      4,
+      `${device.srn}`,
+      `Info`,
+      {
+        con: {
+          serial_number: device.srn,
+          installation_date: device.install_dt,
+          city: device.city,
+          address: device.address,
+          latitude: device.lat,
+          longitude: device.lng,
+          ...device.extra_json
+        }
+      }
+    );
+
+    if (recive.err)
+      throw ERROR_CODES.CREATE_FAIL;
+
+    AlarmService.userAlarmGenerate({
+      deviceType: device.type_name,
+      deviceSrn: device.srn,
+      alarmItem: "CONTROL",
+      extraInfo: {
+        user_idx: req.user.id,
+        user_name: (await req.user.data).name,
+        user_email: (await req.user.data).email,
+        target_device_idx: device.idx,
+        target_device_address: device.address,
+        type_description: '장치제어',
+        action: bluesen.SWF.define.enrichDeviceOutputs(req.body)
+      }
+    });
+    return res.status(201).success(SUCCESS_CODE, {
+      request_time: requestRecive.cnt.rn
+    });
+  }
+  catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    logger.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
 module.exports = {
   createDO,
   createAO,
+  createINFO,
 };
