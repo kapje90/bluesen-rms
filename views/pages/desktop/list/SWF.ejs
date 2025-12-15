@@ -18,65 +18,7 @@
 
 <div class="page_name dashboard_view">
 	<div class="left_area">
-		<div class="top_zone">
-			<div class="floor floor01">
-				<div class="area">
-					<i><img src="/images/desktop/icon_top_spot_white.svg" alt=""></i>
-					<%=device.address%>
-				</div>
-				<div class="tool">
-					<% if (isSuperAdmin) { %>
-							<button id="device-remote-reboot-btn" type="button" class="box reboot" title="장치 원격 재부팅">
-								<img src="/images/desktop/icon_booting.svg" alt="장치 원격 재부팅 실행 버튼">
-								<!-- 재부팅 -->
-							</button>
-					<% } %>
-					<button type="button" class="box setting" title="설정" aria-label="설정 레이어 팝업 실행버튼">
-						<img src="/images/desktop/icon_setting_btn_white.svg" alt="설정 레이어 팝업 실행버튼">
-					</button>
-					<a 
-						<%-prevDevice ? `href="/list/${prevDevice.type_name}/${prevDevice.srn}"` : ''%>
-						class="box left_btn <%=prevDevice ? '' : 'disabled'%>"
-						title="<%=prevDevice ? prevDevice.address : '더이상 장치가 존재하지 않습니다.'%>"
-						aria-label="이전글 이동 버튼"
-					>
-						<img src="/images/desktop/icon_big_arrow_left.svg" alt="이전글 이동 버튼">
-					</a>
-					<a 
-						<%-nextDevice ? `href="/list/${nextDevice.type_name}/${nextDevice.srn}"` : ''%> 
-						class="box right_btn <%=nextDevice ? '' : 'disabled'%>"
-						title="<%=nextDevice ? nextDevice.address : '더이상 장치가 존재하지 않습니다.'%>"
-						aria-label="다음글 이동 버튼"
-					>
-						<img src="/images/desktop/icon_big_arrow_right.svg" alt="다음글 이동 버튼">
-					</a>
-					<a href="/main" class="box list" title="목록" aria-label="목록 이동 버튼">
-						<img src="/images/desktop/icon_list_active.svg" alt="목록 이동 버튼">
-					</a>
-				</div>
-			</div>
-			<div class="floor floor02">
-				<div class="date" title="마지막 데이터 수신 일시">
-					<span key="di-update-date" aria-label="마지막 갱신 일자">0000-00-00</span> 
-					<span key="di-update-time" class="time" aria-label="마지막 갱신 일시">00:00:00</span>
-				</div>
-				<div class="fixed_bottom_state">
-					<div class="item item_01"><img src="/images/desktop/icon_bottomstate_img02.svg" alt=""></div>
-					<div key="i5_comm_stts" class="line line01 problem">
-						<div class="line_bg">
-							<div class="in_line"></div>
-						</div>
-					</div>
-					<div class="item item_02"><img src="/images/desktop/icon_bottomstate_img03.svg" alt=""></div>
-					<div key="plc_comm_stts" class="line line02 problem">
-						<div class="line_bg">
-							<div class="in_line"></div>
-						</div>
-					</div>
-					<div class="item item_03"><img src="/images/desktop/icon_bottomstate_img01.svg" alt=""></div>
-				</div>
-			</div>
-		</div>
+		<%- include('../../../include/desktop/top-zone') %>
 		<div class="bottom_zone">
 			<div class="left_zone">
 				<div class="data data_water">
@@ -87,8 +29,8 @@
 							</div>
 							<div key="driking_water_quality_result" class="water_quality_status status01">
 								<div class="left">
-									<div class="big_t">나쁨</div>
-									<div class="small_t">즉시 조치 필요, 음용 금지</div>
+									<div class="big_t">--</div>
+									<div class="small_t">데이터 수신 대기중</div>
 								</div>
 								<div class="right">
 									<div class="circle">
@@ -588,7 +530,7 @@
 					<div class="left" title="그래프에서 탁도세정 표시 켜기/끄기" aria-label="그래프에서 탁도세정 표시 켜기/끄기 체크박스">
 						<input type="checkbox" checked="" class="visually_hidden">
 						<div class="state_box"></div>
-						<span class="tit">FLOW</span>
+						<span class="tit">탁도세정</span>
 					</div>
 					<div class="right">
 						<span class="val" title="선택된 탁도세정 값" aria-label="선택된 탁도세정 값 표시"></span>
@@ -618,7 +560,7 @@
 				<div class="left">
 					<i><img src="/images/desktop/icon_top_spot_black.svg" alt=""></i>
 					<p class="textCut">
-						<%=device.address%>
+						<%=device.extra_json.device_name%>
 					</p>
 				</div>
 				<div class="right">
