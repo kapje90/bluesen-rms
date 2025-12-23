@@ -13,6 +13,16 @@ Ubuntu 서버에서 필요한 모든 구성 요소를 순차적으로 설치하�
   - 도메인 : `remote.bluesen.com`
   - IP : `59.25.204.246`
   - DB USER(`bluesen`) PASSWORD : `!@bluesen1243`
+- 개발서버:
+  - 도메인 : `bluesen.brighten.team`
+  - IP: `210.90.113.84`
+  - 최고관리자:
+    - ID: superadmin
+    - PW: Superadmin0825!@
+  - 코드위치: `/home/bluesen-rms`
+  - 코드실행: `npm run dev:bg`
+  - 로그확인: `npm run dev:bg:logs`
+  - 프로세스 확인: `pm2 monit`
 ----------------------
 
 ## 1. 시스템 초기 설정
