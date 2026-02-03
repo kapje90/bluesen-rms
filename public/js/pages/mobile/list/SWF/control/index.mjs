@@ -403,6 +403,7 @@ const updateDigitalData = (data, dt) => {
       time_driving_sel_stts.textContent = '사용안함';
     }
   }
+  // 부스 문 제어 상태 업데이트 (초기 로드 시 또는 상태 변경 시)
   if (!isLoadedData.di) {
     if (data.booth_door_auto_stts) {
       onAutomaticRemoteController();
@@ -412,6 +413,14 @@ const updateDigitalData = (data, dt) => {
     }
     else if (data.evalve_step_manual_stts) {
       onGaedoRemoteController();
+    }
+  } else {
+    // 데이터가 이미 로드된 후에도 상태 변경 시 업데이트
+    if (data.booth_door_auto_stts && !remoteControlAutomaticBtn.classList.contains('active')) {
+      onAutomaticRemoteController();
+    }
+    else if (data.booth_door_manual_stts && !remoteControlManualBtn.classList.contains('active')) {
+      onManualRemoteController(data.booth_door_lock_stts);
     }
   }
 
@@ -434,16 +443,19 @@ const updateDigitalData = (data, dt) => {
   updateValue(contents, 'ph_driving_stts', data.ph_select_stts, 'on');
   updateValue(contents, 'ec_driving_stts', data.ec_select_stts, 'on');
 
+  // 부스 사용자 감지 상태 업데이트
   const boothHumanDetectStts = contents.querySelector(`[key="booth_human_detect_stts"]`);
   if (boothHumanDetectStts) {
     const textEle = boothHumanDetectStts.querySelector('.text');
-    if (data.booth_human_detect_stts) {
-      boothHumanDetectStts.classList.add('in');
-      textEle.textContent = 'IN USE';
-    }
-    else {
-      boothHumanDetectStts.classList.remove('in');
-      textEle.textContent = 'EMPTY';
+    if (textEle) {
+      if (data.booth_human_detect_stts) {
+        boothHumanDetectStts.classList.add('in');
+        textEle.textContent = 'IN USE';
+      }
+      else {
+        boothHumanDetectStts.classList.remove('in');
+        textEle.textContent = 'EMPTY';
+      }
     }
   }
 
@@ -526,6 +538,13 @@ const updateAnanlogOutData = (data, dt) => {
 // 구독된 장치에서 새로운 데이터 수신
 socket.on("deviceData", (data) => {
   if (data.event === TargetDataType.SWF.DI) {
+    console.log('[SWF Control] DI 데이터 수신:', {
+      booth_door_auto_stts: data.data?.booth_door_auto_stts,
+      booth_door_manual_stts: data.data?.booth_door_manual_stts,
+      booth_human_detect_stts: data.data?.booth_human_detect_stts,
+      booth_door_lock_stts: data.data?.booth_door_lock_stts,
+      dt: data.dt
+    });
     updateDigitalData(data.data, data.dt);
     lastData.di = data.data;
     isLoadedData.di = true;

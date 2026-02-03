@@ -83,100 +83,121 @@ class DeviceModal {
     this.saveBtnEle = this.modal.querySelector('.save_btn button[type=submit]');
 
     this.infoWrapEle = this.modal.querySelector('.info_wrap');
-    this.deviceSrnEle = this.infoWrapEle.querySelector('input[key=srn]');
-    this.deviceTypeEle = this.infoWrapEle.querySelector('select[name=deviceType]');
-    this.deviceAddressEle = this.infoWrapEle.querySelector('input[key=address]');
-    this.deviceLatEle = this.infoWrapEle.querySelector('input[key=lat]');
-    this.deviceLngEle = this.infoWrapEle.querySelector('input[key=lng]');
-    this.operationTimeEle = this.infoWrapEle.querySelector('div[key=operation_time]');
-    this.operationStartTimeEle = this.infoWrapEle.querySelector('input[key=operation_start_time]');
-    this.operationEndTimeEle = this.infoWrapEle.querySelector('input[key=operation_end_time]');
-    this.deviceNameEle = this.infoWrapEle.querySelector('input[key=device_name]');
-    this.instrumentTypeEle = this.infoWrapEle.querySelector('select[name=instrument_type]');
-    this.boothTypeEle = this.infoWrapEle.querySelector('select[name=booth_type]');
-    this.parentAeNameEle = this.infoWrapEle.querySelector('input[key=parent_ae_name]');
-    this.deviceSensorNoEle = this.infoWrapEle.querySelector('input[key=sensor_no]');
-    this.deviceProtocolVersionEle = this.infoWrapEle.querySelector('input[key=protocol_version]');
-    this.deviceInstallDtEle = this.infoWrapEle.querySelector('input[key=installDt]');
-    this.deviceUserListEle = this.infoWrapEle.querySelector('div[key=userList].chk_wrap');
+    if (!this.infoWrapEle) {
+      console.error('[DeviceModal] info_wrap 요소를 찾을 수 없습니다.');
+    }
+    this.deviceSrnEle = this.infoWrapEle?.querySelector('input[key=srn]');
+    this.deviceTypeEle = this.infoWrapEle?.querySelector('select[name=deviceType]');
+    this.deviceAddressEle = this.infoWrapEle?.querySelector('input[key=address]');
+    this.deviceLatEle = this.infoWrapEle?.querySelector('input[key=lat]');
+    this.deviceLngEle = this.infoWrapEle?.querySelector('input[key=lng]');
+    this.operationTimeEle = this.infoWrapEle?.querySelector('div[key=operation_time]');
+    this.operationStartTimeEle = this.infoWrapEle?.querySelector('input[key=operation_start_time]');
+    this.operationEndTimeEle = this.infoWrapEle?.querySelector('input[key=operation_end_time]');
+    this.deviceNameEle = this.infoWrapEle?.querySelector('input[key=device_name]');
+    this.instrumentTypeEle = this.infoWrapEle?.querySelector('select[name=instrument_type]');
+    this.boothTypeEle = this.infoWrapEle?.querySelector('select[name=booth_type]');
+    this.parentAeNameEle = this.infoWrapEle?.querySelector('input[key=parent_ae_name]');
+    this.deviceSensorNoEle = this.infoWrapEle?.querySelector('input[key=sensor_no]');
+    this.deviceProtocolVersionEle = this.infoWrapEle?.querySelector('input[key=protocol_version]');
+    this.deviceInstallDtEle = this.infoWrapEle?.querySelector('input[key=installDt]');
+    this.deviceUserListEle = this.infoWrapEle?.querySelector('div[key=userList].chk_wrap');
 
     this.init();
   };
 
 
   init() {
+    if (!this.titleEle) {
+      console.error('[DeviceModal] titleEle 요소를 찾을 수 없습니다.');
+      return;
+    }
     this.titleEle.textContent = this.config.title;
 
     if (this.config.data) {
-      this.deviceSrnEle.value = this.config.data.srn;
-      this.deviceTypeEle.value = this.config.data.deviceType;
-      this.deviceAddressEle.value = this.config.data.address;
-      this.deviceLatEle.value = this.config.data.lat;
-      this.deviceLngEle.value = this.config.data.lng;
-      this.deviceInstallDtEle.value = this.config.data.installDt;
+      if (this.deviceSrnEle) this.deviceSrnEle.value = this.config.data.srn;
+      if (this.deviceTypeEle) this.deviceTypeEle.value = this.config.data.deviceType;
+      if (this.deviceAddressEle) this.deviceAddressEle.value = this.config.data.address;
+      if (this.deviceLatEle) this.deviceLatEle.value = this.config.data.lat;
+      if (this.deviceLngEle) this.deviceLngEle.value = this.config.data.lng;
+      if (this.deviceInstallDtEle) this.deviceInstallDtEle.value = this.config.data.installDt;
       if (Object.keys(this.config.data.extra_json)) {
-        if (this.config.data.extra_json["device_name"]) {
+        if (this.config.data.extra_json["device_name"] && this.deviceNameEle) {
           this.deviceNameEle.value = this.config.data.extra_json["device_name"];
         }
-        if (this.config.data.extra_json["operation_start_time"]) {
+        if (this.config.data.extra_json["operation_start_time"] && this.operationStartTimeEle) {
           this.operationStartTimeEle.value = this.config.data.extra_json["operation_start_time"].replace(/(\d{2})(\d{2})/, '$1:$2');
         }
-        if (this.config.data.extra_json["operation_end_time"]) {
+        if (this.config.data.extra_json["operation_end_time"] && this.operationEndTimeEle) {
           this.operationEndTimeEle.value = this.config.data.extra_json["operation_end_time"].replace(/(\d{2})(\d{2})/, '$1:$2');
         }
-        if (this.config.data.extra_json["instrument_type"]) {
+        if (this.config.data.extra_json["instrument_type"] && this.instrumentTypeEle) {
           this.instrumentTypeEle.value = this.config.data.extra_json["instrument_type"];
         }
-        if (this.config.data.extra_json["booth_type"]) {
+        if (this.config.data.extra_json["booth_type"] && this.boothTypeEle) {
           this.boothTypeEle.value = this.config.data.extra_json["booth_type"];
         }
-        if (this.config.data.extra_json["parent_ae_name"]) {
+        if (this.config.data.extra_json["parent_ae_name"] && this.parentAeNameEle) {
           this.parentAeNameEle.value = this.config.data.extra_json["parent_ae_name"];
         }
-        if (this.config.data.extra_json["sensor_no"]) {
+        if (this.config.data.extra_json["sensor_no"] && this.deviceSensorNoEle) {
           this.deviceSensorNoEle.value = this.config.data.extra_json["sensor_no"];
         }
-        if (this.config.data.extra_json["protocol_version"]) {
+        if (this.config.data.extra_json["protocol_version"] && this.deviceProtocolVersionEle) {
           this.deviceProtocolVersionEle.value = this.config.data.extra_json["protocol_version"];
         }
       }
 
-      const targetUserIdxList = this.config.data.userList.map(key => `input[key="${key}"]`).join(', ');
-      this.deviceUserListEle.querySelectorAll(targetUserIdxList).forEach(value => (value.checked = true));
+      if (this.deviceUserListEle && this.config.data.userList) {
+        const targetUserIdxList = this.config.data.userList.map(key => `input[key="${key}"]`).join(', ');
+        this.deviceUserListEle.querySelectorAll(targetUserIdxList).forEach(value => (value.checked = true));
+      }
     }
 
-    this.closeBtnEle.addEventListener('click', () => this.close());
+    if (this.closeBtnEle) {
+      this.closeBtnEle.addEventListener('click', () => this.close());
+    }
 
     if (this.config.modalType === 'regist') {
-      this.dateSelector = flatpickr(this.deviceInstallDtEle, {
-        dateFormat: "Y. m. d",
-        locale: "ko",
-        defaultDate: new Date().toLocaleDateString(),
-        disableMobile: true,
-        onChange: function (selectedDates, dateStr, instance) {
-          instance.element.value = dateStr;
-        }
-      });
-      this.deviceTypeEle.addEventListener('change', () => {
-        this.elementChanger();
-      });
-      this.saveBtnEle.addEventListener('click', () => this.regist());
-      this.saveBtnEle.textContent = '등록';
+      if (this.deviceInstallDtEle) {
+        this.dateSelector = flatpickr(this.deviceInstallDtEle, {
+          dateFormat: "Y. m. d",
+          locale: "ko",
+          defaultDate: new Date().toLocaleDateString(),
+          disableMobile: true,
+          onChange: function (selectedDates, dateStr, instance) {
+            instance.element.value = dateStr;
+          }
+        });
+      }
+      if (this.deviceTypeEle) {
+        this.deviceTypeEle.addEventListener('change', () => {
+          this.elementChanger();
+        });
+      }
+      if (this.saveBtnEle) {
+        this.saveBtnEle.addEventListener('click', () => this.regist());
+        this.saveBtnEle.textContent = '등록';
+      }
     }
     else if (this.config.modalType === 'edit') {
-      this.deviceSrnEle.disabled = true;
-      this.deviceTypeEle.disabled = true;
-      this.dateSelector = flatpickr(this.deviceInstallDtEle, {
-        dateFormat: "Y. m. d",
-        locale: "ko",
-        defaultDate: this.deviceInstallDtEle.value,
-        disableMobile: true,
-        onChange: function (selectedDates, dateStr, instance) {
-          instance.element.value = dateStr;
-        }
-      });
-      this.saveBtnEle.addEventListener('click', () => this.save());
-      this.saveBtnEle.textContent = '저장';
+      if (this.deviceSrnEle) this.deviceSrnEle.disabled = true;
+      if (this.deviceTypeEle) this.deviceTypeEle.disabled = true;
+      if (this.deviceInstallDtEle) {
+        this.dateSelector = flatpickr(this.deviceInstallDtEle, {
+          dateFormat: "Y. m. d",
+          locale: "ko",
+          defaultDate: this.deviceInstallDtEle.value,
+          disableMobile: true,
+          onChange: function (selectedDates, dateStr, instance) {
+            instance.element.value = dateStr;
+          }
+        });
+      }
+      if (this.saveBtnEle) {
+        this.saveBtnEle.addEventListener('click', () => this.save());
+        this.saveBtnEle.textContent = '저장';
+      }
     }
 
     this.elementChanger();
@@ -186,39 +207,45 @@ class DeviceModal {
   }
 
   elementChanger() {
-    const operationTimeEleParent = this.operationTimeEle.closest('li');
-    const deviceNameEleParent = this.deviceNameEle.closest('li');
-    const instrumentTypeEleParent = this.instrumentTypeEle.closest('li');
-    const boothTypeEleParent = this.boothTypeEle.closest('li');
-    const parentAeNameEleParent = this.parentAeNameEle.closest('li');
-    const deviceSensorNoEleParent = this.deviceSensorNoEle.closest('li');
-    const deviceProtocolVersionEleParent = this.deviceProtocolVersionEle.closest('li');
-    if (this.deviceTypeEle.value === "SWF") {
-      operationTimeEleParent.style.display = '';
-      deviceNameEleParent.style.display = '';
-      instrumentTypeEleParent.style.display = '';
-      boothTypeEleParent.style.display = '';
-      parentAeNameEleParent.style.display = '';
-      deviceSensorNoEleParent.style.display = 'none';
-      deviceProtocolVersionEleParent.style.display = '';
+    if (!this.deviceTypeEle) {
+      console.warn('[DeviceModal] deviceTypeEle 요소를 찾을 수 없습니다.');
+      return;
     }
-    else if (DeviceModal.UCX_TYPE_SERIES.includes(this.deviceTypeEle.value)) {
-      operationTimeEleParent.style.display = 'none';
-      deviceNameEleParent.style.display = 'none';
-      instrumentTypeEleParent.style.display = 'none';
-      boothTypeEleParent.style.display = 'none';
-      parentAeNameEleParent.style.display = 'none';
-      deviceSensorNoEleParent.style.display = '';
-      deviceProtocolVersionEleParent.style.display = '';
+    const operationTimeEleParent = this.operationTimeEle?.closest('li');
+    const deviceNameEleParent = this.deviceNameEle?.closest('li');
+    const instrumentTypeEleParent = this.instrumentTypeEle?.closest('li');
+    const boothTypeEleParent = this.boothTypeEle?.closest('li');
+    const parentAeNameEleParent = this.parentAeNameEle?.closest('li');
+    const deviceSensorNoEleParent = this.deviceSensorNoEle?.closest('li');
+    const deviceProtocolVersionEleParent = this.deviceProtocolVersionEle?.closest('li');
+    const deviceType = this.deviceTypeEle.value;
+    // DISPENSER도 SWF로 처리
+    if (deviceType === "SWF" || deviceType === "DISPENSER") {
+      if (operationTimeEleParent) operationTimeEleParent.style.display = '';
+      if (deviceNameEleParent) deviceNameEleParent.style.display = '';
+      if (instrumentTypeEleParent) instrumentTypeEleParent.style.display = '';
+      if (boothTypeEleParent) boothTypeEleParent.style.display = '';
+      if (parentAeNameEleParent) parentAeNameEleParent.style.display = '';
+      if (deviceSensorNoEleParent) deviceSensorNoEleParent.style.display = 'none';
+      if (deviceProtocolVersionEleParent) deviceProtocolVersionEleParent.style.display = '';
+    }
+    else if (DeviceModal.UCX_TYPE_SERIES.includes(deviceType)) {
+      if (operationTimeEleParent) operationTimeEleParent.style.display = 'none';
+      if (deviceNameEleParent) deviceNameEleParent.style.display = 'none';
+      if (instrumentTypeEleParent) instrumentTypeEleParent.style.display = 'none';
+      if (boothTypeEleParent) boothTypeEleParent.style.display = 'none';
+      if (parentAeNameEleParent) parentAeNameEleParent.style.display = 'none';
+      if (deviceSensorNoEleParent) deviceSensorNoEleParent.style.display = '';
+      if (deviceProtocolVersionEleParent) deviceProtocolVersionEleParent.style.display = '';
     }
     else {
-      operationTimeEleParent.style.display = 'none';
-      deviceNameEleParent.style.display = 'none';
-      instrumentTypeEleParent.style.display = 'none';
-      boothTypeEleParent.style.display = 'none';
-      parentAeNameEleParent.style.display = 'none';
-      deviceSensorNoEleParent.style.display = 'none';
-      deviceProtocolVersionEleParent.style.display = 'none';
+      if (operationTimeEleParent) operationTimeEleParent.style.display = 'none';
+      if (deviceNameEleParent) deviceNameEleParent.style.display = 'none';
+      if (instrumentTypeEleParent) instrumentTypeEleParent.style.display = 'none';
+      if (boothTypeEleParent) boothTypeEleParent.style.display = 'none';
+      if (parentAeNameEleParent) parentAeNameEleParent.style.display = 'none';
+      if (deviceSensorNoEleParent) deviceSensorNoEleParent.style.display = 'none';
+      if (deviceProtocolVersionEleParent) deviceProtocolVersionEleParent.style.display = 'none';
     }
   }
 
@@ -235,7 +262,9 @@ class DeviceModal {
       return;
     }
 
-    const url = `/api/devices/${this.config.data.deviceType}/${this.config.data.srn}`;
+    // DISPENSER를 SWF로 변환 (서버 라우터는 SWF만 처리)
+    const deviceType = this.config.data.deviceType === 'DISPENSER' ? 'SWF' : this.config.data.deviceType;
+    const url = `/api/devices/${deviceType}/${this.config.data.srn}`;
     const method = 'PUT';
     authenticatedFetch(url, {
       method,
@@ -281,38 +310,113 @@ class DeviceModal {
     const url = `/api/devices/${data.deviceType}`;
     const method = 'POST';
 
+    // 날짜 형식 변환: "2026. 01. 13" -> Date 객체
+    let installationDate = data.installDt;
+    if (installationDate) {
+      // "2026. 01. 13" 형식을 "2026-01-13" 형식으로 변환
+      const dateStr = installationDate.replace(/\./g, '-').replace(/\s/g, '');
+      const dateObj = new Date(dateStr);
+      if (!isNaN(dateObj.getTime())) {
+        installationDate = dateObj.toISOString();
+      } else {
+        // 날짜 파싱 실패 시 현재 날짜 사용
+        installationDate = new Date().toISOString();
+      }
+    } else {
+      installationDate = new Date().toISOString();
+    }
+
+    // city가 null인 경우 처리
+    if (!data.city || !data.city.sido) {
+      alert('설치 장소로부터 시/도를 확인할 수 없습니다.');
+      return;
+    }
+
+    // 요청 본문 구성 (undefined 필드 제거)
+    const requestBody = {
+      serial_number: data.srn,
+      installation_date: installationDate,
+      city: data.city.sido,
+      address: data.address,
+      latitude: parseFloat(data.lat),
+      longitude: parseFloat(data.lng),
+      user_list: data.userList,
+      ...data.extra_json,
+    };
+
+    // undefined 필드 제거
+    Object.keys(requestBody).forEach(key => {
+      if (requestBody[key] === undefined) {
+        delete requestBody[key];
+      }
+    });
+
+    // 요청 데이터 로깅
+    console.log('[장치 등록 요청]', {
+      url: url,
+      method: method,
+      requestBody: requestBody
+    });
+
     authenticatedFetch(url, {
       method,
       headers: {
         'Content-Type': 'application/json',
         'X-Csrf-Token': getCsrfToken('csrf_access_token'),
       },
-      body: JSON.stringify({
-        serial_number: data.srn,
-        model_name: undefined,
-        firmware_version: undefined,
-        installation_date: data.installDt,
-        city: data.city.sido,
-        address: data.address,
-        latitude: data.lat,
-        longitude: data.lng,
-        user_list: data.userList,
-        ...data.extra_json,
-      }),
+      body: JSON.stringify(requestBody),
     })
-      .then(response => {
-        return response.json();
-      })
-      .then(data => {
-        if (data.data) {
-          location.reload();
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok) {
+          // HTTP 에러 상태 코드
+          const errorMsg = data.msg || data.message || `서버 오류가 발생했습니다. (${response.status})`;
+          console.error('[장치 등록 실패]', {
+            status: response.status,
+            statusText: response.statusText,
+            url: url,
+            requestBody: requestBody,
+            responseData: data
+          });
 
+          // Joi 검증 에러인 경우 상세 메시지 표시
+          if (response.status === 400 && data.msg && typeof data.msg === 'object') {
+            const validationErrors = [];
+            if (data.msg.body) {
+              data.msg.body.forEach(err => {
+                validationErrors.push(`${err.path.join('.')}: ${err.message}`);
+              });
+            }
+            if (data.msg.query) {
+              data.msg.query.forEach(err => {
+                validationErrors.push(`query.${err.path.join('.')}: ${err.message}`);
+              });
+            }
+            if (data.msg.params) {
+              data.msg.params.forEach(err => {
+                validationErrors.push(`params.${err.path.join('.')}: ${err.message}`);
+              });
+            }
+            if (validationErrors.length > 0) {
+              alert(`장치 등록에 실패했습니다.\n\n검증 오류:\n${validationErrors.join('\n')}`);
+              return;
+            }
+          }
+
+          alert(`장치 등록에 실패했습니다.\n\n오류: ${errorMsg}\n코드: ${data.code || 'N/A'}`);
+          return;
         }
-        else
-          alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
+        if (data.state === 'success' || data.data) {
+          location.reload();
+        } else {
+          const errorMsg = data.msg || data.message || '알 수 없는 오류가 발생했습니다.';
+          console.error('[장치 등록 실패]', data);
+          alert(`장치 등록에 실패했습니다.\n\n오류: ${errorMsg}\n코드: ${data.code || 'N/A'}`);
+        }
       })
       .catch(err => {
-        alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
+        console.error('[장치 등록 예외]', err);
+        alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.\n\n네트워크 연결을 확인하거나 브라우저 콘솔을 확인해주세요.');
       });
   }
 
@@ -376,7 +480,9 @@ class DeviceModal {
     if (!city) return createErr('설치 장소로 부터 시/도를 확인할 수 없습니다.');
     if (!lat) return createErr('위도를 입력해주세요.');
     if (!lng) return createErr('경도를 입력해주세요.');
-    if (deviceType === "SWF") {
+    // DISPENSER를 SWF로 변환
+    const normalizedDeviceType = deviceType === "DISPENSER" ? "SWF" : deviceType;
+    if (normalizedDeviceType === "SWF") {
       if (!device_name) return createErr('장치 별칭을 입력해주세요.');
       if (!protocol_version) return createErr('프로토콜 버전을 입력해주세요.');
 
@@ -388,7 +494,7 @@ class DeviceModal {
       extra_json.operation_end_time = operation_end_time.replace(':', '');
       extra_json.protocol_version = protocol_version;
     }
-    if (DeviceModal.UCX_TYPE_SERIES.includes(deviceType)) {
+    if (DeviceModal.UCX_TYPE_SERIES.includes(normalizedDeviceType)) {
       if (sensor_no < 1) return createErr('센서개수를 입력해주세요.');
       if (!protocol_version) return createErr('프로토콜 버전을 입력해주세요.');
 
@@ -400,7 +506,7 @@ class DeviceModal {
     return {
       err: null,
       data: {
-        srn, deviceType, address, city, lat, lng, installDt, userList, extra_json
+        srn, deviceType: normalizedDeviceType, address, city, lat, lng, installDt, userList, extra_json
       }
     };
   }
@@ -421,10 +527,12 @@ for (const deviceListItem of deviceListItems) {
   const deviceRemoveBtn = deviceListItem.querySelector('.remove_btn');
 
   const extra_json = getDeviceValue(deviceListItem, 'extra_json');
+  const deviceName = getDeviceValue(deviceListItem, 'device_name');
   const data = {
     idx: Number(getDeviceValue(deviceListItem, 'idx')),
     srn: getDeviceValue(deviceListItem, 'srn'),
     deviceType: getDeviceValue(deviceListItem, 'deviceType'),
+    device_name: deviceName,
     address: getDeviceValue(deviceListItem, 'address'),
     lat: Number(getDeviceValue(deviceListItem, 'lat')),
     lng: Number(getDeviceValue(deviceListItem, 'lng')),
@@ -653,55 +761,155 @@ excelDownloadBtn.addEventListener('click', (e) => {
     });
 });
 
-const currentURL = new URL(location.href);
+// URL 업데이트 헬퍼 함수
+const updateURL = (updates) => {
+  const url = new URL(location.href);
+  url.searchParams.delete('page'); // 페이지는 항상 1로 리셋
+
+  // 업데이트 적용
+  Object.keys(updates).forEach(key => {
+    const value = updates[key];
+    if (value && value.trim && value.trim()) {
+      url.searchParams.set(key, value.trim());
+    } else if (value && !value.trim) {
+      url.searchParams.set(key, value);
+    } else {
+      url.searchParams.delete(key);
+    }
+  });
+
+  return url;
+};
 
 const redirect = (url) => history.replaceState ?
   (history.replaceState(null, document.title, url), history.go(0)) :
   location.replace(url);
 
-const leftAreaEle = document.querySelector('.left_area');
-const leftSrn = leftAreaEle.querySelector('select[name=left-srn]');
-leftSrn.addEventListener('change', (e) => {
-  currentURL.searchParams.delete('page');
+// 필터 이벤트 핸들러 설정 함수 (이벤트 위임 사용)
+const setupFilterHandlers = () => {
+  const leftAreaEle = document.querySelector('.left_area');
+  if (!leftAreaEle) {
+    console.warn('[필터] left_area 요소를 찾을 수 없습니다.');
+    return;
+  }
 
-  currentURL.searchParams.set('deviceSrn', leftSrn.value);
-  redirect(currentURL.toString());
-});
+  // 이벤트 위임으로 모든 select와 input 처리
+  leftAreaEle.addEventListener('change', (e) => {
+    const target = e.target;
 
-const leftDeviceType = leftAreaEle.querySelector('select[name=left-deviceType]');
-leftDeviceType.addEventListener('change', (e) => {
-  currentURL.searchParams.delete('page');
+    // 장치 타입 필터 (체크박스) - 다중 선택
+    if (target.name === 'left-deviceType') {
+      const url = new URL(location.href);
+      url.searchParams.delete('page');
 
-  currentURL.searchParams.set('deviceType', leftDeviceType.value);
-  redirect(currentURL.toString());
-});
+      const checkboxes = leftAreaEle.querySelectorAll('input[name="left-deviceType"]:checked');
+      const types = Array.from(checkboxes).map(cb => cb.value);
 
-const leftUser = leftAreaEle.querySelector('select[name=left-user]');
-leftUser.addEventListener('change', (e) => {
-  currentURL.searchParams.delete('page');
+      if (types.length > 0) {
+        url.searchParams.set('deviceType', types.join(','));
+      } else {
+        url.searchParams.set('deviceType', '_NONE_');
+      }
 
-  currentURL.searchParams.set('targetUser', leftUser.value);
-  redirect(currentURL.toString());
-});
+      console.log('[필터] 장치타입 변경:', { value: types, url: url.toString() });
+      redirect(url.toString());
+      return;
+    }
 
-const leftAddress = leftAreaEle.querySelector('input[key=left-address]');
-leftAddress.addEventListener('change', (e) => {
-  currentURL.searchParams.delete('page');
+    // 선택박스 필터의 경우: 먼저 모든 필터를 초기화한 후 선택한 필터만 적용
+    if (target.tagName === 'SELECT') {
+      // 모든 필터 파라미터 초기화
+      const url = new URL(location.href);
+      url.searchParams.delete('page');
+      url.searchParams.delete('deviceSrn');
+      url.searchParams.delete('deviceType');
+      url.searchParams.delete('targetUser');
+      url.searchParams.delete('address');
 
-  currentURL.searchParams.set('address', leftAddress.value);
-  redirect(currentURL.toString());
-});
+      // 선택한 필터만 적용
+      if (target.name === 'left-srn') {
+        const srnValue = target.value ? target.value.trim() : '';
+        if (srnValue) {
+          url.searchParams.set('deviceSrn', srnValue);
+        }
+        console.log('[필터] 장치 S/N 변경:', { value: srnValue, url: url.toString() });
+      } else if (target.name === 'left-deviceType') {
+        const typeValue = target.value ? target.value.trim() : '';
+        if (typeValue) {
+          url.searchParams.set('deviceType', typeValue);
+        }
+        console.log('[필터] 장치타입 변경:', { value: typeValue, url: url.toString() });
+      } else if (target.name === 'left-user') {
+        const userValue = target.value ? target.value.trim() : '';
+        if (userValue) {
+          url.searchParams.set('targetUser', userValue);
+        }
+        console.log('[필터] 담당자 변경:', { value: userValue, url: url.toString() });
+      }
 
-leftAreaEle.querySelector('button[key=left-refresh]').addEventListener('click', (e) => {
-  currentURL.searchParams.delete('page');
+      redirect(url.toString());
+      return;
+    }
 
-  currentURL.searchParams.delete('deviceSrn');
-  currentURL.searchParams.delete('deviceType');
-  currentURL.searchParams.delete('targetUser');
-  currentURL.searchParams.delete('address');
+    // 설치 지역 필터 (입력 필드) - 다른 필터와 함께 사용 가능
+    if (target.getAttribute('key') === 'left-address') {
+      const addressValue = target.value ? target.value.trim() : '';
+      const url = updateURL({ address: addressValue });
+      console.log('[필터] 설치 지역 변경:', { value: addressValue, url: url.toString() });
+      redirect(url.toString());
+      return;
+    }
+  });
 
-  redirect(currentURL.toString());
-});
+  // 설치 지역 입력 필드 - Enter 키 처리
+  const leftAddress = leftAreaEle.querySelector('input[key=left-address]');
+  if (leftAddress) {
+    leftAddress.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        e.target.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  }
+
+  // 커스텀 셀렉트가 있는 경우를 위한 처리
+  // 커스텀 셀렉트는 내부의 실제 select 요소에 change 이벤트를 발생시키므로
+  // 위의 이벤트 위임으로 처리 가능
+};
+
+// DOM 로드 완료 후 실행
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setupFilterHandlers);
+} else {
+  // 이미 로드된 경우 즉시 실행
+  setupFilterHandlers();
+}
+
+// 초기화 버튼 이벤트 핸들러
+const setupRefreshButton = () => {
+  const leftAreaEle = document.querySelector('.left_area');
+  if (!leftAreaEle) return;
+
+  const refreshBtn = leftAreaEle.querySelector('button[key=left-refresh]');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', (e) => {
+      const url = updateURL({});
+      url.searchParams.delete('deviceSrn');
+      url.searchParams.delete('deviceType');
+      url.searchParams.delete('targetUser');
+      url.searchParams.delete('address');
+
+      console.log('[필터] 초기화:', { url: url.toString() });
+      redirect(url.toString());
+    });
+  }
+};
+
+// 초기화 버튼도 DOM 로드 후 설정
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setupRefreshButton);
+} else {
+  setupRefreshButton();
+}
 
 
 
@@ -710,22 +918,27 @@ const pageLeftBtn = pagenationSt.querySelector('.arrow.left_move');
 const pageInput = pagenationSt.querySelector('.pageInput');
 const pageRightBtn = pagenationSt.querySelector('.arrow.right_move');
 pageLeftBtn.addEventListener('click', () => {
-  const page = Number(currentURL.searchParams.get('page') || 1);
-  if (page > 1) currentURL.searchParams.set('page', page - 1);
-
-  redirect(currentURL.toString());
+  const url = new URL(location.href);
+  const page = Number(url.searchParams.get('page') || 1);
+  if (page > 1) {
+    url.searchParams.set('page', page - 1);
+    redirect(url.toString());
+  }
 });
 pageInput.addEventListener('change', () => {
+  const url = new URL(location.href);
   const max = Number(pageInput.getAttribute('max') || 1);
-  if (pageInput.value < 1 || pageInput.value > max) return;
-  currentURL.searchParams.set('page', pageInput.value);
-
-  redirect(currentURL.toString());
+  if (pageInput.value >= 1 && pageInput.value <= max) {
+    url.searchParams.set('page', pageInput.value);
+    redirect(url.toString());
+  }
 });
 pageRightBtn.addEventListener('click', () => {
-  const page = Number(currentURL.searchParams.get('page') || 1);
+  const url = new URL(location.href);
+  const page = Number(url.searchParams.get('page') || 1);
   const max = Number(pageInput.getAttribute('max') || 0);
-  if (page < max) currentURL.searchParams.set('page', page + 1);
-
-  redirect(currentURL.toString());
+  if (page < max) {
+    url.searchParams.set('page', page + 1);
+    redirect(url.toString());
+  }
 });

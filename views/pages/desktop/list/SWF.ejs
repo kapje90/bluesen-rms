@@ -11,285 +11,363 @@
 	<script defer src="/plugins/chartjs@4.4.7/index.min.js"></script>
 	<script defer src="/plugins/chartjs-plugin-zoom@2.0.1/index.min.js"></script>
 	<script defer type="module" src="/js/pages/desktop/list/SWF/index.mjs"></script>
+	<script>
+		window.DEVICE_DATA = <%- JSON.stringify(device ? { extra_json: device.extra_json } : {}) %>;
+	</script>
+
+
 </head>
-<body class="device_<%=device.type_name%>">
 
-<%- include('../../../include/desktop/header') %>
+<body class="device_<%=device && device.type_name ? device.type_name : 'SWF'%>"> <%-
+		include('../../../include/desktop/header') %>
 
-<div class="page_name dashboard_view">
-	<div class="left_area">
-		<%- include('../../../include/desktop/top-zone') %>
-		<div class="bottom_zone">
-			<div class="left_zone">
-				<div class="data data_water">
-					<div class="contents">
-						<div class="sensor_btn">
-							<div class="area_tit">
-								수질 음용 적합성 판정
-							</div>
-							<div key="driking_water_quality_result" class="water_quality_status status01">
-								<div class="left">
-									<div class="big_t">--</div>
-									<div class="small_t">데이터 수신 대기중</div>
-								</div>
-								<div class="right">
-									<div class="circle">
-										<img src="/images/mobile/icon_ai.svg" alt="">
+		<div class="page_name dashboard_view">
+			<div class="left_area">
+				<%- include('../../../include/desktop/top-zone') %>
+					<div class="bottom_zone">
+						<div class="left_zone">
+							<div class="data data_water">
+								<div class="contents">
+									<div class="sensor_btn">
+										<div class="area_tit">
+											수질 음용 적합성 판정
+										</div>
+										<div key="driking_water_quality_result" class="water_quality_status status01">
+											<div class="left">
+												<div class="big_t">--</div>
+												<div class="small_t">데이터 수신 대기중</div>
+											</div>
+											<div class="right">
+												<div class="circle">
+													<img src="/images/mobile/icon_ai.svg" alt="">
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="list_val">
+										<div class="item">
+											<div class="title">탁도</div>
+											<div class="info">
+												<div key="i5_tu_val" class="num" aria-label="탁도">--</div>
+												<div class="unit">NTU</div>
+											</div>
+										</div>
+										<div class="item">
+											<div class="title">잔류염소</div>
+											<div class="info">
+												<div key="i5_cl_val" class="num" aria-label="잔류염소">--</div>
+												<div class="unit">mg/L</div>
+											</div>
+										</div>
+										<div class="item">
+											<div class="title">수소이온</div>
+											<div class="info">
+												<div key="i5_ph_val" class="num" aria-label="수소이온">--</div>
+												<div class="unit">pH</div>
+											</div>
+										</div>
+										<div class="item">
+											<div class="title">수온</div>
+											<div class="info">
+												<div key="i5_water_temp_val" class="num" aria-label="수온">--</div>
+												<div class="unit">℃</div>
+											</div>
+										</div>
+										<div class="item">
+											<div class="title">전기전도도</div>
+											<div class="info">
+												<div key="i5_ec_val" class="num" aria-label="전기전도도">--</div>
+												<div class="unit">μS/cm</div>
+											</div>
+										</div>
+										<div class="item">
+											<div class="title">유량</div>
+											<div class="info center">
+												<div key="i5_sample_water_stts" class="cnter_text" aria-label="유량">
+													--
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="btn_refresh_box">
+										<button id="data-refresh-btn" type="button" class="btn_refresh"
+											title="최신 데이터 요청" aria-label="최신 데이터 요청 버튼">
+											<img src="/images/desktop/icon_refresh.svg" alt="" style="animation: none;">
+											<span class="text">새로고침</span>
+										</button>
+									</div>
+									<div class="sensor_btn">
+										<div class="area_tit">
+											&nbsp;센서 세정 버튼
+										</div>
+										<div class="box_wrap">
+											<div class="box">
+												<div class="tit">탁도세정</div>
+												<div key="i5_tu_cleaning_stts" class="state ing">
+													<button type="button">세정ㅡㅡ</button>
+													<div class="img_zone">
+														<img src="/images/desktop/icon_washup.svg" alt="">
+													</div>
+												</div>
+											</div>
+											<div class="box">
+												<div class="tit">잔류염소 세정</div>
+												<div key="i5_cl_cleaning_stts" class="state ing">
+													<button type="button">세정ㅡㅡ</button>
+													<div class="img_zone">
+														<img src="/images/desktop/icon_cleaning.svg" alt="">
+													</div>
+												</div>
+											</div>
+										</div>
 									</div>
 								</div>
 							</div>
 						</div>
-						<div class="list_val">
-							<div class="item">
-								<div class="title">탁도</div>
-								<div class="info">
-									<div key="i5_tu_val" class="num" aria-label="탁도">--</div>
-									<div class="unit">NTU</div>
+						<div class="right_zone">
+							<div class="data data_pipeline">
+								<div class="contents">
+									<div class="shape_warp">
+										<div class="img_zone_wrap">
+											<div class="img_zone water_info_status">
+												<img src="/images/mobile/img_dispenser.png" alt="">
+												<div id="" class="info">
+													<div class="white">
+														<div class="box disinfection">
+															<div class="tit">소독능 판정</div>
+															<div key="virus_inactivation_rate" class="image">
+																<img class="circle"
+																	src="/images/mobile/water_info_01.svg" alt="">
+																<img class="direct" src="/images/mobile/blue_direct.svg"
+																	alt="">
+																<div class="val">--</div>
+															</div>
+														</div>
+														<div class="box food_poison">
+															<div class="tit">식중독 지수</div>
+															<div class="image">
+																<img class="circle"
+																	src="/images/mobile/water_info_02.svg" alt="">
+																<img key="food_poison_level" class="direct"
+																	src="/images/mobile/blue_direct.svg" alt="">
+																<div key="food_poison_index" class="val">--</div>
+															</div>
+														</div>
+														<div class="box last">
+															<div class="tit">절감 탄소량</div>
+															<div class="carbon_val">
+																<div key="total_saved_carbon_amount" class="left">--
+																</div>
+																<div class="right">gCO2</div>
+															</div>
+														</div>
+													</div>
+													<div class="blue">
+														<div class="tit">
+															<i><img src="/images/mobile/operation_g_01.svg" alt=""></i>
+															운영 안내
+														</div>
+														<ul>
+															<li>
+																<div class="text">운영 시간</div>
+																<div class="time">
+																	<span key="operation_start_time">--:--</span>
+																	~
+																	<span key="operation_end_time">--:--</span>
+																</div>
+															</li>
+														</ul>
+														<div key="operation_state" class="on_off">
+															<dl>
+																<dt>운영 상태</dt>
+																<dd>ON <i><img src="/images/mobile/operation_g_02.svg"
+																			alt=""></i></dd>
+															</dl>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
 								</div>
 							</div>
-							<div class="item">
-								<div class="title">잔류염소</div>
-								<div class="info">
-									<div key="i5_cl_val" class="num" aria-label="잔류염소">--</div>
-									<div class="unit">mg/L</div>
-								</div>
-							</div>
-							<div class="item">
-								<div class="title">수소이온</div>
-								<div class="info">
-									<div key="i5_ph_val" class="num" aria-label="수소이온">--</div>
-									<div class="unit">pH</div>
-								</div>
-							</div>
-							<div class="item">
-								<div class="title">수온</div>
-								<div class="info">
-									<div key="i5_water_temp_val" class="num" aria-label="수온">--</div>
-									<div class="unit">℃</div>
-								</div>
-							</div>
-							<div class="item">
-								<div class="title">전기전도도</div>
-								<div class="info">
-									<div key="i5_ec_val" class="num" aria-label="전기전도도">--</div>
-									<div class="unit">μS/cm</div>
-								</div>
-							</div>
-							<div class="item">
-								<div class="title">유량</div>
-								<div class="info center">
-									<div key="i5_sample_water_stts" class="cnter_text" aria-label="유량">
-										--
+							<div class="data data_control">
+								<div class="contents">
+									<div class="in_control type01">
+										<div class="title_zone">
+											<div class="left">부스 문 열림 원격 제어</div>
+										</div>
+										<div class="btn_zone">
+											<button id="remote-control-automatic-btn" type="button" class="automatic"
+												title="전동벨브 자동제어 운전" aria-label="전동벨브 자동제어 운전실행 버튼">
+												<span class="txt">자동</span>
+												<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg"
+													viewBox="0 0 200 200">
+													<circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40"
+														cy="100">
+														<animate attributeName="opacity" calcMode="spline" dur="2"
+															values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1"
+															repeatCount="indefinite" begin="-.4"></animate>
+													</circle>
+													<circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100"
+														cy="100">
+														<animate attributeName="opacity" calcMode="spline" dur="2"
+															values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1"
+															repeatCount="indefinite" begin="-.2"></animate>
+													</circle>
+													<circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160"
+														cy="100">
+														<animate attributeName="opacity" calcMode="spline" dur="2"
+															values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1"
+															repeatCount="indefinite" begin="0"></animate>
+													</circle>
+												</svg>
+											</button>
+											<button id="remote-control-manual-btn" type="button" class="manual"
+												title="전동벨브 수동제어 운전" aria-label="전동벨브 수동제어 운전실행 버튼">
+												<span class="txt">수동</span>
+												<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg"
+													viewBox="0 0 200 200">
+													<circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40"
+														cy="100">
+														<animate attributeName="opacity" calcMode="spline" dur="2"
+															values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1"
+															repeatCount="indefinite" begin="-.4"></animate>
+													</circle>
+													<circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100"
+														cy="100">
+														<animate attributeName="opacity" calcMode="spline" dur="2"
+															values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1"
+															repeatCount="indefinite" begin="-.2"></animate>
+													</circle>
+													<circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160"
+														cy="100">
+														<animate attributeName="opacity" calcMode="spline" dur="2"
+															values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1"
+															repeatCount="indefinite" begin="0"></animate>
+													</circle>
+												</svg>
+											</button>
+										</div>
+										<div class="cont_zone">
+											<div id="remote-control-automatic" class="box automatic"
+												style="display: none;">
+												<div class="loading-circle">
+													<div class="inner_line"><img
+															src="/images/desktop/icon_circle_inner_line_n.svg" alt="">
+													</div>
+												</div>
+												시스템 자동운전 중
+											</div>
+											<div id="remote-control-manual" class="box manual">
+												<div class="in_btn">
+													<div class="text">벨브</div>
+													<div class="btn">
+														<button id="remote-control-manual-open" type="button"
+															title="전동벨브 열림" aria-label="전동벨브 열기 버튼">
+															<span class="txt">열림</span>
+															<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg"
+																viewBox="0 0 200 200">
+																<circle fill="#fff" stroke="#fff" stroke-width="10"
+																	r="10" cx="40" cy="100">
+																	<animate attributeName="opacity" calcMode="spline"
+																		dur="2" values="1;0;1;"
+																		keySplines=".5 0 .5 1;.5 0 .5 1"
+																		repeatCount="indefinite" begin="-.4"></animate>
+																</circle>
+																<circle fill="#fff" stroke="#fff" stroke-width="10"
+																	r="10" cx="100" cy="100">
+																	<animate attributeName="opacity" calcMode="spline"
+																		dur="2" values="1;0;1;"
+																		keySplines=".5 0 .5 1;.5 0 .5 1"
+																		repeatCount="indefinite" begin="-.2"></animate>
+																</circle>
+																<circle fill="#fff" stroke="#fff" stroke-width="10"
+																	r="10" cx="160" cy="100">
+																	<animate attributeName="opacity" calcMode="spline"
+																		dur="2" values="1;0;1;"
+																		keySplines=".5 0 .5 1;.5 0 .5 1"
+																		repeatCount="indefinite" begin="0"></animate>
+																</circle>
+															</svg>
+														</button>
+														<button id="remote-control-manual-close" type="button"
+															title="전동벨브 닫힘" aria-label="전동벨브 닫힘 버튼">
+															<span class="txt">닫힘</span>
+															<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg"
+																viewBox="0 0 200 200">
+																<circle fill="#fff" stroke="#fff" stroke-width="10"
+																	r="10" cx="40" cy="100">
+																	<animate attributeName="opacity" calcMode="spline"
+																		dur="2" values="1;0;1;"
+																		keySplines=".5 0 .5 1;.5 0 .5 1"
+																		repeatCount="indefinite" begin="-.4"></animate>
+																</circle>
+																<circle fill="#fff" stroke="#fff" stroke-width="10"
+																	r="10" cx="100" cy="100">
+																	<animate attributeName="opacity" calcMode="spline"
+																		dur="2" values="1;0;1;"
+																		keySplines=".5 0 .5 1;.5 0 .5 1"
+																		repeatCount="indefinite" begin="-.2"></animate>
+																</circle>
+																<circle fill="#fff" stroke="#fff" stroke-width="10"
+																	r="10" cx="160" cy="100">
+																	<animate attributeName="opacity" calcMode="spline"
+																		dur="2" values="1;0;1;"
+																		keySplines=".5 0 .5 1;.5 0 .5 1"
+																		repeatCount="indefinite" begin="0"></animate>
+																</circle>
+															</svg>
+														</button>
+													</div>
+												</div>
+											</div>
+										</div>
 									</div>
 								</div>
 							</div>
 						</div>
-						<div class="btn_refresh_box">
-							<button id="data-refresh-btn" type="button" class="btn_refresh" title="최신 데이터 요청" aria-label="최신 데이터 요청 버튼">
-								<img src="/images/desktop/icon_refresh.svg" alt="" style="animation: none;">
-								<span class="text">새로고침</span>
+					</div>
+			</div>
+			<div class="right_area">
+				<div class="canvas_wrap" style="height: calc(100% - 121px);">
+					<div class="control_btn_wrap">
+						<div class="full_screen_btn" title="전체 화면으로 보기" aria-label="전체 화면으로 보기 실행 버튼"
+							style="user-select: none;">
+							<button type="button">
+								<img src="/images/desktop/icon_full_screen.svg" alt="차트 전체화면으로 보기 버튼">
 							</button>
 						</div>
-						<div class="sensor_btn">
-							<div class="area_tit">
-								&nbsp;센서 세정 버튼
-							</div>
-							<div class="box_wrap">
-								<div class="box">
-									<div class="tit">탁도세정</div>
-									<div key="i5_tu_cleaning_stts" class="state ing">
-										<button type="button">세정ㅡㅡ</button>
-										<div class="img_zone">
-											<img src="/images/desktop/icon_washup.svg" alt="">
-										</div>
-									</div>
-								</div>
-								<div class="box">
-									<div class="tit">잔류염소 세정</div>
-									<div key="i5_cl_cleaning_stts" class="state ing">
-										<button type="button">세정ㅡㅡ</button>
-										<div class="img_zone">
-											<img src="/images/desktop/icon_cleaning.svg" alt="">
-										</div>
-									</div>
-								</div>
-							</div>
+						<div class="down_btn" title="엑셀 다운로드" aria-label="엑셀 다운로드 실행 버튼"
+							style="user-select: none; display: none;">
+							<button type="button">
+								<img src="/images/desktop/icon_down_btn_white.svg" alt="엑셀 다운로드 버튼">
+							</button>
 						</div>
 					</div>
-				</div>
-			</div>
-			<div class="right_zone">
-				<div class="data data_pipeline">
-					<div class="contents">
-						<div class="shape_warp">
-							<div class="img_zone_wrap">
-								<div class="img_zone water_info_status">
-									<img src="/images/desktop/img_dispenser.png" alt="">
-									<div id="" class="info" >
-										<div class="white">
-											<div class="box disinfection">
-												<div class="tit">소독능 판정</div>
-												<div key="virus_inactivation_rate" class="image">
-												<img class="circle" src="/images/mobile/water_info_01.svg" alt="">
-												<img class="direct" src="/images/mobile/blue_direct.svg" alt="">
-												<div class="val">--</div>
-												</div>
-											</div>
-											<div class="box food_poison">
-												<div class="tit">식중독 지수</div>
-												<div class="image">
-													<img class="circle" src="/images/mobile/water_info_02.svg" alt="">
-													<img key="food_poison_level" class="direct" src="/images/mobile/blue_direct.svg" alt="">
-													<div key="food_poison_index" class="val">--</div>
-												</div>
-											</div>
-											<div class="box last">
-												<div class="tit">절감 탄소량</div>
-												<div class="carbon_val">
-													<div key="total_saved_carbon_amount" class="left">--</div>
-													<div class="right">gCO2</div>
-												</div>
-											</div>
-										</div>
-										<div class="blue">
-											<div class="tit">
-												<i><img src="/images/mobile/operation_g_01.svg" alt=""></i>
-												운영 안내
-											</div>
-											<ul>
-												<li>
-													<div class="text">운영 시간</div>
-													<div class="time">
-														<span key="operation_start_time">--:--</span>
-														~ 
-														<span key="operation_end_time">--:--</span>
-													</div>
-												</li>
-											</ul>
-											<div key="operation_state" class="on_off">
-												<dl>
-													<dt>운영 상태</dt>
-													<dd>ON <i><img src="/images/mobile/operation_g_02.svg" alt=""></i></dd>
-												</dl>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
+					<div class="full_screen_area">
+						<i><img src="/images/desktop/icon_top_spot_white.svg" alt=""></i>
+						<%=device.address%>
 					</div>
+					<canvas id="myChart" width="1373" height="686"
+						style="display: block; box-sizing: border-box; height: 686px; width: 1373px;"></canvas>
 				</div>
-				<div class="data data_control">
-					<div class="contents">
-						<div class="in_control type01">
-							<div class="title_zone">
-								<div class="left">부스 문 열림 원격 제어</div>
-							</div>
-							<div class="btn_zone">
-								<button 
-									id="remote-control-automatic-btn"
-									type="button" 
-									class="automatic"
-									title="전동벨브 자동제어 운전"
-									aria-label="전동벨브 자동제어 운전실행 버튼"
-								>
-									<span class="txt">자동</span>
-									<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>
-								</button>
-								<button 
-									id="remote-control-manual-btn"
-									type="button" 
-									class="manual"
-									title="전동벨브 수동제어 운전"
-									aria-label="전동벨브 수동제어 운전실행 버튼"
-								>
-									<span class="txt">수동</span>
-									<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>
-								</button>
-							</div>
-							<div class="cont_zone">
-								<div id="remote-control-automatic" class="box automatic" style="display: none;">
-									<div class="loading-circle"><div class="inner_line"><img src="/images/desktop/icon_circle_inner_line_n.svg" alt=""></div></div>
-									시스템 자동운전 중
-								</div>
-								<div id="remote-control-manual" class="box manual">
-									<div class="in_btn">
-										<div class="text">벨브</div>
-										<div class="btn">
-											<button 
-												id="remote-control-manual-open" 
-												type="button"
-												title="전동벨브 열림"
-												aria-label="전동벨브 열기 버튼"
-											>
-												<span class="txt">열림</span>
-												<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>
-											</button>
-											<button 
-												id="remote-control-manual-close" 
-												type="button"
-												title="전동벨브 닫힘"
-												aria-label="전동벨브 닫힘 버튼"
-											>
-												<span class="txt">닫힘</span>
-												<svg class="loading_svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="40" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.4"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="100" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="-.2"></animate></circle><circle fill="#fff" stroke="#fff" stroke-width="10" r="10" cx="160" cy="100"><animate attributeName="opacity" calcMode="spline" dur="2" values="1;0;1;" keySplines=".5 0 .5 1;.5 0 .5 1" repeatCount="indefinite" begin="0"></animate></circle></svg>
-											</button>
-										</div>
-									</div>
-								</div>
-							</div>
+				<div class="category_wrap">
+					<div class="select_area">
+						<div class="watch">
+							<label title="실시간 감시하기" aria-label="실시간 감시하기 버튼">
+								<input type="radio" class="visually_hidden real_time" name="watch_name" checked="">
+								<div class="box real_time">실시간 감시 중</div>
+							</label>
+							<label title="경향 감시하기" aria-label="경향 감시하기 버튼">
+								<input type="radio" class="visually_hidden tendency" name="watch_name">
+								<div class="box tendency">경향 감시</div>
+							</label>
+							<div class="color_box left"></div>
 						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="right_area">
-		<div class="canvas_wrap">
-			<div class="control_btn_wrap">
-				<div 
-					class="full_screen_btn" 
-					title="전체 화면으로 보기"
-					 aria-label="전체 화면으로 보기 실행 버튼"
-					style="user-select: none;"
-				>
-					<button type="button">
-						<img src="/images/desktop/icon_full_screen.svg" alt="차트 전체화면으로 보기 버튼">
-					</button>
-				</div>
-				<div 
-					class="down_btn" 
-					title="엑셀 다운로드"
-					aria-label="엑셀 다운로드 실행 버튼"
-					style="user-select: none; display: none;"
-				>
-					<button type="button">
-						<img src="/images/desktop/icon_down_btn_white.svg" alt="엑셀 다운로드 버튼">
-					</button>
-				</div>
-			</div>
-			<div class="full_screen_area">
-				<i><img src="/images/desktop/icon_top_spot_white.svg" alt=""></i>
-				<%=device.address%>
-			</div>
-			<canvas id="myChart" width="1373" height="686" style="display: block; box-sizing: border-box; height: 686px; width: 1373px;"></canvas>
-		</div>		
-		<div class="category_wrap">
-			<div class="select_area">
-				<div class="watch">
-					<label title="실시간 감시하기" aria-label="실시간 감시하기 버튼">
-						<input type="radio" class="visually_hidden real_time" name="watch_name" checked="">
-						<div class="box real_time">실시간 감시 중</div>
-					</label>
-					<label title="경향 감시하기" aria-label="경향 감시하기 버튼">
-						<input type="radio" class="visually_hidden tendency" name="watch_name">
-						<div class="box tendency">경향 감시</div>
-					</label>
-					<div class="color_box left"></div>
-				</div>
-				<div class="wc_item disable">
-					<div class="time">
-						<!-- <label
+						<div class="wc_item disable">
+							<div class="time">
+								<!-- <label
 							title="1시간 범위로 표시"
 							aria-label="1시간 범위로 표시하기 버튼"
 						>
@@ -302,775 +380,719 @@
 							/>
 							<div class="box">1H</div>
 						</label> -->
-						<label
-							title="6시간 범위로 표시"
-							aria-label="6시간 범위로 표시하기 버튼"
-						>
-							<input 
-								type="radio" 
-								key="6H" 
-								class="visually_hidden" 
-								name="ex_time_input"
-								checked
-							/>
-							<div class="box">6H</div>
-						</label>
-						<label
-							title="12시간 범위로 표시"
-							aria-label="12시간 범위로 표시하기 버튼"
-						>
-							<input 
-								type="radio" 
-								key="12H" 
-								class="visually_hidden" 
-								name="ex_time_input"
-							/>
-							<div class="box">12H</div>
-						</label>
-						<label
-							title="24시간 범위로 표시"
-							aria-label="24시간 범위로 표시하기 버튼"
-						>
-							<input 
-								type="radio" 
-								key="24H" 
-								class="visually_hidden" 
-								name="ex_time_input"
-							/>
-							<div class="box">24H</div>
-						</label>
-						<label
-							title="2일 범위로 표시"
-							aria-label="2일 범위로 표시하기 버튼"
-						>
-							<input 
-								type="radio" 
-								key="48H" 
-								class="visually_hidden" 
-								name="ex_time_input"
-							/>
-							<div class="box">2D</div>
-						</label>
-						<label
-							title="10일 범위로 표시"
-							aria-label="10일 범위로 표시하기 버튼"
-						>
-							<input 
-								type="radio" 
-								key="240H" 
-								class="visually_hidden" 
-								name="ex_time_input"
-							/>
-							<div class="box">10D</div>
-						</label>
-						<label
-							title="30일 범위로 표시"
-							aria-label="30일 범위로 표시하기 버튼"
-						>
-							<input 
-								type="radio" 
-								key="720H" 
-								class="visually_hidden" 
-								name="ex_time_input"
-							/>
-							<div class="box">30D</div>
-						</label>
-					</div>
-					<div class="direction">
-						<button type="button" class="arrow left_arrow" title="이전 데이터 범위 보기" aria-label="이전 데이터 범위 보기 버튼">
-							<img src="/images/desktop/icon_date_left_blue.svg" alt="">
-						</button>
-						<div class="date">
-							<span class="front" title="선택된 데이터의 시간" aria-label="선택된 데이터의 시간 표시">00/00/00 00:00:00</span>
-							<!-- <i>-</i>
+								<label title="6시간 범위로 표시" aria-label="6시간 범위로 표시하기 버튼">
+									<input type="radio" key="6H" class="visually_hidden" name="ex_time_input" checked />
+									<div class="box">6H</div>
+								</label>
+								<label title="12시간 범위로 표시" aria-label="12시간 범위로 표시하기 버튼">
+									<input type="radio" key="12H" class="visually_hidden" name="ex_time_input" />
+									<div class="box">12H</div>
+								</label>
+								<label title="24시간 범위로 표시" aria-label="24시간 범위로 표시하기 버튼">
+									<input type="radio" key="24H" class="visually_hidden" name="ex_time_input" />
+									<div class="box">24H</div>
+								</label>
+								<label title="2일 범위로 표시" aria-label="2일 범위로 표시하기 버튼">
+									<input type="radio" key="48H" class="visually_hidden" name="ex_time_input" />
+									<div class="box">2D</div>
+								</label>
+								<label title="10일 범위로 표시" aria-label="10일 범위로 표시하기 버튼">
+									<input type="radio" key="240H" class="visually_hidden" name="ex_time_input" />
+									<div class="box">10D</div>
+								</label>
+								<label title="30일 범위로 표시" aria-label="30일 범위로 표시하기 버튼">
+									<input type="radio" key="720H" class="visually_hidden" name="ex_time_input" />
+									<div class="box">30D</div>
+								</label>
+							</div>
+							<div class="direction">
+								<button type="button" class="arrow left_arrow" title="이전 데이터 범위 보기"
+									aria-label="이전 데이터 범위 보기 버튼">
+									<img src="/images/desktop/icon_date_left_blue.svg" alt="">
+								</button>
+								<div class="date">
+									<span class="front" title="선택된 데이터의 시간" aria-label="선택된 데이터의 시간 표시">00/00/00
+										00:00:00</span>
+									<!-- <i>-</i>
 							<span class="back">00/00/00 00:00:00</span> -->
-							<i></i>
-							<span class="back"></span>
-						</div>
-						<button type="button" class="arrow right_arrow" title="다음 데이터 범위 보기" aria-label="다음 데이터 범위 보기 버튼">
-							<img src="/images/desktop/icon_date_right_blue.svg" alt="">
-						</button>
-					</div>
-				</div>
-
-			</div>
-			<div class="info_area">
-				<label key="i5_ph_val" class="box type1">
-					<div class="left" title="그래프에서 수소이온 표시 켜기/끄기" aria-label="그래프에서 수소이온 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">수소이온</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 수소이온 값" aria-label="선택된 수소이온 값 표시"></span>
-					</div>
-			
-				</label>
-				<label key="i5_cl_val" class="box type2">
-					<div class="left" title="그래프에서 잔류염소 표시 켜기/끄기" aria-label="그래프에서 잔류염소 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">잔류염소</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 잔류염소 값" aria-label="선택된 잔류염소 값 표시"></span>
-					</div>
-				</label>
-				<label key="i5_tu_val" class="box type4">
-					<div class="left" title="그래프에서 탁도 표시 켜기/끄기" aria-label="그래프에서 탁도 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">탁도</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 탁도 값" aria-label="선택된 탁도 값 표시"></span>
-					</div>
-				</label>
-				<label key="i5_ec_val" class="box type5">
-					<div class="left" title="그래프에서 전기전도도 표시 켜기/끄기" aria-label="그래프에서 전기전도도 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">전기전도도</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 전기전도도 값" aria-label="선택된 전기전도도 값 표시"></span>
-					</div>
-				</label>
-				<label key="i5_water_temp_val" class="box type6">
-					<div class="left" title="그래프에서 수온 표시 켜기/끄기" aria-label="그래프에서 수온 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">수온</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 수온 값" aria-label="선택된 수온 값 표시"></span>
-					</div>
-				</label>
-				<label key="flowmeter_inst_val" class="box type7">
-					<div class="left" title="그래프에서 유량 표시 켜기/끄기" aria-label="그래프에서 유량 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">유량</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 유량 값" aria-label="선택된 유량 값 표시"></span>
-					</div>
-				</label>
-				<label key="disinfection_ct" class="box type7">
-					<div class="left" title="그래프에서 소독능 표시 켜기/끄기" aria-label="그래프에서 소독능 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">소독능</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 소독능 값" aria-label="선택된 소독능 값 표시"></span>
-					</div>
-				</label>
-				<label key="food_poison_level" class="box type7">
-					<div class="left" title="그래프에서 식중독 표시 켜기/끄기" aria-label="그래프에서 식중독 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">식중독</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 식중독 값" aria-label="선택된 식중독 값 표시"></span>
-					</div>
-				</label>
-				<label key="daily_saved_carbon_amount" class="box type7">
-					<div class="left" title="그래프에서 절감 탄소량 표시 켜기/끄기" aria-label="그래프에서 절감 탄소량 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">절감 탄소량</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 절감 탄소량 값" aria-label="선택된 절감 탄소량 값 표시"></span>
-					</div>
-				</label>
-				<label key="daily_cold_water_amount" class="box type7">
-					<div class="left" title="그래프에서 냉수 음용량 표시 켜기/끄기" aria-label="그래프에서 냉수 음용량 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">냉수 음용량</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 냉수 음용량 값" aria-label="선택된 냉수 음용량 값 표시"></span>
-					</div>
-				</label>
-				<label key="daily_hot_water_amount" class="box type7">
-					<div class="left" title="그래프에서 온수 음용량 표시 켜기/끄기" aria-label="그래프에서 온수 음용량 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">온수 음용량</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 온수 음용량 값" aria-label="선택된 온수 음용량 값 표시"></span>
-					</div>
-				</label>
-				<label key="daily_user_count" class="box type7">
-					<div class="left" title="그래프에서 이용자 수 표시 켜기/끄기" aria-label="그래프에서 이용자 수 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">이용자 수</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 이용자 수 값" aria-label="선택된 이용자 수 값 표시"></span>
-					</div>
-				</label>
-				<label key="i5_sample_water_stts" class="box type11">
-					<div class="left" title="그래프에서 FLOW 표시 켜기/끄기" aria-label="그래프에서 FLOW 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">FLOW</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 FLOW 값" aria-label="선택된 FLOW 값 표시"></span>
-					</div>
-				</label>
-				<label key="i5_tu_cleaning_stts" class="box type11">
-					<div class="left" title="그래프에서 탁도세정 표시 켜기/끄기" aria-label="그래프에서 탁도세정 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">탁도세정</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 탁도세정 값" aria-label="선택된 탁도세정 값 표시"></span>
-					</div>
-				</label>
-				<label key="i5_cl_cleaning_stts" class="box type12">
-					<div class="left" title="그래프에서 염소세정 표시 켜기/끄기" aria-label="그래프에서 염소세정 표시 켜기/끄기 체크박스">
-						<input type="checkbox" checked="" class="visually_hidden">
-						<div class="state_box"></div>
-						<span class="tit">염소세정</span>
-					</div>
-					<div class="right">
-						<span class="val" title="선택된 염소세정 값" aria-label="선택된 염소세정 값 표시"></span>
-					</div>
-				</label>
-			</div>
-		</div>
-	</div>
-</div>
-
-
-<!-- 설정 레이어팝업 html -->
-<div id="setting-layer-popup-template" class="layer_popup setting">
-	<div class="in">
-		<div class="top_cont">
-			<div class="title_zone">
-				<div class="left">
-					<i><img src="/images/desktop/icon_top_spot_black.svg" alt=""></i>
-					<p class="textCut">
-						<%=device.extra_json.device_name%>
-					</p>
-				</div>
-				<div class="right">
-					<!-- <div class="text">장치 설정</div> -->
-					<div class="close">
-						<button type="button" class="btn">
-							<img src="/images/desktop/icon_close_btn_black.svg" alt="">
-						</button>
-					</div>
-				</div>
-			</div>
-			<div class="tab_zone">
-				<button class="btn btn01 active" type="button">운전설정</button>
-				<button class="btn btn02" type="button" style="display: none;">단계설정</button>
-				<button class="btn btn03" type="button">운영설정</button>
-				<button class="btn btn04" type="button">경보설정</button>
-			</div>
-		</div>
-		<div class="bottom_cont">
-			<div class="tab_con con01 active <%=userPermissions.includes(permissionToIdx['OPERATION_SETTINGS']) ? '' :"forbidden" %>">
-				<div class="item_wrap">
-					<div class="item item01">
-						<div class="left_tit">
-							<div class="line_tit">측정항목 선택</div>
-						</div>
-						<div class="right_con">
-							<ul>
-								<li key="tu_driving_stts"><button type="button">탁도</button></li>
-								<li key="cl_driving_stts"><button type="button">잔류염소</button></li>
-								<li key="ph_driving_stts" style="display: none;"><button type="button">수소이온</button></li>
-								<li key="ec_driving_stts" style="display: none;"><button type="button">전기전도도</button></li>
-							</ul>
-						</div>
-					</div>
-					<div class="item item02">
-						<div class="left_tit">
-							<div class="line_tit">기준값 입력</div>
-						</div>
-						<div class="right_con">
-							<div class="table_scroll">
-								<table>
-									<colgroup>
-										<col style="width: 30px;">
-										<col style="width: 100px;">
-										<col style="width: 22px;">
-										<col style="width: 100px;">
-										<col style="width: 150px;">
-									</colgroup>
-									<thead>
-										<tr>
-											<th>구분</th>
-											<th>현재</th>
-											<th></th>
-											<th>기준</th>
-											<th></th>
-										</tr>
-									</thead>
-									<tbody>
-										<tr class="border_b_st">
-											<td>잔류염소</td>
-											<td><span key="i5_cl_val" class="num">--</span> <span class="type">mg/L</span></td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_01.svg" alt=""></i></td>
-											<td>
-												<input key="cl_cleaning_high" type="number" step="0.001" min="0" max="10" onblur="this.reportValidity();">
-											</td>
-											<td></td>
-										</tr>
-										<tr class="border_b_st">
-											<td>탁도</td>
-											<td><span key="i5_tu_val" class="num">--</span> <span class="type">NTU</span></td>
-											<td><i class="operator"><img src="/images/desktop/icon_operators_02.svg" alt=""></i></td>
-											<td>
-												<input key="tu_cleaning_low" type="number" step="0.001" min="0" max="200" onblur="this.reportValidity();">
-											</td>
-											<td></td>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="save_btn" >
-					<button type="submit">저장</button>
-				</div>
-			</div>
-			<div class="tab_con con02  <%=userPermissions.includes(permissionToIdx['PHASE_SETTINGS']) ? '' :"forbidden" %>">
-				<div class="item_wrap">
-					<div class="item item01">
-						<div class="left_tit">
-							<div class="line_tit">배출량에 따른 개폐단계 자동설정</div>
-						</div>
-						<div class="right_con">
-							<div class="table_wrap">
-								<table>
-									<thead>
-										<tr>
-											<th>개폐단계</th>
-											<th>개도율</th>
-											<th>배수 이동길이(M)</th>
-											<th>관경</th>
-											<th>배출량(㎥)</th>
-										</tr>
-									</thead>
-									<tbody>
-										<tr>
-											<td class="bg01">
-												1단계
-											</td>
-											<td class="bg01">
-												<input key="step1_openrate_set" type="number" min="0" max="100" step="0.01" onblur="this.reportValidity();">
-												%
-											</td>
-											<td>
-												<input key="step1_pipe_len_set" type="number" min="0" max="5000" step="0.1" onblur="this.reportValidity();">
-											</td>
-											<td rowspan="5">
-												<input key="pipe_depth_set" type="number" min="0" max="500" step="0.1" onblur="this.reportValidity();">
-												mm
-											</td>
-											<td>
-												0.02
-											</td>
-										</tr>
-										<tr>
-											<td class="bg02">
-												2단계
-											</td>
-											<td class="bg02">
-												<input key="step2_openrate_set" type="number" min="0" max="100" step="0.01" onblur="this.reportValidity();">
-												%
-											</td>
-											<td>
-												<input key="step2_pipe_len_set" type="number" min="0" max="5000" step="0.1" onblur="this.reportValidity();">
-											</td>
-											<td>
-												0.04
-											</td>
-										</tr>
-										<tr>
-											<td class="bg03">
-												3단계
-											</td>
-											<td class="bg03">
-												<input key="step3_openrate_set" type="number" min="0" max="100" step="0.01" onblur="this.reportValidity();">
-												%
-											</td>
-											<td>
-												<input key="step3_pipe_len_set" type="number" min="0" max="5000" step="0.1" onblur="this.reportValidity();">
-											</td>
-											<td>
-												0.06
-											</td>
-										</tr>
-										<tr>
-											<td class="bg04">
-												4단계
-											</td>
-											<td class="bg04">
-												<input key="step4_openrate_set" type="number" min="0" max="100" step="0.01" onblur="this.reportValidity();">
-												%
-											</td>
-											<td>
-												<input key="step4_pipe_len_set" type="number" min="0" max="5000" step="0.1" onblur="this.reportValidity();">
-											</td>
-											<td>
-												0.08
-											</td>
-										</tr>
-										<tr>
-											<td class="bg05">
-												5단계
-											</td>
-											<td class="bg05">
-												<input key="step5_openrate_set" type="number" min="0" max="100" step="0.01" onblur="this.reportValidity();">
-												%
-											</td>
-											<td>
-												<input key="step5_pipe_len_set" type="number" min="0" max="5000" step="0.1" onblur="this.reportValidity();">
-											</td>
-											<td>
-												0.11
-											</td>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="save_btn">
-					<button type="submit">저장</button>
-				</div>
-			</div>
-			<div class="tab_con con03  <%=userPermissions.includes(permissionToIdx['FORCE_SETTINGS']) ? '' :"forbidden" %>">
-				<div class="item_wrap">
-					<div class="item item01">
-						<div class="left_tit">
-							<div class="line_tit">운영시간</div>
-						</div>
-						<div class="right_con">
-							<div class="time_wrap">
-								<div class="left">시작시간</div>
-								<div class="right" style="width: calc(100% - 450px);">
-									<div class="input_wrap">
-										<input key="operation_start_time_hh" type="number" min="0" max="23" onblur="this.reportValidity();">
-										<span class="">시</span>
-										<input key="operation_start_time_mm" type="number" min="0" max="59" onblur="this.reportValidity();">
-										<span class="">분</span>
-									</div>
+									<i></i>
+									<span class="back"></span>
 								</div>
-								<div class="left">종료시간</div>
-								<div class="right" style="width: calc(100% - 450px);">
-									<div class="input_wrap">
-										<input key="operation_end_time_hh" type="number" min="0" max="23" onblur="this.reportValidity();">
-										<span class="">시</span>
-										<input key="operation_end_time_mm" type="number" min="0" max="59" onblur="this.reportValidity();">
-										<span class="">분</span>
+								<button type="button" class="arrow right_arrow" title="다음 데이터 범위 보기"
+									aria-label="다음 데이터 범위 보기 버튼">
+									<img src="/images/desktop/icon_date_right_blue.svg" alt="">
+								</button>
+							</div>
+						</div>
+
+					</div>
+					<div class="info_area">
+						<label key="i5_ph_val" class="box type1">
+							<div class="left" title="그래프에서 수소이온 표시 켜기/끄기" aria-label="그래프에서 수소이온 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">수소이온</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 수소이온 값" aria-label="선택된 수소이온 값 표시"></span>
+							</div>
+
+						</label>
+						<label key="i5_cl_val" class="box type2">
+							<div class="left" title="그래프에서 잔류염소 표시 켜기/끄기" aria-label="그래프에서 잔류염소 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">잔류염소</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 잔류염소 값" aria-label="선택된 잔류염소 값 표시"></span>
+							</div>
+						</label>
+						<label key="i5_tu_val" class="box type4">
+							<div class="left" title="그래프에서 탁도 표시 켜기/끄기" aria-label="그래프에서 탁도 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">탁도</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 탁도 값" aria-label="선택된 탁도 값 표시"></span>
+							</div>
+						</label>
+						<label key="i5_ec_val" class="box type5">
+							<div class="left" title="그래프에서 전기전도도 표시 켜기/끄기" aria-label="그래프에서 전기전도도 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">전기전도도</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 전기전도도 값" aria-label="선택된 전기전도도 값 표시"></span>
+							</div>
+						</label>
+						<label key="i5_water_temp_val" class="box type6">
+							<div class="left" title="그래프에서 수온 표시 켜기/끄기" aria-label="그래프에서 수온 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">수온</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 수온 값" aria-label="선택된 수온 값 표시"></span>
+							</div>
+						</label>
+						<label key="flowmeter_inst_val" class="box type7">
+							<div class="left" title="그래프에서 유량 표시 켜기/끄기" aria-label="그래프에서 유량 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">유량</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 유량 값" aria-label="선택된 유량 값 표시"></span>
+							</div>
+						</label>
+						<label key="disinfection_ct" class="box type7">
+							<div class="left" title="그래프에서 소독능 표시 켜기/끄기" aria-label="그래프에서 소독능 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">소독능</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 소독능 값" aria-label="선택된 소독능 값 표시"></span>
+							</div>
+						</label>
+						<label key="food_poison_level" class="box type7">
+							<div class="left" title="그래프에서 식중독 표시 켜기/끄기" aria-label="그래프에서 식중독 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">식중독</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 식중독 값" aria-label="선택된 식중독 값 표시"></span>
+							</div>
+						</label>
+						<label key="daily_saved_carbon_amount" class="box type7">
+							<div class="left" title="그래프에서 절감 탄소량 표시 켜기/끄기" aria-label="그래프에서 절감 탄소량 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">절감 탄소량</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 절감 탄소량 값" aria-label="선택된 절감 탄소량 값 표시"></span>
+							</div>
+						</label>
+						<label key="daily_cold_water_amount" class="box type7">
+							<div class="left" title="그래프에서 냉수 음용량 표시 켜기/끄기" aria-label="그래프에서 냉수 음용량 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">냉수 음용량</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 냉수 음용량 값" aria-label="선택된 냉수 음용량 값 표시"></span>
+							</div>
+						</label>
+						<label key="daily_hot_water_amount" class="box type7">
+							<div class="left" title="그래프에서 온수 음용량 표시 켜기/끄기" aria-label="그래프에서 온수 음용량 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">온수 음용량</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 온수 음용량 값" aria-label="선택된 온수 음용량 값 표시"></span>
+							</div>
+						</label>
+						<label key="daily_user_count" class="box type7">
+							<div class="left" title="그래프에서 이용자 수 표시 켜기/끄기" aria-label="그래프에서 이용자 수 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">이용자 수</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 이용자 수 값" aria-label="선택된 이용자 수 값 표시"></span>
+							</div>
+						</label>
+						<label key="i5_sample_water_stts" class="box type11">
+							<div class="left" title="그래프에서 FLOW 표시 켜기/끄기" aria-label="그래프에서 FLOW 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">FLOW</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 FLOW 값" aria-label="선택된 FLOW 값 표시"></span>
+							</div>
+						</label>
+						<label key="i5_tu_cleaning_stts" class="box type11">
+							<div class="left" title="그래프에서 탁도세정 표시 켜기/끄기" aria-label="그래프에서 탁도세정 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">탁도세정</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 탁도세정 값" aria-label="선택된 탁도세정 값 표시"></span>
+							</div>
+						</label>
+						<label key="i5_cl_cleaning_stts" class="box type12">
+							<div class="left" title="그래프에서 염소세정 표시 켜기/끄기" aria-label="그래프에서 염소세정 표시 켜기/끄기 체크박스">
+								<input type="checkbox" checked="" class="visually_hidden">
+								<div class="state_box"></div>
+								<span class="tit">염소세정</span>
+							</div>
+							<div class="right">
+								<span class="val" title="선택된 염소세정 값" aria-label="선택된 염소세정 값 표시"></span>
+							</div>
+						</label>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+		<!-- 설정 레이어팝업 html -->
+		<div id="setting-layer-popup-template" class="layer_popup setting">
+			<div class="in">
+				<div class="top_cont">
+					<div class="title_zone">
+						<div class="left">
+							<i><img src="/images/desktop/icon_top_spot_black.svg" alt=""></i>
+							<p class="textCut">
+								<% if (device.extra_json && device.extra_json.device_name) { %>
+									<%=device.extra_json.device_name%>
+										<% } else { %>
+											<%=device.address%>
+												<% } %>
+							</p>
+						</div>
+						<div class="right">
+							<!-- <div class="text">장치 설정</div> -->
+							<div class="close">
+								<button type="button" class="btn">
+									<img src="/images/desktop/icon_close_btn_black.svg" alt="">
+								</button>
+							</div>
+						</div>
+					</div>
+					<div class="tab_zone">
+						<button class="btn btn01 active" type="button">세정설정</button>
+						<button class="btn btn03" type="button">운영설정</button>
+						<button class="btn btn04" type="button">경보설정</button>
+					</div>
+				</div>
+				<div class="bottom_cont">
+					<div
+						class="tab_con con01 active <%=userPermissions.includes(permissionToIdx['OPERATION_SETTINGS']) ? '' : 'forbidden' %>">
+						<div class="item_wrap">
+							<div class="item item01">
+								<div class="left_tit">
+									<div class="line_tit">세정항목 선택</div>
+									<!-- <div class="desc" style="font-size: 13px; color: #888; margin-top: 5px;">자동세정 항목을
+										선택한다.</div> -->
+								</div>
+								<div class="right_con">
+									<ul>
+										<li key="tu_cleaning_auto_set"><button type="button">탁도</button></li>
+										<li key="cl_cleaning_auto_set"><button type="button">잔류염소</button></li>
+									</ul>
+								</div>
+							</div>
+							<div class="item item02">
+								<div class="left_tit">
+									<div class="line_tit">기준값 입력</div>
+									<!-- <div class="desc" style="font-size: 13px; color: #888; margin-top: 5px;">자동세정 기준값을
+										입력한다.</div> -->
+								</div>
+								<div class="right_con">
+									<div class="table_scroll_new">
+										<style>
+											.table_scroll_new table {
+												width: 100%;
+												border-collapse: collapse;
+												border-top: 2px solid #333;
+											}
+
+											.table_scroll_new th,
+											.table_scroll_new td {
+												border: 1px solid #ddd;
+												padding: 8px 5px;
+												text-align: center;
+												font-size: 14px;
+											}
+
+											.table_scroll_new th {
+												background-color: #f5f5f5;
+												font-weight: 500;
+												border-bottom: 1px solid #ddd;
+												padding-bottom: 8px;
+											}
+
+											.table_scroll_new input {
+												width: 80%;
+												height: 32px;
+												border: 1px solid #ccc;
+												border-radius: 3px;
+												text-align: center;
+											}
+										</style>
+										<table>
+											<colgroup>
+												<col style="width: 30%;">
+												<col style="width: 35%;">
+												<col style="width: 35%;">
+											</colgroup>
+											<thead>
+												<tr>
+													<th class="borderLN"></th>
+													<th>탁도</th>
+													<th class="borderRN">염소</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td class="borderLN">자동세정 주기 (분)</td>
+													<td><input key="tu_cleaning_interval" type="number" min="0"
+															onblur="this.reportValidity();"></td>
+													<td class="borderRN"><input key="cl_cleaning_interval" type="number"
+															min="0" onblur="this.reportValidity();"></td>
+												</tr>
+												<tr>
+													<td class="borderLN">자동세정 시간 (초)</td>
+													<td><input key="tu_cleaning_period" type="number" min="0"
+															onblur="this.reportValidity();"></td>
+													<td class="borderRN"><input key="cl_cleaning_period" type="number"
+															min="0" onblur="this.reportValidity();"></td>
+												</tr>
+												<tr>
+													<td class="borderLN">자동세정 지연 (초)</td>
+													<td><input key="tu_cleaning_delay" type="number" min="0"
+															onblur="this.reportValidity();"></td>
+													<td class="borderRN"><input key="cl_cleaning_delay" type="number"
+															min="0" onblur="this.reportValidity();"></td>
+												</tr>
+												<tr>
+													<td class="borderLN">자동세정 상한값</td>
+													<td><input key="tu_cleaning_high" type="number" step="0.001" min="0"
+															onblur="this.reportValidity();"></td>
+													<td class="borderRN"><input key="cl_cleaning_high" type="number"
+															step="0.001" min="0" onblur="this.reportValidity();"></td>
+												</tr>
+												<tr>
+													<td class="borderLN">자동세정 하한값</td>
+													<td><input key="tu_cleaning_low" type="number" step="0.001" min="0"
+															onblur="this.reportValidity();"></td>
+													<td class="borderRN"><input key="cl_cleaning_low" type="number"
+															step="0.001" min="0" onblur="this.reportValidity();"></td>
+												</tr>
+											</tbody>
+										</table>
 									</div>
 								</div>
 							</div>
 						</div>
+						<div class="save_btn">
+							<button type="submit">저장</button>
+						</div>
 					</div>
-				</div>
-				<div class="save_btn">
-					<button type="submit">저장</button>
-				</div>
-			</div>
-			<div class="tab_con con04  <%=userPermissions.includes(permissionToIdx['ALARM_SETTINGS']) ? '' :"forbidden" %>">
-				<div class="divide_top">
-					<div class="left">
-						<div class="line_tit">경보 목록</div>
-						<div class="wrap_con">
-							<!--classList active-->
-							<% for(const [index, data] of alarmSettingList.entries()) { %>
-								<button 
-									class="alarm_box" 
-									type="button" 
-									aria-label="등록된 경보 수정"
-									rn="<%=data.rn%>" 
-									lt="<%=data.cin.lt%>" 
-									alarm_item="<%=data.cin.con.alarm_item%>" 
-									alarm_enable="<%=data.cin.con.alarm_enable%>" 
-									alarm_level="<%=data.cin.con.alarm_level%>" 
-									alarm_occ_string="<%=data.cin.con.alarm_occ_string%>" 
-									alarm_type="<%=data.cin.con.alarm_type%>" 
-									alarm_delay="<%=data.cin.con.alarm_delay%>" 
-									alarm_free_string="<%=data.cin.con.alarm_free_string%>" 
-									hihi_value="<%=data.cin.con.hihi_value ?? 0%>" 
-									high_value="<%=data.cin.con.high_value ?? 0%>" 
-									low_value="<%=data.cin.con.low_value ?? 0%>" 
-									lolo_value="<%=data.cin.con.lolo_valu ?? 0%>"
-								>
-									<div class="floor title">
-										<div key="NO" class="num"><%=String(index + 1).padStart(2, '0')%></div>
-										<div key="alarm-item" class="tit">
-											<%=alarmItemToData[data.cin.con.alarm_item]?.description ?? ''%>
+					<div
+						class="tab_con con03  <%=userPermissions.includes(permissionToIdx['FORCE_SETTINGS']) ? '' : 'forbidden' %>">
+						<div class="item_wrap">
+							<div class="item item01">
+								<div class="left_tit">
+									<div class="line_tit">운영시간</div>
+								</div>
+								<div class="right_con">
+									<div class="flex_row_wrap">
+										<div class="time_wrap">
+											<div class="left">시작시간</div>
+											<div class="right">
+												<div class="input_wrap">
+													<input key="operation_start_time_hh" type="number" min="0" max="23"
+														onblur="this.reportValidity();">
+													<span class="">시</span>
+													<input key="operation_start_time_mm" type="number" min="0" max="59"
+														onblur="this.reportValidity();">
+													<span class="">분</span>
+												</div>
+											</div>
+										</div>
+										<div class="time_wrap">
+											<div class="left">종료시간</div>
+											<div class="right">
+												<div class="input_wrap">
+													<input key="operation_end_time_hh" type="number" min="0" max="23"
+														onblur="this.reportValidity();">
+													<span class="">시</span>
+													<input key="operation_end_time_mm" type="number" min="0" max="59"
+														onblur="this.reportValidity();">
+													<span class="">분</span>
+												</div>
+											</div>
 										</div>
 									</div>
-									<div class="floor info row">
-										<dl>
-											<dt>경보여부</dt>
-											<dd key="alarm-enable"><%=data.cin.con.alarm_enable ? 'Y' : 'N'%></dd>
-										</dl>
-										<dl>
-											<dt>경보종류</dt>
-											<dd key="alarm-type"><%=alarmTypeToData[data.cin.con.alarm_type]?.description ?? ''%></dd>
-										</dl>
-										<dl>
-											<dt>경보레벨</dt>
-											<dd key="alarm-level"><%=data.cin.con.alarm_level%></dd>
-										</dl>
-										<dl>
-											<dt>경보지연</dt>
-											<dd key="alarm-delay"><%=data.cin.con.alarm_delay%></dd>
-										</dl>
-									</div>
-									<div class="floor info">
-										<dl>
-											<dt>경보 문자열</dt>
-											<dd key="alarm-occ-string"><%=data.cin.con.alarm_occ_string%></dd>
-										</dl>
-									</div>
-								</button>
-							<% } %>
-							<% if (!alarmSettingList.length) { %>
-								<div class="no_data_layout no_padding">
-									<div class="icon"><img src="/images/desktop/icon_file.svg" alt=""></div>
-									<% if (userPermissions.includes(permissionToIdx['ALARM_SETTINGS'])) { %>
-										<p>등록된 정보가 없습니다.</p>
-									<% } else { %>
-										<p>권한이 없습니다.</p>
-									<% } %>
 								</div>
-							<% } %>
+							</div>
+							<div class="item item02">
+								<div class="left_tit">
+									<div class="line_tit">기타설정</div>
+								</div>
+								<div class="right_con">
+									<div class="flex_row_wrap">
+										<div class="time_wrap">
+											<div class="left">운영 대기시간(초)</div>
+											<div class="right">
+												<div class="input_wrap">
+													<input key="operation_wait_time" type="number" min="0"
+														class="full_st">
+												</div>
+											</div>
+										</div>
+										<div class="time_wrap">
+											<div class="left">데이터 전송주기(초)</div>
+											<div class="right">
+												<div class="input_wrap">
+													<input key="data_transfer_time" type="number" min="0"
+														class="full_st">
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="save_btn">
+							<button type="submit">저장</button>
 						</div>
 					</div>
-					<div class="right">
-						<div class="line_tit">경보 등록</div>
-						<div class="alarm_form_wrap">
-							<ul>
-								<li>
-									<div class="tit">경보항목</div>
-									<div class="con">
-										<div class="input_outer">
-											<div class="custom-select" aria-expanded="true">
-												<div class="selected-option" data-value="">전체</div>
-												<div class="options-container" style="display: flex;">
-													<div class="option" data-value="$none">항목 선택</div>
-														<%
-															const sortedItems = [...alarmItems].sort((a, b) => a.type - b.type);
-															let typeGreaterThanTwoStartIndex = -1;
-															let typeGreaterThanTwoEndIndex = -1;
-															
-															for (let i = 0; i < sortedItems.length; i++) {
-																if (sortedItems[i].type >= 2) {
+					<div
+						class="tab_con con04  <%=userPermissions.includes(permissionToIdx['ALARM_SETTINGS']) ? '' : 'forbidden' %>">
+						<div class="divide_top">
+							<div class="left">
+								<div class="line_tit">경보 목록</div>
+								<div class="wrap_con">
+									<!--classList active-->
+									<% for(const [index, data] of alarmSettingList.entries()) { %>
+										<% if (data && data.cin && data.cin.con) { %>
+											<button class="alarm_box" type="button" aria-label="등록된 경보 수정"
+												rn="<%=data.rn || ''%>"
+												lt="<%=data.cin && data.cin.lt ? data.cin.lt : ''%>"
+												alarm_item="<%=data.cin.con.alarm_item || ''%>"
+												alarm_enable="<%=data.cin.con.alarm_enable || false%>"
+												alarm_level="<%=data.cin.con.alarm_level || ''%>"
+												alarm_occ_string="<%=data.cin.con.alarm_occ_string || ''%>"
+												alarm_type="<%=data.cin.con.alarm_type || ''%>"
+												alarm_delay="<%=data.cin.con.alarm_delay || ''%>"
+												alarm_free_string="<%=data.cin.con.alarm_free_string || ''%>"
+												hihi_value="<%=data.cin.con.hihi_value ?? 0%>"
+												high_value="<%=data.cin.con.high_value ?? 0%>"
+												low_value="<%=data.cin.con.low_value ?? 0%>"
+												lolo_value="<%=data.cin.con.lolo_value ?? 0%>">
+												<div class="floor title">
+													<div key="NO" class="num">
+														<%=String(index + 1).padStart(2, '0' )%>
+													</div>
+													<div key="alarm-item" class="tit">
+														<%=alarmItemToData[data.cin.con.alarm_item]?.description ?? ''
+															%>
+													</div>
+												</div>
+												<div class="floor info row">
+													<dl>
+														<dt>경보여부</dt>
+														<dd key="alarm-enable">
+															<%=data.cin.con.alarm_enable ? 'Y' : 'N' %>
+														</dd>
+													</dl>
+													<dl>
+														<dt>경보종류</dt>
+														<dd key="alarm-type">
+															<%=alarmTypeToData[data.cin.con.alarm_type]?.description
+																?? '' %>
+														</dd>
+													</dl>
+													<dl>
+														<dt>경보레벨</dt>
+														<dd key="alarm-level">
+															<%=data.cin.con.alarm_level || '' %>
+														</dd>
+													</dl>
+													<dl>
+														<dt>경보지연</dt>
+														<dd key="alarm-delay">
+															<%=data.cin.con.alarm_delay || '' %>
+														</dd>
+													</dl>
+												</div>
+												<div class="floor info">
+													<dl>
+														<dt>경보 문자열</dt>
+														<dd key="alarm-occ-string">
+															<%=data.cin.con.alarm_occ_string || '' %>
+														</dd>
+													</dl>
+												</div>
+											</button>
+											<% } %>
+												<% } %>
+													<% if (!alarmSettingList.length) { %>
+														<div class="no_data_layout no_padding">
+															<div class="icon"><img src="/images/desktop/icon_file.svg"
+																	alt=""></div>
+															<% if
+																(userPermissions.includes(permissionToIdx['ALARM_SETTINGS']))
+																{ %>
+																<p>등록된 정보가 없습니다.</p>
+																<% } else { %>
+																	<p>권한이 없습니다.</p>
+																	<% } %>
+														</div>
+														<% } %>
+								</div>
+							</div>
+							<div class="right">
+								<div class="line_tit">경보 등록</div>
+								<div class="alarm_form_wrap">
+									<ul>
+										<li>
+											<div class="tit">경보항목</div>
+											<div class="con">
+												<div class="input_outer">
+													<div class="custom-select" aria-expanded="true">
+														<div class="selected-option" data-value="">전체</div>
+														<div class="options-container" style="display: flex;">
+															<div class="option" data-value="$none">항목 선택</div>
+															<% const sortedItems=[...alarmItems].sort((a, b)=> a.type -
+																b.type);
+																let typeGreaterThanTwoStartIndex = -1;
+																let typeGreaterThanTwoEndIndex = -1;
+
+																for (let i = 0; i < sortedItems.length; i++) { if
+																	(sortedItems[i].type>= 2) {
 																	if (typeGreaterThanTwoStartIndex === -1) {
-																		typeGreaterThanTwoStartIndex = i;
+																	typeGreaterThanTwoStartIndex = i;
 																	}
 																	typeGreaterThanTwoEndIndex = i;
-																}
-															}
-														%>
+																	}
+																	}
+																	%>
 
-														<% for(let i = 0; i < sortedItems.length; i++) { 
-															const item = sortedItems[i];
-															let additionalClass = '';
-															
-															if (i === typeGreaterThanTwoStartIndex) {
-																additionalClass = 'cancel_line_start';
-															} else if (i === typeGreaterThanTwoEndIndex) {
-																additionalClass = 'cancel_line_end';
-															}
-														%>
-															<div 
-																class="option <%= additionalClass %>" 
-																data-value="<%= item.name %>"
-																data-type="<%= item.type %>"
-																data-dtype="<%= item.ad_type %>"
-															>
-																	<%= item.description %>
-															</div>
-														<% } %>
-												</div>
-												<select name="alarm-item" hidden>
-													<option value="$none">항목 선택</option>
-													<% for(const item of alarmItems) { %>
-														<option 
-															type="<%=item.type%>" 
-															dtype="<%=item.ad_type%>" 
-															value="<%=item.name%>">
+																	<% for(let i=0; i < sortedItems.length; i++) { const
+																		item=sortedItems[i]; let additionalClass='' ; if
+																		(i===typeGreaterThanTwoStartIndex) {
+																		additionalClass='cancel_line_start' ; } else if
+																		(i===typeGreaterThanTwoEndIndex) {
+																		additionalClass='cancel_line_end' ; } %>
+																		<div class="option <%= additionalClass %>"
+																			data-value="<%= item.name %>"
+																			data-type="<%= item.type %>"
+																			data-dtype="<%= item.ad_type %>">
+																			<%= item.description %>
+																		</div>
+																		<% } %>
+														</div>
+														<select name="alarm-item" hidden>
+															<option value="$none">항목 선택</option>
+															<% for(const item of alarmItems) { %>
+																<option type="<%=item.type%>" dtype="<%=item.ad_type%>"
+																	value="<%=item.name%>">
 																	<%=item.description%>
-														</option>
-													<% } %>
-												</select>
-												<div class="scroll"></div>
+																</option>
+																<% } %>
+														</select>
+														<div class="scroll"></div>
+													</div>
+												</div>
 											</div>
-										</div>
-									</div>
-								</li>
-								<li>
-									<div class="tit">경보여부</div>
-									<div class="con">
-										<div class="radio_outer">
-											<label>
-												<input 
-													key="alarm-enable"
-												 	type="radio" 
-												 	name="wrap03" 
-												 	class="visually_hidden"
-													checked
-												/>
-												<span class="circle"></span>
-												<span>Y</span>
-											</label>
-											<label>
-												<input 
-													key="alarm-enable-N"
-													type="radio" 
-													name="wrap03" 
-													class="visually_hidden" 
-												/>
-												<span class="circle"></span>
-												<span>N</span>
-											</label>
-										</div>
-									</div>
-								</li>
-								<li>
-									<div class="tit">경보종류</div>
-									<div class="con">
-										<div class="input_outer">
-											<select name="alarm-type">
-												<option value="$none">종류 선택</option>
-												<% for(const item of alarmType) { %>
-													<option 
-														type="<%=item.ai_type%>" 
-														dtype="<%=item.ad_type%>" 
-														value="<%=item.name%>">
+										</li>
+										<li>
+											<div class="tit">경보여부</div>
+											<div class="con">
+												<div class="radio_outer">
+													<label>
+														<input key="alarm-enable" type="radio" name="wrap03"
+															class="visually_hidden" checked />
+														<span class="circle"></span>
+														<span>Y</span>
+													</label>
+													<label>
+														<input key="alarm-enable-N" type="radio" name="wrap03"
+															class="visually_hidden" />
+														<span class="circle"></span>
+														<span>N</span>
+													</label>
+												</div>
+											</div>
+										</li>
+										<li>
+											<div class="tit">경보종류</div>
+											<div class="con">
+												<div class="input_outer">
+													<select name="alarm-type">
+														<option value="$none">종류 선택</option>
+														<% for(const item of alarmType) { %>
+															<option type="<%=item.ai_type%>" dtype="<%=item.ad_type%>"
+																value="<%=item.name%>">
 																<%=item.description%>
-													</option>
-												<% } %>
-											</select>
-										</div>
-									</div>
-								</li>
-								<li>
-									<div class="tit">경보레벨</div>
-									<div class="con">
-										<div class="input_outer">
-											<div class="custom-select">
-												<div class="selected-option" data-value="<%=alarmLevel[0].level%>">
-													<div class="text">경보레벨 <%=alarmLevel[0].level%></div>
-													<div class="color" <%-`style="background-color: ${alarmLevel[0].color};"`%>></div>
+															</option>
+															<% } %>
+													</select>
 												</div>
-												<div class="options-container color_plate_select" style="display: none;">
-													<% for(const item of alarmLevel) { %>
-														<button type="button" class="option" data-value="<%=item.level%>">
-															<div class="text">경보레벨 <%=item.level%></div>
-															<div class="color" <%-`style="background-color: ${item.color};"`%>></div>
-														</button>
-													<% } %>
+											</div>
+										</li>
+										<li>
+											<div class="tit">경보레벨</div>
+											<div class="con">
+												<div class="input_outer">
+													<div class="custom-select">
+														<div class="selected-option"
+															data-value="<%= (alarmLevel && alarmLevel.length > 0) ? alarmLevel[0].level : '' %>">
+															<div class="text">경보레벨 <%= (alarmLevel && alarmLevel.length>
+																	0) ? alarmLevel[0].level : '-' %></div>
+															<div class="color" <%- (alarmLevel && alarmLevel.length> 0)
+																? `style="background-color: ${alarmLevel[0].color};"` :
+																'' %>></div>
+														</div>
+														<div class="options-container color_plate_select"
+															style="display: none;">
+															<% for(const item of (alarmLevel || [])) { %>
+																<button type="button" class="option"
+																	data-value="<%=item.level%>">
+																	<div class="text">경보레벨 <%=item.level%>
+																	</div>
+																	<div class="color" <%-
+																		`style="background-color: ${item.color};" ` %>>
+																	</div>
+																</button>
+																<% } %>
+														</div>
+														<select name="alarm-level" hidden>
+															<% for(const item of (alarmLevel || [])) { %>
+																<option type="<%=item.ai_type%>" color="<%=item.color%>"
+																	value="<%=item.level%>">
+																	<%=item.level%>
+																</option>
+																<% } %>
+														</select>
+													</div>
 												</div>
-												<select name="alarm-level" hidden>
-													<% for(const item of alarmLevel) { %>
-															<option type="<%=item.ai_type%>" color="<%=item.color%>" value="<%=item.level%>"><%=item.level%></option>
-													<% } %>
-												</select>
 											</div>
-										</div>
-									</div>
-								</li>
-								<li>
-									<div class="tit">경보문자열</div>
-									<div class="con">
-										<div class="input_outer">
-											<input key="alarm-occ-string" type="text">
-										</div>
-									</div>
-								</li>
-								<li>
-									<div class="tit">해제문자열</div>
-									<div class="con">
-										<div class="input_outer">
-											<input key="alarm-free-string" type="text">
-										</div>
-									</div>
-								</li>
-								<li>
-									<div class="tit">경보지연</div>
-									<div class="con">
-										<div class="input_outer w100">
-											<input key="alarm-delay" type="number" value="0">
-										</div>
-									</div>
-								</li>
-								<li class="divide_half">
-									<div class="in_box">
-										<div class="tit">HiHi</div>
-										<div class="con">
-											<div class="input_outer w100">
-												<input key="hihi-value" type="number" dtype="2" atypes="0,4" value="0">
-												<!-- <button type="button" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button> -->
+										</li>
+										<li>
+											<div class="tit">경보문자열</div>
+											<div class="con">
+												<div class="input_outer">
+													<input key="alarm-occ-string" type="text">
+												</div>
 											</div>
-										</div>
-									</div>
-									<div class="in_box">
-										<div class="tit">High</div>
-										<div class="con">
-											<div class="input_outer w100">
-												<input key="high-value" type="number" dtype="2" atypes="1,5" value="0">
+										</li>
+										<li>
+											<div class="tit">해제문자열</div>
+											<div class="con">
+												<div class="input_outer">
+													<input key="alarm-free-string" type="text">
+												</div>
 											</div>
-										</div>
-									</div>
-								</li>
-								<li class="divide_half">
-									<div class="in_box">
-										<div class="tit">Low</div>
-										<div class="con">
-											<div class="input_outer w100">
-												<input key="low-value" type="number" dtype="2" atypes="2,5" value="0">
+										</li>
+										<li>
+											<div class="tit">경보지연</div>
+											<div class="con">
+												<div class="input_outer w100">
+													<input key="alarm-delay" type="number" value="0">
+												</div>
 											</div>
-										</div>
-									</div>
-									<div class="in_box">
-										<div class="tit">LoLo</div>
-										<div class="con">
-											<div class="input_outer w100">
-												<input key="lolo-value" type="text" dtype="2" atypes="3,4" value="0">
-												<!-- <button type="number" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button> -->
+										</li>
+										<li class="divide_half">
+											<div class="in_box">
+												<div class="tit">HiHi</div>
+												<div class="con">
+													<div class="input_outer w100">
+														<input key="hihi-value" type="number" dtype="2" atypes="0,4"
+															value="0">
+														<!-- <button type="button" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button> -->
+													</div>
+												</div>
 											</div>
-										</div>
+											<div class="in_box">
+												<div class="tit">High</div>
+												<div class="con">
+													<div class="input_outer w100">
+														<input key="high-value" type="number" dtype="2" atypes="1,5"
+															value="0">
+													</div>
+												</div>
+											</div>
+										</li>
+										<li class="divide_half">
+											<div class="in_box">
+												<div class="tit">Low</div>
+												<div class="con">
+													<div class="input_outer w100">
+														<input key="low-value" type="number" dtype="2" atypes="2,5"
+															value="0">
+													</div>
+												</div>
+											</div>
+											<div class="in_box">
+												<div class="tit">LoLo</div>
+												<div class="con">
+													<div class="input_outer w100">
+														<input key="lolo-value" type="number" dtype="2" atypes="3,4"
+															value="0">
+														<!-- <button type="number" class="in_b"><img src="/images/desktop/icon_refresh_white.svg" alt=""></button> -->
+													</div>
+												</div>
+											</div>
+										</li>
+									</ul>
+									<div class="save_remove_edit">
+										<button key="edit-btn" type="button" class="btn blue">수정</button>
+										<button key="delete-btn" type="button" class="btn black">삭제</button>
+										<button key="regist-btn" type="button" class="btn blue">등록</button>
 									</div>
-								</li>
-							</ul>
-							<div class="save_remove_edit">
-								<button key="edit-btn" type="button" class="btn blue">수정</button>
-								<button key="delete-btn" type="button" class="btn black">삭제</button>
-								<button key="regist-btn" type="button" class="btn blue">등록</button>
+								</div>
 							</div>
+						</div>
+						<div class="divide_bottom">
+							<button key="new-setting-btn" type="button" class="btn">경보 등록</button>
 						</div>
 					</div>
 				</div>
-				<div class="divide_bottom">
-					<button key="new-setting-btn" type="button" class="btn">경보 등록</button>
-				</div>
 			</div>
 		</div>
-	</div>
-</div>
-<!-- 설정 레이어팝업 html -->
+		<!-- 설정 레이어팝업 html -->
 
-<%- include('../../../include/desktop/footer') %>
+		<%- include('../../../include/desktop/footer') %>

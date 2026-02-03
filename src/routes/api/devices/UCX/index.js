@@ -28,16 +28,30 @@ const csrfDeviceControlMiddleware = requireAccessToken({
   permissions: ['DEVICE_MANAGEMENT']
 });
 
+const deviceControlMiddleware = requireAccessToken({
+  permissions: ['DEVICE_MANAGEMENT']
+});
+
 router.route('/UCX')
   .post(
     csrfDeviceControlMiddleware,
     validateSchema(UCXDeviceDTO.manage.UCXDeviceCreateRequestDTO),
     DevicesControllers.UCX.device.createDevice
   ) // UCX 장치 추가
-  .get((req, res) => { next(); }); // UCX 장치 목록
+  .get(
+    deviceControlMiddleware,
+    (req, res, next) => {
+      req.query.dt = 'UCX';
+      next();
+    },
+    DevicesControllers.getDevices
+  ); // UCX 장치 목록
 
 router.route('/UCX/:deviceSrn')
-  .get((req, res, next) => { next(); }) // 장치 정보(여기에 가능한 커맨드도 보내야함)
+  .get(
+    deviceControlMiddleware,
+    DevicesControllers.UCX.device.getDevice
+  ) // 장치 정보(여기에 가능한 커맨드도 보내야함)
   .put(
     csrfDeviceControlMiddleware,
     validateSchema(UCXDeviceDTO.manage.UCXDeviceUpdateRequestDTO),

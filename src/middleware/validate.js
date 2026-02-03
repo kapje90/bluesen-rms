@@ -110,7 +110,14 @@ const validateSchema = (options = {}) => {
     }
 
     if (Object.keys(validationResults).length > 0) {
-      logger.error("ERR_MDD_VLD_001", validationResults);
+      logger.error("ERR_MDD_VLD_001", {
+        url: req.originalUrl,
+        method: req.method,
+        validationResults: validationResults,
+        body: req.body,
+        params: req.params,
+        query: req.query
+      });
       return next(new errors.BadRequestError(
         "ERR_MDD_VLD_001",
         validationResults

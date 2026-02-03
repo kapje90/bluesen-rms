@@ -93,6 +93,33 @@ class RmsDevice extends AbstractBaseModel {
     return value;
   }
 
+  /**
+   * @param {Partial<RmsDeviceObject>} data 
+   * @returns {Partial<RmsDeviceObject>}
+   */
+  static validateUpdate(data) {
+    const keys = Object.keys(this.schema.describe().keys);
+    const schema = this.schema.fork(keys, (item) => item.optional());
+    const { error, value } = schema.validate(data, { abortEarly: false, noDefaults: true });
+
+    if (error) {
+      const errors = error.details.map(detail => {
+        let message = detail.message;
+        if (detail.type === 'date.base') {
+          message = 'must be a valid date';
+        } else if (detail.type === 'number.base') {
+          message = 'must be a number';
+        } else if (detail.type === 'number.positive') {
+          message = 'must be a positive integer';
+        }
+        return `${detail.path[0]}: ${message}`;
+      });
+      throw new TypeError(`Invalid RmsDevice data: ${errors.join(', ')}`);
+    }
+
+    return value;
+  }
+
   toJSON() {
     return {
       idx: this.idx,

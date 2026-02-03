@@ -1,0 +1,417 @@
+[TAILING] Tailing last 50 lines for [web-server] process (change the value with --lines option)
+/root/.pm2/logs/web-server-out-8.log last 50 lines:
+8|web-serv |     pi: '3-20260105055122389574',
+8|web-serv |     ri: '3-20260130052059594929',
+8|web-serv |     ct: '20260130T052059',
+8|web-serv |     lt: '20260130T052059',
+8|web-serv |     st: 0,
+8|web-serv |     et: '20260130T072059',
+8|web-serv |     mni: 3153600000,
+8|web-serv |     mbs: 3153600000,
+8|web-serv |     mia: 31536000,
+8|web-serv |     cr: 'Sbluesen-rms-84',
+8|web-serv |     cni: 0,
+8|web-serv |     cbs: 0
+8|web-serv |   },
+8|web-serv |   cin: {
+8|web-serv |     rn: '4-20260130052059610',
+8|web-serv |     ty: 4,
+8|web-serv |     pi: '3-20260130052059594929',
+8|web-serv |     ri: '4-20260130052059611355',
+8|web-serv |     ct: '20260130T052059',
+8|web-serv |     lt: '20260130T052059',
+8|web-serv |     st: 1,
+8|web-serv |     et: '20280130T052059',
+8|web-serv |     cs: 134,
+8|web-serv |     con: {
+8|web-serv |       requester: 'bluesen-rms:superadmin@super.net',
+8|web-serv |       request_time: '20260130052059',
+8|web-serv |       request_type: 1,
+8|web-serv |       request_body: '4-20260130052059565'
+8|web-serv |     },
+8|web-serv |     cr: 'Sbluesen-rms-84'
+8|web-serv |   }
+8|web-serv | }
+8|web-serv | [createINFO] device.extra_json type: object
+8|web-serv | [createINFO] device.extra_json value: {
+8|web-serv |   "operation_start_time": "0800",
+8|web-serv |   "operation_end_time": "2200",
+8|web-serv |   "water_source_user": "매곡정수장3333"
+8|web-serv | }
+8|web-serv | [createINFO] req.body type: object
+8|web-serv | [createINFO] req.body value: {
+8|web-serv |   "water_source_clean": "매곡정수장1111",
+8|web-serv |   "water_source_dist": "매곡정수장2222"
+8|web-serv | }
+8|web-serv | [createINFO] mergedExtraJson value: {
+8|web-serv |   "operation_start_time": "0800",
+8|web-serv |   "operation_end_time": "2200",
+8|web-serv |   "water_source_user": "매곡정수장3333",
+8|web-serv |   "water_source_clean": "매곡정수장1111",
+8|web-serv |   "water_source_dist": "매곡정수장2222"
+8|web-serv | }
+
+/root/.pm2/logs/web-server-out-10.log last 50 lines:
+10|web-ser |   "1573": "d",
+10|web-ser |   "1574": "i",
+10|web-ser |   "1575": "s",
+10|web-ser |   "1576": "t",
+10|web-ser |   "1577": "\"",
+10|web-ser |   "1578": ":",
+10|web-ser |   "1579": "\"",
+10|web-ser |   "1580": "매",
+10|web-ser |   "1581": "곡",
+10|web-ser |   "1582": "정",
+10|web-ser |   "1583": "수",
+10|web-ser |   "1584": "장",
+10|web-ser |   "1585": "2",
+10|web-ser |   "1586": "\"",
+10|web-ser |   "1587": ",",
+10|web-ser |   "1588": "\"",
+10|web-ser |   "1589": "w",
+10|web-ser |   "1590": "a",
+10|web-ser |   "1591": "t",
+10|web-ser |   "1592": "e",
+10|web-ser |   "1593": "r",
+10|web-ser |   "1594": "_",
+10|web-ser |   "1595": "s",
+10|web-ser |   "1596": "o",
+10|web-ser |   "1597": "u",
+10|web-ser |   "1598": "r",
+10|web-ser |   "1599": "c",
+10|web-ser |   "1600": "e",
+10|web-ser |   "1601": "_",
+10|web-ser |   "1602": "u",
+10|web-ser |   "1603": "s",
+10|web-ser |   "1604": "e",
+10|web-ser |   "1605": "r",
+10|web-ser |   "1606": "\"",
+10|web-ser |   "1607": ":",
+10|web-ser |   "1608": "\"",
+10|web-ser |   "1609": "매",
+10|web-ser |   "1610": "곡",
+10|web-ser |   "1611": "정",
+10|web-ser |   "1612": "수",
+10|web-ser |   "1613": "장",
+10|web-ser |   "1614": "3",
+10|web-ser |   "1615": "\"",
+10|web-ser |   "1616": "}",
+10|web-ser |   "water_source_clean": "정수지인풋값",
+10|web-ser |   "water_source_dist": "배수지인풋값",
+10|web-ser |   "water_source_user": "",
+10|web-ser |   "operation_start_time": "0822",
+10|web-ser |   "operation_end_time": "2200"
+10|web-ser | }
+
+/root/.pm2/logs/web-server-out-7.log last 50 lines:
+7|web-serv |   "ph_cleaning_low": 8,
+7|web-serv |   "ec_cleaning_auto_set": 0,
+7|web-serv |   "ec_cleaning_interval": 0,
+7|web-serv |   "ec_cleaning_period": 0,
+7|web-serv |   "ec_cleaning_delay": 0,
+7|web-serv |   "ec_cleaning_high": 100,
+7|web-serv |   "ec_cleaning_low": 99
+7|web-serv | }
+7|web-serv | [DEBUG createAO] filterd: {
+7|web-serv |   "cl_cleaning_auto_set": 1,
+7|web-serv |   "cl_cleaning_interval": 0,
+7|web-serv |   "cl_cleaning_period": 0,
+7|web-serv |   "cl_cleaning_delay": 1,
+7|web-serv |   "cl_cleaning_high": 0.7,
+7|web-serv |   "cl_cleaning_low": 0,
+7|web-serv |   "tu_cleaning_auto_set": 1,
+7|web-serv |   "tu_cleaning_interval": 0,
+7|web-serv |   "tu_cleaning_period": 0,
+7|web-serv |   "tu_cleaning_delay": 0,
+7|web-serv |   "tu_cleaning_high": 0,
+7|web-serv |   "tu_cleaning_low": 0.4,
+7|web-serv |   "ph_cleaning_auto_set": 0,
+7|web-serv |   "ph_cleaning_interval": 0,
+7|web-serv |   "ph_cleaning_period": 0,
+7|web-serv |   "ph_cleaning_delay": 0,
+7|web-serv |   "ph_cleaning_high": 7.001,
+7|web-serv |   "ph_cleaning_low": 8,
+7|web-serv |   "ec_cleaning_auto_set": 0,
+7|web-serv |   "ec_cleaning_interval": 0,
+7|web-serv |   "ec_cleaning_period": 0,
+7|web-serv |   "ec_cleaning_delay": 0,
+7|web-serv |   "ec_cleaning_high": 100,
+7|web-serv |   "ec_cleaning_low": 99
+7|web-serv | }
+7|web-serv | [DEBUG createAO] userPermissions: {
+7|web-serv |   "_parsed": [
+7|web-serv |     1,
+7|web-serv |     2,
+7|web-serv |     3,
+7|web-serv |     4,
+7|web-serv |     5,
+7|web-serv |     6,
+7|web-serv |     7,
+7|web-serv |     8,
+7|web-serv |     9,
+7|web-serv |     10,
+7|web-serv |     11
+7|web-serv |   ],
+7|web-serv |   "_raw": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhanRpIjoiYWE4Y2I5NmUtNjdiYy00ZGVjLWFlMzgtOTA2ODIwN2RjYmUyIiwidHlwZSI6InBlcm1pc3Npb24iLCJyb2xlIjoxLCJwZXJtaXNzaW9ucyI6IjEtMTEiLCJpYXQiOjE3NzAwMTE2Njd9.78s6Lhavm_XmeQBAgP4n2hit3sezxbHANTILllABfu0"
+7|web-serv | }
+
+/root/.pm2/logs/web-server-out-9.log last 50 lines:
+9|web-serv |   "1575": "s",
+9|web-serv |   "1576": "t",
+9|web-serv |   "1577": "\"",
+9|web-serv |   "1578": ":",
+9|web-serv |   "1579": "\"",
+9|web-serv |   "1580": "매",
+9|web-serv |   "1581": "곡",
+9|web-serv |   "1582": "정",
+9|web-serv |   "1583": "수",
+9|web-serv |   "1584": "장",
+9|web-serv |   "1585": "2",
+9|web-serv |   "1586": "\"",
+9|web-serv |   "1587": ",",
+9|web-serv |   "1588": "\"",
+9|web-serv |   "1589": "w",
+9|web-serv |   "1590": "a",
+9|web-serv |   "1591": "t",
+9|web-serv |   "1592": "e",
+9|web-serv |   "1593": "r",
+9|web-serv |   "1594": "_",
+9|web-serv |   "1595": "s",
+9|web-serv |   "1596": "o",
+9|web-serv |   "1597": "u",
+9|web-serv |   "1598": "r",
+9|web-serv |   "1599": "c",
+9|web-serv |   "1600": "e",
+9|web-serv |   "1601": "_",
+9|web-serv |   "1602": "u",
+9|web-serv |   "1603": "s",
+9|web-serv |   "1604": "e",
+9|web-serv |   "1605": "r",
+9|web-serv |   "1606": "\"",
+9|web-serv |   "1607": ":",
+9|web-serv |   "1608": "\"",
+9|web-serv |   "1609": "매",
+9|web-serv |   "1610": "곡",
+9|web-serv |   "1611": "정",
+9|web-serv |   "1612": "수",
+9|web-serv |   "1613": "장",
+9|web-serv |   "1614": "3",
+9|web-serv |   "1615": "\"",
+9|web-serv |   "1616": "}",
+9|web-serv |   "water_source_clean": "정수지인풋값",
+9|web-serv |   "water_source_dist": "배수지인풋값",
+9|web-serv |   "water_source_user": "123",
+9|web-serv |   "operation_start_time": "0233",
+9|web-serv |   "operation_end_time": "0305",
+9|web-serv |   "operation_standby_time": "3",
+9|web-serv |   "data_transmission_cycle": "4"
+9|web-serv | }
+
+/root/.pm2/logs/web-server-error-8.log last 50 lines:
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+8|web-serv |   srn: 'ADS_27230115_01',
+8|web-serv |   tdType: 'AI',
+8|web-serv |   hasErr: true,
+8|web-serv |   errType: 'object'
+8|web-serv | }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+8|web-serv |   srn: 'ADS_27710380_07',
+8|web-serv |   tdType: 'DI',
+8|web-serv |   hasErr: true,
+8|web-serv |   errType: 'object'
+8|web-serv | }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+8|web-serv |   srn: 'ADS_27710380_07',
+8|web-serv |   tdType: 'AI',
+8|web-serv |   hasErr: true,
+8|web-serv |   errType: 'object'
+8|web-serv | }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-TEST', tdType: 'DI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-TEST', tdType: 'AI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-023', tdType: 'DI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-023', tdType: 'AI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-000', tdType: 'DI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-000', tdType: 'AI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-006', tdType: 'DI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-006', tdType: 'AI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-00-001', tdType: 'DI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-00-001', tdType: 'AI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-000', tdType: 'DI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-000', tdType: 'AI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-001', tdType: 'DI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-001', tdType: 'AI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-25-003', tdType: 'DI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-25-003', tdType: 'AI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-027', tdType: 'DI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-027', tdType: 'AI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+8|web-serv |   srn: 'ADS_42750250_01',
+8|web-serv |   tdType: 'DI',
+8|web-serv |   hasErr: true,
+8|web-serv |   errType: 'object'
+8|web-serv | }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+8|web-serv |   srn: 'ADS_42750250_01',
+8|web-serv |   tdType: 'AI',
+8|web-serv |   hasErr: true,
+8|web-serv |   errType: 'object'
+8|web-serv | }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-026', tdType: 'DI', hasErr: true, errType: 'object' }
+8|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-026', tdType: 'AI', hasErr: true, errType: 'object' }
+
+/root/.pm2/logs/web-server-error-9.log last 50 lines:
+9|web-serv |   errType: 'object'
+9|web-serv | }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+9|web-serv |   srn: 'ADS_27230115_01',
+9|web-serv |   tdType: 'AI',
+9|web-serv |   hasErr: true,
+9|web-serv |   errType: 'object'
+9|web-serv | }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+9|web-serv |   srn: 'ADS_42750250_01',
+9|web-serv |   tdType: 'DI',
+9|web-serv |   hasErr: true,
+9|web-serv |   errType: 'object'
+9|web-serv | }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+9|web-serv |   srn: 'ADS_42750250_01',
+9|web-serv |   tdType: 'AI',
+9|web-serv |   hasErr: true,
+9|web-serv |   errType: 'object'
+9|web-serv | }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-027', tdType: 'DI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-027', tdType: 'AI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-023', tdType: 'DI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-023', tdType: 'AI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-000', tdType: 'DI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-000', tdType: 'AI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-006', tdType: 'DI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-006', tdType: 'AI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-00-001', tdType: 'DI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-00-001', tdType: 'AI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-000', tdType: 'DI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-000', tdType: 'AI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-026', tdType: 'DI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-026', tdType: 'AI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+9|web-serv |   srn: 'ADS_27710380_07',
+9|web-serv |   tdType: 'DI',
+9|web-serv |   hasErr: true,
+9|web-serv |   errType: 'object'
+9|web-serv | }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+9|web-serv |   srn: 'ADS_27710380_07',
+9|web-serv |   tdType: 'AI',
+9|web-serv |   hasErr: true,
+9|web-serv |   errType: 'object'
+9|web-serv | }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-25-003', tdType: 'DI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-25-003', tdType: 'AI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-001', tdType: 'DI', hasErr: true, errType: 'object' }
+9|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-001', tdType: 'AI', hasErr: true, errType: 'object' }
+
+/root/.pm2/logs/web-server-error-7.log last 50 lines:
+7|web-serv |   errType: 'object'
+7|web-serv | }
+7|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+7|web-serv |   srn: 'ADS_27710380_07',
+7|web-serv |   tdType: 'DI',
+7|web-serv |   hasErr: true,
+7|web-serv |   errType: 'object'
+7|web-serv | }
+7|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 {
+7|web-serv |   srn: 'ADS_27710380_07',
+7|web-serv |   tdType: 'AI',
+7|web-serv |   hasErr: true,
+7|web-serv |   errType: 'object'
+7|web-serv | }
+7|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-001', tdType: 'DI', hasErr: true, errType: 'object' }
+7|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-001', tdType: 'AI', hasErr: true, errType: 'object' }
+7|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-00-001', tdType: 'DI', hasErr: true, errType: 'object' }
+7|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-00-001', tdType: 'AI', hasErr: true, errType: 'object' }
+7|web-serv | [onDeviceData] requestData 이벤트 수신 {"srn":"SWF-25-000","tdType":["DI","AI","AO","DO","Info"],"userId":"1","reqKeys":["srn","tdType"],"reqString":"{\"srn\":\"SWF-25-000\",\"tdType\":[\"DI\",\"AI\",\"AO\",\"DO\",\"Info\"]}"}
+7|web-serv | [onDeviceData] 조건문 체크 {"srn":"SWF-25-000","tdType":["DI","AI","AO","DO","Info"],"isString":false,"hasInSet":false,"isInfoRequestType":false,"conditionResult":false,"dataTypeSetContents":["DI","AI","DO","AO","Alarm/Monitor","Info","Info/Request"]}
+7|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-000', tdType: 'DI', hasErr: true, errType: 'object' }
+7|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-000', tdType: 'AI', hasErr: true, errType: 'object' }
+7|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-000', tdType: 'AO', hasErr: true, errType: 'object' }
+7|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-000', tdType: 'DO', hasErr: true, errType: 'object' }
+7|web-serv | [Info/Request _dataSend] OneM2M 응답 확인 {"srn":"SWF-25-000","tdType":"Info","onem2mPath":"SWF-25-000/Info/la","hasErr":true,"errType":"object","errValue":{"data":"ECONNREFUSED"},"errData":"ECONNREFUSED","onem2mRespKeys":["err"],"onem2mRespType":"object","fullResp":"{\"err\":{\"data\":\"ECONNREFUSED\"}}"}
+7|web-serv | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-000', tdType: 'Info', hasErr: true, errType: 'object' }
+7|web-serv | ========================================
+7|web-serv | [Info/Request _dataSend] OneM2M 에러 응답
+7|web-serv | srn: SWF-25-000
+7|web-serv | tdType: Info
+7|web-serv | onem2mPath: SWF-25-000/Info/la
+7|web-serv | errKeys: [ 'data' ]
+7|web-serv | errStatus: undefined
+7|web-serv | errData: ECONNREFUSED
+7|web-serv | errFull: {
+7|web-serv |   "data": "ECONNREFUSED"
+7|web-serv | }
+7|web-serv | fullResp: {
+7|web-serv |   "err": {
+7|web-serv |     "data": "ECONNREFUSED"
+7|web-serv |   }
+7|web-serv | }
+7|web-serv | ========================================
+7|web-serv | [Info/Request _dataSend] 대체 경로 조건 체크 {
+7|web-serv |   tdType: 'Info',
+7|web-serv |   hasResult: false,
+7|web-serv |   errStatus: undefined,
+7|web-serv |   is404: false,
+7|web-serv |   willTryFallback: false
+7|web-serv | }
+
+/root/.pm2/logs/web-server-error-10.log last 50 lines:
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-000', tdType: 'DI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-000', tdType: 'AI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-006', tdType: 'DI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'UCX-25-006', tdType: 'AI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 {
+10|web-ser |   srn: 'ADS_27140145_01',
+10|web-ser |   tdType: 'DI',
+10|web-ser |   hasErr: true,
+10|web-ser |   errType: 'object'
+10|web-ser | }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 {
+10|web-ser |   srn: 'ADS_27140145_01',
+10|web-ser |   tdType: 'AI',
+10|web-ser |   hasErr: true,
+10|web-ser |   errType: 'object'
+10|web-ser | }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 {
+10|web-ser |   srn: 'ADS_42750250_01',
+10|web-ser |   tdType: 'DI',
+10|web-ser |   hasErr: true,
+10|web-ser |   errType: 'object'
+10|web-ser | }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 {
+10|web-ser |   srn: 'ADS_42750250_01',
+10|web-ser |   tdType: 'AI',
+10|web-ser |   hasErr: true,
+10|web-ser |   errType: 'object'
+10|web-ser | }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-026', tdType: 'DI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-20-026', tdType: 'AI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-25-003', tdType: 'DI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'ADS-25-003', tdType: 'AI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-00-001', tdType: 'DI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-00-001', tdType: 'AI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-000', tdType: 'DI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-000', tdType: 'AI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 {
+10|web-ser |   srn: 'ADS_27710380_07',
+10|web-ser |   tdType: 'DI',
+10|web-ser |   hasErr: true,
+10|web-ser |   errType: 'object'
+10|web-ser | }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 {
+10|web-ser |   srn: 'ADS_27710380_07',
+10|web-ser |   tdType: 'AI',
+10|web-ser |   hasErr: true,
+10|web-ser |   errType: 'object'
+10|web-ser | }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-001', tdType: 'DI', hasErr: true, errType: 'object' }
+10|web-ser | [Info/Request _dataSend] 에러 처리 블록 진입 { srn: 'SWF-25-001', tdType: 'AI', hasErr: true, errType: 'object' }
+

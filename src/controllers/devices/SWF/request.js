@@ -40,7 +40,15 @@ const requestNewData = wrapAsyncDBController(async (req, res) => {
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
 
-    if (!(device && device.type_name === 'SWF'))
+    // DISPENSER 타입도 SWF로 처리 (DB에는 DISPENSER로 저장되어 있음)
+    // SRN이 'SWF-'로 시작하는 경우도 SWF 장치로 인식
+    const isSWFDevice = device && (
+      device.type_name === 'SWF' || 
+      device.type_name === 'DISPENSER' || 
+      (device.srn && device.srn.startsWith('SWF-'))
+    );
+    
+    if (!isSWFDevice)
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
     const user = await req.user.data;
@@ -105,7 +113,15 @@ const requestRemoteBoot = wrapAsyncDBController(async (req, res) => {
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
 
-    if (!(device && device.type_name === 'SWF'))
+    // DISPENSER 타입도 SWF로 처리 (DB에는 DISPENSER로 저장되어 있음)
+    // SRN이 'SWF-'로 시작하는 경우도 SWF 장치로 인식
+    const isSWFDevice = device && (
+      device.type_name === 'SWF' || 
+      device.type_name === 'DISPENSER' || 
+      (device.srn && device.srn.startsWith('SWF-'))
+    );
+    
+    if (!isSWFDevice)
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
     const user = await req.user.data;

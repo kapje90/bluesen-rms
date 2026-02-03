@@ -34,7 +34,7 @@ BEGIN
 
             -- 여기에 마이그레이션 SQL 작성
             -- 1. 음수기의 장치 타입명을 DISPENSER -> SWF로 수정
-            UPDATE `bluesen_rms`.`rms_device_type` SET `name`='SWF' WHERE  `idx`=2;
+            UPDATE `rms_device_type` SET `name`='SWF' WHERE  `idx`=2;
             --
 
             -- 2. 음수기 경보 타입 추가
@@ -59,7 +59,7 @@ BEGIN
 
             -- 3. 사용자 기본 경보 세팅 수정
             UPDATE rms_user_default_setting
-            SET json = '["1","2","3","4","5","6","7","8","9","CONTROL","ADS.i5_cl_val","ADS.i5_ec_val","ADS.i5_ph_val","ADS.i5_tu_val","ADS.i5_water_temp_val","ADS.i5_comm_stts", "UCX.ph_val", "UCX.cl_val", "UCX.tu_val", "UCX.ec_val", "UCX.watertemp_val", "UCX.ph2_val", "UCX.cl2_val", "UCX.tu2_val", "UCX.ec2_val", "UCX.sensor1_cleaning_stts", "UCX.sensor2_cleaning_stts", "SWF.sensor2_cleaning_stts", "SWF.i5_cl_val", "SWF.i5_ec_val", "SWF.i5_ph_val","SWF.i5_tu_val","SWF.i5_water_temp_val"]'
+            SET json = '["1","2","3","4","5","6","7","8","9","CONTROL","ADS.i5_cl_val","ADS.i5_ec_val","ADS.i5_ph_val","ADS.i5_tu_val","ADS.i5_water_temp_val","ADS.i5_comm_stts", "UCX.ph_val", "UCX.cl_val", "UCX.tu_val", "UCX.ec_val", "UCX.watertemp_val", "UCX.ph2_val", "UCX.cl2_val", "UCX.tu2_val", "UCX.ec2_val", "UCX.sensor1_cleaning_stts", "UCX.sensor2_cleaning_stts", "SWF.i5_cl_cleaning_stts", "SWF.i5_tu_cleaning_stts", "SWF.i5_cl_val", "SWF.i5_ec_val", "SWF.i5_ph_val","SWF.i5_tu_val","SWF.i5_water_temp_val"]'
             WHERE `key` = 'alarm';
             --
             

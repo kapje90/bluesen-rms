@@ -564,8 +564,27 @@ class AuthService {
     }
 
     if (target.organization) {
-      conditions.push('u.organization LIKE ?');
-      params.push(`%${target.organization}%`);
+      let orgStr = String(target.organization).trim();
+      try {
+        orgStr = decodeURIComponent(orgStr);
+      } catch (e) {
+        // 이미 디코딩되었거나 디코딩 실패 시 원본 사용
+      }
+
+      if (orgStr) {
+        if (orgStr === '_NONE_') {
+          conditions.push('1 = 0');
+        } else {
+          const orgs = orgStr.split(',').map(o => o.trim()).filter(o => o.length > 0);
+
+          if (orgs.length > 0) {
+            // 유효성 검사 (길이 등) - 필요 시 추가
+            const placeholders = orgs.map(() => '?').join(',');
+            conditions.push(`u.organization IN (${placeholders})`);
+            params.push(...orgs);
+          }
+        }
+      }
     }
 
     if (target.phone) {

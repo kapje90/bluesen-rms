@@ -229,12 +229,50 @@ const requestDatRefresh = (img, okAction, restoreAction) => {
     .then(data => {
       if (data.data) {
         // openFailPop('새 데이터 요청을 성공적으로 전송하였습니다.');
-        loadingState[data.data.request_time] = {
-          okAction, restoreAction, timeoutId: setTimeout(() => {
-            if (loadingState[data.data.request_time]) {
+        const requestTime = data.data.request_time;
+        loadingState[requestTime] = {
+          okAction, 
+          restoreAction, 
+          receivedData: [], // 수신한 데이터 이력 저장
+          startTime: Date.now(), // 요청 시작 시간
+          timeoutId: setTimeout(() => {
+            if (loadingState[requestTime]) {
               const name = restoreAction ? restoreAction() + ' ' : '';
-              openFailPop(`수신이 지연되어 ${name}명령의 실행여부를 확인할 수 없습니다.`);
-              loadingState[data.data.request_time];
+              const state = loadingState[requestTime];
+              const elapsedTime = Date.now() - state.startTime;
+              const receivedCount = state.receivedData.length;
+              
+              // 타임아웃 원인 분석
+              let reason = '';
+              if (receivedCount === 0) {
+                reason = '\n\n원인: 장비로부터 응답을 전혀 받지 못했습니다.\n- 장비가 네트워크에 연결되어 있지 않을 수 있습니다.\n- OneM2M 서버와의 통신에 문제가 있을 수 있습니다.';
+              } else {
+                const lastData = state.receivedData[state.receivedData.length - 1];
+                const hasOnlyRequestInfo = lastData && typeof lastData.data === 'object' && 
+                  lastData.data.requester && lastData.data.request_time && lastData.data.request_type &&
+                  Object.keys(lastData.data).length === 3;
+                
+                if (hasOnlyRequestInfo) {
+                  reason = '\n\n원인: 장비가 요청을 받았지만 응답을 보내지 않았습니다.\n- 장비가 명령을 처리하는 중일 수 있습니다.\n- 장비의 result 컨테이너가 생성되지 않았을 수 있습니다.';
+                } else {
+                  reason = '\n\n원인: 장비 응답을 받았지만 성공/실패 여부를 확인할 수 없습니다.';
+                }
+                reason += `\n\n수신한 데이터 (${receivedCount}건):\n${JSON.stringify(state.receivedData.map(d => ({ event: d.event, data: d.data })), null, 2).substring(0, 500)}`;
+              }
+              
+              reason += `\n\n경과 시간: ${(elapsedTime / 1000).toFixed(1)}초`;
+              reason += `\n장비 SRN: ${srn}`;
+              
+              console.error('[모바일 ADS] 타임아웃 발생', {
+                requestTime,
+                elapsedTime,
+                receivedCount,
+                receivedData: state.receivedData,
+                srn
+              });
+              
+              openFailPop(`수신이 지연되어 ${name}명령의 실행여부를 확인할 수 없습니다.${reason}`);
+              delete loadingState[requestTime];
             }
           }, 10000)
         };
@@ -321,7 +359,7 @@ document.getElementById('data-refresh-btn').addEventListener('click', (e) => {
     () => {
       element.disabled = false;
       img.style.animation = 'none';
-      // return '"새로고침"';
+      return '"새로고침"';
     },
     () => {
       element.disabled = false;
@@ -347,12 +385,128 @@ socket.on("deviceData", (data) => {
     const requestTime = data.event.split('/')[2];
     const actions = loadingState[requestTime];
     if (actions) {
+      // 수신한 데이터 기록 (타임아웃 원인 분석용)
+      if (actions.receivedData) {
+        actions.receivedData.push({
+          timestamp: Date.now(),
+          event: data.event,
+          data: data.data,
+          dataType: typeof data.data
+        });
+      }
+      
+      // 실제 장비 응답만 성공으로 처리
+      // 장비 응답 형식: 'success' 문자열, 'fail' 문자열, 또는 { result: 'success'/'fail' } 객체
+      let isSuccess = false;
+      let isFail = false;
+      let failReason = null;
+      let isRequestInfoOnly = false;
+      
+      if (typeof data.data === 'string') {
+        // 문자열 응답: 'success' 또는 'fail'
+        isSuccess = data.data === 'success';
+        isFail = data.data === 'fail';
+        if (isFail) {
+          failReason = '장비에서 명령 실행 실패 응답을 받았습니다.';
+        }
+      } else if (typeof data.data === 'object' && data.data !== null) {
+        // 객체 응답: 실제 결과 필드 확인
+        const result = data.data.result || data.data.status;
+        
+        // 요청 정보 객체인지 확인 (requester, request_time, request_type만 있는 경우)
+        const hasRequester = data.data.requester !== undefined;
+        const hasRequestTime = data.data.request_time !== undefined;
+        const hasRequestType = data.data.request_type !== undefined;
+        const isRequestInfo = hasRequester && hasRequestTime && hasRequestType;
+        const hasOnlyRequestFields = Object.keys(data.data).length === 3 && isRequestInfo;
+        
+        if (result === 'success') {
+          // 실제 장비 응답: result 또는 status가 'success'
+          isSuccess = true;
+        } else if (result === 'fail' || result === 'failed') {
+          // 실제 장비 응답: result 또는 status가 'fail'
+          isFail = true;
+          failReason = data.data.reason || data.data.message || '장비에서 명령 실행 실패 응답을 받았습니다.';
+        } else if (hasOnlyRequestFields) {
+          // 요청 정보 객체만 있는 경우: 실제 장비 응답이 아님
+          // 장비가 아직 응답하지 않았거나 result 컨테이너가 생성되지 않음
+          // 타임아웃까지 기다리기 위해 타임아웃을 클리어하지 않고 반환
+          console.log('[모바일 ADS] 요청 정보 객체 수신, 장비 응답 대기 중...', {
+            event: data.event,
+            requestTime,
+            dataValue: data.data
+          });
+          // 타임아웃을 클리어하지 않고 그대로 유지하여 타임아웃 핸들러가 실행되도록 함
+          isRequestInfoOnly = true;
+        } else {
+          // 알 수 없는 객체 형식
+          isFail = true;
+          failReason = '장비 응답 형식이 올바르지 않습니다.';
+        }
+      } else {
+        // 그 외의 경우는 실패로 처리
+        isFail = true;
+        failReason = '장비 응답 형식이 올바르지 않습니다.';
+      }
+      
+      // 요청 정보 객체만 있는 경우 타임아웃을 유지하고 반환
+      if (isRequestInfoOnly) {
+        return;
+      }
+      
+      // 실제 장비 응답이 있는 경우에만 타임아웃 클리어
       if (actions.timeoutId) clearTimeout(actions.timeoutId);
-      if (data.data === 'success') {
-        const actionName = actions.okAction();
-        actionName && openFailPop(actionName + ' 명령을 올바르게 실행하였습니다.');
+      
+      console.log('[모바일 ADS] 장비 응답 확인:', {
+        event: data.event,
+        requestTime,
+        dataType: typeof data.data,
+        dataValue: data.data,
+        isSuccess,
+        isFail,
+        failReason
+      });
+      
+      if (isSuccess) {
+        // 새로고침의 경우, 실제 디바이스 데이터를 다시 요청
+        // request_type이 숫자 2 또는 문자열 "2"일 수 있으므로 둘 다 체크
+        const requestType = data.data?.request_type;
+        const isRequestType2 = requestType === 2 || requestType === '2' || Number(requestType) === 2;
+        const shouldRequestData = data.event.includes('/result') && isRequestType2;
+        
+        if (shouldRequestData) {
+          console.log('[모바일 ADS] 새로고침 성공, 디바이스 데이터 재요청 (3초 대기 후)');
+          
+          // 디바이스가 최신 데이터를 OneM2M에 업로드하는 시간을 기다림 (3초)
+          setTimeout(() => {
+            console.log('[모바일 ADS] 디바이스 데이터 재요청 시작');
+            // AI, DI 데이터를 다시 요청
+            socket.emit("requestData", { srn, tdType: TargetDataType.ADS.AI });
+            socket.emit("requestData", { srn, tdType: TargetDataType.ADS.DI });
+            console.log('[모바일 ADS] requestData 이벤트 전송 완료');
+            
+            // 데이터 수신 대기 후 okAction 호출 (추가 2초 대기)
+            setTimeout(() => {
+              const actionName = actions.okAction();
+              actionName && openFailPop(actionName + ' 명령을 올바르게 실행하였습니다.');
+              console.log('[모바일 ADS] 새로고침 완료 - okAction 호출');
+            }, 2000);
+          }, 3000); // 3초 대기
+        }
+        else {
+          // 새로고침이 아닌 경우 즉시 okAction 호출
+          const actionName = actions.okAction();
+          actionName && openFailPop(actionName + ' 명령을 올바르게 실행하였습니다.');
+        }
+      }
+      else if (isFail) {
+        // 장비 응답 실패
+        const actionName = actions.restoreAction();
+        const errorMessage = failReason || (actionName + ' 요청 처리 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        openFailPop(errorMessage);
       }
       else {
+        // 알 수 없는 응답 형식
         const actionName = actions.restoreAction();
         openFailPop(actionName + ' 요청 처리 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
       }

@@ -23,6 +23,7 @@ const SUCCESS_CODES = {
   UPDATE_DEVICE: 'CTR_DVCS_DVC_002',
   ALREADY_DELETE_DEVICE: 'CTR_DVCS_DVC_003',
   DELETE_DEVICE: 'CTR_DVCS_DVC_004',
+  GET_DEVICE: 'CTR_DVCS_DVC_005',
 };
 
 const ERROR_CODES = {
@@ -156,6 +157,31 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
     throw ERROR_CODES.CREATE_FAILED;
   }
   catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    logger.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const getDevice = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn } = req.params;
+
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findWithTypeNameBySrn(deviceSrn);
+
+    if (!device) {
+      throw ERROR_CODES.DEVICE_NO_REGIST;
+    }
+
+    const deviceUserRep = new DeviceUserRepository(req.dbConn);
+    const users = await deviceUserRep.findAllUserByDeviceSrn(device.srn);
+    device.userList = users ? users.map(u => u.idx) : [];
+
+    return res.status(200).success(SUCCESS_CODES.GET_DEVICE, device);
+  } catch (err) {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
@@ -353,6 +379,7 @@ const deleteDevice = wrapAsyncDBController(async (req, res) => {
 
 module.exports = {
   createDevice,
+  getDevice,
   updateDevice,
   deleteDevice,
 };

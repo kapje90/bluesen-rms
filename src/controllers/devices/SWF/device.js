@@ -23,6 +23,7 @@ const SUCCESS_CODES = {
   UPDATE_DEVICE: 'CTR_DVCS_DVC_002',
   ALREADY_DELETE_DEVICE: 'CTR_DVCS_DVC_003',
   DELETE_DEVICE: 'CTR_DVCS_DVC_004',
+  GET_DEVICE: 'CTR_DVCS_DVC_005',
 };
 
 const ERROR_CODES = {
@@ -96,14 +97,19 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
         aeID
       );
     }
-    if (deviceAE.err) throw ERROR_CODES.CREATE_FAILED;
+    if (deviceAE.err) {
+      logger.error(`[SWF 장치 등록] OneM2M AE 생성 실패: ${serial_number}`, deviceAE.err);
+      throw ERROR_CODES.CREATE_FAILED;
+    }
 
     let deviceSub = await onem2m.core.get(`${serial_number}/${bluesen.utils.SUB_NAME}`);
     if (deviceSub.err) {
       deviceSub = await onem2m.createSub(serial_number, '', bluesen.utils.SUB_NAME, bluesen.SWF.sub.createNotiUrl())
     }
-    if (deviceSub.err)
+    if (deviceSub.err) {
+      logger.error(`[SWF 장치 등록] OneM2M Subscription 생성 실패: ${serial_number}`, deviceSub.err);
       throw ERROR_CODES.CREATE_FAILED;
+    }
 
     const cntAndcin = await onem2m.createContentOrLastContainer(serial_number, 'Info', {
       serial_number,
@@ -120,17 +126,28 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
       operation_start_time,
       operation_end_time,
     });
-    if (cntAndcin.err)
+    if (cntAndcin.err) {
+      logger.error(`[SWF 장치 등록] OneM2M Container 생성 실패: ${serial_number}`, cntAndcin.err);
       throw ERROR_CODES.CREATE_FAILED;
+    }
 
     const resetSub = await bluesen.SWF.sub.resetSub(`${serial_number}`);
-    if (!resetSub)
+    if (!resetSub) {
+      logger.error(`[SWF 장치 등록] Subscription 리셋 실패: ${serial_number}`);
       throw ERROR_CODES.CREATE_FAILED;
+    }
 
     const deviceRep = new DeviceRepository(req.dbConn);
-    const deviceSuccess = await deviceRep.createDevice({
+    // DISPENSER 타입을 사용 (DB에는 DISPENSER로 등록되어 있음)
+    const deviceTypeIdx = DeviceTypeRepository.nameToIdx['DISPENSER'] || DeviceTypeRepository.nameToIdx['SWF'];
+    if (!deviceTypeIdx) {
+      logger.error(`[SWF 장치 등록] DISPENSER/SWF device type not found in DeviceTypeRepository. Available types: ${Object.keys(DeviceTypeRepository.nameToIdx).join(', ')}`);
+      throw ERROR_CODES.CREATE_FAILED;
+    }
+
+    const deviceData = {
       srn: serial_number,
-      type: DeviceTypeRepository.nameToIdx['SWF'],
+      type: deviceTypeIdx,
       city: city,
       address: address,
       lat: latitude,
@@ -145,31 +162,69 @@ const createDevice = wrapAsyncDBController(async (req, res) => {
         operation_end_time,
       }),
       install_dt: installationDateObj,
-    });
+    };
 
-    if (!deviceSuccess)
+    logger.info(`[SWF 장치 등록] DB 저장 시도: ${serial_number}`, { deviceData });
+    const deviceSuccess = await deviceRep.createDevice(deviceData);
+
+    if (!deviceSuccess) {
+      logger.error(`[SWF 장치 등록] DB 장치 생성 실패: ${serial_number}`, { deviceData });
       throw ERROR_CODES.CREATE_FAILED;
+    }
 
     const userRep = new UserRepository(req.dbConn);
     const superAdminIdxList = await userRep.findAllByRIdx(RolesRepository.SUPER_ADMIN_IDX);
     const userList = [...new Set([...user_list, ...superAdminIdxList.map(user => user.idx)])];
 
     const device = await deviceRep.findBySrn(serial_number);
+    if (!device) {
+      logger.error(`[SWF 장치 등록] 등록된 장치를 찾을 수 없음: ${serial_number}`);
+      throw ERROR_CODES.CREATE_FAILED;
+    }
+
     if (userList.length) {
       const deviceUserRep = new DeviceUserRepository(req.dbConn);
       const success = await deviceUserRep.create(device.idx, userList);
 
       if (success) {
+        logger.info(`[SWF 장치 등록] 성공: ${serial_number}`);
         return res.status(201).success(SUCCESS_CODES.UPDATE_DEVICE, true);
+      } else {
+        logger.error(`[SWF 장치 등록] DeviceUser 생성 실패: ${serial_number}`, { deviceIdx: device.idx, userList });
+        throw ERROR_CODES.CREATE_FAILED;
       }
     }
     else {
-      res.status(201).success(SUCCESS_CODES.UPDATE_DEVICE, true);
+      logger.info(`[SWF 장치 등록] 성공 (담당자 없음): ${serial_number}`);
+      return res.status(201).success(SUCCESS_CODES.UPDATE_DEVICE, true);
     }
-
-    throw ERROR_CODES.CREATE_FAILED;
   }
   catch (err) {
+    if (err instanceof errors.BaseCustomError) {
+      throw err;
+    }
+    logger.error(err);
+    throw ERROR_CODES.UNEXPECTED_ERROR;
+  }
+});
+
+const getDevice = wrapAsyncDBController(async (req, res) => {
+  try {
+    const { deviceSrn } = req.params;
+
+    const deviceRep = new DeviceRepository(req.dbConn);
+    const device = await deviceRep.findWithTypeNameBySrn(deviceSrn);
+
+    if (!device) {
+      throw ERROR_CODES.DEVICE_NO_REGIST;
+    }
+
+    const deviceUserRep = new DeviceUserRepository(req.dbConn);
+    const users = await deviceUserRep.findAllUserByDeviceSrn(device.srn);
+    device.userList = users ? users.map(u => u.idx) : [];
+
+    return res.status(200).success(SUCCESS_CODES.GET_DEVICE, device);
+  } catch (err) {
     if (err instanceof errors.BaseCustomError) {
       throw err;
     }
@@ -238,7 +293,7 @@ const updateDevice = wrapAsyncDBController(async (req, res) => {
       device.idx,
       {
         srn: device.srn,
-        type: DeviceTypeRepository.nameToIdx['SWF'],
+        type: DeviceTypeRepository.nameToIdx['DISPENSER'] || DeviceTypeRepository.nameToIdx['SWF'],
         city: city,
         address: address,
         lat: latitude,
@@ -391,6 +446,7 @@ const deleteDevice = wrapAsyncDBController(async (req, res) => {
 
 module.exports = {
   createDevice,
+  getDevice,
   updateDevice,
   deleteDevice,
 };

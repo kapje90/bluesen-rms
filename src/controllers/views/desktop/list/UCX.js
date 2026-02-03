@@ -23,18 +23,21 @@ module.exports = wrapAsyncDBController(async (req, res) => {
     throw new errors.UnauthorizedError();
 
   const deviceService = new DeviceService(req.dbConn);
-  const { deviceList } = await deviceService.getDeviceListWithUtils(req.user.id);
+  const { deviceList } = await deviceService.getDeviceListWithUtils(req.user.id, ['UCX', 'P2', 'P3']);
   const found = deviceList.findIndex(device => device.srn === trimedDeviceSrn);
   if (found === -1) throw new errors.NotFoundError();
 
-  const prevDevice = deviceList[found - 1];
+  const prevDevice = (found > 0) ? deviceList[found - 1] : null;
   const device = deviceList[found];
-  const nextDevice = deviceList[found + 1];
+  const nextDevice = (found < deviceList.length - 1) ? deviceList[found + 1] : null;
 
   let items = [];
   if (req.user.userPermissions.includes(RmsPermissionsRepository.nameToIdx['ALARM_SETTINGS'])) {
-    const settings = await AlarmService.findSettings(deviceSrn);
-    items = await onem2m.getDataByTempGroup(req.user.id, settings);
+    const settings = await AlarmService.findSettings(trimedDeviceSrn);
+    const result = await onem2m.getDataByTempGroup(req.user.id, settings);
+    if (Array.isArray(result)) {
+      items = result.filter(item => item && item.cin && item.cin.con);
+    }
   }
   res.render(
     'pages/desktop/list/UCX',
@@ -42,12 +45,12 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       menuActive: 'main',
       userName: user.name,
       userRole: RmsRolesRepository.idxToDescription[user.r_idx],
-      alarmItems: RmsAlarmItemsRepository.UCX.list,
-      alarmItemToData: RmsAlarmItemsRepository.UCX.nameToData,
-      alarmLevel: RmsAlarmLevelRepository.list,
-      alarmType: RmsAlarmTypeRepository.list,
+      alarmItems: RmsAlarmItemsRepository.UCX?.list || [],
+      alarmItemToData: RmsAlarmItemsRepository.UCX?.nameToData || {},
+      alarmLevel: RmsAlarmLevelRepository.list || [],
+      alarmType: RmsAlarmTypeRepository.list || [],
       alarmTypeToData: RmsAlarmTypeRepository.nameToData,
-      alarmSettingList: items.err ? [] : items,
+      alarmSettingList: items,
       permissionToIdx: RmsPermissionsRepository.nameToIdx,
       userPermissions: req.user.userPermissions,
       isSuperAdmin: RmsRolesRepository.SUPER_ADMIN_IDX === user.r_idx,

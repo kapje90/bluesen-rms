@@ -10,6 +10,7 @@ const DeviceRepository = require('../../../core/repository/device');
 const AlarmService = require('../../../core/service/alarm');
 
 const socketJwt = require('../../../messaging/socket/middleware/jwt');
+const deviceCache = require('../../../messaging/deviceCacheManager');
 
 const SUCCESS_CODE = `CTR_DVCS_OUT_001`;
 
@@ -136,15 +137,29 @@ const createAO = wrapAsyncDBController(async (req, res) => {
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
     const filterd = socketJwt.filterDataByPermissions(req.body, req.user.userPermissions);
+
     if (Object.keys(filterd).length !== Object.keys(req.body).length)
       throw ERROR_CODES.FORBIDDEN;
 
+    // 누락된 필드를 0으로 채우기 (데이터 증발 방지)
+    const aoFields = bluesen.SWF.define.ValidateSchema.AO.rawSchema.fields;
+    aoFields.forEach(field => {
+      if (req.body[field.name] === undefined || req.body[field.name] === null) {
+        req.body[field.name] = 0;
+      }
+    });
+
     const con = bluesen.serializeAnalogHexString(req.body, bluesen.SWF.define.ValidateSchema.AO.rawSchema);
 
-    const recive = await onem2m.createContentOrLastContainer(
+
+
+    const recive = await onem2m.core.create(
+      4,
       deviceSrn,
-      "AO/Setting",
-      con
+      "AO",
+      {
+        con,
+      }
     );
 
     if (recive.err)
@@ -170,6 +185,17 @@ const createAO = wrapAsyncDBController(async (req, res) => {
         action: bluesen.SWF.define.enrichDeviceOutputs(req.body)
       }
     });
+
+    // 세정설정(AO) 저장 후 장치 캐시 갱신 → 페이지 새로고침 시 수정된 값이 유지되도록 함
+    const aoResponse = {
+      event: 'AO',
+      srn: device.srn,
+      data: { ...req.body },
+      dt: cin.lt,
+      st: cin.st
+    };
+    deviceCache.set(device.srn, 'AO', aoResponse);
+
     return res.status(201).success(SUCCESS_CODE, {
       request_time: requestRecive.cnt.rn
     });
@@ -192,9 +218,28 @@ const createINFO = wrapAsyncDBController(async (req, res) => {
     if (device.type_name !== 'SWF')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
-    const filterd = socketJwt.filterDataByPermissions(req.body, req.user.userPermissions);
-    if (Object.keys(filterd).length !== Object.keys(req.body).length)
-      throw ERROR_CODES.FORBIDDEN;
+    // DEBUGGING START
+    console.log('[createINFO] device.extra_json type:', typeof device.extra_json);
+    console.log('[createINFO] device.extra_json value:', JSON.stringify(device.extra_json, null, 2));
+    console.log('[createINFO] req.body type:', typeof req.body);
+    console.log('[createINFO] req.body value:', JSON.stringify(req.body, null, 2));
+
+    let parsedExtra = device.extra_json;
+    if (typeof parsedExtra === 'string') {
+      parsedExtra = JSON.parse(parsedExtra); // Double check parsing if string
+    }
+
+    const mergedExtraJson = {
+      ...parsedExtra,
+      ...req.body
+    };
+    console.log('[createINFO] mergedExtraJson value:', JSON.stringify(mergedExtraJson, null, 2));
+    // DEBUGGING END
+
+    // Update DB with operation settings (INFO) 
+    await deviceRep.updateDevice(device.idx, {
+      extra_json: JSON.stringify(mergedExtraJson)
+    });
 
     const recive = await onem2m.core.create(
       4,
@@ -208,12 +253,18 @@ const createINFO = wrapAsyncDBController(async (req, res) => {
           address: device.address,
           latitude: device.lat,
           longitude: device.lng,
-          ...device.extra_json
+          ...mergedExtraJson
         }
       }
     );
-
     if (recive.err)
+      throw ERROR_CODES.CREATE_FAIL;
+
+    const cin = recive['m2m:cin'] || {};
+
+    const requestRecive = await _createRequest(deviceSrn, "AO", await req.user.data, cin.rn);
+
+    if (requestRecive.err)
       throw ERROR_CODES.CREATE_FAIL;
 
     AlarmService.userAlarmGenerate({
@@ -226,10 +277,11 @@ const createINFO = wrapAsyncDBController(async (req, res) => {
         user_email: (await req.user.data).email,
         target_device_idx: device.idx,
         target_device_address: device.address,
-        type_description: '장치제어',
+        type_description: '장치제어 (운영설정)',
         action: bluesen.SWF.define.enrichDeviceOutputs(req.body)
       }
     });
+
     return res.status(201).success(SUCCESS_CODE, {
       request_time: requestRecive.cnt.rn
     });

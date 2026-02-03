@@ -20,10 +20,10 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   } = req.query;
   page = page > 0 ? parseInt(page) : 1;
   pageSize = pageSize > 0 ? parseInt(pageSize) : 10;
-  deviceSrn = deviceSrn ? deviceSrn.slice(0, 50) : undefined;
-  deviceType = deviceType ? deviceType.slice(0, 50) : undefined;
+  deviceSrn = deviceSrn && deviceSrn.trim() ? deviceSrn.trim().slice(0, 50) : undefined;
+  deviceType = deviceType && deviceType.trim() ? deviceType.trim().slice(0, 255) : undefined;
   targetUser = targetUser > 0 ? parseInt(targetUser) : undefined;
-  address = address ? address.slice(0, 255) : undefined;
+  address = address && address.trim() ? address.trim().slice(0, 255) : undefined;
 
   const user = await req.user.data;
 
@@ -50,6 +50,15 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   if (rdSort === 'asc' || rdSort === 'desc') sort.push({ column: 'install_dt', direction: rdSort });
 
   try {
+    logger.info('[device controller] 검색 파라미터:', {
+      deviceSrn,
+      deviceType,
+      targetUser,
+      address,
+      page,
+      pageSize
+    });
+
     devices = await deviceRep.findListWithTypeNamePaginated(
       {
         srn: deviceSrn,
@@ -59,8 +68,15 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       },
       page, pageSize, sort
     );
+
+    logger.info('[device controller] 검색 결과:', {
+      totalCount: devices.totalCount,
+      itemsCount: devices.items.length
+    });
   }
-  catch (err) { logger.error(err); }
+  catch (err) {
+    logger.error('[device controller] 검색 오류:', err);
+  }
   res.render(
     'pages/desktop/device',
     {

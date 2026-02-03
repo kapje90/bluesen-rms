@@ -2,10 +2,10 @@
     <div class="floor floor01">
         <div class="area">
             <i><img src="/images/desktop/icon_top_spot_white.svg" alt=""></i>
-            <% if (device.type_name === 'SWF') { %>
+            <% if (device && device.type_name === 'SWF' && device.extra_json && device.extra_json.device_name) { %>
                 <%=device.extra_json.device_name%>
             <% } else { %>
-                <%=device.address%>
+                <%=device && device.address ? device.address : ''%>
             <% }%>
         </div>
         <div class="tool">
@@ -23,9 +23,9 @@
                 class="box left_btn <%=prevDevice ? '' : 'disabled'%>"
                 title="<%=
                     prevDevice 
-                        ? (prevDevice.type_name === 'SWF' 
+                        ? (prevDevice.type_name === 'SWF' && prevDevice.extra_json && prevDevice.extra_json.device_name
                             ? prevDevice.extra_json.device_name 
-                            : prevDevice.address)
+                            : (prevDevice.address || ''))
                         : '더이상 장치가 존재하지 않습니다.'
                 %>"
                 aria-label="이전글 이동 버튼"
@@ -37,9 +37,9 @@
                 class="box right_btn <%=nextDevice ? '' : 'disabled'%>"
                 title="<%=
                     nextDevice 
-                        ? (nextDevice.type_name === 'SWF' 
+                        ? (nextDevice.type_name === 'SWF' && nextDevice.extra_json && nextDevice.extra_json.device_name
                             ? nextDevice.extra_json.device_name 
-                            : nextDevice.address)
+                            : (nextDevice.address || ''))
                         : '더이상 장치가 존재하지 않습니다.'
                 %>"
                 aria-label="다음글 이동 버튼"

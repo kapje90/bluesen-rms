@@ -239,16 +239,18 @@ const SWFDevicAORequestDTO = {
 
 const SWFDevicINFORequestDTO = {
   summary: 'SWF 타입 장치 작업 요청',
-  description: `SWF 타입의 장치로 운영 시간 정보와 함께 작업 요청을 전송합니다.`,
+  description: 'SWF 타입의 장치로 운영 시간 정보 및 취수원 정보와 함께 작업 요청을 전송합니다.',
   tags: ['장치제어'],
   ...CsrfAccessTokenDTO,
   params: Joi.object({
     deviceSrn: DeviceSrnDTO,
   }).required(),
   body: Joi.object({
-    operation_start_time: Joi.string().pattern(/^([01]\d|2[0-3])[0-5]\d$/).required(),
-    operation_end_time: Joi.string().pattern(/^([01]\d|2[0-3])[0-5]\d$/).required(),
-  }).required()
+    operation_start_time: Joi.string().pattern(/^([01]\d|2[0-3])[0-5]\d$/),
+    operation_end_time: Joi.string().pattern(/^([01]\d|2[0-3])[0-5]\d$/),
+    operation_wait_time: Joi.alternatives().try(Joi.string(), Joi.number()).allow(''),
+    data_transfer_time: Joi.alternatives().try(Joi.string(), Joi.number()).allow(''),
+  }).required().unknown(true)
 };
 
 module.exports = {

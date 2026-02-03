@@ -20,6 +20,15 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   const deviceService = new DeviceService(req.dbConn);
   const { deviceList, cityList } = await deviceService.getDeviceListWithUtils(req.user.id);
 
+  // SRN 기반 타입 보정: SRN이 'SWF-'로 시작하면 type_name을 'SWF'로 변경
+  if (Array.isArray(deviceList)) {
+    deviceList.forEach(device => {
+      if (device && device.srn && device.srn.startsWith('SWF-')) {
+        device.type_name = 'SWF';
+      }
+    });
+  }
+
   const { area, type } = req.query;
   const checkedDeviceType = new Set();
   let checkedDeviceTypeTitle = [];

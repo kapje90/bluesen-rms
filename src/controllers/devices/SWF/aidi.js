@@ -55,6 +55,11 @@ const getLastAI = wrapAsyncDBController(async (req, res, next) => {
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
 
+    // SRN 기반 타입 보정: SRN이 'SWF-'로 시작하면 type_name을 'SWF'로 강제 설정
+    if (device.srn && device.srn.startsWith('SWF-')) {
+      device.type_name = 'SWF';
+    }
+
     if (device.type_name !== 'SWF')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
@@ -79,6 +84,11 @@ const getLastDI = wrapAsyncDBController(async (req, res, next) => {
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
 
+    // SRN 기반 타입 보정: SRN이 'SWF-'로 시작하면 type_name을 'SWF'로 강제 설정
+    if (device.srn && device.srn.startsWith('SWF-')) {
+      device.type_name = 'SWF';
+    }
+
     if (device.type_name !== 'SWF')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
@@ -102,6 +112,11 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
     const { deviceSrn } = req.params;
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    // SRN 기반 타입 보정: SRN이 'SWF-'로 시작하면 type_name을 'SWF'로 강제 설정
+    if (device.srn && device.srn.startsWith('SWF-')) {
+      device.type_name = 'SWF';
+    }
 
     if (device.type_name !== 'SWF')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
@@ -137,7 +152,22 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
       onem2m.core.get(`${deviceSrn}/AI/ol`),
       onem2m.core.get(`${deviceSrn}/AI/la`),
     ]);
-    if (aiResponse.err || firstRecive.err || lastRecive.err) throw ERROR_CODES.GET_LIST_AI_FAIL;
+    if (aiResponse.err && aiResponse.err.status !== 404) throw ERROR_CODES.GET_LIST_AI_FAIL;
+    if (firstRecive.err && firstRecive.err.status !== 404) throw ERROR_CODES.GET_LIST_AI_FAIL;
+    if (lastRecive.err && lastRecive.err.status !== 404) throw ERROR_CODES.GET_LIST_AI_FAIL;
+
+    if (aiResponse.err || firstRecive.err || lastRecive.err) {
+      return res.success(
+        SUCCESS_CODE.LIST_AI,
+        {
+          data: [],
+          limitRange: {
+            start: null,
+            end: null
+          }
+        }
+      );
+    }
 
     return res.success(
       SUCCESS_CODE.LIST_AI,
@@ -164,6 +194,11 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
     const { deviceSrn } = req.params;
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    // SRN 기반 타입 보정: SRN이 'SWF-'로 시작하면 type_name을 'SWF'로 강제 설정
+    if (device.srn && device.srn.startsWith('SWF-')) {
+      device.type_name = 'SWF';
+    }
 
     if (device.type_name !== 'SWF')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
@@ -199,8 +234,22 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
       onem2m.core.get(`${deviceSrn}/DI/ol`),
       onem2m.core.get(`${deviceSrn}/DI/la`),
     ]);
-    if (aiResponse.err || firstRecive.err || lastRecive.err)
-      throw ERROR_CODES.GET_LIST_DI_FAIL;
+    if (aiResponse.err && aiResponse.err.status !== 404) throw ERROR_CODES.GET_LIST_DI_FAIL;
+    if (firstRecive.err && firstRecive.err.status !== 404) throw ERROR_CODES.GET_LIST_DI_FAIL;
+    if (lastRecive.err && lastRecive.err.status !== 404) throw ERROR_CODES.GET_LIST_DI_FAIL;
+
+    if (aiResponse.err || firstRecive.err || lastRecive.err) {
+      return res.success(
+        SUCCESS_CODE.LIST_DI,
+        {
+          data: [],
+          limitRange: {
+            start: null,
+            end: null
+          }
+        }
+      );
+    }
 
     return res.success(
       SUCCESS_CODE.LIST_DI,
@@ -305,6 +354,11 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
 
+    // SRN 기반 타입 보정: SRN이 'SWF-'로 시작하면 type_name을 'SWF'로 강제 설정
+    if (device.srn && device.srn.startsWith('SWF-')) {
+      device.type_name = 'SWF';
+    }
+
     if (device.type_name !== 'SWF')
       throw ERROR_CODES.DEVICE_TYPE_MISMATCH;
 
@@ -367,8 +421,14 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
       onem2m.core.get(`${deviceSrn}/DI/la`),
     ]);
 
-    if (aiResponse.err || aiFirstReceive.err || aiLastReceive.err ||
-      diResponse.err || diFirstReceive.err || diLastReceive.err) {
+    const hasSeriousErr = (aiResponse.err && aiResponse.err.status !== 404) ||
+      (aiFirstReceive.err && aiFirstReceive.err.status !== 404) ||
+      (aiLastReceive.err && aiLastReceive.err.status !== 404) ||
+      (diResponse.err && diResponse.err.status !== 404) ||
+      (diFirstReceive.err && diFirstReceive.err.status !== 404) ||
+      (diLastReceive.err && diLastReceive.err.status !== 404);
+
+    if (hasSeriousErr) {
       throw ERROR_CODES.GET_LIST_AI_DI_FAIL;
     }
 

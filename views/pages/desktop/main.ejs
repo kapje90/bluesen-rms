@@ -141,7 +141,191 @@
           </tr>
         </thead>
         <tbody>
-          <% for(device of deviceList) { %>
+          <% 
+            // ============================================
+            // 부모-자식 관계 분류 (데이터 순서와 무관하게 안정적으로 처리)
+            // ============================================
+            
+            // 1단계: 모든 장치를 정규화하고 매핑
+            const allDeviceMap = {}; // SRN -> device 매핑
+            const processedSrns = new Set(); // 처리된 SRN 추적
+            
+            for (const device of deviceList) {
+              if (!device.srn) continue;
+              
+              // extra_json 정규화 (서버에서 이미 파싱되어 있을 수도 있음)
+              let extraJson = {};
+              if (device.extra_json) {
+                if (typeof device.extra_json === 'string') {
+                  try {
+                    extraJson = JSON.parse(device.extra_json);
+                  } catch (e) {
+                    extraJson = {};
+                  }
+                } else if (typeof device.extra_json === 'object' && device.extra_json !== null) {
+                  extraJson = device.extra_json;
+                }
+              }
+              
+              // extra_json을 장치 객체에 저장
+              device.extra_json = extraJson;
+              
+              // 모든 장치를 SRN으로 매핑
+              allDeviceMap[device.srn] = device;
+            }
+            
+            // 2단계: 자식 장치 분류 (먼저 자식 장치를 모두 찾음)
+            const swfParentMap = {}; // parent_ae_name -> [자식 장치들]
+            const childSrns = new Set(); // 자식 장치 SRN 집합
+            const parentSrns = new Set(); // 부모 장치 SRN 집합
+            
+            for (const device of deviceList) {
+              if (!device.srn || device.type_name !== 'SWF') continue;
+              
+              const parentAeName = (device.extra_json?.parent_ae_name && String(device.extra_json.parent_ae_name).trim()) || '';
+              
+              if (parentAeName) {
+                // 부모장치 S/N이 있는 경우
+                const parentDevice = allDeviceMap[parentAeName];
+                if (parentDevice && parentDevice.type_name === 'SWF') {
+                  // 부모 장치가 존재하는 경우만 자식으로 분류
+                  if (!swfParentMap[parentAeName]) {
+                    swfParentMap[parentAeName] = [];
+                  }
+                  swfParentMap[parentAeName].push(device);
+                  childSrns.add(device.srn);
+                  parentSrns.add(parentAeName);
+                  processedSrns.add(device.srn); // 자식 장치로 처리됨
+                }
+              }
+            }
+            
+            // 3단계: 최종 렌더링용 장치 목록 구성
+            const renderDevices = []; // 최종 렌더링할 장치 목록
+            
+            for (const device of deviceList) {
+              if (!device.srn) continue;
+              
+              if (device.type_name === 'SWF') {
+                // 자식 장치는 renderDevices에 추가하지 않음 (부모 렌더링 시 함께 렌더링됨)
+                if (childSrns.has(device.srn)) {
+                  continue;
+                }
+              }
+              
+              // 모든 장치 추가 (부모, 일반 장치 모두)
+              renderDevices.push(device);
+            }
+          %>
+          
+          <% for(const device of renderDevices) { 
+            const extraJson = device.extra_json || {};
+            const isParent = device.type_name === 'SWF' && parentSrns.has(device.srn);
+            const parentAeName = isParent ? device.srn : '';
+            
+            // 부모 장치인 경우
+            if (isParent && parentAeName) {
+          %>
+            <tr 
+              class="row-parent" 
+              data-group="<%=parentAeName%>"
+              srn="<%=device.srn%>"
+              city="<%=device.city%>" 
+              lat="<%=device.lat%>" 
+              lng="<%=device.lng%>" 
+              deviceType="<%=device.type_name%>"
+              data-status="problem"
+            >
+              <td key="address" class="borderLN in_text position_td padding_left">
+                <button type="button" class="plus_minus_btn" role="button" aria-expanded="true">
+                  <div class="in_img"><img src="/images/desktop/icon_more_bottom_01.svg" alt=""></div>
+                </button>
+                <span class="parent-device-name" style="cursor: pointer;">
+                  <%=extraJson.device_name || device.address%>
+                </span>
+              </td>
+              <td key="is_longtime_ago_data">
+                <div class="in_text communication deactive">
+                  <img src="/images/desktop/icon_spread_gray.svg" alt="">
+                </div>
+              </td>
+              <td key="i5_tu_val">--</td>
+              <td key="i5_cl_val">--</td>
+              <td key="i5_ph_val">--</td>
+              <td key="i5_ec_val">--</td>
+              <td key="i5_water_temp_val">--</td>
+              <td key="i5_sample_water_stts">
+                <span class="in_text">--</span>
+              </td>
+              <td key="flowmeter_inst_val">--</td>
+              <td key="evalve_stts">
+                <div class="in_text operation">--</div>
+              </td>
+              <td key="evalve_openrate_val">--</td>
+              <td class="borderRN">
+                <a 
+                  href="/list/<%=device.type_name%>/<%=device.srn%>" 
+                  class="in_text device_view_move"
+                  title="<%=device.address%> 장치 상세 보기" 
+                  aria-label="<%=device.address%> 장치 상세보기 버튼"
+                >
+                  <img src="/images/desktop/icon_arrow_right_small_sky.svg" alt="장치 보기 버튼">
+                </a>
+              </td>
+            </tr>
+            <% 
+              // 자식 장치들 표시
+              const children = swfParentMap[parentAeName] || [];
+              for (const childDevice of children) {
+                const childExtraJson = childDevice.extra_json || {};
+            %>
+            <tr 
+              class="row-child" 
+              data-parent="<%=parentAeName%>"
+              style="display: none;"
+              srn="<%=childDevice.srn%>"
+              city="<%=childDevice.city%>" 
+              lat="<%=childDevice.lat%>" 
+              lng="<%=childDevice.lng%>" 
+              deviceType="<%=childDevice.type_name%>"
+              data-status="problem"
+            >
+              <td key="address" class="borderLN in_text position_td padding_left">
+                <%=childExtraJson.device_name || childDevice.address%>
+              </td>
+              <td key="is_longtime_ago_data">
+                <div class="in_text communication deactive">
+                  <img src="/images/desktop/icon_spread_gray.svg" alt="">
+                </div>
+              </td>
+              <td key="i5_tu_val">--</td>
+              <td key="i5_cl_val">--</td>
+              <td key="i5_ph_val">--</td>
+              <td key="i5_ec_val">--</td>
+              <td key="i5_water_temp_val">--</td>
+              <td key="i5_sample_water_stts">
+                <span class="in_text">--</span>
+              </td>
+              <td key="flowmeter_inst_val">--</td>
+              <td key="evalve_stts">
+                <div class="in_text operation">--</div>
+              </td>
+              <td key="evalve_openrate_val">--</td>
+              <td class="borderRN">
+                <a 
+                  href="/list/<%=childDevice.type_name%>/<%=childDevice.srn%>" 
+                  class="in_text device_view_move"
+                  title="<%=childDevice.address%> 장치 상세 보기" 
+                  aria-label="<%=childDevice.address%> 장치 상세보기 버튼"
+                >
+                  <img src="/images/desktop/icon_arrow_right_small_sky.svg" alt="장치 보기 버튼">
+                </a>
+              </td>
+            </tr>
+            <% } %>
+          <% } else { 
+            // 일반 장치 또는 부모장치 S/N이 없는 SWF 장치
+          %>
             <tr
               srn="<%=device.srn%>"
               city="<%=device.city%>" 
@@ -151,8 +335,8 @@
               data-status="problem"
             >
               <td key="address" class="borderLN in_text position_td">
-                <% if (device.type_name === 'SWF') { %>
-                 <%=device.extra_json.device_name%>
+                <% if (device.type_name === 'SWF' && extraJson && extraJson.device_name) { %>
+                 <%=extraJson.device_name%>
                 <% } else { %>
                   <%=device.address%>
                 <% } %>
@@ -187,10 +371,108 @@
               </td>
             </tr>
           <% } %>
+          <% } %>
+
         </tbody>
       </table>
     </div>
   </div>
 </div>
+<script>
+document.addEventListener('click', function (e) {
+    // 플러스/마이너스 버튼 클릭
+    const btn = e.target.closest('.plus_minus_btn');
+    if (btn) {
+      // 부모 tr 찾기
+      const parentTr = btn.closest('.row-parent');
+      if (!parentTr) return;
+
+      const group = parentTr.dataset.group;
+      if (!group) return;
+
+      const children = document.querySelectorAll(
+        `.row-child[data-parent="${group}"]`
+      );
+
+      const isOpen = btn.getAttribute('aria-expanded') === 'true';
+
+      // 자식 토글: isOpen이 true면 열려있으므로 닫고, false면 닫혀있으므로 염
+      // aria-expanded가 true면 열린 상태이므로 자식을 보여주고, false면 닫힌 상태이므로 자식을 숨김
+      children.forEach(tr => {
+        tr.style.display = isOpen ? 'table-row' : 'none';
+      });
+
+      // 버튼 상태 변경: isOpen이 true면 열린 상태이므로 - 아이콘, false면 닫힌 상태이므로 + 아이콘
+      btn.innerHTML = isOpen ? '<div class="in_img"><img src="/images/desktop/icon_more_bottom_02.svg" alt=""></div>' : '<div class="in_img"><img src="/images/desktop/icon_more_bottom_01.svg" alt=""></div>';
+      btn.setAttribute('aria-expanded', String(!isOpen));
+      return;
+    }
+
+    // 부모 장치 별칭 클릭
+    const parentName = e.target.closest('.parent-device-name');
+    if (parentName) {
+      const parentTr = parentName.closest('.row-parent');
+      if (!parentTr) return;
+
+      const group = parentTr.dataset.group;
+      if (!group) return;
+
+      const btn = parentTr.querySelector('.plus_minus_btn');
+      if (!btn) return;
+
+      const children = document.querySelectorAll(
+        `.row-child[data-parent="${group}"]`
+      );
+
+      const isOpen = btn.getAttribute('aria-expanded') === 'true';
+
+      // 자식 토글: isOpen이 true면 열려있으므로 닫고, false면 닫혀있으므로 염
+      // aria-expanded가 true면 열린 상태이므로 자식을 보여주고, false면 닫힌 상태이므로 자식을 숨김
+      children.forEach(tr => {
+        tr.style.display = isOpen ? 'table-row' : 'none';
+      });
+
+      // 버튼 상태 변경: isOpen이 true면 열린 상태이므로 - 아이콘, false면 닫힌 상태이므로 + 아이콘
+      btn.innerHTML = isOpen ? '<div class="in_img"><img src="/images/desktop/icon_more_bottom_02.svg" alt=""></div>' : '<div class="in_img"><img src="/images/desktop/icon_more_bottom_01.svg" alt=""></div>';
+      btn.setAttribute('aria-expanded', String(!isOpen));
+    }
+});
+
+// 페이지 로드 시 모든 자식 노드를 숨김 처리
+(function() {
+  function initializeChildRows() {
+    const allChildRows = document.querySelectorAll('.row-child');
+    allChildRows.forEach(tr => {
+      tr.style.display = 'none';
+      tr.style.setProperty('display', 'none', 'important');
+    });
+    
+    // 모든 부모 버튼의 aria-expanded를 false로 설정
+    const allParentButtons = document.querySelectorAll('.row-parent .plus_minus_btn');
+    allParentButtons.forEach(btn => {
+      btn.setAttribute('aria-expanded', 'true');
+      // 기본 상태는 + 아이콘
+      const img = btn.querySelector('img');
+      if (img) {
+        img.src = '/images/desktop/icon_more_bottom_01.svg';
+      } else {
+        btn.innerHTML = '<div class="in_img"><img src="/images/desktop/icon_more_bottom_01.svg" alt=""></div>';
+      }
+    });
+  }
+  
+  // DOMContentLoaded와 load 이벤트 모두에서 실행
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeChildRows);
+  } else {
+    initializeChildRows();
+  }
+  
+  // 추가로 load 이벤트에서도 실행 (다른 스크립트가 덮어쓸 수 있으므로)
+  window.addEventListener('load', function() {
+    setTimeout(initializeChildRows, 100);
+  });
+})();
+</script>
 
 <%- include('../../include/desktop/footer') %>

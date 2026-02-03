@@ -11,6 +11,9 @@ import { openFailPop } from '/js/include/mobile/fail-pop.mjs';
 
 const srn = getMobileDeviceSrnByUrl();
 
+// DI 데이터 캐시 (유량 표시용) - 데스크탑 버전과 동일
+const DI_CACHE = {};
+
 // 시간값 저장을 위한 Set 추가
 const timeSet = new Set();
 
@@ -364,8 +367,14 @@ const myChart = new Chart(ctx, {
             if (tooltipItem.datasetIndex === 1) value = originalData.i5_tu_val;
             if (tooltipItem.datasetIndex === 2) value = originalData.i5_ph_val;
             if (tooltipItem.datasetIndex === 3) value = originalData.i5_ec_val;
-            if (tooltipItem.datasetIndex === 4) value = originalData.i5_water_temp_val;
-            if (tooltipItem.datasetIndex === 5) value = originalData.flowmeter_inst_val;
+            if (tooltipItem.datasetIndex === 4) {
+              // 수온: 필드명 매핑 처리 (데스크탑 버전과 동일)
+              value = originalData.i5_watertemp_val !== undefined ? originalData.i5_watertemp_val : originalData.i5_water_temp_val;
+            }
+            if (tooltipItem.datasetIndex === 5) {
+              // 유량: flowmeter_inst_val 사용 (없으면 undefined)
+              value = originalData.flowmeter_inst_val;
+            }
             if (tooltipItem.datasetIndex === 6) value = originalData.disinfection_ct;
             if (tooltipItem.datasetIndex === 7) value = originalData.food_poison_index;
             if (tooltipItem.datasetIndex === 8) value = originalData.daily_cold_water_amount;
@@ -548,10 +557,44 @@ const btnLabelUpdate = () => {
       myChart.originalData[myChart.originalData.length - 1].i5_ph_val;
     document.querySelector('button[key=i5_ec_val] .val').innerText =
       myChart.originalData[myChart.originalData.length - 1].i5_ec_val;
-    document.querySelector('button[key=i5_water_temp_val] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].i5_water_temp_val;
-    document.querySelector('button[key=flowmeter_inst_val] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].flowmeter_inst_val;
+    // 수온: 필드명 매핑 처리 (데스크탑 버전과 동일)
+    const lastData = myChart.originalData[myChart.originalData.length - 1];
+    const waterTempVal = lastData.i5_watertemp_val !== undefined ? lastData.i5_watertemp_val : lastData.i5_water_temp_val;
+    const waterTempElement = document.querySelector('button[key=i5_water_temp_val] .val');
+    if (waterTempElement) {
+      if (waterTempVal !== undefined && waterTempVal !== null && !isNaN(waterTempVal)) {
+        waterTempElement.innerText = waterTempVal.toFixed(2);
+      } else {
+        waterTempElement.innerText = '--';
+      }
+    }
+    
+    // 유량: i5_sample_water_stts 사용 (데스크탑 버전과 동일)
+    const flowmeterElement = document.querySelector('button[key=flowmeter_inst_val] .val');
+    if (flowmeterElement) {
+      // 먼저 왼쪽 수질 탭의 유량 값을 확인
+      const leftFlowElement = document.querySelector('[key="i5_sample_water_stts"].cnter_text');
+      if (leftFlowElement && leftFlowElement.textContent && leftFlowElement.textContent !== '--') {
+        // 왼쪽에 표시된 값과 동일하게 표시
+        flowmeterElement.innerText = leftFlowElement.textContent;
+      } else {
+        // 왼쪽에 값이 없으면 DI_CACHE에서 확인
+        if (DI_CACHE.i5_sample_water_stts !== undefined && DI_CACHE.i5_sample_water_stts !== null) {
+          if (DI_CACHE.i5_sample_water_stts === 1 || DI_CACHE.i5_sample_water_stts === true) {
+            flowmeterElement.innerText = 'Normal Flow';
+          } else {
+            flowmeterElement.innerText = 'Check Flow';
+          }
+        } else {
+          // 차트 데이터에서 flowmeter_inst_val 확인
+          if (lastData && lastData.flowmeter_inst_val !== undefined && lastData.flowmeter_inst_val !== null) {
+            flowmeterElement.innerText = lastData.flowmeter_inst_val.toFixed(1);
+          } else {
+            flowmeterElement.innerText = '--';
+          }
+        }
+      }
+    }
     document.querySelector('button[key=disinfection_ct] .val').innerText =
       myChart.originalData[myChart.originalData.length - 1].disinfection_ct;
     document.querySelector('button[key=food_poison_index] .val').innerText =
@@ -616,7 +659,8 @@ document.querySelector('button[key=daily_user_count]').addEventListener('click',
 
 
 const tdType = [
-  TargetDataType.SWF.AI
+  TargetDataType.SWF.AI,
+  TargetDataType.SWF.DI  // 유량 표시를 위해 DI 구독 추가 (데스크탑 버전과 동일)
 ];
 
 // 장치 구독
@@ -654,6 +698,11 @@ const addDataToChart = (newData, isRealtime = false) => {
   }
 
   const data = newData.data || newData;
+  
+  // SWF 장치 필드명 매핑: i5_watertemp_val -> i5_water_temp_val (데스크탑 버전과 동일)
+  if (data.i5_watertemp_val !== undefined && data.i5_water_temp_val === undefined) {
+    data.i5_water_temp_val = data.i5_watertemp_val;
+  }
 
   // 원본 데이터 저장
   myChart.originalData = myChart.originalData || [];
@@ -736,6 +785,13 @@ socket.on("deviceData", (data) => {
   if (data.event === TargetDataType.SWF.AI) {
     updateAnalogSWFData(data.data, data.dt);
     btnLabelUpdate();
+  }
+  else if (data.event === TargetDataType.SWF.DI) {
+    // DI 데이터 캐시 업데이트 (유량 표시용) - 데스크탑 버전과 동일
+    if (data.data) {
+      Object.assign(DI_CACHE, data.data);
+      btnLabelUpdate(); // 유량 값 업데이트를 위해 호출
+    }
   }
   else {
     if (!data.localEvent)

@@ -28,16 +28,30 @@ const csrfDeviceControlMiddleware = requireAccessToken({
   permissions: ['DEVICE_MANAGEMENT']
 });
 
+const deviceControlMiddleware = requireAccessToken({
+  permissions: ['DEVICE_MANAGEMENT']
+});
+
 router.route('/ADS')
   .post(
     csrfDeviceControlMiddleware,
     validateSchema(ADSDeviceDTO.manage.ADSDeviceCreateRequestDTO),
     DevicesControllers.ADS.device.createDevice
   ) // ADS 장치 추가
-  .get((req, res) => { next(); }); // ADS 장치 목록
+  .get(
+    deviceControlMiddleware,
+    (req, res, next) => {
+      req.query.dt = 'ADS';
+      next();
+    },
+    DevicesControllers.getDevices
+  ); // ADS 장치 목록
 
 router.route('/ADS/:deviceSrn')
-  .get((req, res, next) => { next(); }) // 장치 정보(여기에 가능한 커맨드도 보내야함)
+  .get(
+    deviceControlMiddleware,
+    DevicesControllers.ADS.device.getDevice
+  ) // 장치 정보(여기에 가능한 커맨드도 보내야함)
   .put(
     csrfDeviceControlMiddleware,
     validateSchema(ADSDeviceDTO.manage.ADSDeviceUpdateRequestDTO),

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <g id="그룹_284" data-name="그룹 284" transform="translate(-840 -233)">
+    <g id="사각형_1366" data-name="사각형 1366" transform="translate(840 233)" fill="#fff" stroke="#939cbe" stroke-width="1">
+      <rect width="20" height="20" rx="2" stroke="none"/>
+      <rect x="0.5" y="0.5" width="19" height="19" rx="1.5" fill="none"/>
+    </g>
+    <path id="패스_759" data-name="패스 759" d="M6,10.5h4.5m4.5,0H10.5m0,0V6m0,4.5V15" transform="translate(839.5 232.5)" fill="none" stroke="#8189a8" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+  </g>
+</svg>

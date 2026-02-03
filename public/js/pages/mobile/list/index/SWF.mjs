@@ -157,10 +157,31 @@ class Device {
 
     const before2Hour = getDateBefore2Hour();
 
+    // SWF 장치: 실제로 표시된 값이 있는지 확인
+    let hasDisplayedValues = false;
+    if (aiDt > 0) {
+      for (const element of this.elements) {
+        const tuVal = element.querySelector('[key="i5_tu_val"].con');
+        const clVal = element.querySelector('[key="i5_cl_val"].con');
+        const phVal = element.querySelector('[key="i5_ph_val"].con');
+        const ecVal = element.querySelector('[key="i5_ec_val"].con');
+        
+        if (tuVal && tuVal.textContent !== '--') hasDisplayedValues = true;
+        if (clVal && clVal.textContent !== '--') hasDisplayedValues = true;
+        if (phVal && phVal.textContent !== '--') hasDisplayedValues = true;
+        if (ecVal && ecVal.textContent !== '--') hasDisplayedValues = true;
+      }
+    }
+
     let isConnected = true;
-    if (aiDt < before2Hour && diDt < before2Hour) isConnected = false;
+    if (hasDisplayedValues) {
+      // 값이 표시되고 있으면 연결 상태로 간주
+      isConnected = true;
+    } else if (aiDt < before2Hour && diDt < before2Hour) {
+      isConnected = false;
+    }
     // TODO: 가끔 장치 연결 표시가 이상하게 뜰 때가 있음 그때를 위한 로그, 버그 수정후 삭제해야함
-    console.log(`srn: ${this.getSrn()}, ai: ${new Date(aiDt).toISOString()}, di: ${new Date(diDt).toISOString()}, isConnected: ${isConnected}`)
+    console.log(`srn: ${this.getSrn()}, ai: ${new Date(aiDt).toISOString()}, di: ${new Date(diDt).toISOString()}, isConnected: ${isConnected}, hasDisplayedValues: ${hasDisplayedValues}`)
 
     for (const element of this.elements) {
       const stateDiv = element.querySelector('.state');
@@ -201,11 +222,29 @@ class Device {
       }
     };
 
+    // UCX 형식 필드명을 SWF 형식으로 매핑 또는 SWF 형식 직접 사용
+    const tuVal = data.i5_tu_val !== undefined ? data.i5_tu_val : data.tu_val;
+    const clVal = data.i5_cl_val !== undefined ? data.i5_cl_val : data.cl_val;
+    const phVal = data.i5_ph_val !== undefined ? data.i5_ph_val : data.ph_val;
+    const ecVal = data.i5_ec_val !== undefined ? data.i5_ec_val : data.ec_val;
+
     this.elements.forEach(element => {
-      updateValue(element, 'i5_tu_val', data.i5_tu_val); // 탁도
-      updateValue(element, 'i5_cl_val', data.i5_cl_val); // 잔류염소
-      updateValue(element, 'i5_ph_val', data.i5_ph_val); // 수소이온
-      updateValue(element, 'i5_ec_val', data.i5_ec_val); // 전기전도도
+      updateValue(element, 'i5_tu_val', tuVal); // 탁도
+      updateValue(element, 'i5_cl_val', clVal); // 잔류염소
+      updateValue(element, 'i5_ph_val', phVal); // 수소이온
+      updateValue(element, 'i5_ec_val', ecVal); // 전기전도도
+      
+      // AI 아이콘 업데이트: AI 데이터가 수신되면 활성화
+      const stateDiv = element.querySelector('.state');
+      const aiIndicator = stateDiv && stateDiv.querySelector('div[key="is_ai_available"]');
+      if (aiIndicator) {
+        const hasAnyValue = isValid(tuVal) || isValid(clVal) || isValid(phVal) || isValid(ecVal);
+        aiIndicator.className = `sq ${hasAnyValue ? 'normal' : 'disorder'}`;
+        const img = aiIndicator.getElementsByTagName('img');
+        if (img[0]) {
+          img[0].src = hasAnyValue ? '/images/mobile/icon_ai_blue.svg' : '/images/mobile/icon_ai_gray.svg';
+        }
+      }
     });
 
     this.checkLongtimeAgo();

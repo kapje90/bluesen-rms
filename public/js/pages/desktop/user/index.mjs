@@ -1,5 +1,5 @@
 import "/js/common/firebase.mjs";
-import "/js/common/customSelect.mjs";
+// import "/js/common/customSelect.mjs";
 import { authenticatedFetch, getCsrfToken } from '/js/common/authenticatedFetch.mjs';
 
 class UserModal {
@@ -599,48 +599,58 @@ const redirect = (url) => history.replaceState ?
   location.replace(url);
 
 const leftAreaEle = document.querySelector('.left_area');
-const leftRole = leftAreaEle.querySelector('select[name=left-role]');
-leftRole.addEventListener('change', (e) => {
-  currentURL.searchParams.delete('page');
-  
-  currentURL.searchParams.set('role', leftRole.value);
-  redirect(currentURL.toString());
-});
+if (leftAreaEle) {
+  const leftRole = leftAreaEle.querySelector('select[name=left-role]');
+  leftRole?.addEventListener('change', (e) => {
+    currentURL.searchParams.delete('page');
 
-const leftOrganization = leftAreaEle.querySelector('select[name=left-organization]');
-leftOrganization.addEventListener('change', (e) => {
-  currentURL.searchParams.delete('page');
-  
-  currentURL.searchParams.set('organization', leftOrganization.value);
-  redirect(currentURL.toString());
-});
+    currentURL.searchParams.set('role', leftRole.value);
+    redirect(currentURL.toString());
+  });
 
-const leftName = leftAreaEle.querySelector('input[key=left-name]');
-leftName.addEventListener('change', (e) => {
-  currentURL.searchParams.delete('page');
-  
-  currentURL.searchParams.set('name', leftName.value);
-  redirect(currentURL.toString());
-});
+  leftAreaEle.addEventListener('change', (e) => {
+    if (e.target.name === 'left-organization') {
+      currentURL.searchParams.delete('page');
 
-const leftAddress = leftAreaEle.querySelector('input[key=left-address]');
-leftAddress.addEventListener('change', (e) => {
-  currentURL.searchParams.delete('page');
-  
-  currentURL.searchParams.set('deviceAddress', leftAddress.value);
-  redirect(currentURL.toString());
-});
+      const checkboxes = leftAreaEle.querySelectorAll('input[name="left-organization"]:checked');
+      const orgs = Array.from(checkboxes).map(cb => cb.value);
 
-leftAreaEle.querySelector('button[key=left-refresh]').addEventListener('click', (e) => {
-  currentURL.searchParams.delete('page');
-  
-  currentURL.searchParams.delete('name');
-  currentURL.searchParams.delete('role');
-  currentURL.searchParams.delete('organization');
-  currentURL.searchParams.delete('deviceAddress');
+      if (orgs.length > 0) {
+        currentURL.searchParams.set('organization', orgs.join(','));
+      } else {
+        currentURL.searchParams.set('organization', '_NONE_');
+      }
+      redirect(currentURL.toString());
+    }
+  });
 
-  redirect(currentURL.toString());
-});
+  const leftName = leftAreaEle.querySelector('input[key=left-name]');
+  leftName?.addEventListener('change', (e) => {
+    currentURL.searchParams.delete('page');
+
+    currentURL.searchParams.set('name', leftName.value);
+    redirect(currentURL.toString());
+  });
+
+  const leftAddress = leftAreaEle.querySelector('input[key=left-address]');
+  leftAddress?.addEventListener('change', (e) => {
+    currentURL.searchParams.delete('page');
+
+    currentURL.searchParams.set('deviceAddress', leftAddress.value);
+    redirect(currentURL.toString());
+  });
+
+  leftAreaEle.querySelector('button[key=left-refresh]')?.addEventListener('click', (e) => {
+    currentURL.searchParams.delete('page');
+
+    currentURL.searchParams.delete('name');
+    currentURL.searchParams.delete('role');
+    currentURL.searchParams.delete('organization');
+    currentURL.searchParams.delete('deviceAddress');
+
+    redirect(currentURL.toString());
+  });
+}
 
 
 

@@ -19,7 +19,15 @@ import {
 
 const dashboardView = document.querySelector('.page_name.dashboard_view');
 
+if (!dashboardView) {
+  console.error('[SWF 상세페이지] dashboardView 요소를 찾을 수 없습니다! 페이지가 제대로 로드되었는지 확인하세요.');
+}
+
 const srn = getDesktopDeviceSrnByUrl();
+
+if (!srn) {
+  console.error('[SWF 상세페이지] SRN을 URL에서 추출할 수 없습니다!');
+}
 
 let currentRemoteID = 0;
 const startRemoteBtnDisabled = (btn, isShow) => {
@@ -56,6 +64,8 @@ const tdType = [
 
 const isLoadedData = { ai: false, di: false, ao: false, do: false, info: false };
 const loadingState = {};
+let isRefreshMode = false; // 새로고침 모드 플래그
+let refreshModeTimer = null; // 새로고침 모드 타이머
 
 const PIPE_HEATER_HTML = `<img src="/images/desktop/icon_orange_up.svg" alt="" title="히터 작동 중" aria-label="히터 작동 중">`;
 const PIPE_FAN_HTML = `<img src="/images/desktop/icon_blue_down.svg" alt="" title="팬 작동 중" aria-label="팬 작동 중">`;
@@ -69,11 +79,30 @@ const DI_CACHE = {};
 const DO_CACHE = {};
 const INFO_CACHE = {};
 
+// 디버깅을 위해 전역으로 노출
+if (typeof window !== 'undefined') {
+  window.SWF_DEBUG = {
+    DI_CACHE,
+    AI_CACHE,
+    AO_CACHE,
+    DO_CACHE,
+    INFO_CACHE,
+    srn,
+    getTuCleaningStatus: () => DI_CACHE.i5_tu_cleaning_stts,
+    getClCleaningStatus: () => DI_CACHE.i5_cl_cleaning_stts,
+  };
+}
 
-const operationStateELe = dashboardView.querySelector(`[key="operation_state"]`);
+
 let operationCheckTimer = null;
 const checkOperationTime = () => {
   if (operationCheckTimer) clearInterval(operationCheckTimer);
+
+  const operationStateELe = dashboardView?.querySelector(`[key="operation_state"]`);
+  if (!operationStateELe) {
+    console.warn('[checkOperationTime] operation_state 요소를 찾을 수 없습니다.');
+    return;
+  }
 
   operationCheckTimer = setInterval(
     () => {
@@ -82,24 +111,71 @@ const checkOperationTime = () => {
         const now = new Date();
         const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-        const startHour = parseInt(INFO_CACHE.operation_start_time.substring(0, 2));
-        const startMin = parseInt(INFO_CACHE.operation_start_time.substring(2, 4));
+        const startTime = INFO_CACHE.operation_start_time;
+        const endTime = INFO_CACHE.operation_end_time;
+
+        // 문자열 형식 확인 (예: "0900" 또는 "09:00")
+        let startHour, startMin, endHour, endMin;
+
+        if (typeof startTime === 'string' && startTime.length === 4) {
+          startHour = parseInt(startTime.substring(0, 2));
+          startMin = parseInt(startTime.substring(2, 4));
+        } else if (typeof startTime === 'string' && startTime.includes(':')) {
+          const [h, m] = startTime.split(':');
+          startHour = parseInt(h);
+          startMin = parseInt(m);
+        } else {
+          console.warn('[checkOperationTime] operation_start_time 형식 오류:', startTime);
+          return;
+        }
+
+        if (typeof endTime === 'string' && endTime.length === 4) {
+          endHour = parseInt(endTime.substring(0, 2));
+          endMin = parseInt(endTime.substring(2, 4));
+        } else if (typeof endTime === 'string' && endTime.includes(':')) {
+          const [h, m] = endTime.split(':');
+          endHour = parseInt(h);
+          endMin = parseInt(m);
+        } else {
+          console.warn('[checkOperationTime] operation_end_time 형식 오류:', endTime);
+          return;
+        }
+
         const startMinutes = startHour * 60 + startMin;
-        const endHour = parseInt(INFO_CACHE.operation_end_time.substring(0, 2));
-        const endMin = parseInt(INFO_CACHE.operation_end_time.substring(2, 4));
         const endMinutes = endHour * 60 + endMin;
 
-        if (currentMinutes >= startMinutes && currentMinutes < endMinutes) isOn = true;
+        // 시간 범위 체크 (자정을 넘어가는 경우 처리)
+        if (startMinutes < endMinutes) {
+          // 같은 날 내 범위 (예: 09:00 ~ 18:00)
+          if (currentMinutes >= startMinutes && currentMinutes < endMinutes) {
+            isOn = true;
+          }
+        } else {
+          // 자정을 넘어가는 범위 (예: 22:00 ~ 06:00)
+          if (currentMinutes >= startMinutes || currentMinutes < endMinutes) {
+            isOn = true;
+          }
+        }
       }
+
+      // 이미지 요소 찾기
+      const imgElement = operationStateELe.querySelector('dd i img');
 
       if (isOn) {
         operationStateELe.classList.add('on');
-      }
-      else {
+        // ON 상태일 때 흰색 이미지 사용
+        if (imgElement) {
+          imgElement.src = '/images/mobile/operation_g_02_white.svg';
+        }
+      } else {
         operationStateELe.classList.remove('on');
+        // OFF 상태일 때 기본 이미지 사용
+        if (imgElement) {
+          imgElement.src = '/images/mobile/operation_g_02.svg';
+        }
       }
     },
-    2
+    1000 // 1초마다 체크
   );
 };
 
@@ -116,39 +192,154 @@ const getDateBefore2Hour = () => {
   return twoPreviousHours;
 };
 
+// 화면에 실제로 값이 표시되고 있는지 확인하는 함수
+const hasDisplayedValues = () => {
+  if (!dashboardView) return false;
+
+  // 주요 필드 중 하나라도 값이 표시되고 있으면 true
+  const keyFields = ['i5_ph_val', 'i5_cl_val', 'i5_tu_val', 'i5_ec_val', 'i5_water_temp_val'];
+  for (const key of keyFields) {
+    const element = dashboardView.querySelector(`[key="${key}"]`);
+    if (element) {
+      const text = element.textContent.trim();
+      // '--'가 아니고 비어있지 않으면 값이 표시되고 있는 것으로 판단
+      if (text && text !== '--' && text !== '' && !isNaN(parseFloat(text))) {
+        return true;
+      }
+    }
+  }
+  return false;
+};
+
 const checkLongtimeAgo = () => {
+  if (!dashboardView) {
+    console.warn('[checkLongtimeAgo] dashboardView가 없습니다.');
+    return;
+  }
+
   const aiDt = getAiDt(dashboardView);
   const diDt = getDiDt(dashboardView);
-
   const before2Hour = getDateBefore2Hour();
+  const before3Days = new Date(Date.now() - (3 * 24 * 60 * 60 * 1000)).getTime();
 
-  if (aiDt < before2Hour && diDt < before2Hour) {
-    dashboardView.querySelector(`[key="i5_comm_stts"].line`).classList.add('problem');
-    dashboardView.querySelector(`[key="plc_comm_stts"].line`).classList.add('problem');
+  // SWF 장치의 경우: 화면에 값이 표시되고 있으면 통신 정상으로 판단
+  const hasValues = hasDisplayedValues();
+  let isConnected = true;
+
+  if (hasValues) {
+    // 화면에 값이 표시되고 있으면 통신 정상 (aiDt가 0이어도)
+    isConnected = true;
+  } else if (aiDt === 0 && diDt === 0) {
+    // 데이터가 한 번도 수신되지 않고 화면에도 값이 없음
+    isConnected = false;
+  } else if (aiDt > 0 && aiDt < before3Days && diDt > 0 && diDt < before3Days) {
+    // 3일 이상 오래된 데이터이고 화면에도 값이 없음
+    isConnected = false;
+  } else if (aiDt > 0 && aiDt >= before3Days) {
+    // 데이터가 최근 3일 이내에 수신되었으면 통신 정상
+    isConnected = true;
+  } else if (aiDt < before2Hour && diDt < before2Hour) {
+    // 기존 로직: 2시간 이전 데이터면 통신 끊김
+    isConnected = false;
   }
-  else {
-    dashboardView.querySelector(`[key="i5_comm_stts"].line`).classList.remove('problem');
-    dashboardView.querySelector(`[key="plc_comm_stts"].line`).classList.remove('problem');
+
+  // 디버깅 로그
+  console.log('[checkLongtimeAgo] SWF 상세페이지:', {
+    srn,
+    aiDt,
+    diDt,
+    before2Hour,
+    before3Days,
+    isConnected,
+    hasDisplayedValues: hasValues,
+    aiDtTime: aiDt > 0 ? new Date(aiDt).toLocaleString() : '없음',
+    diDtTime: diDt > 0 ? new Date(diDt).toLocaleString() : '없음'
+  });
+
+  // 통신 상태 아이콘 업데이트
+  const i5CommElement = dashboardView.querySelector(`[key="i5_comm_stts"].line`);
+  const plcCommElement = dashboardView.querySelector(`[key="plc_comm_stts"].line`);
+
+  if (i5CommElement) {
+    if (isConnected) {
+      i5CommElement.classList.remove('problem');
+    } else {
+      i5CommElement.classList.add('problem');
+    }
+  } else {
+    console.warn('[checkLongtimeAgo] i5_comm_stts 요소를 찾을 수 없습니다.');
   }
+
+  if (plcCommElement) {
+    if (isConnected) {
+      plcCommElement.classList.remove('problem');
+    } else {
+      plcCommElement.classList.add('problem');
+    }
+  } else {
+    console.warn('[checkLongtimeAgo] plc_comm_stts 요소를 찾을 수 없습니다.');
+  }
+
+  console.log('[checkLongtimeAgo] 통신 상태 아이콘 업데이트 완료:', {
+    isConnected,
+    i5CommHasProblem: i5CommElement?.classList.contains('problem'),
+    plcCommHasProblem: plcCommElement?.classList.contains('problem')
+  });
 };
 
 // 장치 구독
 socket.on("connect", () => {
+  console.log('[SWF 상세페이지] Socket 연결됨:', { srn, tdType });
   socket.emit("subToDevice", { srn, tdType });
 });
 
 // 요청에 대한 응답: 성공
 socket.on("success", (data) => {
   if (data.event === 'subToDevice') {
-    socket.emit("requestData", { srn, tdType });
+    console.log('[SWF 상세페이지] 구독 성공, 데이터 요청:', {
+      srn,
+      tdType,
+      tdTypeLength: tdType.length,
+      hasInfo: tdType.includes(TargetDataType.SWF.INFO),
+      requestTdType: data.request?.tdType,
+      requestDetail: data.request?.detail
+    });
 
+    // INFO_REQUEST 타입인 경우 detail을 포함하여 requestData 요청
+    if (data.request.tdType === TargetDataType.SWF.INFO_REQUEST) {
+      socket.emit("requestData", {
+        srn,
+        tdType: data.request.tdType,
+        detail: data.request.detail
+      });
+      console.log('[SWF 상세페이지] requestData 요청 완료 (INFO_REQUEST):', {
+        srn,
+        tdType: data.request.tdType,
+        detail: data.request.detail
+      });
+    } else {
+      socket.emit("requestData", { srn, tdType });
+      console.log('[SWF 상세페이지] requestData 요청 완료:', { srn, tdType });
+    }
   }
   console.log('socket response succes', data);
 });
 
 // 요청에 대한 응답: 실패
 socket.on("error", (data) => {
-  console.error("socket response error", data.code);
+  console.error("socket response error", data);
+  if (data?.event === 'subToDevice' || data?.event === 'requestData') {
+    console.error('[SWF 상세페이지] 구독/요청 실패:', {
+      event: data.event,
+      code: data.code || data.err?.code,
+      msg: data.msg || data.err?.msg,
+      err: data.err,
+      request: data.request,
+      fullError: data,
+      srn,
+      tdType
+    });
+  }
 });
 
 socket.io.on("reconnect", (attempt) => {
@@ -168,6 +359,33 @@ socket.on("disconnect", (reason) => {
   dashboardView.querySelector(`[key="plc_comm_stts"].line`).classList.add('problem');
 });
 
+// 초기 로드 시 통신 상태 확인 및 운영 시간 확인
+const initializeCommunicationStatus = () => {
+  console.log('[SWF 상세페이지] 초기 통신 상태 확인 시작');
+  setTimeout(() => {
+    checkLongtimeAgo();
+    // 운영 시간 확인 (Info 데이터가 이미 수신된 경우)
+    if (INFO_CACHE.operation_start_time && INFO_CACHE.operation_end_time) {
+      console.log('[SWF 상세페이지] 초기 운영 시간 확인:', {
+        operation_start_time: INFO_CACHE.operation_start_time,
+        operation_end_time: INFO_CACHE.operation_end_time
+      });
+      checkOperationTime();
+    } else {
+      console.log('[SWF 상세페이지] Info 데이터가 아직 수신되지 않았습니다. Info 데이터 수신 후 운영 시간이 표시됩니다.');
+    }
+    console.log('[SWF 상세페이지] 초기 통신 상태 확인 완료');
+  }, 500);
+};
+
+// DOMContentLoaded 또는 이미 로드된 경우 즉시 실행
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeCommunicationStatus);
+} else {
+  initializeCommunicationStatus();
+}
+
+// 주기적으로 통신 상태 확인 (10분마다)
 const checkTimer = setInterval(
   () => {
     checkLongtimeAgo();
@@ -183,13 +401,118 @@ const checkTimer = setInterval(
  * @returns 
  */
 const updateAnalogData = (data, dt) => {
+  if (!dashboardView) {
+    console.error('[SWF 상세페이지] updateAnalogData: dashboardView가 없습니다!');
+    return false;
+  }
+
   const parsedDt = parseDt(dt);
-  if (parsedDt <= getAiDt(dashboardView)) return false;
+  if (!parsedDt) {
+    console.error('[SWF 상세페이지] updateAnalogData: dt 파싱 실패:', dt);
+    return false;
+  }
+
+  const currentAiDt = getAiDt(dashboardView);
+
+  // 디버깅: 시간 비교 상세 로그
+  console.log('[updateAnalogData] 시간 비교:', {
+    parsedDt: parsedDt.getTime(),
+    parsedDtString: parsedDt.toISOString(),
+    currentAiDt,
+    currentAiDtString: currentAiDt > 0 ? new Date(currentAiDt).toISOString() : '없음',
+    willSkip: parsedDt <= currentAiDt,
+    diffMs: parsedDt.getTime() - currentAiDt,
+    dt
+  });
+
+  // 새로고침 모드일 때는 시간 조건 무시
+  if (!isRefreshMode && parsedDt <= currentAiDt) {
+    console.log('[SWF 상세페이지] updateAnalogData: 시간 조건으로 스킵:', {
+      parsedDt: parsedDt.getTime(),
+      currentAiDt,
+      dt,
+      isRefreshMode
+    });
+    return false;
+  }
+
+  if (isRefreshMode) {
+    console.log('[SWF 상세페이지] updateAnalogData: 새로고침 모드 - 시간 조건 무시하고 업데이트:', {
+      parsedDt: parsedDt.getTime(),
+      currentAiDt,
+      dt
+    });
+  }
+
   setAiDt(dashboardView, parsedDt.getTime());
+
+  // 디버깅: aiDt 업데이트 확인
+  console.log('[updateAnalogData] aiDt 업데이트:', {
+    oldAiDt: currentAiDt,
+    newAiDt: parsedDt.getTime(),
+    updated: parsedDt.getTime() !== currentAiDt
+  });
 
   if (data === null) {
     alert('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
+  }
+
+  // 디버깅: 데이터 수신 확인
+  const allDataKeys = data ? Object.keys(data) : [];
+  console.log('[updateAnalogData] 데이터 확인:', {
+    hasData: !!data,
+    dataType: typeof data,
+    dataKeys: allDataKeys,
+    dataLength: allDataKeys.length,
+    fullData: data, // 전체 데이터 출력
+    driking_water_quality_result: data?.driking_water_quality_result, // 수질 음용 적합성 판정 필드 확인
+    sampleValues: data ? {
+      i5_tu_val: data.i5_tu_val,
+      i5_cl_val: data.i5_cl_val,
+      i5_ph_val: data.i5_ph_val,
+      i5_ec_val: data.i5_ec_val,
+      i5_watertemp_val: data.i5_watertemp_val,
+      ph_val: data.ph_val,  // UCX 형식 확인
+      cl_val: data.cl_val,  // UCX 형식 확인
+      tu_val: data.tu_val,  // UCX 형식 확인
+      ec_val: data.ec_val,  // UCX 형식 확인
+      watertemp_val: data.watertemp_val,  // UCX 형식 확인
+      driking_water_quality_result: data.driking_water_quality_result  // 수질 음용 적합성 판정
+    } : null
+  });
+
+  if (!data || Object.keys(data).length === 0) {
+    console.warn('[updateAnalogData] SWF AI 데이터가 비어있습니다:', data);
+    return false;
+  }
+
+  // 디버깅: 수신된 데이터 로그 (개발 환경에서만)
+  if (window.location.hostname === 'localhost' || window.location.hostname.includes('dev')) {
+    console.log('SWF AI 데이터 수신:', {
+      timestamp: dt,
+      dataKeys: Object.keys(data),
+      sampleData: {
+        i5_tu_val: data.i5_tu_val,
+        i5_cl_val: data.i5_cl_val,
+        i5_ph_val: data.i5_ph_val,
+        i5_ec_val: data.i5_ec_val,
+        i5_watertemp_val: data.i5_watertemp_val,
+        virus_inactivation_rate: data.virus_inactivation_rate,
+        daily_user_count: data.daily_user_count,
+        total_user_count: data.total_user_count
+      }
+    });
+  }
+
+  // 이용자 수 데이터가 없는 경우 경고 및 디버깅 정보
+  if (data.daily_user_count === undefined && data.total_user_count === undefined) {
+    console.warn('이용자 수 데이터가 파싱되지 않았습니다.', {
+      daily_user_count: data.daily_user_count,
+      total_user_count: data.total_user_count,
+      availableFields: Object.keys(data).filter(k => k.includes('user') || k.includes('count')),
+      allDataKeys: Object.keys(data)
+    });
   }
 
   const formatters = new Map();
@@ -204,24 +527,72 @@ const updateAnalogData = (data, dt) => {
   };
 
   const updateValue = (key, value, fixed = 2) => {
+    let foundCount = 0;
+    let updatedCount = 0;
+
     for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
+      if (!mainElement) continue;
+
       const targetElements = mainElement.querySelectorAll(`[key="${key}"].num, [key="${key}"].val`);
+      foundCount += targetElements.length;
+
       for (const targetElement of targetElements) {
         if (isValid(value)) {
           const roundedValue = Number(value.toFixed(fixed));
-          targetElement.textContent = getFormatter(fixed).format(roundedValue);
+          const formattedValue = getFormatter(fixed).format(roundedValue);
+          targetElement.textContent = formattedValue;
+          updatedCount++;
         } else {
           targetElement.textContent = '--';
         }
       }
     }
+
+    // 디버깅: updateValue 호출 로그 (중요한 필드만)
+    if (['i5_tu_val', 'i5_cl_val', 'i5_ph_val', 'i5_ec_val', 'i5_water_temp_val', 'daily_user_count', 'total_user_count'].includes(key)) {
+      console.log(`[updateValue] ${key}:`, {
+        value,
+        isValid: isValid(value),
+        foundElements: foundCount,
+        updatedElements: updatedCount,
+        displayValue: isValid(value) ? getFormatter(fixed).format(Number(value.toFixed(fixed))) : '--'
+      });
+    }
   };
 
-  updateValue('i5_tu_val', data.i5_tu_val, 3);  // 탁도
-  updateValue('i5_cl_val', data.i5_cl_val, 3);  // 잔류염소
-  updateValue('i5_ph_val', data.i5_ph_val, 3);  // 수소이온
-  updateValue('i5_ec_val', data.i5_ec_val);     // 전기전도도
-  updateValue('i5_water_temp_val', data.i5_water_temp_val); // 수온
+  // SWF 장치: UCX 형식 필드명을 SWF 형식으로 매핑
+  // 서버에서 UCX 형식(ph_val, cl_val 등)으로 데이터를 보낼 수 있으므로 두 형식 모두 확인
+  if (data.ph_val !== undefined)               // pH (UCX 형식)
+    updateValue('i5_ph_val', data.ph_val, 3);
+  else if (data.i5_ph_val !== undefined)       // pH (SWF 형식)
+    updateValue('i5_ph_val', data.i5_ph_val, 3);
+
+  if (data.cl_val !== undefined)               // 잔류염소 (UCX 형식)
+    updateValue('i5_cl_val', data.cl_val, 3);
+  else if (data.i5_cl_val !== undefined)      // 잔류염소 (SWF 형식)
+    updateValue('i5_cl_val', data.i5_cl_val, 3);
+
+  if (data.tu_val !== undefined)               // 탁도 (UCX 형식)
+    updateValue('i5_tu_val', data.tu_val, 3);
+  else if (data.i5_tu_val !== undefined)       // 탁도 (SWF 형식)
+    updateValue('i5_tu_val', data.i5_tu_val, 3);
+
+  if (data.ec_val !== undefined)               // 전기전도도 (UCX 형식)
+    updateValue('i5_ec_val', data.ec_val);
+  else if (data.i5_ec_val !== undefined)       // 전기전도도 (SWF 형식)
+    updateValue('i5_ec_val', data.i5_ec_val);
+
+  // SWF 장치의 수온 필드명: i5_watertemp_val (언더스코어 위치 주의)
+  // 필드명 매핑: i5_watertemp_val -> i5_water_temp_val
+  // UCX 형식도 확인
+  let waterTempVal;
+  if (data.watertemp_val !== undefined)        // 수온 (UCX 형식)
+    waterTempVal = data.watertemp_val;
+  else if (data.i5_watertemp_val !== undefined)  // 수온 (SWF 형식)
+    waterTempVal = data.i5_watertemp_val;
+  else if (data.i5_water_temp_val !== undefined)  // 수온 (ADS 호환)
+    waterTempVal = data.i5_water_temp_val;
+  updateValue('i5_water_temp_val', waterTempVal, 2); // 수온
   updateValue('flowmeter_inst_val', data.flowmeter_inst_val, 1);    // 순시유량
   updateValue('flowmeter_accum_val', data.flowmeter_accum_val, 0);  // 적산유량
   updateValue('evalve_openrate_val', data.evalve_openrate_val, 0);  // 개도율
@@ -238,67 +609,292 @@ const updateAnalogData = (data, dt) => {
   updateValue('ec_1hour_avr_val', data.ec_1hour_avr_val, 1);        // 전기전도도 1시간 평균값
   updateValue('ec_1hour_avr_lo_val', data.ec_1hour_avr_lo_val, 1);  // 전기전도도 1시간 평균기준LO값
   updateValue('ec_1hour_avr_hi_val', data.ec_1hour_avr_hi_val, 1);  // 전기전도도 1시간 평균기준HI값
+  // 식중독 지수 표시: food_poison_index (숫자 값, 0-100)를 차트에 표시
   updateValue('food_poison_index', data.food_poison_index, 2);
 
-  const drikingWaterQualityResultElement = dashboardView.querySelector(`[key=driking_water_quality_result]"`);
-  if (drikingWaterQualityResultElement && data.driking_water_quality_result) {
-    const titleEle = drikingWaterQualityResultElement.querySelector('div.big_t');
-    const descriptionEle = drikingWaterQualityResultElement.querySelector('div.small_t');
+  // 식중독 지수 게이지에 값 표시
+  try {
+    const foodPoisonGaugeEle = dashboardView.querySelector(`[key="food_poison_index"]`);
+    if (foodPoisonGaugeEle) {
+      const gaugeValEle = foodPoisonGaugeEle.querySelector('div.val');
+      if (gaugeValEle) {
+        if (data.food_poison_index !== undefined && typeof data.food_poison_index === 'number' && !isNaN(data.food_poison_index)) {
+          // food_poison_index 값 표시 (소수점 2자리)
+          gaugeValEle.textContent = getFormatter(2).format(Number(data.food_poison_index.toFixed(2)));
+        } else {
+          gaugeValEle.textContent = '--';
+        }
+      }
+    }
+  } catch (error) {
+    console.error('식중독 지수 게이지 업데이트 오류:', error);
+  }
 
-    if (data.driking_water_quality_result === 1) {
-      titleEle.textContent = "매우좋음";
-      descriptionEle.textContent = "정기 점검만 필요, 문제없음";
-      drikingWaterQualityResultElement.classList = `water_quality_status status01`;
-    }
-    else if (data.driking_water_quality_result === 2) {
-      titleEle.textContent = "좋음";
-      descriptionEle.textContent = "관찰 필요, 추가 모니터링 권장";
-      drikingWaterQualityResultElement.classList = `water_quality_status status02`;
-    }
-    else if (data.driking_water_quality_result === 3) {
-      titleEle.textContent = "점검중";
-      descriptionEle.textContent = "장치 점검 중, 음용 금지";
-      drikingWaterQualityResultElement.classList = `water_quality_status status03`;
-    }
-    else {
-      titleEle.textContent = "나쁨";
-      descriptionEle.textContent = "즉시 조치 필요, 음용 금지";
-      drikingWaterQualityResultElement.classList = `water_quality_status status03`;
+  updateValue('virus_inactivation_rate', data.virus_inactivation_rate, 1);  // 소독능 판정 (차트용, virus_inactivation_rate 사용)
+  updateValue('daily_cold_water_amount', data.daily_cold_water_amount, 2);  // 냉수 음용량
+  updateValue('total_cold_water_amount', data.total_cold_water_amount, 1);  // 총 냉수 음용량
+  updateValue('daily_hot_water_amount', data.daily_hot_water_amount, 2);  // 온수 음용량
+  updateValue('total_hot_water_amount', data.total_hot_water_amount, 1);  // 총 온수 음용량
+  updateValue('daily_saved_carbon_amount', data.daily_saved_carbon_amount, 1);  // 일일 절감 탄소량
+  updateValue('total_saved_carbon_amount', data.total_saved_carbon_amount, 1);  // 총 절감 탄소량
+
+  // 절감 탄소량 필드 업데이트 (class="left" 사용)
+  const savedCarbonElement = dashboardView.querySelector(`[key="total_saved_carbon_amount"].left`);
+  if (savedCarbonElement) {
+    if (isValid(data.total_saved_carbon_amount)) {
+      const formatter = getFormatter(1);
+      const roundedValue = Number(data.total_saved_carbon_amount.toFixed(1));
+      savedCarbonElement.textContent = formatter.format(roundedValue);
+    } else {
+      savedCarbonElement.textContent = '--';
     }
   }
 
-  virusInactivationRateEle = dashboardView.querySelector(`[key="virus_inactivation_rate"]`);
-  if (virusInactivationRateEle) {
-    const directEle = virusInactivationRateEle.querySelector('img.direct');
-    const valEle = virusInactivationRateEle.querySelector('div.val');
-    valEle.textContent = getFormatter(1).format(Number(data.virus_inactivation_rate.toFixed(1)))
-    if (data.virus_inactivation_rate >= 1) {
-      directEle.classList = `direct type01`;
-      directEle.src = '/images/mobile/blue_direct.svg';
+  // 이용자 수 필드 업데이트
+  // 실제 장치 데이터에 이용자 수 필드가 포함되지 않을 수 있으므로, 기본값 0으로 표시
+  const dailyUserCount = (data.daily_user_count !== undefined && data.daily_user_count !== null)
+    ? data.daily_user_count
+    : 0;
+  const totalUserCount = (data.total_user_count !== undefined && data.total_user_count !== null)
+    ? data.total_user_count
+    : 0;
+
+  // updateValue 함수로 업데이트 (0도 유효한 값으로 처리)
+  updateValue('daily_user_count', dailyUserCount, 0);  // 일일 이용자 수
+  updateValue('total_user_count', totalUserCount, 0);  // 총 이용자 수
+
+  // 이용자 수 필드 직접 업데이트 (그래프 선택 영역의 .val 요소) - 강제로 0 표시
+  const userCountElement = dashboardView.querySelector(`label[key="daily_user_count"] .val`);
+  if (userCountElement) {
+    // 항상 숫자로 변환하여 표시 (undefined나 null이어도 0으로 표시)
+    const formatter = getFormatter(0);
+    const displayValue = (typeof dailyUserCount === 'number' && !isNaN(dailyUserCount))
+      ? dailyUserCount
+      : 0;
+    userCountElement.textContent = formatter.format(displayValue);
+  }
+
+  // 추가: 다른 위치에 이용자 수가 표시되는 경우를 대비하여 모든 daily_user_count 요소 업데이트
+  const allUserCountElements = dashboardView.querySelectorAll(`[key="daily_user_count"] .val, [key="daily_user_count"] .num`);
+  allUserCountElements.forEach(element => {
+    const formatter = getFormatter(0);
+    const displayValue = (typeof dailyUserCount === 'number' && !isNaN(dailyUserCount))
+      ? dailyUserCount
+      : 0;
+    element.textContent = formatter.format(displayValue);
+  });
+
+  // 소독능 판정 게이지에 값 표시 (게이지는 key="virus_inactivation_rate" 요소 사용)
+  try {
+    const disinfectionGaugeEle = dashboardView.querySelector(`[key="virus_inactivation_rate"]`);
+    if (disinfectionGaugeEle) {
+      const gaugeValEle = disinfectionGaugeEle.querySelector('div.val');
+      const gaugeDirectEle = disinfectionGaugeEle.querySelector('img.direct');
+
+      // virus_inactivation_rate 값 표시 (우선순위 높음)
+      if (gaugeValEle) {
+        if (data.virus_inactivation_rate !== undefined && typeof data.virus_inactivation_rate === 'number' && !isNaN(data.virus_inactivation_rate)) {
+          // virus_inactivation_rate 값 표시 (소수점 1자리)
+          gaugeValEle.textContent = getFormatter(1).format(Number(data.virus_inactivation_rate.toFixed(1)));
+
+          // virus_inactivation_rate 값에 따라 게이지 방향 설정 (만족/불만족)
+          // 값이 1보다 크면 만족, 1보다 작으면 불만족
+          if (gaugeDirectEle) {
+            // 에러 핸들러 제거 (무한 루프 방지)
+            gaugeDirectEle.onerror = null;
+
+            if (data.virus_inactivation_rate >= 1) {
+              gaugeDirectEle.className = 'direct type01';
+              gaugeDirectEle.src = '/images/mobile/blue_direct.svg';
+            } else {
+              gaugeDirectEle.className = 'direct type02';
+              gaugeDirectEle.src = '/images/mobile/red_direct.svg';
+            }
+          }
+        }
+        // disinfection_ct 값 표시 (virus_inactivation_rate가 없을 때만, 하위 호환성)
+        else if (data.disinfection_ct !== undefined && typeof data.disinfection_ct === 'number' && !isNaN(data.disinfection_ct)) {
+          // disinfection_ct 값 표시 (정수로 표시)
+          const disinfectionValue = Math.round(data.disinfection_ct);
+          gaugeValEle.textContent = disinfectionValue.toString();
+
+          // disinfection_ct 값에 따라 게이지 방향 설정 (만족/불만족)
+          if (gaugeDirectEle) {
+            // 에러 핸들러 제거 (무한 루프 방지)
+            gaugeDirectEle.onerror = null;
+
+            if (data.disinfection_ct >= 12) {
+              gaugeDirectEle.className = 'direct type01';
+              gaugeDirectEle.src = '/images/mobile/blue_direct.svg';
+            } else {
+              gaugeDirectEle.className = 'direct type02';
+              gaugeDirectEle.src = '/images/mobile/red_direct.svg';
+            }
+          }
+        } else {
+          gaugeValEle.textContent = '--';
+        }
+      }
+    }
+  } catch (error) {
+    console.error('소독능 판정 게이지 업데이트 오류:', error);
+  }
+
+  // 수질 음용 적합성 판정 표시
+  const drikingWaterQualityResultElement = dashboardView.querySelector(`[key="driking_water_quality_result"]`);
+  if (drikingWaterQualityResultElement) {
+    const titleEle = drikingWaterQualityResultElement.querySelector('div.big_t');
+    const descriptionEle = drikingWaterQualityResultElement.querySelector('div.small_t');
+
+    // titleEle과 descriptionEle이 존재하는지 확인
+    if (titleEle && descriptionEle) {
+      // data.driking_water_quality_result 값 확인 (다양한 필드명 시도)
+      // 1. SWF 형식: driking_water_quality_result
+      // 2. UCX 형식: water_quality_result (가능성)
+      // 3. 기타 변형: drinking_water_quality_result (오타 가능성)
+      let qualityResult = data.driking_water_quality_result;
+
+      // UCX 형식 필드명도 확인
+      if (qualityResult === undefined || qualityResult === null) {
+        qualityResult = data.water_quality_result;
+      }
+      if (qualityResult === undefined || qualityResult === null) {
+        qualityResult = data.drinking_water_quality_result;
+      }
+
+      // 숫자로 변환 시도 (문자열인 경우 대비)
+      if (qualityResult !== undefined && qualityResult !== null) {
+        qualityResult = Number(qualityResult);
+        if (isNaN(qualityResult)) {
+          qualityResult = undefined;
+        }
+      }
+
+      // UCX 형식 데이터인지 확인 (ph_val, cl_val 등이 있으면 UCX 형식)
+      const isUCXFormat = data.ph_val !== undefined || data.cl_val !== undefined || data.tu_val !== undefined;
+
+      // UCX 형식 데이터이고 qualityResult가 없으면 계산
+      if (isUCXFormat && (qualityResult === undefined || qualityResult === null)) {
+        // UCX 형식 데이터로부터 수질 음용 적합성 판정 계산
+        const ph = data.ph_val;
+        const cl = data.cl_val;
+        const tu = data.tu_val;
+
+        if (ph !== undefined && cl !== undefined && tu !== undefined) {
+          // 판정 기준: pH 6.5~8.5, 잔류염소 0.1~4.0, 탁도 0~1.0
+          const phOk = ph >= 6.5 && ph <= 8.5;
+          const clOk = cl >= 0.1 && cl <= 4.0;
+          const tuOk = tu >= 0 && tu <= 1.0;
+
+          if (phOk && clOk && tuOk) {
+            qualityResult = 1; // 매우좋음
+          } else if (phOk || clOk || tuOk) {
+            qualityResult = 2; // 좋음
+          } else {
+            qualityResult = 3; // 점검중
+          }
+
+          // 계산된 값을 data 객체에도 추가 (다른 로직에서 사용할 수 있도록)
+          data.driking_water_quality_result = qualityResult;
+
+          console.log('[수질 음용 적합성 판정] UCX 형식 데이터로부터 계산:', {
+            ph,
+            cl,
+            tu,
+            calculatedValue: qualityResult
+          });
+        } else {
+          // 데이터가 부족하면 점검중
+          qualityResult = 3;
+          console.warn('[수질 음용 적합성 판정] UCX 형식 데이터 수신 - 필수 값 부족, 점검중으로 설정');
+        }
+      }
+
+      // 디버깅: 실제 데이터 확인 (전체 키 확인)
+      const allKeys = Object.keys(data);
+      const qualityRelatedKeys = allKeys.filter(k => {
+        const lower = k.toLowerCase();
+        return lower.includes('quality') || lower.includes('water') || lower.includes('driking') || lower.includes('drinking');
+      });
+
+      console.log('[수질 음용 적합성 판정] 데이터 확인:', {
+        driking_water_quality_result: data.driking_water_quality_result,
+        water_quality_result: data.water_quality_result,
+        drinking_water_quality_result: data.drinking_water_quality_result,
+        qualityResult,
+        isUCXFormat,
+        allDataKeys: allKeys, // 전체 키 출력
+        qualityRelatedKeys
+      });
+
+      if (qualityResult === 1) {
+        titleEle.textContent = "매우좋음";
+        descriptionEle.textContent = "정기 점검만 필요, 문제없음";
+        drikingWaterQualityResultElement.className = `water_quality_status status01`;
+      }
+      else if (qualityResult === 2) {
+        titleEle.textContent = "좋음";
+        descriptionEle.textContent = "관찰 필요, 추가 모니터링 권장";
+        drikingWaterQualityResultElement.className = `water_quality_status status02`;
+      }
+      else if (qualityResult === 3) {
+        titleEle.textContent = "점검중";
+        descriptionEle.textContent = "장치 점검 중, 음용 금지";
+        drikingWaterQualityResultElement.className = `water_quality_status status03`;
+      }
+      else {
+        // 값이 없거나 정의되지 않은 값 (undefined, null, 0 또는 기타)인 경우 기본값으로 처리
+        titleEle.textContent = "--";
+        descriptionEle.textContent = "데이터 수신 대기중";
+        drikingWaterQualityResultElement.className = `water_quality_status status03`;
+      }
+
+      // 디버깅 로그
+      console.log('[수질 음용 적합성 판정] 업데이트:', {
+        qualityResult,
+        titleText: titleEle.textContent,
+        descriptionText: descriptionEle.textContent,
+        className: drikingWaterQualityResultElement.className
+      });
+    } else {
+      console.warn('[수질 음용 적합성 판정] 요소를 찾을 수 없음:', {
+        hasTitleEle: !!titleEle,
+        hasDescriptionEle: !!descriptionEle
+      });
+    }
+  } else {
+    console.warn('[수질 음용 적합성 판정] 메인 요소를 찾을 수 없음: [key="driking_water_quality_result"]');
+  }
+
+  // 식중독 지수 등급 표시 (food_poison_level)
+  // 0: 관심, 1: 경고, 2: 주의, 3: 위험
+  const foodPoisonLevelEle = dashboardView.querySelector(`img[key="food_poison_level"]`);
+  if (foodPoisonLevelEle && data.food_poison_level !== undefined && data.food_poison_level !== null) {
+    const level = Math.floor(data.food_poison_level);
+    if (level === 0) {
+      // 관심
+      foodPoisonLevelEle.className = 'direct type01';
+      foodPoisonLevelEle.src = '/images/mobile/blue_direct.svg';
+    }
+    else if (level === 1) {
+      // 경고
+      foodPoisonLevelEle.className = 'direct type03';
+      foodPoisonLevelEle.src = '/images/mobile/orange_direct.svg';
+    }
+    else if (level === 2) {
+      // 주의
+      foodPoisonLevelEle.className = 'direct type02';
+      foodPoisonLevelEle.src = '/images/mobile/green_direct.svg';
+    }
+    else if (level === 3) {
+      // 위험
+      foodPoisonLevelEle.className = 'direct type04';
+      foodPoisonLevelEle.src = '/images/mobile/red_direct.svg';
     }
     else {
-      directEle.classList = `direct type02`;
-      directEle.src = '/images/mobile/red_direct.svg';
-    }
-
-    foodPoisonLevelEle = dashboardView.querySelector(`img[key="food_poison_level"]`);
-    if (foodPoisonLevelEle) {
-      if (data.virus_inactivation_rate === 0) {
-        foodPoisonLevelEle.classList = 'direct type01';
-        foodPoisonLevelEle.src = '/images/mobile/blue_direct.svg';
-      }
-      if (data.virus_inactivation_rate === 1) {
-        foodPoisonLevelEle.classList = 'direct type02';
-        foodPoisonLevelEle.src = '/images/mobile/green_direct.svg';
-      }
-      if (data.virus_inactivation_rate === 2) {
-        foodPoisonLevelEle.classList = 'direct type03';
-        foodPoisonLevelEle.src = '/images/mobile/orange_direct.svg';
-      }
-      if (data.virus_inactivation_rate === 3) {
-        foodPoisonLevelEle.classList = 'direct type04';
-        foodPoisonLevelEle.src = '/images/mobile/red_direct.svg';
-      }
+      // 정의되지 않은 값
+      foodPoisonLevelEle.className = 'direct type01';
+      foodPoisonLevelEle.src = '/images/mobile/blue_direct.svg';
     }
   }
 
@@ -485,7 +1081,7 @@ document.getElementById('data-refresh-btn').addEventListener('click', (e) => {
     () => {
       element.disabled = false;
       img.style.animation = 'none';
-      // alert('"새로고침" 명령을 올바르게 실행하였습니다.');
+      alert('"새로고침" 명령을 올바르게 실행하였습니다.');
     },
     () => {
       element.disabled = false;
@@ -554,6 +1150,24 @@ const updateAnalogOutputData = (data, dt) => {
   updatePopupValue('time_driving_hh_set', data.time_driving_hh_set, 0);
   updatePopupValue('time_driving_mm_set', data.time_driving_mm_set, 0);
   updatePopupValue('time_driving_duration_set', data.time_driving_duration_set, 0);
+
+  // New cleaning setting values
+  updatePopupValue('cl_cleaning_high', data.cl_cleaning_high);
+  updatePopupValue('cl_cleaning_low', data.cl_cleaning_low);
+  updatePopupValue('tu_cleaning_high', data.tu_cleaning_high);
+  updatePopupValue('tu_cleaning_low', data.tu_cleaning_low);
+
+  // Added cleaning settings (Cycle, Duration, Delay)
+  updatePopupValue('tu_cleaning_interval', data.tu_cleaning_interval, 0);
+  updatePopupValue('cl_cleaning_interval', data.cl_cleaning_interval, 0);
+  updatePopupValue('tu_cleaning_period', data.tu_cleaning_period, 0);
+  updatePopupValue('cl_cleaning_period', data.cl_cleaning_period, 0);
+  updatePopupValue('tu_cleaning_delay', data.tu_cleaning_delay, 0);
+  updatePopupValue('cl_cleaning_delay', data.cl_cleaning_delay, 0);
+  updatePopupValue('ph_cleaning_high', data.ph_cleaning_high);
+  updatePopupValue('ph_cleaning_low', data.ph_cleaning_low);
+  updatePopupValue('ec_cleaning_high', data.ec_cleaning_high, 1);
+  updatePopupValue('ec_cleaning_low', data.ec_cleaning_low, 1);
   updatePopupValue('em_closing_time_set', data.em_closing_time_set, 0);
   updatePopupValue('ctrlbox_lotemp_set', data.ctrlbox_lotemp_set, 2);
   updatePopupValue('ctrlbox_lotemp_duration_set', data.ctrlbox_lotemp_duration_set, 0);
@@ -581,24 +1195,92 @@ const updateAnalogOutputData = (data, dt) => {
  * @returns 
  */
 const updateDigitalData = (data, dt) => {
+  if (!dashboardView) {
+    console.error('[SWF 상세페이지] updateDigitalData: dashboardView가 없습니다!');
+    return false;
+  }
+
+  console.log('[updateDigitalData] 함수 호출:', {
+    dt,
+    hasData: !!data,
+    i5_tu_cleaning_stts: data?.i5_tu_cleaning_stts,
+    i5_cl_cleaning_stts: data?.i5_cl_cleaning_stts,
+    allKeys: data ? Object.keys(data) : []
+  });
+
   const parsedDt = parseDt(dt);
-  if (parsedDt <= getDiDt(dashboardView)) return false;
+  const currentDiDt = getDiDt(dashboardView);
+  console.log('[updateDigitalData] 시간 비교:', {
+    parsedDt: parsedDt.getTime(),
+    currentDiDt,
+    willSkip: parsedDt <= currentDiDt
+  });
+
+  // 새로고침 모드일 때는 시간 조건 무시
+  if (!isRefreshMode && parsedDt <= currentDiDt) {
+    console.log('[updateDigitalData] 시간 조건으로 인해 스킵됨', { isRefreshMode, parsedDt: parsedDt.getTime(), currentDiDt });
+    return false;
+  }
+
+  if (isRefreshMode) {
+    console.log('[updateDigitalData] 새로고침 모드 - 시간 조건 무시하고 업데이트:', {
+      parsedDt: parsedDt.getTime(),
+      currentDiDt
+    });
+  }
   setDiDt(dashboardView, parsedDt.getTime());
 
   if (data === null) {
+    console.error('[updateDigitalData] data가 null입니다.');
     alert('장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.');
     return false;
   }
 
   const updateCleaner = (key, value) => {
+    console.log('[updateCleaner] 호출:', {
+      key,
+      value,
+      valueType: typeof value,
+      valueCoerced: !!value,
+      isNumber: typeof value === 'number',
+      isBoolean: typeof value === 'boolean'
+    });
+
     for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
       const targetElements = mainElement.querySelectorAll(`[key="${key}"].state`);
+      console.log('[updateCleaner] 요소 찾기:', {
+        key,
+        mainElement: mainElement === dashboardView ? 'dashboardView' : 'SETTING_LAYER_POPOUP_TEMPLATE',
+        foundElements: targetElements.length
+      });
+
       for (const targetElement of targetElements) {
         const titleEle = targetElement.previousElementSibling;
         const button = targetElement.querySelector('button');
-        if (titleEle && button && !isLoadedData.di) {
+
+        console.log('[updateCleaner] 요소 상세:', {
+          key,
+          hasTitleEle: !!titleEle,
+          hasButton: !!button,
+          titleText: titleEle?.textContent,
+          currentButtonText: button?.textContent
+        });
+
+        if (titleEle && button) {
           targetElement.classList.remove('ing');
           button.disabled = false;
+
+          const newText = value ? '세정중지' : '세정시작';
+          const newNextCleaning = value ? 'stop' : 'start';
+
+          console.log('[updateCleaner] 버튼 업데이트:', {
+            key,
+            value,
+            oldText: button.textContent,
+            newText,
+            newNextCleaning
+          });
+
           if (value) {
             button.nextCleaning = 'stop';
             button.textContent = '세정중지';
@@ -608,9 +1290,21 @@ const updateDigitalData = (data, dt) => {
           else {
             button.nextCleaning = 'start';
             button.textContent = '세정시작';
-            button.title = `${titleEle.textContent} 종료하기`;
-            button.setAttribute('aria-label', `${titleEle.textContent} 종료 실행 버튼`);
+            button.title = `${titleEle.textContent} 시작하기`;
+            button.setAttribute('aria-label', `${titleEle.textContent} 시작 실행 버튼`);
           }
+
+          console.log('[updateCleaner] 버튼 업데이트 완료:', {
+            key,
+            finalText: button.textContent,
+            finalNextCleaning: button.nextCleaning
+          });
+        } else {
+          console.warn('[updateCleaner] 요소를 찾을 수 없음:', {
+            key,
+            hasTitleEle: !!titleEle,
+            hasButton: !!button
+          });
         }
       }
     }
@@ -626,25 +1320,42 @@ const updateDigitalData = (data, dt) => {
     else targetElement.innerHTML = PIPE_NONE_HTML;
   }
 
-  // 유량
+  // 유량: i5_sample_water_stts (0: check Flow, 1: Normal Flow)
   const i5_sample_water_stts = dashboardView.querySelector('[key="i5_sample_water_stts"].cnter_text');
-  if (data.i5_sample_water_stts) {
-    if (i5_sample_water_stts) {
-      i5_sample_water_stts.textContent = 'Normal Flow';
+  if (i5_sample_water_stts) {
+    // 값이 undefined가 아닌 경우에만 처리
+    if (data.i5_sample_water_stts !== undefined && data.i5_sample_water_stts !== null) {
+      // 0 또는 false: Check Flow, 1 또는 true: Normal Flow
+      if (data.i5_sample_water_stts === 1 || data.i5_sample_water_stts === true) {
+        i5_sample_water_stts.textContent = 'Normal Flow';
+        i5_sample_water_stts.classList.remove('orange');
+      } else {
+        // 0 또는 false
+        i5_sample_water_stts.textContent = 'Check Flow';
+        i5_sample_water_stts.classList.add('orange');
+      }
+    } else {
+      // 데이터가 없는 경우 기본값 표시
+      i5_sample_water_stts.textContent = '--';
       i5_sample_water_stts.classList.remove('orange');
-    }
-  }
-  else {
-    if (i5_sample_water_stts) {
-      i5_sample_water_stts.textContent = 'Check Flow';
-      i5_sample_water_stts.classList.add('orange');
     }
   }
 
   // 탁도세정
+  console.log('[updateDigitalData] 탁도세정 값 업데이트 시작:', {
+    i5_tu_cleaning_stts: data.i5_tu_cleaning_stts,
+    type: typeof data.i5_tu_cleaning_stts
+  });
   updateCleaner('i5_tu_cleaning_stts', data.i5_tu_cleaning_stts);
+  console.log('[updateDigitalData] 탁도세정 값 업데이트 완료');
+
   // 잔류염소세정
+  console.log('[updateDigitalData] 잔류염소세정 값 업데이트 시작:', {
+    i5_cl_cleaning_stts: data.i5_cl_cleaning_stts,
+    type: typeof data.i5_cl_cleaning_stts
+  });
   updateCleaner('i5_cl_cleaning_stts', data.i5_cl_cleaning_stts);
+  console.log('[updateDigitalData] 잔류염소세정 값 업데이트 완료');
 
   // const updateCommStts = (key, value) => {
   //   for (const mainElement of [dashboardView, SETTING_LAYER_POPOUP_TEMPLATE]) {
@@ -725,6 +1436,24 @@ const updateDigitalData = (data, dt) => {
 };
 
 /**
+ * 디지털 출력 데이터 업데이트
+ * @param {Object} data 
+ * @param {string} dt 
+ * @returns 
+ */
+const updateDigitalOutputData = (data, dt) => {
+  if (data === null) {
+    console.warn('DO 데이터가 null입니다.');
+    return false;
+  }
+
+  // DO 데이터는 주로 제어 상태를 나타내므로, 필요시 UI 업데이트 로직을 여기에 추가
+  // 현재는 캐시에만 저장
+  Object.assign(DO_CACHE, data);
+  return true;
+};
+
+/**
    * 
    * @param {Object} data 
    * @param {number} data.operation_start_time
@@ -732,6 +1461,11 @@ const updateDigitalData = (data, dt) => {
    * @param {string} dt
    */
 const updateInfoData = (data, dt) => {
+  if (!dashboardView) {
+    console.error('[updateInfoData] dashboardView가 없습니다.');
+    return false;
+  }
+
   const parsedDt = parseDt(dt);
   if (parsedDt <= getInfoDt(dashboardView)) return false;
   setInfoDt(dashboardView, parsedDt.getTime());
@@ -741,21 +1475,40 @@ const updateInfoData = (data, dt) => {
     return false;
   }
 
+  console.log('[updateInfoData] Info 데이터 수신:', {
+    operation_start_time: data.operation_start_time,
+    operation_end_time: data.operation_end_time,
+    dataKeys: Object.keys(data)
+  });
+
   const updateTime = (key, value) => {
     const targetElement = dashboardView.querySelector(`span[key="${key}"]`);
     if (targetElement) {
       if (typeof value === 'string' && value.length === 4) {
-        targetElement.textContent = `${value[0]}${value[1]}:${value[2]}${value[3]}`;
+        const formattedTime = `${value[0]}${value[1]}:${value[2]}${value[3]}`;
+        targetElement.textContent = formattedTime;
+        console.log(`[updateInfoData] ${key} 업데이트:`, formattedTime);
+      } else if (typeof value === 'string' && value.includes(':')) {
+        // 이미 "HH:MM" 형식인 경우
+        targetElement.textContent = value;
+        console.log(`[updateInfoData] ${key} 업데이트 (이미 포맷됨):`, value);
       } else {
         targetElement.textContent = '--:--';
+        console.warn(`[updateInfoData] ${key} 값 형식 오류:`, value);
       }
+    } else {
+      console.warn(`[updateInfoData] ${key} 요소를 찾을 수 없습니다.`);
     }
+
     const hhTargetElement = SETTING_LAYER_POPOUP_TEMPLATE.querySelector(`input[key="${key}_hh"]`);
     if (hhTargetElement) {
       if (typeof value === 'string' && value.length === 4) {
         hhTargetElement.value = Number(`${value[0]}${value[1]}`);
+      } else if (typeof value === 'string' && value.includes(':')) {
+        const [h] = value.split(':');
+        hhTargetElement.value = Number(h);
       } else {
-        hhTargetElement.textContent = '';
+        hhTargetElement.value = '';
       }
     }
 
@@ -763,15 +1516,42 @@ const updateInfoData = (data, dt) => {
     if (mmTargetElement) {
       if (typeof value === 'string' && value.length === 4) {
         mmTargetElement.value = Number(`${value[2]}${value[3]}`);
+      } else if (typeof value === 'string' && value.includes(':')) {
+        const [, m] = value.split(':');
+        mmTargetElement.value = Number(m);
       } else {
-        mmTargetElement.textContent = '';
+        mmTargetElement.value = '';
       }
     }
-
   };
 
   updateTime(`operation_start_time`, data.operation_start_time);
   updateTime(`operation_end_time`, data.operation_end_time);
+
+
+  // operation_wait_time, data_transfer_time 업데이트 (값이 유효할 때만)
+  const updateEtcInput = (key, value) => {
+    if (value === undefined || value === null || value === '') return;
+
+    // 팝업이 열려있거나 템플릿의 input 값 업데이트
+    const targetElement = SETTING_LAYER_POPOUP_TEMPLATE.querySelector(`input[key="${key}"]`);
+    if (targetElement) {
+      targetElement.value = value;
+    }
+  };
+
+  // 소켓 데이터에 필드가 없거나 비어있으면 캐시를 덮어쓰지 않도록 제거
+  if (data.operation_wait_time === undefined || data.operation_wait_time === null || data.operation_wait_time === '') {
+    delete data.operation_wait_time;
+  } else {
+    updateEtcInput('operation_wait_time', data.operation_wait_time);
+  }
+
+  if (data.data_transfer_time === undefined || data.data_transfer_time === null || data.data_transfer_time === '') {
+    delete data.data_transfer_time;
+  } else {
+    updateEtcInput('data_transfer_time', data.data_transfer_time);
+  }
 
   Object.assign(INFO_CACHE, data);
 
@@ -1125,19 +1905,79 @@ const requestDeviceReboot = (okAction, restoreAction) => {
 
 // 구독된 장치에서 새로운 데이터 수신
 socket.on("deviceData", (data) => {
+  console.log('[SWF 상세페이지] deviceData 이벤트 수신:', {
+    event: data.event,
+    srn: data.srn,
+    hasData: !!data.data,
+    dt: data.dt,
+    expectedEvents: [
+      TargetDataType.SWF.AI,
+      TargetDataType.SWF.AO,
+      TargetDataType.SWF.DI,
+      TargetDataType.SWF.DO,
+      TargetDataType.SWF.INFO
+    ]
+  });
+
   if (data.event === TargetDataType.SWF.AI) {
-    updateAnalogData(data.data, data.dt);
+    const dataKeys = data.data ? Object.keys(data.data) : [];
+    console.log('[SWF 상세페이지] AI 데이터 수신:', {
+      data: data.data,
+      dt: data.dt,
+      dataKeys: dataKeys,
+      dataLength: dataKeys.length,
+      hasData: !!data.data && dataKeys.length > 0,
+      // 중요 필드 확인
+      virus_inactivation_rate: data.data?.virus_inactivation_rate,
+      food_poison_index: data.data?.food_poison_index,
+      food_poison_level: data.data?.food_poison_level,
+      total_saved_carbon_amount: data.data?.total_saved_carbon_amount,
+      disinfection_ct: data.data?.disinfection_ct,
+      // 전체 데이터 확인
+      fullDataString: data.data ? JSON.stringify(data.data).substring(0, 500) : 'null'
+    });
+
+    const updateResult = updateAnalogData(data.data, data.dt);
+    console.log('[SWF 상세페이지] AI 업데이트 결과:', {
+      srn: data.srn,
+      isUpdate: updateResult,
+      dt: data.dt
+    });
+
     isLoadedData.ai = true;
   }
   else if (data.event === TargetDataType.SWF.AO) {
+    console.log('[SWF 상세페이지] AO 데이터 수신:', { data: data.data, dt: data.dt });
     updateAnalogOutputData(data.data, data.dt);
     isLoadedData.ao = true;
   }
   else if (data.event === TargetDataType.SWF.DI) {
+    console.log('[SWF.DI] 이벤트 수신:', {
+      event: data.event,
+      hasData: !!data.data,
+      dt: data.dt,
+      i5_tu_cleaning_stts: data.data?.i5_tu_cleaning_stts,
+      i5_cl_cleaning_stts: data.data?.i5_cl_cleaning_stts,
+      allKeys: data.data ? Object.keys(data.data) : []
+    });
     updateDigitalData(data.data, data.dt);
     isLoadedData.di = true;
   }
+  else if (data.event === TargetDataType.SWF.DO) {
+    console.log('[SWF 상세페이지] DO 데이터 수신:', { data: data.data, dt: data.dt });
+    updateDigitalOutputData(data.data, data.dt);
+    isLoadedData.do = true;
+  }
   else if (data.event === TargetDataType.SWF.INFO) {
+    console.log('[SWF 상세페이지] INFO 데이터 수신:', {
+      data: data.data,
+      dt: data.dt,
+      hasData: !!data.data,
+      dataKeys: data.data ? Object.keys(data.data) : [],
+      operation_start_time: data.data?.operation_start_time,
+      operation_end_time: data.data?.operation_end_time,
+      fullData: data.data
+    });
     updateInfoData(data.data, data.dt);
     isLoadedData.info = true;
   }
@@ -1148,16 +1988,141 @@ socket.on("deviceData", (data) => {
     const actions = loadingState[requestTime];
     if (actions) {
       if (actions.timeoutId) clearTimeout(actions.timeoutId);
-      if (data.data === 'success') actions.okAction();
-      else {
+      // 서버가 'success' 문자열 또는 요청 정보 객체를 보낼 수 있음
+      // 객체를 받은 경우도 성공으로 처리 (request_time, request_type 등이 있으면 성공)
+      const isSuccess = data.data === 'success' ||
+        (typeof data.data === 'object' && data.data !== null &&
+          (data.data.request_time || data.data.request_type !== undefined));
+
+      console.log('[SWF 상세페이지] Info/Request/result 처리:', {
+        event: data.event,
+        requestTime,
+        dataType: typeof data.data,
+        dataValue: data.data,
+        isSuccess,
+        hasActions: !!actions
+      });
+
+      if (isSuccess) {
+        // 새로고침의 경우, 실제 디바이스 데이터를 다시 요청
+        // request_type이 숫자 2 또는 문자열 "2"일 수 있으므로 둘 다 체크
+        const requestType = data.data?.request_type;
+        const isRequestType2 = requestType === 2 || requestType === '2' || Number(requestType) === 2;
+        const shouldRequestData = data.event.includes('/result') && isRequestType2;
+
+        console.log('[SWF 상세페이지] 새로고침 후 데이터 재요청 조건 체크:', {
+          event: data.event,
+          hasResult: data.event.includes('/result'),
+          requestType: requestType,
+          requestTypeType: typeof requestType,
+          isRequestType2: isRequestType2,
+          shouldRequestData: shouldRequestData,
+          dataData: data.data
+        });
+
+        if (shouldRequestData) {
+          console.log('[SWF 상세페이지] 새로고침 성공, 디바이스 데이터 재요청 (3초 대기 후)');
+
+          // 이전 타이머가 있으면 클리어
+          if (refreshModeTimer) {
+            clearTimeout(refreshModeTimer);
+            console.log('[SWF 상세페이지] 이전 새로고침 모드 타이머 클리어');
+          }
+
+          // 새로고침 모드 활성화 (시간 조건 무시)
+          isRefreshMode = true;
+          console.log('[SWF 상세페이지] 새로고침 모드 활성화');
+
+          // 디바이스가 최신 데이터를 OneM2M에 업로드하는 시간을 기다림 (3초)
+          setTimeout(() => {
+            console.log('[SWF 상세페이지] 디바이스 데이터 재요청 시작');
+            // 디바이스 데이터 재요청
+            socket.emit("requestData", {
+              srn,
+              tdType: [
+                TargetDataType.SWF.DI,
+                TargetDataType.SWF.AI,
+                TargetDataType.SWF.AO,
+                TargetDataType.SWF.DO,
+                TargetDataType.SWF.INFO
+              ]
+            });
+            console.log('[SWF 상세페이지] requestData 이벤트 전송 완료:', {
+              srn,
+              tdType: [
+                TargetDataType.SWF.DI,
+                TargetDataType.SWF.AI,
+                TargetDataType.SWF.AO,
+                TargetDataType.SWF.DO,
+                TargetDataType.SWF.INFO
+              ]
+            });
+
+            // 데이터 수신 대기 후 okAction 호출 (추가 2초 대기)
+            setTimeout(() => {
+              actions.okAction();
+              console.log('[SWF 상세페이지] 새로고침 완료 - okAction 호출');
+            }, 2000);
+          }, 3000); // 3초 대기
+
+          // 8초 후 새로고침 모드 비활성화 (3초 대기 + 5초 여유)
+          refreshModeTimer = setTimeout(() => {
+            isRefreshMode = false;
+            refreshModeTimer = null;
+            console.log('[SWF 상세페이지] 새로고침 모드 비활성화');
+          }, 8000);
+        } else {
+          // 새로고침이 아닌 경우: 저장 요청 시 보낸 값으로 캐시 갱신 후 okAction 호출
+          if (actions.aoBody && typeof actions.aoBody === 'object') {
+            Object.assign(AO_CACHE, actions.aoBody);
+            console.log('[SWF 상세페이지] AO 저장 결과 수신 - AO_CACHE 갱신:', actions.aoBody);
+          }
+          if (actions.doBody && typeof actions.doBody === 'object') {
+            Object.assign(DO_CACHE, actions.doBody);
+            console.log('[SWF 상세페이지] DO 저장 결과 수신 - DO_CACHE 갱신:', actions.doBody);
+          }
+          if (actions.infoBody && typeof actions.infoBody === 'object') {
+            Object.assign(INFO_CACHE, actions.infoBody);
+            console.log('[SWF 상세페이지] INFO 저장 결과 수신 - INFO_CACHE 갱신:', actions.infoBody);
+          }
+          actions.okAction();
+        }
+      } else {
         const actionName = actions.restoreAction();
         alert(actionName + ' 요청 처리 중 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
       }
     }
   }
   else {
-    if (!data.localEvent)
-      console.error('Receipt of device data in an unexpected format :', data);
+    if (!data.localEvent) {
+      // 예상하지 못한 데이터 형식에 대한 상세 로깅
+      const eventType = typeof data.event;
+      const eventValue = data.event;
+
+      // data.event가 객체인 경우 문자열로 변환 시도
+      if (eventType === 'object' && data.event !== null) {
+        console.warn('Received device data with object event type:', {
+          event: data.event,
+          eventString: JSON.stringify(data.event),
+          dataKeys: Object.keys(data),
+          fullData: data
+        });
+      } else {
+        console.warn('Received device data in an unexpected format:', {
+          eventType: eventType,
+          eventValue: eventValue,
+          expectedEvents: [
+            TargetDataType.SWF.AI,
+            TargetDataType.SWF.AO,
+            TargetDataType.SWF.DI,
+            TargetDataType.SWF.DO,
+            TargetDataType.SWF.INFO,
+            TargetDataType.SWF.INFO_REQUEST
+          ],
+          dataKeys: Object.keys(data)
+        });
+      }
+    }
   }
 });
 
@@ -1225,7 +2190,7 @@ const outputRequest = (
     })
     .then(data => {
       if (data.data) {
-        loadingState[data.data.request_time] = {
+        const stateEntry = {
           okAction,
           restoreAction,
           timeoutId: setTimeout(() => {
@@ -1235,16 +2200,51 @@ const outputRequest = (
             }
           }, 10000),
         };
+        // AO 저장 시 전송한 값을 나중에 결과 수신 시 AO_CACHE에 반영하기 위해 보관
+        if (type === 'AO' && body && typeof body === 'object') {
+          stateEntry.aoBody = { ...body };
+        }
+        if (type === 'DO' && body && typeof body === 'object') {
+          stateEntry.doBody = { ...body };
+        }
+        if (type === 'INFO' && body && typeof body === 'object') {
+          stateEntry.infoBody = { ...body };
+        }
+        loadingState[data.data.request_time] = stateEntry;
+        // 저장 요청 수락 직후 캐시 낙관적 갱신 (결과 수신 전에도 화면에 반영되도록)
+        if (type === 'AO' && body && typeof body === 'object') {
+          Object.assign(AO_CACHE, body);
+          console.log('[SWF 상세페이지] AO 저장 요청 수락 - AO_CACHE 낙관적 갱신');
+        }
+        if (type === 'DO' && body && typeof body === 'object') {
+          Object.assign(DO_CACHE, body);
+        }
+        if (type === 'INFO' && body && typeof body === 'object') {
+          Object.assign(INFO_CACHE, body);
+        }
         socket.emit("subToDevice", {
           srn,
           tdType: TargetDataType.SWF.INFO_REQUEST,
           detail: `${data.data.request_time}/result`
         });
-      }
-      else {
+      } else {
         restoreAction && restoreAction();
+
+        let errorMsg = data.msg || data.message || '일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.';
+
+        // Joi validation error details
+        if (data.msg && typeof data.msg === 'object') {
+          console.error('[outputRequest] Validation Error:', data.msg);
+          // Try to create a readable message from Joi error object
+          if (data.msg.body) {
+            errorMsg = "입력값이 올바르지 않습니다:\n" + data.msg.body.map(e => `${e.path.join('.')}: ${e.message}`).join('\n');
+          } else {
+            errorMsg = JSON.stringify(data.msg);
+          }
+        }
+
         if (data.code === 'ERR_SRV_AUTH_018') alert('권한이 없습니다.');
-        else alert('일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
+        else alert(errorMsg);
       }
     })
     .catch(err => {
@@ -1263,10 +2263,8 @@ const parsePopupDataForOperSetting = (popup) => {
   const item1 = tab.querySelector('.item.item01');
   item1.querySelectorAll('li[key]')
     .forEach(e => {
-      const head = e.getAttribute('key');
-      const base = `_cleaning_auto_set`;
-
-      AO[head.slice(0, 2) + base] = e.classList.contains('on') ? 1 : 0;
+      const key = e.getAttribute('key');
+      AO[key] = e.classList.contains('on') ? 1 : 0;
     });
 
   const item2 = tab.querySelector('.item.item02');
@@ -1288,16 +2286,51 @@ const parsePopupDataForOperSetting = (popup) => {
 };
 
 const adjustPopupOperationEvent = (popup) => {
-  popup.orgOpData = parsePopupDataForOperSetting(popup);
+  console.log('[adjustPopupOperationEvent] 시작', { AO_CACHE });
 
   const tab = popup.querySelector('.tab_con.con01');
-  const item1 = tab.querySelector('.item.item01');;
-  item1.querySelectorAll('li[key]').forEach(element => {
-    const button = element.querySelector('button[type="button"]');
-    button.addEventListener('click', (event) => {
-      element.classList.toggle('on');
+  if (!tab) {
+    console.error('[adjustPopupOperationEvent] tab.con01을 찾을 수 없습니다');
+    return;
+  }
+
+  const item1 = tab.querySelector('.item.item01');
+  if (item1) {
+    item1.querySelectorAll('li[key]').forEach(element => {
+      const key = element.getAttribute('key');
+      // Initialize state from existing data if available
+      if (AO_CACHE && AO_CACHE[key] === 1) {
+        element.classList.add('on');
+        console.log(`[adjustPopupOperationEvent] ${key} ON 상태로 초기화`);
+      }
+
+      const button = element.querySelector('button[type="button"]');
+      button.addEventListener('click', (event) => {
+        element.classList.toggle('on');
+      });
     });
-  });
+  }
+
+  const item2 = tab.querySelector('.item.item02');
+  if (item2) {
+    const inputs = item2.querySelectorAll('input[key]');
+    console.log(`[adjustPopupOperationEvent] item02에서 ${inputs.length}개의 input 발견`);
+
+    inputs.forEach(e => {
+      const key = e.getAttribute('key');
+      if (AO_CACHE && AO_CACHE[key] !== undefined) {
+        e.value = AO_CACHE[key];
+        console.log(`[adjustPopupOperationEvent] ${key} = ${AO_CACHE[key]} 설정됨`);
+      } else {
+        console.warn(`[adjustPopupOperationEvent] ${key}의 값이 AO_CACHE에 없음`);
+      }
+    });
+  } else {
+    console.error('[adjustPopupOperationEvent] item.item02를 찾을 수 없습니다');
+  }
+
+
+  popup.orgOpData = parsePopupDataForOperSetting(popup);
 
   const saveBtn = tab.querySelector('.save_btn button[type=submit]');
   saveBtn && saveBtn.addEventListener('click', async (e) => {
@@ -1317,13 +2350,13 @@ const adjustPopupOperationEvent = (popup) => {
     let state = {
       isAOSuccess: isAOChanged ? false : true,
       isDOSuccess: isDOChanged ? false : true,
-      isINFOSuccess: isDOChanged ? false : true,
+      isINFOSuccess: isINFOChanged ? false : true,
     };
 
     const okAction = () => {
-      if (state.isAOSuccess && state.isDOSuccess) {
+      if (state.isAOSuccess && state.isDOSuccess && state.isINFOSuccess) {
         tab.classList.remove('disabled');
-        alert('운전설정 정보가 저장되었습니다.');
+        alert('세정설정 정보가 저장되었습니다.');
       }
     };
     const restoreAction = () => {
@@ -1331,9 +2364,13 @@ const adjustPopupOperationEvent = (popup) => {
       return '운전설정 정보 저장';
     };
     if (isAOChanged) {
+      // 중요: 전체 데이터를 보내야 OneM2M에 마스킹(****) 없이 저장됨
+      const fullAoBody = { ...AO_CACHE, ...aoBody };
+      console.log('[세정설정 저장] 전체 데이터 전송:', fullAoBody);
+
       await outputRequest(
         "AO",
-        aoBody,
+        fullAoBody,
         () => {
           state.isAOSuccess = true;
           okAction();
@@ -1355,9 +2392,9 @@ const adjustPopupOperationEvent = (popup) => {
     if (isINFOChanged) {
       await outputRequest(
         "INFO",
-        doBody,
+        infoBody,
         () => {
-          state.isDOSuccess = true;
+          state.isINFOSuccess = true;
           okAction();
         },
         restoreAction
@@ -1371,7 +2408,7 @@ const parsePopupDataForPhaseSetting = (popup) => {
   const AO = {};
   const DO = {};
   const INFO = {};
-  tab.querySelectorAll('input[key][type="number"]').forEach(e => {
+  tab.querySelectorAll('input[key]').forEach(e => {
     AO[e.getAttribute('key')] = Number(e.value);
   });
 
@@ -1379,17 +2416,24 @@ const parsePopupDataForPhaseSetting = (popup) => {
 };
 
 const adjustPopupPhaseEvent = (popup) => {
-  popup.orgPhData = parsePopupDataForPhaseSetting(popup);
-
   const tab = popup.querySelector('.tab_con.con02');
+  // Initialize values from cache
+  tab.querySelectorAll('input[key]').forEach(e => {
+    const key = e.getAttribute('key');
+    if (AO_CACHE && AO_CACHE[key] !== undefined) {
+      e.value = AO_CACHE[key];
+    }
+  });
+
+  popup.orgPhData = parsePopupDataForPhaseSetting(popup);
 
   const saveBtn = tab.querySelector('.save_btn button[type=submit]');
   saveBtn && saveBtn.addEventListener('click', async (e) => {
     const newData = parsePopupDataForPhaseSetting(popup);
 
-    const aoBody = findChangedValues(popup.orgOpData.AO, newData.AO);
-    const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
-    const infoBody = findChangedValues(popup.orgOpData.INFO, newData.INFO);
+    const aoBody = findChangedValues(popup.orgPhData.AO, newData.AO);
+    const doBody = findChangedValues(popup.orgPhData.DO, newData.DO);
+    const infoBody = findChangedValues(popup.orgPhData.INFO, newData.INFO);
     const isAOChanged = Object.keys(aoBody).length ? true : false;
     const isDOChanged = Object.keys(doBody).length ? true : false;
     const isINFOChanged = Object.keys(infoBody).length ? true : false;
@@ -1401,13 +2445,13 @@ const adjustPopupPhaseEvent = (popup) => {
     let state = {
       isAOSuccess: isAOChanged ? false : true,
       isDOSuccess: isDOChanged ? false : true,
-      isINFOSuccess: isDOChanged ? false : true,
+      isINFOSuccess: isINFOChanged ? false : true,
     };
 
     const okAction = () => {
-      if (state.isAOSuccess && state.isDOSuccess) {
+      if (state.isAOSuccess && state.isDOSuccess && state.isINFOSuccess) {
         tab.classList.remove('disabled');
-        alert('운전설정 정보가 저장되었습니다.');
+        alert('단계설정 정보가 저장되었습니다.');
       }
     };
     const restoreAction = () => {
@@ -1439,9 +2483,9 @@ const adjustPopupPhaseEvent = (popup) => {
     if (isINFOChanged) {
       await outputRequest(
         "INFO",
-        doBody,
+        infoBody,
         () => {
-          state.isDOSuccess = true;
+          state.isINFOSuccess = true;
           okAction();
         },
         restoreAction
@@ -1456,7 +2500,7 @@ const parsePopupDataForForceSetting = (popup) => {
   const AO = {};
   const DO = {};
   const INFO = {}
-  
+
   const operation_start_time_hh = tab.querySelector('input[key="operation_start_time_hh"]').value
   const operation_start_time_mm = tab.querySelector('input[key="operation_start_time_mm"]').value
   const operation_end_time_hh = tab.querySelector('input[key="operation_end_time_hh"]').value
@@ -1466,23 +2510,78 @@ const parsePopupDataForForceSetting = (popup) => {
   INFO['operation_start_time'] = operation_start_time
   INFO['operation_end_time'] = operation_end_time
 
+  const operation_wait_time = tab.querySelector('input[key="operation_wait_time"]').value;
+  const data_transfer_time = tab.querySelector('input[key="data_transfer_time"]').value;
+
+  // 사양서의 Int 타입 준수를 위해 숫자로 변환
+  INFO['operation_wait_time'] = operation_wait_time === '' ? '' : parseInt(operation_wait_time, 10);
+  INFO['data_transfer_time'] = data_transfer_time === '' ? '' : parseInt(data_transfer_time, 10);
+
   // DO.em_closing_enable_ctrl = tab.querySelector('input[key="em_closure_sel_stts"]').checked;
 
   return { AO, DO, INFO };
 };
 
 const adjustPopupForceeEvent = (popup) => {
-  popup.orgFoData = parsePopupDataForForceSetting(popup);
-
   const tab = popup.querySelector('.tab_con.con03');
+  // Initialize values from cache
+  if (window.DEVICE_DATA && window.DEVICE_DATA.extra_json) {
+    let extraJson = window.DEVICE_DATA.extra_json;
+    if (typeof extraJson === 'string') {
+      try {
+        extraJson = JSON.parse(extraJson);
+      } catch (e) {
+        console.error('Failed to parse device extra_json', e);
+      }
+    }
+    // 병합: 기존 캐시가 있으면 유지하고, 없으면 DB 데이터 사용
+    INFO_CACHE.operation_start_time = INFO_CACHE.operation_start_time || extraJson.operation_start_time;
+    INFO_CACHE.operation_end_time = INFO_CACHE.operation_end_time || extraJson.operation_end_time;
+    INFO_CACHE.operation_wait_time = (INFO_CACHE.operation_wait_time !== undefined) ? INFO_CACHE.operation_wait_time : extraJson.operation_wait_time;
+    INFO_CACHE.data_transfer_time = (INFO_CACHE.data_transfer_time !== undefined) ? INFO_CACHE.data_transfer_time : extraJson.data_transfer_time;
+  }
+
+  if (INFO_CACHE) {
+    if (INFO_CACHE.operation_start_time) {
+      tab.querySelector('input[key="operation_start_time_hh"]').value = INFO_CACHE.operation_start_time.slice(0, 2);
+      tab.querySelector('input[key="operation_start_time_mm"]').value = INFO_CACHE.operation_start_time.slice(2, 4);
+    }
+    if (INFO_CACHE.operation_end_time) {
+      tab.querySelector('input[key="operation_end_time_hh"]').value = INFO_CACHE.operation_end_time.slice(0, 2);
+      tab.querySelector('input[key="operation_end_time_mm"]').value = INFO_CACHE.operation_end_time.slice(2, 4);
+    }
+    const operation_wait_time_input = tab.querySelector('input[key="operation_wait_time"]');
+    if (operation_wait_time_input) operation_wait_time_input.value = INFO_CACHE.operation_wait_time || '';
+
+    const data_transfer_time_input = tab.querySelector('input[key="data_transfer_time"]');
+    if (data_transfer_time_input) data_transfer_time_input.value = INFO_CACHE.data_transfer_time || '';
+  }
+
+  popup.orgFoData = parsePopupDataForForceSetting(popup);
 
   const saveBtn = tab.querySelector('.save_btn button[type=submit]');
   saveBtn && saveBtn.addEventListener('click', async (e) => {
     const newData = parsePopupDataForForceSetting(popup);
 
-    const aoBody = findChangedValues(popup.orgOpData.AO, newData.AO);
-    const doBody = findChangedValues(popup.orgOpData.DO, newData.DO);
-    const infoBody = findChangedValues(popup.orgOpData.INFO, newData.INFO);
+    // 유효성 검사
+    const timeRegex = /^([01]\d|2[0-3])[0-5]\d$/;
+    if (!timeRegex.test(newData.INFO.operation_start_time)) {
+      return alert('시작 시간이 잘못되었습니다.\n00시 00분 ~ 23시 59분 사이로 입력해주세요.');
+    }
+    if (!timeRegex.test(newData.INFO.operation_end_time)) {
+      return alert('종료 시간이 잘못되었습니다.\n00시 00분 ~ 23시 59분 사이로 입력해주세요.');
+    }
+
+    if (newData.INFO.operation_wait_time !== '' && (isNaN(newData.INFO.operation_wait_time) || Number(newData.INFO.operation_wait_time) < 0)) {
+      return alert('운영 대기시간은 0 이상의 숫자로 입력해주세요.');
+    }
+    if (newData.INFO.data_transfer_time !== '' && (isNaN(newData.INFO.data_transfer_time) || Number(newData.INFO.data_transfer_time) < 0)) {
+      return alert('데이터 전송주기는 0 이상의 숫자로 입력해주세요.');
+    }
+
+    const aoBody = findChangedValues(popup.orgFoData.AO, newData.AO);
+    const doBody = findChangedValues(popup.orgFoData.DO, newData.DO);
+    const infoBody = findChangedValues(popup.orgFoData.INFO, newData.INFO);
     const isAOChanged = Object.keys(aoBody).length ? true : false;
     const isDOChanged = Object.keys(doBody).length ? true : false;
     const isINFOChanged = Object.keys(infoBody).length ? true : false;
@@ -1494,11 +2593,11 @@ const adjustPopupForceeEvent = (popup) => {
     let state = {
       isAOSuccess: isAOChanged ? false : true,
       isDOSuccess: isDOChanged ? false : true,
-      isINFOSuccess: isDOChanged ? false : true,
+      isINFOSuccess: isINFOChanged ? false : true,
     };
 
     const okAction = () => {
-      if (state.isAOSuccess && state.isDOSuccess) {
+      if (state.isAOSuccess && state.isDOSuccess && state.isINFOSuccess) {
         tab.classList.remove('disabled');
         alert('운전설정 정보가 저장되었습니다.');
       }
@@ -1532,9 +2631,9 @@ const adjustPopupForceeEvent = (popup) => {
     if (isINFOChanged) {
       await outputRequest(
         "INFO",
-        doBody,
+        infoBody,
         () => {
-          state.isDOSuccess = true;
+          state.isINFOSuccess = true;
           okAction();
         },
         restoreAction
@@ -1587,7 +2686,9 @@ const parsePopupDataForAlarmSetting = (popup) => {
       'i5_ph_val', 'i5_cl_val', 'i5_tu_val', 'i5_ec_val', 'i5_water_temp_val',
       'flowmeter_inst_val', 'flowmeter_accum_val', 'evalve_openrate_val',
       'pipe_pressure_val', 'ctrlbox_temp_val', 'driving_emission_val',
-      'driking_water_quality_result', 'virus_inactivation_rate', 'food_poison_level'
+      'driking_water_quality_result', 'virus_inactivation_rate', 'food_poison_level',
+      'disinfection_ct', 'food_poison_index', 'daily_saved_carbon_amount',
+      'daily_cold_water_amount', 'daily_hot_water_amount', 'daily_user_count'
     ].includes(data.alarm_item)
   ) {
     let min = null;
@@ -1636,6 +2737,25 @@ const parsePopupDataForAlarmSetting = (popup) => {
     if (data.alarm_item === 'food_poison_level') {
       min = 0; max = 3;
     }
+    if (data.alarm_item === 'disinfection_ct') {
+      min = 0; max = 655.35;
+    }
+    if (data.alarm_item === 'food_poison_index') {
+      min = 0; max = 100;
+    }
+    if (data.alarm_item === 'daily_saved_carbon_amount') {
+      min = 0; max = 6553.5;
+    }
+    if (data.alarm_item === 'daily_cold_water_amount') {
+      min = 0; max = 6553.5;
+    }
+    if (data.alarm_item === 'daily_hot_water_amount') {
+      min = 0; max = 6553.5;
+    }
+    if (data.alarm_item === 'daily_user_count') {
+      min = 0; max = 65535; typeChecker = isInt;
+    }
+
 
     const validator = (v) => {
       const alarm_item_name = alarm_item_ele.options[alarm_item_ele.selectedIndex].text;
@@ -1693,9 +2813,9 @@ const createAlarmSetting = (popup, alarmListButtonClick) => {
           alarm_delay: data.alarm_delay,
           alarm_free_string: data.alarm_free_string,
           hihi_value: data.hihi_value ?? 0,
-          high_value: data.hihi_value ?? 0,
-          low_value: data.hihi_value ?? 0,
-          lolo_value: data.hihi_value ?? 0,
+          high_value: data.high_value ?? 0,
+          low_value: data.low_value ?? 0,
+          lolo_value: data.lolo_value ?? 0,
         };
         const buttonHTML = `
           <button 
@@ -1712,9 +2832,9 @@ const createAlarmSetting = (popup, alarmListButtonClick) => {
             alarm_delay="${newData.alarm_delay}" 
             alarm_free_string="${newData.alarm_free_string}" 
             hihi_value="${newData.hihi_value}" 
-            high_value="${newData.hihi_value}" 
-            low_value="${newData.hihi_value}" 
-            lolo_value="${newData.hihi_value}"
+            high_value="${newData.high_value}" 
+            low_value="${newData.low_value}" 
+            lolo_value="${newData.lolo_value}"
           >
             <div class="floor title">
               <div key="NO" class="num">0</div>
@@ -1956,28 +3076,28 @@ const ALARM_SETTING_DELT_BTN = `<button key="delete-btn" type="button" class="bt
 const ALARM_SETTING_REGI_BTN = `<button key="regist-btn" type="button" class="btn blue">등록</button>`;
 const ALARM_SETTINGS_INPUT_AO_OBJECT = {
   i5_ph_val: {
-    "hihi-value": () => AO_CACHE.ph_hith_set,
-    "high-value": () => AO_CACHE.ph_hith_set,
-    "low-value": () => AO_CACHE.ph_loth_set,
-    "lolo-value": () => AO_CACHE.ph_loth_set,
+    "hihi-value": () => AO_CACHE.ph_cleaning_high,
+    "high-value": () => AO_CACHE.ph_cleaning_high,
+    "low-value": () => AO_CACHE.ph_cleaning_low,
+    "lolo-value": () => AO_CACHE.ph_cleaning_low,
   },
   i5_cl_val: {
-    "hihi-value": () => AO_CACHE.cl_th_set,
-    "high-value": () => AO_CACHE.cl_th_set,
-    "low-value": () => AO_CACHE.cl_th_set,
-    "lolo-value": () => AO_CACHE.cl_th_set,
+    "hihi-value": () => AO_CACHE.cl_cleaning_high,
+    "high-value": () => AO_CACHE.cl_cleaning_high,
+    "low-value": () => AO_CACHE.cl_cleaning_high,
+    "lolo-value": () => AO_CACHE.cl_cleaning_high,
   },
   i5_tu_val: {
-    "hihi-value": () => AO_CACHE.tu_th_set,
-    "high-value": () => AO_CACHE.tu_th_set,
-    "low-value": () => AO_CACHE.tu_th_set,
-    "lolo-value": () => AO_CACHE.tu_th_set,
+    "hihi-value": () => AO_CACHE.tu_cleaning_high,
+    "high-value": () => AO_CACHE.tu_cleaning_high,
+    "low-value": () => AO_CACHE.tu_cleaning_high,
+    "lolo-value": () => AO_CACHE.tu_cleaning_high,
   },
   i5_ec_val: {
-    "hihi-value": () => AO_CACHE.ec_hith_set,
-    "high-value": () => AO_CACHE.ec_hith_set,
-    "low-value": () => AO_CACHE.ec_loth_set,
-    "lolo-value": () => AO_CACHE.ec_loth_set,
+    "hihi-value": () => AO_CACHE.ec_cleaning_high,
+    "high-value": () => AO_CACHE.ec_cleaning_high,
+    "low-value": () => AO_CACHE.ec_cleaning_low,
+    "lolo-value": () => AO_CACHE.ec_cleaning_low,
   },
 };
 const ALARM_SETTINGS_INPUT_AI_LIST = [
@@ -2343,10 +3463,20 @@ chartState = {
 };
 
 async function fetchChartData(start, end) {
+  // start와 end가 유효한지 확인
+  if (start >= end) {
+    console.warn('Invalid date range: start >= end', { start, end });
+    return [];
+  }
+
   if (start < chartState.currentRange.limitRange.start) {
     console.log('데이터 조회 기간 제한을 초과했습니다.');
     start = chartState.currentRange.limitRange.start;
-    // return [];
+    // start가 여전히 end보다 크거나 같으면 빈 배열 반환
+    if (start >= end) {
+      console.warn('Adjusted start is still >= end', { start, end });
+      return [];
+    }
   }
 
   try {
@@ -2382,8 +3512,8 @@ async function fetchChartData(start, end) {
       i5_ec_val: undefined,
       i5_water_temp_val: undefined,
       flowmeter_inst_val: undefined,
-      disinfection_ct: undefined,
-      food_poison_level: undefined,
+      virus_inactivation_rate: undefined,
+      food_poison_index: undefined,
       daily_saved_carbon_amount: undefined,
       daily_cold_water_amount: undefined,
       daily_hot_water_amount: undefined,
@@ -2409,9 +3539,14 @@ async function fetchChartData(start, end) {
 
       // 새로운 값이 있으면 이전 값 업데이트
       if (analogData) {
+        // SWF 장치 필드명 매핑: i5_watertemp_val -> i5_water_temp_val
+        if (analogData.i5_watertemp_val !== undefined && analogData.i5_water_temp_val === undefined) {
+          analogData.i5_water_temp_val = analogData.i5_watertemp_val;
+        }
+
         Object.keys(analogData).forEach(key => {
           if (key !== 'dt' && analogData[key] !== undefined) {
-            Object.assign(previousValues, analogData[key]);
+            previousValues[key] = analogData[key];
           }
         });
       }
@@ -2482,8 +3617,8 @@ const dataRanges = {
   i5_ec_val: { min: Infinity, max: -Infinity },
   i5_water_temp_val: { min: Infinity, max: -Infinity },
   flowmeter_inst_val: { min: Infinity, max: -Infinity },
-  disinfection_ct: { min: Infinity, max: -Infinity },
-  food_poison_level: { min: Infinity, max: -Infinity },
+  virus_inactivation_rate: { min: Infinity, max: -Infinity },
+  food_poison_index: { min: Infinity, max: -Infinity },
   daily_saved_carbon_amount: { min: Infinity, max: -Infinity },
   daily_cold_water_amount: { min: Infinity, max: -Infinity },
   daily_hot_water_amount: { min: Infinity, max: -Infinity },
@@ -2829,8 +3964,19 @@ const myChart = new Chart(ctx, {
             if (tooltipItem.datasetIndex === 3) value = originalData.i5_ec_val;
             if (tooltipItem.datasetIndex === 4) value = originalData.i5_water_temp_val;
             if (tooltipItem.datasetIndex === 5) value = originalData.flowmeter_inst_val;
-            if (tooltipItem.datasetIndex === 6) value = originalData.disinfection_ct;
-            if (tooltipItem.datasetIndex === 7) value = originalData.food_poison_level;
+            if (tooltipItem.datasetIndex === 6) {
+              // virus_inactivation_rate 값 표시 (소수점 1자리)
+              const virusRate = originalData.virus_inactivation_rate;
+              if (virusRate !== undefined && virusRate !== null) {
+                const formattedValue = virusRate.toFixed(1);
+                // 만족/불만족 표시: 1보다 크면 만족, 1보다 작으면 불만족
+                const status = virusRate >= 1 ? ' (만족)' : ' (불만족)';
+                value = formattedValue + status;
+              } else {
+                value = '--';
+              }
+            }
+            if (tooltipItem.datasetIndex === 7) value = originalData.food_poison_index;
             if (tooltipItem.datasetIndex === 8) value = originalData.daily_saved_carbon_amount;
             if (tooltipItem.datasetIndex === 9) value = originalData.daily_cold_water_amount;
             if (tooltipItem.datasetIndex === 10) value = originalData.daily_hot_water_amount;
@@ -2847,8 +3993,8 @@ const myChart = new Chart(ctx, {
               3: 'i5_ec_val',
               4: 'i5_water_temp_val',
               5: 'flowmeter_inst_val',
-              6: 'disinfection_ct',
-              7: 'food_poison_level',
+              6: 'virus_inactivation_rate',
+              7: 'food_poison_index',
               8: 'daily_saved_carbon_amount',
               9: 'daily_cold_water_amount',
               10: 'daily_hot_water_amount',
@@ -2858,7 +4004,10 @@ const myChart = new Chart(ctx, {
               14: 'i5_cl_cleaning_stts',
             };
 
-            document.querySelector(`label[key=${buttons[tooltipItem.datasetIndex]}] .val`).innerText = value;
+            const labelElement = document.querySelector(`label[key=${buttons[tooltipItem.datasetIndex]}] .val`);
+            if (labelElement) {
+              labelElement.innerText = value;
+            }
 
             return `${tooltipItem.dataset.label} [${value}]`;
           },
@@ -3022,20 +4171,68 @@ const btnLabelUpdate = () => {
       myChart.originalData[myChart.originalData.length - 1].i5_ec_val;
     document.querySelector('label[key=i5_water_temp_val] .val').innerText =
       myChart.originalData[myChart.originalData.length - 1].i5_water_temp_val;
-    document.querySelector('label[key=flowmeter_inst_val] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].flowmeter_inst_val;
-    document.querySelector('label[key=disinfection_ct] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].disinfection_ct;
-    document.querySelector('label[key=food_poison_level] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].food_poison_level;
+    // 유량 표시: 왼쪽 유량 값과 동일하게 표시
+    // 왼쪽에 표시된 실제 값을 읽어서 오른쪽에도 동일하게 표시
+    const flowmeterElement = document.querySelector('label[key=flowmeter_inst_val] .val');
+    if (flowmeterElement) {
+      // 왼쪽 유량 표시 요소에서 실제 표시된 텍스트 가져오기
+      const leftFlowElement = dashboardView.querySelector('[key="i5_sample_water_stts"].cnter_text');
+      if (leftFlowElement && leftFlowElement.textContent && leftFlowElement.textContent !== '--') {
+        // 왼쪽에 표시된 값과 동일하게 표시
+        flowmeterElement.innerText = leftFlowElement.textContent;
+      } else {
+        // 왼쪽에 값이 없으면 DI_CACHE에서 확인
+        if (DI_CACHE.i5_sample_water_stts !== undefined && DI_CACHE.i5_sample_water_stts !== null) {
+          if (DI_CACHE.i5_sample_water_stts === 1 || DI_CACHE.i5_sample_water_stts === true) {
+            flowmeterElement.innerText = 'Normal Flow';
+          } else {
+            flowmeterElement.innerText = 'Check Flow';
+          }
+        } else {
+          // 차트 데이터에서 flowmeter_inst_val 확인
+          const lastData = myChart.originalData[myChart.originalData.length - 1];
+          if (lastData && lastData.flowmeter_inst_val !== undefined && lastData.flowmeter_inst_val !== null) {
+            flowmeterElement.innerText = lastData.flowmeter_inst_val.toFixed(1);
+          } else {
+            flowmeterElement.innerText = '--';
+          }
+        }
+      }
+    }
+    // 소독능 판정 값 표시: virus_inactivation_rate 사용
+    const virusInactivationRateValue = myChart.originalData[myChart.originalData.length - 1].virus_inactivation_rate;
+    const disinfectionElement = document.querySelector('label[key=disinfection_ct] .val');
+    if (disinfectionElement) {
+      if (virusInactivationRateValue !== undefined && virusInactivationRateValue !== null) {
+        // virus_inactivation_rate 값 표시 (소수점 1자리)
+        disinfectionElement.innerText = virusInactivationRateValue.toFixed(1);
+      } else {
+        disinfectionElement.innerText = '--';
+      }
+    }
+    const foodPoisonIndexValue = myChart.originalData[myChart.originalData.length - 1].food_poison_index;
+    const foodPoisonIndexElement = document.querySelector('label[key=food_poison_level] .val');
+    if (foodPoisonIndexElement && foodPoisonIndexValue !== undefined && foodPoisonIndexValue !== null) {
+      foodPoisonIndexElement.innerText = foodPoisonIndexValue.toFixed(2);
+    }
     document.querySelector('label[key=daily_saved_carbon_amount] .val').innerText =
       myChart.originalData[myChart.originalData.length - 1].daily_saved_carbon_amount;
     document.querySelector('label[key=daily_cold_water_amount] .val').innerText =
       myChart.originalData[myChart.originalData.length - 1].daily_cold_water_amount;
     document.querySelector('label[key=daily_hot_water_amount] .val').innerText =
       myChart.originalData[myChart.originalData.length - 1].daily_hot_water_amount;
-    document.querySelector('label[key=daily_user_count] .val').innerText =
-      myChart.originalData[myChart.originalData.length - 1].daily_user_count;
+    const dailyUserCountValue = myChart.originalData[myChart.originalData.length - 1].daily_user_count;
+    const dailyUserCountDisplay = (dailyUserCountValue !== undefined && dailyUserCountValue !== null)
+      ? dailyUserCountValue
+      : 0;
+    const dailyUserCountElement = document.querySelector('label[key=daily_user_count] .val');
+    if (dailyUserCountElement) {
+      const formatter = new Intl.NumberFormat('ko-KR', {
+        maximumFractionDigits: 0,
+        minimumFractionDigits: 0
+      });
+      dailyUserCountElement.innerText = formatter.format(dailyUserCountDisplay);
+    }
     document.querySelector('label[key=i5_sample_water_stts] .val').innerText =
       myChart.originalData[myChart.originalData.length - 1].i5_sample_water_stts ? 'ON' : 'OFF';
     document.querySelector('label[key=i5_tu_cleaning_stts] .val').innerText =
@@ -3060,7 +4257,7 @@ document.querySelector('label[key=i5_tu_val] input').addEventListener('change', 
 document.querySelector('label[key=i5_ec_val] input').addEventListener('change', btnEventGenerator(3));
 document.querySelector('label[key=i5_water_temp_val] input').addEventListener('change', btnEventGenerator(4));
 document.querySelector('label[key=flowmeter_inst_val] input').addEventListener('change', btnEventGenerator(5));
-document.querySelector('label[key=disinfection_ct] input').addEventListener('change', btnEventGenerator(6));
+document.querySelector('label[key=disinfection_ct] input').addEventListener('change', btnEventGenerator(6)); // virus_inactivation_rate 사용
 document.querySelector('label[key=food_poison_level] input').addEventListener('change', btnEventGenerator(7));
 document.querySelector('label[key=daily_saved_carbon_amount] input').addEventListener('change', btnEventGenerator(8));
 document.querySelector('label[key=daily_cold_water_amount] input').addEventListener('change', btnEventGenerator(9));
@@ -3117,12 +4314,12 @@ const previousChartValues = {
   i5_ec_val: undefined,
   i5_water_temp_val: undefined,
   flowmeter_inst_val: undefined,
-  disinfection_ct: undefined,
-  food_poison_level: undefined,
+  virus_inactivation_rate: undefined,
+  food_poison_index: undefined,
   daily_saved_carbon_amount: undefined,
   daily_cold_water_amount: undefined,
   daily_hot_water_amount: undefined,
-  daily_user_count: undefined,
+  daily_user_count: 0,  // 이용자 수는 기본값 0으로 설정
   // DI 데이터
   i5_sample_water_stts: undefined,
   i5_tu_cleaning_stts: undefined,
@@ -3140,10 +4337,31 @@ const addDataToChart = (newData, isRealtime = false) => {
   });
 
   const data = newData.data || newData;
+
+  // SWF 장치 필드명 매핑: i5_watertemp_val -> i5_water_temp_val
+  if (data.i5_watertemp_val !== undefined && data.i5_water_temp_val === undefined) {
+    data.i5_water_temp_val = data.i5_watertemp_val;
+  }
+
+  // 이용자 수 필드 기본값 설정 (데이터가 없을 때 0으로 설정)
+  if (data.daily_user_count === undefined && data.total_user_count === undefined) {
+    data.daily_user_count = 0;
+  } else if (data.daily_user_count === undefined) {
+    data.daily_user_count = data.total_user_count || 0;
+  }
+  if (data.total_user_count === undefined) {
+    data.total_user_count = 0;
+  }
+
   // 이전 값으로 빈 데이터 채우기
   Object.keys(previousChartValues).forEach(key => {
     if (data[key] === undefined) {
-      data[key] = previousChartValues[key];
+      // 이용자 수 필드는 기본값 0 사용
+      if (key === 'daily_user_count' || key === 'total_user_count') {
+        data[key] = 0;
+      } else {
+        data[key] = previousChartValues[key];
+      }
     } else {
       // 새로운 값이 있다면 이전 값 업데이트
       previousChartValues[key] = data[key];
@@ -3264,44 +4482,127 @@ tendencyWatchBtn.addEventListener('click', async (e) => {
 
   myChart.scales.x.options.max = myChart.data.labels.length - 1;
   const { maxLabel } = getMinMaxLabels();
-  await updateChartTimeRange(maxLabel, currentSelectedValue);
+  const hours = typeof currentSelectedValue === 'number' ? currentSelectedValue : parseInt(currentSelectedValue, 10) || 6;
+  await updateChartTimeRange(maxLabel, hours);
   myChart.update();
 });
 
 let currentSelectedValue = null;
-timeLabel.querySelectorAll('.time label input.visually_hidden').forEach(input => {
-  if (input.checked)
-    currentSelectedValue = input.getAttribute('key').toLowerCase().replace('h', '');
 
-  input.addEventListener('change', async (e) => {
-    if (!e.currentTarget.checked) return;
+// timeLabel이 존재하는지 확인
+if (!timeLabel) {
+  console.error('timeLabel element not found');
+} else {
+  const timeInputs = timeLabel.querySelectorAll('.time label input.visually_hidden');
+  console.log('Found time inputs:', timeInputs.length);
 
-    const prevValue = currentSelectedValue;
-    const range = e.currentTarget.getAttribute('key').toLowerCase();
-    const hours = range.replace('h', '');
+  timeInputs.forEach(input => {
+    if (input.checked) {
+      const key = input.getAttribute('key').toLowerCase();
+      currentSelectedValue = parseInt(key.replace('h', ''), 10);
+      console.log('Initial currentSelectedValue:', currentSelectedValue);
+    }
 
-    if (!chartState.tendencyTimeRange.end) return;
-    const result = await updateChartTimeRange(chartState.tendencyTimeRange.end, hours);
-    if (result === false) {
-      const prevInput = timeLabel.querySelector(`input[key="${prevValue}H"]`);
-      if (prevInput) {
-        prevInput.checked = true;
-        currentSelectedValue = prevValue;
+    // change 이벤트와 click 이벤트 모두 처리
+    const handleTimeButtonClick = async (e) => {
+      console.log('Time button clicked:', e.currentTarget.getAttribute('key'));
+
+      // 라디오 버튼이므로 checked 상태를 강제로 설정
+      if (!e.currentTarget.checked) {
+        e.currentTarget.checked = true;
       }
-    } else {
-      currentSelectedValue = hours;
-      myChart.update();
+
+      const prevValue = currentSelectedValue;
+      const range = e.currentTarget.getAttribute('key').toLowerCase();
+      const hours = parseInt(range.replace('h', ''), 10);
+
+      if (isNaN(hours)) {
+        console.error('Invalid hours value:', range);
+        return;
+      }
+
+      // 같은 값이면 업데이트하지 않음
+      if (currentSelectedValue === hours) {
+        console.log('Same value, skipping update');
+        return;
+      }
+
+      // chartState.tendencyTimeRange.end가 없으면 현재 시간을 사용
+      let endTime = chartState.tendencyTimeRange?.end;
+      if (!endTime) {
+        const { maxLabel } = getMinMaxLabels();
+        endTime = maxLabel ? new Date(maxLabel) : new Date();
+        // chartState.tendencyTimeRange 초기화
+        if (!chartState.tendencyTimeRange) {
+          chartState.tendencyTimeRange = {};
+        }
+        chartState.tendencyTimeRange.end = endTime;
+        console.log('Initialized tendencyTimeRange.end:', endTime);
+      }
+
+      console.log('Updating chart time range:', { endTime, hours });
+      const result = await updateChartTimeRange(endTime, hours);
+      if (result === false) {
+        console.error('Failed to update chart time range');
+        // 이전 값 복원: key 속성은 대문자 H를 사용하므로 대문자로 변환
+        const prevKey = prevValue ? `${prevValue}H` : '6H';
+        const prevInput = timeLabel.querySelector(`input[key="${prevKey}"]`);
+        if (prevInput) {
+          prevInput.checked = true;
+          currentSelectedValue = prevValue;
+        }
+      } else {
+        currentSelectedValue = hours;
+        // 다른 라디오 버튼의 checked 상태 업데이트
+        timeInputs.forEach(otherInput => {
+          if (otherInput !== e.currentTarget) {
+            otherInput.checked = false;
+          }
+        });
+        myChart.update();
+        console.log('Chart updated successfully');
+      }
+    };
+
+    input.addEventListener('change', handleTimeButtonClick);
+    // label 요소에도 click 이벤트 추가 (라디오 버튼 클릭 시)
+    const label = input.closest('label');
+    if (label) {
+      label.addEventListener('click', (e) => {
+        console.log('Label clicked:', label.textContent.trim());
+        // 라디오 버튼이 아닌 label을 클릭한 경우
+        if (e.target !== input && e.target !== label.querySelector('.box')) {
+          input.checked = true;
+          // change 이벤트를 수동으로 트리거
+          const changeEvent = new Event('change', { bubbles: true });
+          input.dispatchEvent(changeEvent);
+        }
+      });
+
+      // .box 요소 클릭 시에도 처리
+      const box = label.querySelector('.box');
+      if (box) {
+        box.addEventListener('click', (e) => {
+          console.log('Box clicked:', box.textContent.trim());
+          e.stopPropagation();
+          input.checked = true;
+          // change 이벤트를 수동으로 트리거
+          const changeEvent = new Event('change', { bubbles: true });
+          input.dispatchEvent(changeEvent);
+        });
+      }
     }
   });
-});
+}
 
 const directionArea = timeLabel.querySelector('.direction');
 const directionDate = directionArea.querySelector('.date');
 directionArea.querySelector('.arrow.left_arrow').addEventListener('click', async (e) => {
   if (!(chartState.tendencyTimeRange.start && chartState.tendencyTimeRange.end)) return;
   if (chartState.isLoading) return;
-  let start = chartState.tendencyTimeRange.start - currentSelectedValue * 60 * 60 * 1000;
-  const end = chartState.tendencyTimeRange.end - currentSelectedValue * 60 * 60 * 1000;
+  const hours = typeof currentSelectedValue === 'number' ? currentSelectedValue : parseInt(currentSelectedValue, 10) || 6;
+  let start = chartState.tendencyTimeRange.start - hours * 60 * 60 * 1000;
+  const end = chartState.tendencyTimeRange.end - hours * 60 * 60 * 1000;
 
   if (end < chartState.currentRange.limitRange.start) return;
   if (start < chartState.currentRange.limitRange.start)
@@ -3309,14 +4610,15 @@ directionArea.querySelector('.arrow.left_arrow').addEventListener('click', async
 
   chartToolTipStatus.onLableClick = false;
 
-  await updateChartTimeRange(new Date(end), currentSelectedValue);
+  await updateChartTimeRange(new Date(end), hours);
   myChart.update();
 });
 directionArea.querySelector('.arrow.right_arrow').addEventListener('click', async (e) => {
   if (!(chartState.tendencyTimeRange.start && chartState.tendencyTimeRange.end)) return;
   if (chartState.isLoading) return;
-  const start = chartState.tendencyTimeRange.start - (- currentSelectedValue * 60 * 60 * 1000);
-  let end = chartState.tendencyTimeRange.end - (- currentSelectedValue * 60 * 60 * 1000);
+  const hours = typeof currentSelectedValue === 'number' ? currentSelectedValue : parseInt(currentSelectedValue, 10) || 6;
+  const start = chartState.tendencyTimeRange.start - (- hours * 60 * 60 * 1000);
+  let end = chartState.tendencyTimeRange.end - (- hours * 60 * 60 * 1000);
 
   if (start > chartState.currentRange.limitRange.end) return;
   if (end > chartState.currentRange.limitRange.end)
@@ -3324,7 +4626,7 @@ directionArea.querySelector('.arrow.right_arrow').addEventListener('click', asyn
 
   chartToolTipStatus.onLableClick = false;
 
-  await updateChartTimeRange(new Date(end), currentSelectedValue);
+  await updateChartTimeRange(new Date(end), hours);
   myChart.update();
 });
 const updateChartAspectRatio = () => {
@@ -3418,8 +4720,21 @@ const updateDataRangeText = (startDate, endDate) => {
 };
 
 const updateChartTimeRange = async (end, hours) => {
-  if (chartState.isLoading) return false;
+  if (chartState.isLoading) {
+    console.warn('Chart is already loading, skipping update');
+    return false;
+  }
   chartState.isLoading = true;
+
+  // hours를 숫자로 변환
+  const hoursNum = typeof hours === 'number' ? hours : parseInt(hours, 10);
+  if (isNaN(hoursNum)) {
+    console.error('Invalid hours value in updateChartTimeRange:', hours);
+    chartState.isLoading = false;
+    return false;
+  }
+
+  console.log('updateChartTimeRange called:', { end, hours, hoursNum, labelsLength: myChart.data.labels?.length });
 
   // 로딩 상태 표시
   myChart.data.datasets.forEach(dataset => {
@@ -3427,44 +4742,64 @@ const updateChartTimeRange = async (end, hours) => {
   });
   myChart.update('none');
 
-  const start = new Date(end - hours * 60 * 60 * 1000);
+  const start = new Date(end - hoursNum * 60 * 60 * 1000);
 
   if (start < chartState.currentRange.start) {
     const minDate = new Date(start);
     minDate.setDate(minDate.getDate() - BEFORE_DAY);
     minDate.setHours(0, 0, 0, 0);
 
-    try {
-      // 새로운 데이터 가져오기
-      const newData = await fetchChartData(
+    // minDate가 chartState.currentRange.start보다 작거나 같아야 함
+    const fetchStart = minDate < chartState.currentRange.start ? minDate : chartState.currentRange.start;
+    const fetchEnd = chartState.currentRange.start;
+
+    // fetchStart가 fetchEnd보다 작은지 확인
+    if (fetchStart >= fetchEnd) {
+      console.warn('Invalid fetch range, skipping data fetch:', {
+        fetchStart,
+        fetchEnd,
         minDate,
-        chartState.currentRange.start
-      );
+        currentRangeStart: chartState.currentRange.start,
+        calculatedStart: start
+      });
+    } else {
+      try {
+        // 새로운 데이터 가져오기
+        const newData = await fetchChartData(
+          fetchStart,
+          fetchEnd
+        );
 
-      if (newData.length) {
-        // 시간순 정렬
-        newData.sort((a, b) => new Date(a.lt) - new Date(b.lt));
+        if (newData && newData.length) {
+          // 시간순 정렬
+          newData.sort((a, b) => new Date(a.lt) - new Date(b.lt));
 
-        // 새 데이터 추가
-        let updated = false;
-        for (const data of newData) {
-          if (addDataToChart(data)) {
-            updated = true;
+          // 새 데이터 추가
+          let updated = false;
+          for (const data of newData) {
+            if (addDataToChart(data)) {
+              updated = true;
+            }
+          }
+
+          if (updated) {
+            // 데이터 범위 업데이트
+            chartState.currentRange.start = minDate;
+            myChart.update();
           }
         }
-
-        if (updated) {
-          // 데이터 범위 업데이트
-          chartState.currentRange.start = minDate;
-          myChart.update();
-        }
+      } catch (error) {
+        console.error('과거 데이터 로드 실패:', error);
+        // 에러가 발생해도 계속 진행 (기존 데이터로 표시)
       }
-    } catch (error) {
-      console.error('과거 데이터 로드 실패:', error);
-      return false;
-    } finally {
-
     }
+  }
+
+  // myChart.data.labels가 비어있거나 없으면 실패
+  if (!myChart.data.labels || myChart.data.labels.length === 0) {
+    console.error('Chart labels are empty');
+    chartState.isLoading = false;
+    return false;
   }
 
   let startIndex = myChart.data.labels.findIndex(label => {
@@ -3477,6 +4812,13 @@ const updateChartTimeRange = async (end, hours) => {
   });
   startIndex = startIndex === -1 ? 0 : startIndex;
   endIndex = endIndex === -1 ? myChart.data.labels.length - 1 : endIndex;
+
+  // startIndex와 endIndex가 유효한지 확인
+  if (startIndex < 0 || endIndex < 0 || startIndex > endIndex) {
+    console.error('Invalid index range:', { startIndex, endIndex, labelsLength: myChart.data.labels.length });
+    chartState.isLoading = false;
+    return false;
+  }
 
   myChart.options.scales.x = {
     ...myChart.options.scales.x,
@@ -3496,7 +4838,11 @@ const updateChartTimeRange = async (end, hours) => {
 
   updateDataRangeText(start, end);
   normalizeTrendData(startIndex, endIndex);
-  showTooltipAtIndex(endIndex);
+
+  // endIndex가 유효한지 확인
+  if (endIndex >= 0 && endIndex < myChart.data.labels.length) {
+    showTooltipAtIndex(endIndex);
+  }
 
   // 차트 스타일 복구
   myChart.data.datasets.forEach((dataset, index) => {

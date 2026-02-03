@@ -479,13 +479,13 @@ const currentFilterOption = {
 };
 
 const currentFilterOptionInit = () => {
-  const checkedAlarmLevels = document.querySelectorAll('div.left_area div.box tr input[name=type01]:checked');
+  const checkedAlarmLevels = document.querySelectorAll('div.left_area input[name=type01]:checked');
   const alarmLevels = [];
   for (const checkAlarmLevel of checkedAlarmLevels) {
     const levelKey = checkAlarmLevel.getAttribute('key');
     if (levelKey === 'all') {
       alarmLevels.splice(0, alarmLevels.length);
-      document.querySelectorAll('div.left_area div.box tr input[name=type01]:not([key="all"])').
+      document.querySelectorAll('div.left_area input[name=type01]:not([key="all"])').
         forEach(elementWithoutAll => alarmLevels.push(elementWithoutAll.getAttribute('key')));
       break;
     }
@@ -495,12 +495,12 @@ const currentFilterOptionInit = () => {
   }
 
   const alarmItems = [];
-  const checkedAlarmEvents = document.querySelectorAll('div.left_area div.box tr input[name=type02]:checked');
+  const checkedAlarmEvents = document.querySelectorAll('div.left_area input[name=type02]:checked');
   for (const checkedAlarmEvent of checkedAlarmEvents) {
     alarmItems.push(checkedAlarmEvent.getAttribute('key'));
   }
 
-  const checkedAlarmSystems = document.querySelectorAll('div.left_area div.box tr input[name=type03]:checked');
+  const checkedAlarmSystems = document.querySelectorAll('div.left_area input[name=type03]:checked');
   for (const checkedAlarmSystem of checkedAlarmSystems) {
     alarmItems.push(checkedAlarmSystem.getAttribute('key'));
   }
@@ -533,7 +533,8 @@ const filterSaveAction = (e) => {
 
   }
 
-  currentStatus.keysFilter = Array.from(currentFilterOption.levels.union(currentFilterOption.items));
+  // levels + items 병합 (Set.union 미지원 브라우저 호환)
+  currentStatus.keysFilter = Array.from(new Set([...currentFilterOption.levels, ...currentFilterOption.items]));
   // urlManager.updateUrlParams();
 
   const method = 'POST';
@@ -546,8 +547,16 @@ const filterSaveAction = (e) => {
     },
     body: JSON.stringify(currentStatus.keysFilter)
   })
+    .then((res) => {
+      if (!res.ok) throw new Error('경보 설정 저장에 실패했습니다.');
+      return res.json();
+    })
     .then(() => {
       location.reload();
+    })
+    .catch((err) => {
+      console.error('[alarm] filter save error:', err);
+      alert('경보 항목 설정 저장에 실패했습니다. 다시 시도해 주세요.');
     });
 };
 
@@ -734,9 +743,9 @@ const redirect = (url) => history.replaceState ?
 document.querySelector('button[key="left-refresh"]').addEventListener('click', () => {
   currentURL.searchParams.delete('page');
 
-  const checkedAlarmLevels = document.querySelectorAll('div.left_area div.box tr input[name=type01]:checked');
-  const checkedAlarmEvents = document.querySelectorAll('div.left_area div.box tr input[name=type02]:checked');
-  const checkedAlarmSystems = document.querySelectorAll('div.left_area div.box tr input[name=type03]:checked');
+  const checkedAlarmLevels = document.querySelectorAll('div.left_area input[name=type01]:checked');
+  const checkedAlarmEvents = document.querySelectorAll('div.left_area input[name=type02]:checked');
+  const checkedAlarmSystems = document.querySelectorAll('div.left_area input[name=type03]:checked');
   checkedAlarmLevels.forEach(value => (value.checked = false));
   checkedAlarmEvents.forEach(value => (value.checked = false));
   checkedAlarmSystems.forEach(value => (value.checked = false));

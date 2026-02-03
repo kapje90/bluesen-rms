@@ -1321,13 +1321,13 @@ body.ios-padding .page_name.home_index {
   margin-top: 2.77vw;
 }
 .page_name.data_water .contents .sensor_btn .water_quality_status.status01{
-  background-color: #006DD9;
+  background-color: #006DD9 !important;
 }
 .page_name.data_water .contents .sensor_btn .water_quality_status.status02{
-  background-color: #16A800;
+  background-color: #16A800 !important;
 }
 .page_name.data_water .contents .sensor_btn .water_quality_status.status03{
-  background-color: #EE1C04;
+  background-color: #EE1C04 !important;
 }
 .page_name.data_water .contents .sensor_btn .water_quality_status .left .big_t{
   color: #fff; 

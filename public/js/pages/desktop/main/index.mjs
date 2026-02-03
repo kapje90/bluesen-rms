@@ -15,12 +15,14 @@ const urlManager = {
   getUrlParams() {
     const searchParams = new URLSearchParams(window.location.search);
     const typeList = searchParams.getAll('type');
+    // DISPENSER를 SWF로 변환 (실서버 호환성)
+    const normalizedTypeList = typeList.map(t => t === 'DISPENSER' ? 'SWF' : t);
     return {
       areaFilter: searchParams.get('area') || null,     // 지역 선택
       faultFilter: searchParams.get('fault') === 'true',// 장애 필터
       typeFilter: searchParams.get('type') === 'null' ?
         [] :
-        typeList.length ? typeList : urlManager.DEFAULT_TYPE_LIST,   // 장치 타입
+        normalizedTypeList.length ? normalizedTypeList : urlManager.DEFAULT_TYPE_LIST,   // 장치 타입
     };
   },
 
@@ -67,10 +69,24 @@ const getDateBefore2Hour = () => {
 const getAllDeviceWithSrnAndType = () => {
   const deviceElements = document.querySelectorAll('.table_wrap tr[srn]');
   const srnList = Array.from(deviceElements)
-    .map(element => ({
-      srn: element.getAttribute('srn'),
-      devicetype: element.getAttribute('devicetype'),
-    }));
+    .map(element => {
+      const srn = element.getAttribute('srn');
+      let devicetype = element.getAttribute('devicetype');
+      
+      // SRN이 SWF-로 시작하면 SWF로 변환 (실서버 호환성)
+      if (srn && srn.startsWith('SWF-')) {
+        devicetype = 'SWF';
+      }
+      // DISPENSER도 SWF로 변환
+      else if (devicetype === 'DISPENSER') {
+        devicetype = 'SWF';
+      }
+      
+      return {
+        srn,
+        devicetype,
+      };
+    });
 
   return srnList;
 };
@@ -139,6 +155,10 @@ const tdTypes = {
     TargetDataType.ADS.DI, // pc 통신 상태, 유량 상태
     TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
   ],
+  SWF: [
+    TargetDataType.SWF.DI, // 음수기 디지털 입력 상태
+    TargetDataType.SWF.AI, // 음수기 아날로그 입력 값 (탁도, 잔류염소, pH, 전도도, 수온 등)
+  ],
   UCX: [
     TargetDataType.UCX.DI,
     TargetDataType.UCX.AI,
@@ -161,6 +181,16 @@ socket.on("connect", () => {
 
   for (const device of srnList) {
     const srn = device.srn;
+
+    // 디버깅 로그 (SWF 장치만)
+    if (srn && srn.startsWith('SWF-')) {
+      console.log('[장치 구독] SWF 장치:', {
+        srn,
+        devicetype: device.devicetype,
+        hasTdType: !!tdTypes[device.devicetype],
+        tdType: tdTypes[device.devicetype]
+      });
+    }
 
     if (tdTypes[device.devicetype]) {
       const tdType = tdTypes[device.devicetype];
@@ -236,7 +266,22 @@ class Device {
   getLat() { return parseFloat(this.element.getAttribute("lat")); }
   getLng() { return parseFloat(this.element.getAttribute("lng")); }
   getAddress() { return this._getTextContent('td[key="address"]'); }
-  getDeviceType() { return this.element.getAttribute("deviceType"); }
+  getDeviceType() { 
+    const deviceType = this.element.getAttribute("deviceType");
+    const srn = this.getSrn();
+    
+    // SRN이 SWF로 시작하면 SWF로 처리
+    if (srn && srn.startsWith('SWF-')) {
+      return 'SWF';
+    }
+    
+    // DISPENSER를 SWF로 변환 (실서버 호환성)
+    if (deviceType === 'DISPENSER') {
+      return 'SWF';
+    }
+    
+    return deviceType;
+  }
   isnotLongtimeAgoData() {
     const td = this.element.querySelector('td[key="is_longtime_ago_data"]');
     const div = td.querySelector('div.communication');
@@ -246,6 +291,26 @@ class Device {
   setAiDt(value) { this.element.setAttribute('ai-dt', value); }
   getDiDt() { return Number(this.element.getAttribute("di-dt") || '0'); }
   setDiDt(value) { this.element.setAttribute('di-dt', value); }
+  
+  /**
+   * 화면에 실제로 값이 표시되고 있는지 확인 (SWF 장치용)
+   * @returns {boolean} 값이 표시되고 있으면 true
+   */
+  hasDisplayedValues() {
+    // 주요 필드 중 하나라도 값이 표시되고 있으면 true
+    const keyFields = ['i5_ph_val', 'i5_cl_val', 'i5_tu_val', 'i5_ec_val', 'i5_water_temp_val'];
+    for (const key of keyFields) {
+      const element = this.element.querySelector(`td[key="${key}"]`);
+      if (element) {
+        const text = element.textContent.trim();
+        // '--'가 아니고 비어있지 않으면 값이 표시되고 있는 것으로 판단
+        if (text && text !== '--' && text !== '') {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
   getInnerHtml() { return this.element && this.element.cloneNode(true); }
   getFault() {
     return !this.isnotLongtimeAgoData();
@@ -259,17 +324,104 @@ class Device {
   checkLongtimeAgo() {
     const aiDt = this.getAiDt();
     const diDt = this.getDiDt();
+    const deviceType = this.getDeviceType();
+    const srn = this.getSrn();
+    const isSWF = deviceType === 'SWF' || (srn && srn.startsWith('SWF-'));
+    
+    // 디버깅: 함수 호출 확인
+    if (isSWF) {
+      console.log('[checkLongtimeAgo] 함수 호출됨:', {
+        srn,
+        deviceType,
+        isSWF,
+        hasElement: !!this.element
+      });
+    }
 
     const before2Hour = getDateBefore2Hour();
+    const before2HourTime = before2Hour.getTime(); // Date 객체를 밀리초로 변환
 
     let isConnected = true;
-    if (aiDt < before2Hour && diDt < before2Hour) isConnected = false;
+    
+    // SWF 장치의 경우: AI 데이터가 수신되고 있으면 통신 정상으로 판단
+    if (isSWF) {
+      // SWF 장치의 경우: 값이 표시되면 통신이 정상이라는 의미
+      // 화면에 값이 표시되고 있다면 통신이 정상이라는 사용자 요구사항 반영
+      // 하지만 너무 오래된 데이터는 통신 끊김으로 판단
+      // 3일(72시간) 기준: 데이터가 3일 이내에 수신되었으면 통신 정상
+      const before3Days = Date.now() - (3 * 24 * 60 * 60 * 1000); // 3일(72시간) 전
+      
+      // 화면에 실제로 값이 표시되고 있는지 확인
+      const hasDisplayedValues = this.hasDisplayedValues();
+      
+      if (aiDt === 0 && !hasDisplayedValues) {
+        // 데이터가 한 번도 수신되지 않고 화면에도 값이 없음
+        isConnected = false;
+      } else if (aiDt > 0 && aiDt < before3Days && !hasDisplayedValues) {
+        // 3일 이상 오래된 데이터이고 화면에도 값이 없음
+        isConnected = false;
+      } else if (hasDisplayedValues) {
+        // 화면에 값이 표시되고 있으면 통신 정상 (aiDt가 0이어도)
+        isConnected = true;
+      } else if (aiDt > 0 && aiDt >= before3Days) {
+        // 데이터가 최근 3일 이내에 수신되었으면 통신 정상
+        isConnected = true;
+      } else {
+        // 기타 경우: 통신 정상으로 간주
+        isConnected = true;
+      }
+      
+      // 디버깅 로그
+      console.log('[checkLongtimeAgo] SWF 장치:', {
+        srn,
+        aiDt,
+        before2HourTime,
+        before3Days,
+        isConnected,
+        hasDisplayedValues,
+        aiDtTime: aiDt > 0 ? new Date(aiDt).toLocaleString() : '없음',
+        before2HourTimeTime: new Date(before2HourTime).toLocaleString(),
+        before3DaysTime: new Date(before3Days).toLocaleString(),
+        diffHours: aiDt > 0 ? ((Date.now() - aiDt) / (1000 * 60 * 60)).toFixed(2) : 'N/A'
+      });
+    } else {
+      // 다른 장치(ADS, UCX 등)의 경우: 기존 로직 유지
+      if (aiDt < before2HourTime && diDt < before2HourTime) isConnected = false;
+    }
 
     const td = this.element.querySelector('td[key="is_longtime_ago_data"]');
+    if (!td) {
+      if (isSWF) {
+        console.warn('[checkLongtimeAgo] 통신 상태 td 요소를 찾을 수 없음:', { srn });
+      }
+      return; // 요소가 없으면 종료
+    }
+    
     const div = td.querySelector('div.communication');
+    if (!div) {
+      if (isSWF) {
+        console.warn('[checkLongtimeAgo] 통신 상태 div 요소를 찾을 수 없음:', { srn });
+      }
+      return; // 요소가 없으면 종료
+    }
+    
     div.classList = `in_text communication ${isConnected ? '' : 'deactive'}`;
     const img = div.querySelector('img');
-    img.src = isConnected ? '/images/desktop/icon_spread_green.svg' : '/images/desktop/icon_spread_gray.svg';
+    if (img) {
+      img.src = isConnected ? '/images/desktop/icon_spread_green.svg' : '/images/desktop/icon_spread_gray.svg';
+      
+      if (isSWF) {
+        console.log('[checkLongtimeAgo] 통신 상태 아이콘 업데이트:', {
+          srn,
+          isConnected,
+          iconSrc: img.src
+        });
+      }
+    } else {
+      if (isSWF) {
+        console.warn('[checkLongtimeAgo] 통신 상태 img 요소를 찾을 수 없음:', { srn });
+      }
+    }
 
     document.querySelector('.tab_control div:nth-child(1) .con.type01').textContent =
       countAllRenderedDevices();
@@ -306,58 +458,183 @@ class Device {
    */
   updateAnalogData(data, dt) {
     const parsedDt = this._parseDt(dt);
-    if (parsedDt <= this.getAiDt()) return false;
-    this.setAiDt(parsedDt.getTime());
+    const currentAiDt = this.getAiDt();
+    const srn = this.getSrn();
+    const isSWF = srn && srn.startsWith('SWF-');
+    
+    // 디버깅 로그 (SWF 장치만)
+    if (isSWF) {
+      console.log('[updateAnalogData] 시작:', {
+        srn,
+        parsedDt: parsedDt ? parsedDt.getTime() : null,
+        currentAiDt,
+        willSkip: parsedDt && parsedDt <= currentAiDt,
+        hasData: !!data,
+        dataKeys: data ? Object.keys(data) : []
+      });
+    }
+    
+    // 시간 조건: 이전 시간이면 스킵 (같은 시간은 허용)
+    // 하지만 빈 데이터인 경우는 스킵하지 않고 처리 (데이터 초기화 목적)
+    const isEmptyData = !data || Object.keys(data).length === 0;
+    
+    if (!isEmptyData && parsedDt < currentAiDt) {
+      if (isSWF) {
+        console.warn('[updateAnalogData] 시간 조건으로 스킵:', {
+          srn,
+          parsedDt: parsedDt.getTime(),
+          currentAiDt
+        });
+      }
+      // 시간 조건으로 스킵하더라도 통신 상태는 확인
+      this.checkLongtimeAgo();
+      return false;
+    }
+    
+    // 빈 데이터인 경우에도 시간을 업데이트하지 않음 (중복 업데이트 방지)
+    if (!isEmptyData && parsedDt) {
+      const newAiDt = parsedDt.getTime();
+      this.setAiDt(newAiDt);
+      
+      // 디버깅 로그 (SWF 장치만)
+      if (isSWF) {
+        console.log('[updateAnalogData] aiDt 업데이트:', {
+          srn,
+          oldAiDt: currentAiDt,
+          newAiDt,
+          updated: newAiDt !== currentAiDt
+        });
+      }
+    }
 
     const updateValue = (key, value, fixed = 3) => {
       const targetElement = this.element.querySelector(`td[key="${key}"]`);
       if (targetElement) {
-        targetElement.textContent = isValid(value) && value.toFixed(fixed) || '--';
+        const isValidValue = isValid(value);
+        const displayValue = isValidValue ? value.toFixed(fixed) : '--';
+        targetElement.textContent = displayValue;
+        
+        // 디버깅 로그 (SWF 장치만)
+        if (isSWF) {
+          console.log(`[updateAnalogData] ${key}:`, {
+            srn,
+            key,
+            value,
+            isValidValue,
+            displayValue,
+            foundElement: !!targetElement
+          });
+        }
+      } else {
+        // 디버깅 로그 (SWF 장치만, 요소를 찾지 못한 경우)
+        if (isSWF) {
+          console.warn(`[updateAnalogData] 요소를 찾을 수 없음:`, {
+            srn,
+            key,
+            value,
+            selector: `td[key="${key}"]`
+          });
+        }
       }
     };
+    
+    // 빈 데이터인 경우 경고 로그
+    if (isEmptyData && isSWF) {
+      console.warn('[updateAnalogData] 빈 데이터 수신:', {
+        srn,
+        dt,
+        parsedDt: parsedDt ? parsedDt.getTime() : null
+      });
+      // 빈 데이터는 업데이트하지 않지만 통신 상태는 확인
+      this.checkLongtimeAgo();
+      return false;
+    }
 
-    // ADS
-    if (data.i5_tu_val !== undefined)               // 탁도
-      updateValue('i5_tu_val', data.i5_tu_val);
-    if (data.i5_cl_val !== undefined)               // 잔류염소
-      updateValue('i5_cl_val', data.i5_cl_val);
-    if (data.i5_ph_val !== undefined)               // 수소이온
-      updateValue('i5_ph_val', data.i5_ph_val);
-    if (data.i5_ec_val !== undefined)               // 전기전도도
-      updateValue('i5_ec_val', data.i5_ec_val, 2);
-    if (data.i5_water_temp_val !== undefined)       // 수온
-      updateValue('i5_water_temp_val', data.i5_water_temp_val, 2);
+    // SWF 장치: UCX 형식 필드명을 SWF 형식으로 매핑
+    // 서버에서 UCX 형식(ph_val, cl_val 등)으로 데이터를 보낼 수 있으므로 두 형식 모두 확인
+    if (isSWF) {
+      // pH: UCX 형식 또는 SWF 형식
+      if (data.ph_val !== undefined)               // pH (UCX 형식)
+        updateValue('i5_ph_val', data.ph_val);
+      else if (data.i5_ph_val !== undefined)       // pH (SWF 형식)
+        updateValue('i5_ph_val', data.i5_ph_val);
+      
+      // 잔류염소: UCX 형식 또는 SWF 형식
+      if (data.cl_val !== undefined)               // 잔류염소 (UCX 형식)
+        updateValue('i5_cl_val', data.cl_val);
+      else if (data.i5_cl_val !== undefined)      // 잔류염소 (SWF 형식)
+        updateValue('i5_cl_val', data.i5_cl_val);
+      
+      // 탁도: UCX 형식 또는 SWF 형식
+      if (data.tu_val !== undefined)               // 탁도 (UCX 형식)
+        updateValue('i5_tu_val', data.tu_val);
+      else if (data.i5_tu_val !== undefined)       // 탁도 (SWF 형식)
+        updateValue('i5_tu_val', data.i5_tu_val);
+      
+      // 전기전도도: UCX 형식 또는 SWF 형식
+      if (data.ec_val !== undefined)               // 전기전도도 (UCX 형식)
+        updateValue('i5_ec_val', data.ec_val, 2);
+      else if (data.i5_ec_val !== undefined)       // 전기전도도 (SWF 형식)
+        updateValue('i5_ec_val', data.i5_ec_val, 2);
+      
+      // 수온: UCX 형식 또는 SWF 형식
+      if (data.watertemp_val !== undefined)        // 수온 (UCX 형식)
+        updateValue('i5_water_temp_val', data.watertemp_val, 2);
+      else if (data.i5_watertemp_val !== undefined) // 수온 (SWF 형식)
+        updateValue('i5_water_temp_val', data.i5_watertemp_val, 2);
+      else if (data.i5_water_temp_val !== undefined) // 수온 (ADS 호환 형식)
+        updateValue('i5_water_temp_val', data.i5_water_temp_val, 2);
+    }
+    
+    // ADS 형식 필드명 (SWF가 아닌 경우)
+    if (!isSWF) {
+      if (data.i5_tu_val !== undefined)               // 탁도
+        updateValue('i5_tu_val', data.i5_tu_val);
+      if (data.i5_cl_val !== undefined)               // 잔류염소
+        updateValue('i5_cl_val', data.i5_cl_val);
+      if (data.i5_ph_val !== undefined)               // 수소이온
+        updateValue('i5_ph_val', data.i5_ph_val);
+      if (data.i5_ec_val !== undefined)               // 전기전도도
+        updateValue('i5_ec_val', data.i5_ec_val, 2);
+      // SWF 장치의 수온 필드명: i5_watertemp_val (언더스코어 위치 주의)
+      if (data.i5_watertemp_val !== undefined)        // 수온 (SWF)
+        updateValue('i5_water_temp_val', data.i5_watertemp_val, 2);
+      else if (data.i5_water_temp_val !== undefined)  // 수온 (ADS 호환)
+        updateValue('i5_water_temp_val', data.i5_water_temp_val, 2);
+    }
     if (data.flowmeter_inst_val !== undefined)      // 순시유량
       updateValue('flowmeter_inst_val', data.flowmeter_inst_val);
     if (data.evalve_openrate_val !== undefined)     // 개도율
       updateValue('evalve_openrate_val', data.evalve_openrate_val, 2);
 
-    // 계측기, 추후 확정되면 작업 예정
-    if (data.ph_val !== undefined) {
-      if (data.ph_val !== 0) updateValue('i5_cl_val', data.ph_val);
-      else updateValue('i5_cl_val', '--');
-    }
+    // 계측기, 추후 확정되면 작업 예정 (SWF 장치는 제외)
+    if (!isSWF) {
+      if (data.ph_val !== undefined) {
+        if (data.ph_val !== 0) updateValue('i5_cl_val', data.ph_val);
+        else updateValue('i5_cl_val', '--');
+      }
 
-    if (data.cl_val !== undefined) {
-      if (data.cl_val !== 0) updateValue('i5_ph_val', data.cl_val);
-      else updateValue('i5_ph_val', '--')
-    }
+      if (data.cl_val !== undefined) {
+        if (data.cl_val !== 0) updateValue('i5_ph_val', data.cl_val);
+        else updateValue('i5_ph_val', '--')
+      }
 
-    if (data.tu_val !== undefined) {
-      if (data.tu_val !== 0) updateValue('i5_tu_val', data.tu_val);
-      else updateValue('i5_tu_val', '--');
-    }
+      if (data.tu_val !== undefined) {
+        if (data.tu_val !== 0) updateValue('i5_tu_val', data.tu_val);
+        else updateValue('i5_tu_val', '--');
+      }
 
-    if (data.ec_val !== undefined) {
-      if (data.ec_val !== 0) updateValue('i5_ec_val', data.ec_val, 1);
-      else updateValue('i5_ec_val', '--');
-    }
+      if (data.ec_val !== undefined) {
+        if (data.ec_val !== 0) updateValue('i5_ec_val', data.ec_val, 1);
+        else updateValue('i5_ec_val', '--');
+      }
 
-    // if (data.color_val !== undefined)
-    //   updateValue();
-    if (data.watertemp_val !== undefined) {
-      if (data.watertemp_val !== 0) updateValue('i5_water_temp_val', data.watertemp_val, 2);
-      else updateValue('i5_water_temp_val', '--');
+      // if (data.color_val !== undefined)
+      //   updateValue();
+      if (data.watertemp_val !== undefined) {
+        if (data.watertemp_val !== 0) updateValue('i5_water_temp_val', data.watertemp_val, 2);
+        else updateValue('i5_water_temp_val', '--');
+      }
     }
 
     this.checkLongtimeAgo();
@@ -837,11 +1114,24 @@ const createMap = () => {
     map.relayout();
     getDevices().forEach(device => {
       let isShow = true;
+      const deviceType = device.getDeviceType();
+      
       if (currentStatus.faultFilter && !device.getFault()) isShow = false;
       else if (currentStatus.areaFilter && currentStatus.areaFilter !== device.getCity()) isShow = false;
       else if (!currentStatus.typeFilter.length) isShow = false;
-      else if (currentStatus.typeFilter.length && !currentStatus.typeFilter.includes(device.getDeviceType()))
+      else if (currentStatus.typeFilter.length && !currentStatus.typeFilter.includes(deviceType))
         isShow = false;
+
+      // 디버깅 로그 (SWF 장치만)
+      if (deviceType === 'SWF' || device.getSrn().includes('SWF')) {
+        console.log('[장치 필터링] SWF 장치:', {
+          srn: device.getSrn(),
+          deviceType,
+          typeFilter: currentStatus.typeFilter,
+          includesSWF: currentStatus.typeFilter.includes('SWF'),
+          isShow
+        });
+      }
 
       isShow ? device.show() : device.hide();
     });
@@ -876,14 +1166,105 @@ const checkTimer = setInterval(
     const srns = getAllDeviceWithSrnAndType();
     for (const srn of srns) {
       const device = getDeviceBySrn(srn.srn);
-      device.checkLongtimeAgo();
+      if (device) {
+        device.checkLongtimeAgo();
+      }
     }
     console.log('장치 통신상태 확인 완료');
   },
   10 * 60 * 1000 // 10분
 );
 
+// 초기 로드 시 모든 장치의 통신 상태 확인
+const initializeDeviceCommunicationStatus = () => {
+  console.log('[초기 통신 상태 확인] 함수 시작');
+  
+  const srns = getAllDeviceWithSrnAndType();
+  console.log('[초기 통신 상태 확인] 시작:', { 
+    deviceCount: srns.length,
+    srns: srns.map(s => s.srn)
+  });
+  
+  if (srns.length === 0) {
+    console.warn('[초기 통신 상태 확인] 장치가 없습니다. DOM이 아직 로드되지 않았을 수 있습니다.');
+    return;
+  }
+  
+  let swfCount = 0;
+  let checkedCount = 0;
+  
+  for (const srn of srns) {
+    const device = getDeviceBySrn(srn.srn);
+    if (device) {
+      const deviceType = device.getDeviceType();
+      const deviceSrn = device.getSrn();
+      
+      // SWF 장치 디버깅
+      if (deviceSrn && deviceSrn.startsWith('SWF-')) {
+        swfCount++;
+        console.log('[초기 통신 상태 확인] SWF 장치:', {
+          srn: deviceSrn,
+          deviceType,
+          hasElement: !!device.element,
+          aiDt: device.getAiDt(),
+          hasDisplayedValues: device.hasDisplayedValues ? device.hasDisplayedValues() : '함수 없음'
+        });
+      }
+      
+      try {
+        device.checkLongtimeAgo();
+        checkedCount++;
+      } catch (error) {
+        console.error('[초기 통신 상태 확인] checkLongtimeAgo 오류:', {
+          srn: srn.srn,
+          error: error.message
+        });
+      }
+    } else {
+      console.warn('[초기 통신 상태 확인] 장치를 찾을 수 없음:', srn.srn);
+    }
+  }
+  
+  console.log('[초기 통신 상태 확인] 완료:', {
+    totalDevices: srns.length,
+    swfDevices: swfCount,
+    checkedDevices: checkedCount
+  });
+};
+
 const { map, polygonManager } = createMap();
+
+// 맵 생성 후 초기 통신 상태 확인
+// 여러 방법으로 확실히 실행되도록 보장
+const runInitialCheck = () => {
+  console.log('[초기 통신 상태 확인] 실행 시도:', {
+    readyState: document.readyState,
+    hasTableWrap: !!document.querySelector('.table_wrap'),
+    deviceCount: document.querySelectorAll('.table_wrap tr[srn]').length
+  });
+  
+  try {
+    initializeDeviceCommunicationStatus();
+  } catch (error) {
+    console.error('[초기 통신 상태 확인] 실행 오류:', error);
+  }
+};
+
+// 즉시 실행 시도
+if (document.readyState === 'complete' || document.readyState === 'interactive') {
+  // 이미 로드된 경우 즉시 실행
+  setTimeout(runInitialCheck, 100);
+} else {
+  // 아직 로드 중인 경우 이벤트 리스너 등록
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(runInitialCheck, 100);
+  });
+}
+
+// 추가 안전장치: window.load 이벤트에서도 실행
+window.addEventListener('load', () => {
+  setTimeout(runInitialCheck, 200);
+});
 
 window.addEventListener('resize', (e) => {
   map.relayout();
@@ -894,6 +1275,52 @@ document.querySelector('.top_tab_btn .reduction_map_btn')
     map.setCenter(map.mapOption.center);
     map.setLevel(map.mapOption.level);
   });
+
+// 체크박스 초기 상태 설정 (서버에서 렌더링된 checked 속성과 URL 파라미터 모두 확인)
+const initializeCheckboxes = () => {
+  const typeFilter = currentStatus.typeFilter;
+  
+  document.querySelectorAll('.top_tab_btn .left label input[key]').forEach(element => {
+    const key = element.getAttribute('key');
+    const keySplit = key.split('-');
+    const lastKey = keySplit[keySplit.length - 1];
+    
+    let shouldBeChecked = false;
+    
+    // 1. 서버에서 렌더링된 checked 속성 확인 (우선순위 높음)
+    if (element.hasAttribute('checked')) {
+      shouldBeChecked = true;
+    }
+    // 2. URL 파라미터 기반 확인
+    else if (lastKey === 'ads' && typeFilter.includes('ADS')) {
+      shouldBeChecked = true;
+    } else if (lastKey === 'swf' && typeFilter.includes('SWF')) {
+      shouldBeChecked = true;
+    } else if (lastKey === 'aqua') {
+      // 계측기 체크박스는 UCX_SERIES 중 하나라도 있으면 체크
+      const hasAnyUCX = urlManager.UCX_TYPE_LIST.some(type => typeFilter.includes(type));
+      shouldBeChecked = hasAnyUCX;
+    }
+    
+    element.checked = shouldBeChecked;
+    
+    // 디버깅 로그
+    if (lastKey === 'swf') {
+      console.log('[체크박스 초기화] 음수기:', {
+        key,
+        lastKey,
+        hasCheckedAttr: element.hasAttribute('checked'),
+        typeFilter,
+        includesSWF: typeFilter.includes('SWF'),
+        shouldBeChecked,
+        finalChecked: element.checked
+      });
+    }
+  });
+};
+
+// 페이지 로드 시 체크박스 초기화
+initializeCheckboxes();
 
 document.querySelectorAll('.top_tab_btn .left label input[key]').forEach(element => {
   const getValue = (element) => {
@@ -932,6 +1359,16 @@ document.querySelectorAll('.top_tab_btn .left label input[key]').forEach(element
 
 // 구독된 장치에서 새로운 데이터 수신
 socket.on("deviceData", (data) => {
+  // 디버깅: 모든 deviceData 이벤트 로그
+  if (data.srn && data.srn.startsWith('SWF-')) {
+    console.log('[deviceData 이벤트] SWF 장치:', {
+      srn: data.srn,
+      event: data.event,
+      hasData: !!data.data,
+      dt: data.dt
+    });
+  }
+  
   const device = getDeviceBySrn(data.srn);
   if (!device) {
     console.error(`Device data received without device serial number :`, data);
@@ -939,6 +1376,18 @@ socket.on("deviceData", (data) => {
   }
 
   const deviceType = device.getDeviceType();
+  
+  // 디버깅: deviceType 확인
+  if (data.srn && data.srn.startsWith('SWF-')) {
+    console.log('[deviceData 처리] SWF 장치:', {
+      srn: data.srn,
+      event: data.event,
+      deviceType,
+      isSWF: deviceType === 'SWF',
+      isSWFDI: data.event === TargetDataType.SWF.DI,
+      isSWFAI: data.event === TargetDataType.SWF.AI
+    });
+  }
   if (
     !data.localEvent &&
     device.getDataStatus() !== 'steady' &&
@@ -949,11 +1398,33 @@ socket.on("deviceData", (data) => {
   }
 
   let isUpdate = false;
-  if (data.event === TargetDataType.ADS.DI) {
-    isUpdate = device.updateDigitalData(data.data, data.dt);
+  
+  // deviceType을 먼저 체크하여 올바른 핸들러로 라우팅
+  if (deviceType === 'SWF') {
+    if (data.event === TargetDataType.SWF.DI) {
+      console.log('[SWF 데이터 수신] DI:', { srn: data.srn, data: data.data, dt: data.dt });
+      isUpdate = device.updateDigitalData(data.data, data.dt);
+    }
+    else if (data.event === TargetDataType.SWF.AI) {
+      console.log('[SWF 데이터 수신] AI:', { 
+        srn: data.srn, 
+        data: data.data, 
+        dt: data.dt,
+        dataKeys: data.data ? Object.keys(data.data) : [],
+        dataValues: data.data ? Object.entries(data.data).slice(0, 10) : [], // 처음 10개만
+        dataStringified: data.data ? JSON.stringify(data.data) : 'null'
+      });
+      isUpdate = device.updateAnalogData(data.data, data.dt);
+      console.log('[SWF 데이터 수신] AI 업데이트 결과:', { srn: data.srn, isUpdate });
+    }
   }
-  else if (data.event === TargetDataType.ADS.AI) {
-    isUpdate = device.updateAnalogData(data.data, data.dt);
+  else if (deviceType === 'ADS') {
+    if (data.event === TargetDataType.ADS.DI) {
+      isUpdate = device.updateDigitalData(data.data, data.dt);
+    }
+    else if (data.event === TargetDataType.ADS.AI) {
+      isUpdate = device.updateAnalogData(data.data, data.dt);
+    }
   }
   else if (data.event.startsWith('Alarm/Monitor/')) {
     const rn = data.event.replace('Alarm/Monitor/', '').replace('/recog', '');

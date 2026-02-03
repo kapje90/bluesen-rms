@@ -65,7 +65,33 @@ app.use(helmet({
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(useragent.express());
-app.use(minifyStatic(express.static(path.join(__dirname, '../public'))));
+
+// Static 파일 캐시 제어 미들웨어
+app.use((req, res, next) => {
+  // 개발 환경에서는 모든 요청에 대해 캐시 비활성화
+  if (config.runEnv === 'development') {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('ETag', '');
+    res.removeHeader('Last-Modified');
+  } else {
+    // 프로덕션: HTML, EJS 렌더링된 페이지는 캐시 비활성화
+    if (req.path === '/' || req.path.startsWith('/main') || req.path.startsWith('/device') || req.path.startsWith('/list') || req.path.startsWith('/m/')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+  }
+  next();
+});
+
+app.use(minifyStatic(express.static(path.join(__dirname, '../public'), {
+  // Static 파일 캐시 설정
+  maxAge: config.runEnv === 'development' ? 0 : '1d',
+  etag: config.runEnv !== 'development', // 개발 환경에서는 etag 비활성화
+  lastModified: config.runEnv !== 'development' // 개발 환경에서는 lastModified 비활성화
+})));
 app.use('/manuals/latest', latestManual);
 app.use(deviceRedirect);
 
@@ -90,6 +116,8 @@ app.use(morgan('combined', {
 
 app.set('views', path.join(__dirname, '../views'));
 app.set('view engine', 'ejs');
+// EJS 템플릿 캐시 비활성화 (개발 중 변경사항 즉시 반영)
+app.set('view cache', false);
 
 app.use(slowDown.slowDown({
   windowMs: 60000,

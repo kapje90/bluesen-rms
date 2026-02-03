@@ -24,25 +24,43 @@ const REQUIRED_SUBSCRIPTION_LIST = {
  */
 const parseDigitalHexString = (hexString, FIELD_ORDER) => {
   const result = {};
-  if (hexString.length !== FIELD_ORDER.length * 2) {
-    logger.error('Invalid hex string length : ', hexString.length, FIELD_ORDER.length * 2);
-    return result;
+  const expectedLength = FIELD_ORDER.length * 2;
+  const actualLength = hexString.length;
+
+  // 부분 파싱 지원: 길이가 다르더라도 수신된 데이터만큼만 파싱
+  if (actualLength !== expectedLength) {
+    logger.warn('Partial DI data received', {
+      expected: expectedLength,
+      actual: actualLength,
+      missing: expectedLength - actualLength
+    });
   }
 
-  FIELD_ORDER.forEach((field, index) => {
-    const byteValue = hexString.slice(index * 2, index * 2 + 2);
+  // 실제 수신된 필드만 파싱
+  const availableFields = Math.floor(actualLength / 2);
+  const fieldsToParse = Math.min(availableFields, FIELD_ORDER.length);
+
+  for (let i = 0; i < fieldsToParse; i++) {
+    const byteValue = hexString.slice(i * 2, i * 2 + 2);
 
     if (byteValue === '**') {
-      result[field] = undefined;
-      return;
+      result[FIELD_ORDER[i]] = undefined;
+      continue;
     }
 
     if (byteValue !== '00' && byteValue !== '01') {
-      throw new Error(`Invalid byte value: ${byteValue} at index ${index}`);
+      logger.warn(`Invalid byte value: ${byteValue} at index ${i} for field ${FIELD_ORDER[i]}`);
+      result[FIELD_ORDER[i]] = undefined;
+      continue;
     }
 
-    result[field] = byteValue === '01';
-  });
+    result[FIELD_ORDER[i]] = byteValue === '01';
+  }
+
+  // 누락된 필드는 undefined로 설정
+  for (let i = fieldsToParse; i < FIELD_ORDER.length; i++) {
+    result[FIELD_ORDER[i]] = undefined;
+  }
 
   return result;
 };
@@ -72,51 +90,92 @@ const serializeDigitalHexString = (object, FIELD_ORDER) => {
  * @returns {Object<string, number>}
  */
 const parseAnalogHexString = (hexString, FIELD_ORDER) => {
-  if (typeof value === 'object' && value !== null) return hexString;
+  if (typeof hexString === 'object' && hexString !== null) return hexString;
 
   const result = {};
-  if (hexString.length !== FIELD_ORDER.stringLength) {
-    logger.error('Invalid hex string length : ', hexString.length, FIELD_ORDER.stringLength);
-    return result;
+  const expectedLength = FIELD_ORDER.stringLength;
+  const actualLength = hexString.length;
+
+  // 부분 파싱 지원: 길이가 다르더라도 수신된 데이터만큼만 파싱
+  if (actualLength !== expectedLength) {
+    logger.warn('Partial AI data received', {
+      expected: expectedLength,
+      actual: actualLength,
+      difference: actualLength - expectedLength
+    });
   }
 
   let currentPosition = 0;
 
   for (const field of FIELD_ORDER.fields) {
-    const fieldHexString = hexString.slice(currentPosition, currentPosition + field.bytes * 2);
-    const isMasked = fieldHexString === '*'.repeat(field.bytes * 2);
+    const fieldLength = field.bytes * 2;
+    const fieldEndPosition = currentPosition + fieldLength;
 
-    if (isMasked) {
-      result[field.name] = undefined;
-    } else {
-      if (!/^[0-9A-Fa-f]+$/.test(fieldHexString)) {
-        throw new Error(`Invalid hex value: ${fieldHexString} for field ${field.name}`);
-      }
-
-      const fieldBuffer = Buffer.from(fieldHexString, 'hex');
-      let value;
-
-      switch (field.type) {
-        case 'UINT8':
-          value = fieldBuffer.readUInt8(0);
-          break;
-        case 'UINT16':
-          value = fieldBuffer.readUInt16BE(0);
-          break;
-        case 'UINT32':
-          value = fieldBuffer.readUInt32BE(0);
-          break;
-        case 'INT16':
-          value = fieldBuffer.readInt16BE(0);
-          break;
-        default:
-          throw new Error(`Unknown type: ${field.type}`);
-      }
-
-      result[field.name] = field.scale ? value / field.scale : value;
+    // 수신된 데이터 범위를 벗어나면 중단
+    if (currentPosition >= actualLength) {
+      result[field.name] = null;
+      continue;
     }
 
-    currentPosition += field.bytes * 2;
+    // 필드 데이터가 일부만 수신된 경우
+    if (fieldEndPosition > actualLength) {
+      logger.warn(`Incomplete field data for ${field.name}: expected ${fieldLength} chars, got ${actualLength - currentPosition}`);
+      result[field.name] = null;
+      break; // 이후 필드도 파싱 불가능하므로 중단
+    }
+
+    const fieldHexString = hexString.slice(currentPosition, fieldEndPosition);
+    const isMasked = fieldHexString === '*'.repeat(fieldLength);
+
+    if (isMasked) {
+      result[field.name] = null;
+    } else {
+      if (!/^[0-9A-Fa-f]+$/.test(fieldHexString)) {
+        logger.warn(`Invalid hex value: ${fieldHexString} for field ${field.name}`);
+        result[field.name] = null;
+        currentPosition += fieldLength;
+        continue;
+      }
+
+      try {
+        const fieldBuffer = Buffer.from(fieldHexString, 'hex');
+        let value;
+
+        switch (field.type) {
+          case 'UINT8':
+            value = fieldBuffer.readUInt8(0);
+            break;
+          case 'UINT16':
+            value = fieldBuffer.readUInt16BE(0);
+            break;
+          case 'UINT32':
+            value = fieldBuffer.readUInt32BE(0);
+            break;
+          case 'INT16':
+            value = fieldBuffer.readInt16BE(0);
+            break;
+          default:
+            logger.warn(`Unknown type: ${field.type} for field ${field.name}`);
+            result[field.name] = null;
+            currentPosition += fieldLength;
+            continue;
+        }
+
+        result[field.name] = field.scale ? value / field.scale : value;
+      } catch (error) {
+        logger.warn(`Error parsing field ${field.name}: ${error.message}`);
+        result[field.name] = null;
+      }
+    }
+
+    currentPosition += fieldLength;
+  }
+
+  // 나머지 필드는 undefined로 설정
+  for (const field of FIELD_ORDER.fields) {
+    if (!(field.name in result)) {
+      result[field.name] = null;
+    }
   }
 
   return result;
@@ -222,6 +281,19 @@ const dateTimeStrToDateObj = (str) => {
 const parseHexString = (deviceType, sub, con, isErrKeySetNull = true) => {
   const validation = module.exports[deviceType]?.define?.ValidateSchema?.[sub];
 
+  // SWF AI 디버깅 로그
+  if (deviceType === 'SWF' && sub === 'AI') {
+    logger.warn('parseHexString SWF AI 시작:', {
+      deviceType,
+      sub,
+      conType: typeof con,
+      conLength: typeof con === 'string' ? con.length : 'N/A',
+      conPreview: typeof con === 'string' ? con.substring(0, 100) : con,
+      hasValidation: !!validation,
+      hasRawSchema: !!validation?.rawSchema
+    });
+  }
+
   let data = null;
   if (validation) {
     if (validation.rawSchema) {
@@ -231,9 +303,29 @@ const parseHexString = (deviceType, sub, con, isErrKeySetNull = true) => {
       else
         tmp = parseAnalogHexString(con, validation.rawSchema);
 
+      // SWF AI 디버깅 로그
+      if (deviceType === 'SWF' && sub === 'AI') {
+        logger.warn('parseHexString SWF AI 파싱 후:', {
+          deviceType,
+          sub,
+          tmpType: typeof tmp,
+          tmpKeys: tmp && typeof tmp === 'object' ? Object.keys(tmp) : [],
+          tmpPreview: tmp && typeof tmp === 'object' ? JSON.stringify(tmp).substring(0, 200) : tmp
+        });
+      }
+
       try {
         Joi.assert(tmp, validation.humanSchema, { abortEarly: false });
         data = tmp;
+
+        // SWF AI 디버깅 로그
+        if (deviceType === 'SWF' && sub === 'AI') {
+          logger.warn('parseHexString SWF AI validation 성공:', {
+            deviceType,
+            sub,
+            dataKeys: data && typeof data === 'object' ? Object.keys(data) : []
+          });
+        }
       } catch (err) {
         logger.error('parseHexStringError1', { deviceType, sub, msg: err.message, err: err.stack });
 
@@ -247,6 +339,27 @@ const parseHexString = (deviceType, sub, con, isErrKeySetNull = true) => {
               data[fieldPath] = null;
             }
           });
+
+          // SWF AI 디버깅 로그
+          if (deviceType === 'SWF' && sub === 'AI') {
+            logger.warn('parseHexString SWF AI validation 실패 후 처리:', {
+              deviceType,
+              sub,
+              errorCount: errorDetails.length,
+              dataKeys: data && typeof data === 'object' ? Object.keys(data) : [],
+              dataPreview: data && typeof data === 'object' ? JSON.stringify(data).substring(0, 200) : data
+            });
+          }
+        } else {
+          // SWF AI 디버깅 로그
+          if (deviceType === 'SWF' && sub === 'AI') {
+            logger.warn('parseHexString SWF AI validation 실패, data는 null:', {
+              deviceType,
+              sub,
+              isErrKeySetNull,
+              hasTmp: !!tmp
+            });
+          }
         }
       }
     }

@@ -386,16 +386,18 @@ class RmsAlarmHistoryRepository extends BaseRepository {
       ORDER BY ${sortClause}
       ${pageClause}`;
 
-    const [[countResult], [rows]] = await Promise.all([
+    const [countResult, dataResult] = await Promise.all([
       this._getConn().execute(countQuery, pageClause ? params.slice(0, -2) : params),
       this._getConn().execute(dataQuery, params)
     ]);
 
+    const total = countResult[0][0]?.total || 0;
+
     return {
       page, pageSize,
-      total: countResult[0].total,
-      totalPages: Math.floor(countResult[0].total / pageSize) + 1,
-      rows
+      total: total,
+      totalPages: total > 0 ? Math.ceil(total / (pageSize || 10)) : 1,
+      rows: dataResult[0]
     };
   }
 

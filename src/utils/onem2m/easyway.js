@@ -358,7 +358,7 @@ const getGroupDataWithContent = async (resoureName) => {
  * @returns 
  */
 const getDataByTempGroup = async (someKey, inputMid) => {
-  if (!inputMid.length) return [];
+  if (!Array.isArray(inputMid) || !inputMid.length) return [];
 
   const groupName = `${someKey}+${dateUtil.getPreciseISOString()}`;
   const resourceName = `${config.aeRn}/${groupName}`;

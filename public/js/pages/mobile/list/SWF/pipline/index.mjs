@@ -141,41 +141,97 @@ const updateAnalogData = (data, dt) => {
   updateValue(contents, 'ctrlbox_temp_val', data.ctrlbox_temp_val, 2);        // 온도
   updateValue(contents, 'driving_emission_val', data.driving_emission_val, 2);// 배출량
 
-  updateValue(contents, 'total_saved_carbon_amount', data.total_saved_carbon_amount, 1);// 절감탄소량
   updateValue(contents, 'food_poison_index', data.food_poison_index, 2);// 식중독 지수
 
-  virusInactivationRateEle = contents.querySelector(`[key="virus_inactivation_rate"]`);
-  if (virusInactivationRateEle) {
-    const directEle = virusInactivationRateEle.querySelector('img.direct');
-    const valEle = virusInactivationRateEle.querySelector('div.val');
-    valEle.textContent = getFormatter(1).format(Number(data.virus_inactivation_rate.toFixed(1)))
-    if (data.virus_inactivation_rate >= 1) {
-      directEle.classList = `direct type01`;
-      directEle.src = '/images/mobile/blue_direct.svg';
+  // 절감 탄소량 필드 업데이트 (class="left" 사용) - 데스크탑 버전과 동일
+  const savedCarbonElement = contents.querySelector(`[key="total_saved_carbon_amount"].left`);
+  if (savedCarbonElement) {
+    if (isValid(data.total_saved_carbon_amount)) {
+      const formatter = getFormatter(1);
+      const roundedValue = Number(data.total_saved_carbon_amount.toFixed(1));
+      savedCarbonElement.textContent = formatter.format(roundedValue);
+    } else {
+      savedCarbonElement.textContent = '--';
+    }
+  }
+
+  // 소독능 판정 게이지에 값 표시 (게이지는 key="virus_inactivation_rate" 요소 사용) - 데스크탑 버전과 동일
+  try {
+    const disinfectionGaugeEle = contents.querySelector(`[key="virus_inactivation_rate"]`);
+    if (disinfectionGaugeEle) {
+      const gaugeValEle = disinfectionGaugeEle.querySelector('div.val');
+      const gaugeDirectEle = disinfectionGaugeEle.querySelector('img.direct');
+      
+      // virus_inactivation_rate 값 표시 (우선순위 높음)
+      if (gaugeValEle) {
+        if (data.virus_inactivation_rate !== undefined && typeof data.virus_inactivation_rate === 'number' && !isNaN(data.virus_inactivation_rate)) {
+          // virus_inactivation_rate 값 표시 (소수점 1자리)
+          gaugeValEle.textContent = getFormatter(1).format(Number(data.virus_inactivation_rate.toFixed(1)));
+          
+          // virus_inactivation_rate 값에 따라 게이지 방향 설정 (만족/불만족)
+          // 값이 1보다 크면 만족, 1보다 작으면 불만족
+          if (gaugeDirectEle) {
+            if (data.virus_inactivation_rate >= 1) {
+              gaugeDirectEle.className = 'direct type01';
+              gaugeDirectEle.src = '/images/mobile/blue_direct.svg';
+            } else {
+              gaugeDirectEle.className = 'direct type02';
+              gaugeDirectEle.src = '/images/mobile/red_direct.svg';
+            }
+          }
+        }
+        // disinfection_ct 값 표시 (virus_inactivation_rate가 없을 때만, 하위 호환성)
+        else if (data.disinfection_ct !== undefined && typeof data.disinfection_ct === 'number' && !isNaN(data.disinfection_ct)) {
+          // disinfection_ct 값 표시 (정수로 표시)
+          const disinfectionValue = Math.round(data.disinfection_ct);
+          gaugeValEle.textContent = disinfectionValue.toString();
+          
+          // disinfection_ct 값에 따라 게이지 방향 설정 (만족/불만족)
+          if (gaugeDirectEle) {
+            if (data.disinfection_ct >= 12) {
+              gaugeDirectEle.className = 'direct type01';
+              gaugeDirectEle.src = '/images/mobile/blue_direct.svg';
+            } else {
+              gaugeDirectEle.className = 'direct type02';
+              gaugeDirectEle.src = '/images/mobile/red_direct.svg';
+            }
+          }
+        }
+      }
+    }
+  } catch (error) {
+    console.error('소독능 판정 게이지 업데이트 오류:', error);
+  }
+
+  // 식중독 지수 등급 표시 (food_poison_level) - 데스크탑 버전과 동일
+  // 0: 관심, 1: 경고, 2: 주의, 3: 위험
+  const foodPoisonLevelEle = contents.querySelector(`img[key="food_poison_level"]`);
+  if (foodPoisonLevelEle && data.food_poison_level !== undefined && data.food_poison_level !== null) {
+    const level = Math.floor(data.food_poison_level);
+    if (level === 0) {
+      // 관심
+      foodPoisonLevelEle.className = 'direct type01';
+      foodPoisonLevelEle.src = '/images/mobile/blue_direct.svg';
+    }
+    else if (level === 1) {
+      // 경고
+      foodPoisonLevelEle.className = 'direct type03';
+      foodPoisonLevelEle.src = '/images/mobile/orange_direct.svg';
+    }
+    else if (level === 2) {
+      // 주의
+      foodPoisonLevelEle.className = 'direct type02';
+      foodPoisonLevelEle.src = '/images/mobile/green_direct.svg';
+    }
+    else if (level === 3) {
+      // 위험
+      foodPoisonLevelEle.className = 'direct type04';
+      foodPoisonLevelEle.src = '/images/mobile/red_direct.svg';
     }
     else {
-      directEle.classList = `direct type02`;
-      directEle.src = '/images/mobile/red_direct.svg';
-    }
-    
-    foodPoisonLevelEle = contents.querySelector(`img[key="food_poison_level"]`);
-    if (foodPoisonLevelEle) {
-      if (data.virus_inactivation_rate === 0) {
-        foodPoisonLevelEle.classList = 'direct type01';
-        foodPoisonLevelEle.src = '/images/mobile/blue_direct.svg';
-      }
-      if (data.virus_inactivation_rate === 1) {
-        foodPoisonLevelEle.classList = 'direct type02';
-        foodPoisonLevelEle.src = '/images/mobile/green_direct.svg';
-      }
-      if (data.virus_inactivation_rate === 2) {
-        foodPoisonLevelEle.classList = 'direct type03';
-        foodPoisonLevelEle.src = '/images/mobile/orange_direct.svg';
-      }
-      if (data.virus_inactivation_rate === 3) {
-        foodPoisonLevelEle.classList = 'direct type04';
-        foodPoisonLevelEle.src = '/images/mobile/red_direct.svg';
-      }
+      // 정의되지 않은 값
+      foodPoisonLevelEle.className = 'direct type01';
+      foodPoisonLevelEle.src = '/images/mobile/blue_direct.svg';
     }
   }
 

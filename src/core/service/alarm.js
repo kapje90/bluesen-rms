@@ -48,7 +48,8 @@ class AlarmService {
 
     if (recive.err) return [];
 
-    return recive["m2m:uril"];
+    const uril = recive["m2m:uril"];
+    return Array.isArray(uril) ? uril : [];
   }
 
   /**
@@ -95,6 +96,7 @@ class AlarmService {
 
     const now = new Date();
     let start = new Date(new Date(now).setMonth(now.getMonth() - month));
+
     let end = now;
     if (startMonth) start = new Date(startMonth);
     if (endMonth) end = new Date(endMonth);
@@ -449,11 +451,11 @@ class AlarmService {
             let duration_time = null;
             if (alarm.cin.con.alarm_duration_time) {
               duration_time = alarm.cin.con.alarm_duration_time;
-              
+
               const hours = duration_time.slice(0, -4);
               const minutes = duration_time.slice(-4, -2);
               const seconds = duration_time.slice(-2);
-              
+
               duration_time = `${hours}:${minutes}:${seconds}`;
             }
 
@@ -510,11 +512,11 @@ class AlarmService {
     let duration_time = null;
     if (alarm.alarm_duration_time) {
       duration_time = alarm.alarm_duration_time;
-      
+
       const hours = duration_time.slice(0, -4);
       const minutes = duration_time.slice(-4, -2);
       const seconds = duration_time.slice(-2);
-      
+
       duration_time = `${hours}:${minutes}:${seconds}`;
     }
     let is_event = false;

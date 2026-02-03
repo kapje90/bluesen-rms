@@ -23,7 +23,16 @@ class DeviceService {
   }
 
   async getDeviceListWithUtils(uIdx, type_name = undefined) {
-    const deviceList = await this.#device.findListWithTypeNameByUIdx(uIdx, type_name) || [];
+    let deviceList = [];
+    if (Array.isArray(type_name)) {
+      // 여러 타입에 대해 병렬로 조회 후 합침
+      const results = await Promise.all(type_name.map(type => this.#device.findListWithTypeNameByUIdx(uIdx, type)));
+      deviceList = results.flat();
+      // 중복 제거 (필요한 경우)
+      deviceList = Array.from(new Map(deviceList.map(item => [item.srn, item])).values());
+    } else {
+      deviceList = await this.#device.findListWithTypeNameByUIdx(uIdx, type_name) || [];
+    }
     const cityList = new Set();
     const srnToTypeObj = Object.fromEntries(
       deviceList.map(value => {
@@ -100,13 +109,13 @@ class DeviceService {
       return await deviceRep.updateDevice(
         device.idx,
         {
-          srn, 
+          srn,
           type: device.type,
-          city, 
-          address, 
-          lat, 
-          lng, 
-          install_dt, 
+          city,
+          address,
+          lat,
+          lng,
+          install_dt,
           extra_json: typeof extra_json === "string" ? extra_json : JSON.stringify(extra_json)
         }
       );

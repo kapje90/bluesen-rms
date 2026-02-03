@@ -27,6 +27,15 @@ const csrfDeviceControlMiddleware = requireAccessToken({
   csrf: true,
   permissions: ['DEVICE_MANAGEMENT']
 });
+const csrfForceSettingMiddleware = requireAccessToken({
+  csrf: true,
+  permissions: ['FORCE_SETTINGS']
+});
+
+const deviceControlMiddleware = requireAccessToken({
+  permissions: ['DEVICE_MANAGEMENT']
+});
+
 
 router.route('/SWF')
   .post(
@@ -34,10 +43,20 @@ router.route('/SWF')
     validateSchema(SWFDeviceDTO.manage.SWFDeviceCreateRequestDTO),
     DevicesControllers.SWF.device.createDevice
   ) // SWF 장치 추가
-  .get((req, res) => { next(); }); // SWF 장치 목록
+  .get(
+    deviceControlMiddleware,
+    (req, res, next) => {
+      req.query.dt = 'SWF';
+      next();
+    },
+    DevicesControllers.getDevices
+  ); // SWF 장치 목록
 
 router.route('/SWF/:deviceSrn')
-  .get((req, res, next) => { next(); }) // 장치 정보(여기에 가능한 커맨드도 보내야함)
+  .get(
+    deviceControlMiddleware,
+    DevicesControllers.SWF.device.getDevice
+  ) // 장치 정보(여기에 가능한 커맨드도 보내야함)
   .put(
     csrfDeviceControlMiddleware,
     validateSchema(SWFDeviceDTO.manage.SWFDeviceUpdateRequestDTO),
@@ -116,7 +135,8 @@ router.route('/SWF/:deviceSrn/AO')
     validateSchema(SWFDeviceDTO.control.SWFDevicAORequestDTO),
     DevicesControllers.SWF.aodo.createAO
   );
-  
+
+// INFO route update
 router.route('/SWF/:deviceSrn/INFO')
   .post(
     csrfValveControlMiddleware,

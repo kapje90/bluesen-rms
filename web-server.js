@@ -1,5 +1,6 @@
 process.env.SERVER_NAME = 'web-server';
 
+const fs = require('fs');
 const http = require('http');
 const https = require('https');
 const cluster = require('cluster');
@@ -81,11 +82,13 @@ process.on('SIGTERM', async () => {
 });
 
 process.on('uncaughtException', async (err) => {
+  console.error('[web-server] uncaughtException:', err?.message ?? err);
   await processCleanup();
   process.exit(1);
 });
 
 process.on('unhandledRejection', async (reason, promise) => {
+  console.error('[web-server] unhandledRejection:', reason);
   await processCleanup();
   process.exit(1);
 });
@@ -99,6 +102,7 @@ createServers()
     });
   })
   .catch(async (err) => {
+    console.error('[web-server] startup error:', err?.message ?? err);
     logger.error(err);
     await processCleanup();
     process.exit(1);

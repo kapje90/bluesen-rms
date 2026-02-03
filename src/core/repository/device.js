@@ -22,18 +22,18 @@ class RmsDeviceRepository extends BaseRepository {
    * @param {Object<string, any>} extra_json 
    */
   static validateExtraByType(typeName, extra_json) {
-    if(['UCX', 'P2', 'P3'].includes(typeName.toUpperCase())) {
-      if(extra_json['sensor_no'] && extra_json['protocol_version']) {
+    if (['UCX', 'P2', 'P3'].includes(typeName.toUpperCase())) {
+      if (extra_json['sensor_no'] && extra_json['protocol_version']) {
         return {
           sensor_no: parseInt(extra_json['sensor_no']),
           protocol_version: extra_json['protocol_version'],
         }
       }
-      
+
       return false
     }
     else {
-      if(Object.keys(extra_json) > 0)
+      if (Object.keys(extra_json) > 0)
         return false
 
       return {}
@@ -96,7 +96,7 @@ class RmsDeviceRepository extends BaseRepository {
    * @param {Partial<RmsDeviceObject>} updateData 업데이트할 데이터
    */
   updateDevice(idx, updateData) {
-    const validatedData = RmsDevice.validate(updateData);
+    const validatedData = RmsDevice.validateUpdate(updateData);
 
     const updateFields = [];
     const params = [];
@@ -260,16 +260,22 @@ class RmsDeviceRepository extends BaseRepository {
     const [rows] = await this._getConn().execute(query, [srn, uIdx]);
 
     if (rows[0]) {
+      // SRN 기반 타입 보정: SRN이 'SWF-'로 시작하면 type_name을 'SWF'로 변경
+      let type_name = rows[0].type_name;
+      if (rows[0].srn && rows[0].srn.startsWith('SWF-')) {
+        type_name = 'SWF';
+      }
+
       return {
         idx: rows[0].idx,
         srn: rows[0].srn,
         type: rows[0].type,
-        type_name: rows[0].type_name,
+        type_name,
         city: rows[0].city,
         address: rows[0].address,
         lat: rows[0].lat,
         lng: rows[0].lng,
-        extra_json: rows[0].extra_json,
+        extra_json: rows[0].extra_json ? JSON.parse(rows[0].extra_json) : {},
         install_dt: rows[0].install_dt,
         created_dt: rows[0].created_dt,
         updated_dt: rows[0].updated_dt,
@@ -334,7 +340,7 @@ class RmsDeviceRepository extends BaseRepository {
    *  lng: number
    * }>>}
    */
-  async findListWithTypeNameByUIdx(uIdx, type_name=undefined) {
+  async findListWithTypeNameByUIdx(uIdx, type_name = undefined) {
     this.validatePositiveInteger(uIdx, 'uIdx');
 
     let query = `
@@ -351,25 +357,39 @@ class RmsDeviceRepository extends BaseRepository {
       JOIN rms_device d ON du.d_idx = d.idx
       JOIN rms_device_type t ON d.type = t.idx
       WHERE du.u_idx = ?`;
-      const params = [uIdx];
+    const params = [uIdx];
 
-      if(type_name !== undefined) {
+    if (type_name !== undefined) {
+      // SWF 타입의 경우: SRN이 'SWF-'로 시작하는 장치도 포함
+      if (type_name === 'SWF') {
+        query += ` AND (t.name = ? OR d.srn LIKE ?)`
+        params.push(type_name, 'SWF-%')
+      } else {
         query += ` AND t.name = ?`
         params.push(type_name)
       }
+    }
 
     const [rows] = await this._getConn().execute(query, params);
 
-    return rows.map((value) => ({
-      type_name: value.type_name,
-      type_description: value.type_description,
-      srn: value.srn,
-      city: value.city,
-      address: value.address,
-      lat: value.lat,
-      lng: value.lng,
-      extra_json: value.extra_json,
-    }));
+    return rows.map((value) => {
+      // SRN 기반 타입 보정: SRN이 'SWF-'로 시작하면 type_name을 'SWF'로 변경
+      let type_name = value.type_name;
+      if (value.srn && value.srn.startsWith('SWF-')) {
+        type_name = 'SWF';
+      }
+
+      return {
+        type_name,
+        type_description: value.type_description,
+        srn: value.srn,
+        city: value.city,
+        address: value.address,
+        lat: value.lat,
+        lng: value.lng,
+        extra_json: value.extra_json,
+      };
+    });
   }
 
   /**
@@ -504,21 +524,54 @@ class RmsDeviceRepository extends BaseRepository {
     // SRN 검색 조건
     if (searchParams.srn) {
       const { error, value } = this.srnSchema.validate(searchParams.srn);
-      if (!error) {
-        conditions.push('d.srn LIKE ?');
-        params.push(`%${value}%`);
+      if (!error && value && value.trim()) {
+        // 정확한 일치 검색 (선택박스에서 선택한 경우)
+        conditions.push('d.srn = ?');
+        params.push(value.trim());
+      } else if (error) {
+        logger.warn('[findListWithTypeNamePaginated] SRN 검증 실패:', {
+          srn: searchParams.srn,
+          error: error.message
+        });
       }
     }
 
     // Type name 검색 조건
     if (searchParams.type) {
-      Joi.assert(
-        searchParams.type,
-        Joi.string().max(50),
-        'type must be a string with maximum length of 50'
-      );
-      conditions.push('t.name = ?');
-      params.push(`${searchParams.type}`);
+      let typeStr = String(searchParams.type).trim();
+      try {
+        typeStr = decodeURIComponent(typeStr);
+      } catch (e) {
+        // 이미 디코딩되었거나 디코딩 실패 시 원본 사용
+      }
+
+      if (typeStr) {
+        if (typeStr === '_NONE_') {
+          // 선택된 장치 타입이 없는 경우: 결과 없음
+          conditions.push('1 = 0');
+        } else {
+          // 콤마로 분리하여 처리
+          const types = typeStr.split(',').map(t => t.trim()).filter(t => t.length > 0);
+
+          if (types.length > 0) {
+            const validTypes = [];
+            types.forEach(t => {
+              try {
+                Joi.assert(t, Joi.string().max(50));
+                validTypes.push(t);
+              } catch (e) {
+                logger.warn('[findListWithTypeNamePaginated] Type 항목 검증 실패:', { type: t, error: e.message });
+              }
+            });
+
+            if (validTypes.length > 0) {
+              const placeholders = validTypes.map(() => '?').join(',');
+              conditions.push(`t.name IN (${placeholders})`);
+              params.push(...validTypes);
+            }
+          }
+        }
+      }
     }
 
     // User Index 검색 조건
@@ -608,6 +661,12 @@ class RmsDeviceRepository extends BaseRepository {
 
     const queryParams = [...params, pageSize, offset];
     const countParams = [...params];
+
+    logger.info('[findListWithTypeNamePaginated] 검색 조건:', {
+      conditions,
+      params: queryParams.slice(0, -2), // pageSize, offset 제외
+      whereClause
+    });
 
     const [rows, [countResult]] = await Promise.all([
       this._getConn().execute(query, queryParams),

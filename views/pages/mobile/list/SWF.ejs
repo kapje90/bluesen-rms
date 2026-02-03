@@ -15,7 +15,11 @@
 <body class="device_<%=title%>">
 
 	<!-- 상단 헤더 start-->
-	<%- include('../../../include/mobile/top-header') %>
+	<% 
+		// 헤더 표시용 제목 설정 (displayTitle이 있으면 사용, 없으면 title 사용)
+		const headerTitle = typeof displayTitle !== 'undefined' ? displayTitle : title;
+	%>
+	<%- include('../../../include/mobile/top-header', { title: headerTitle }) %>
 	<!-- 상단 헤더 end-->
 
 	<!-- 장치 리스트 start -->
@@ -63,7 +67,30 @@
 				>
 					<div class="tit">
 						<div class="text">
-							<%=device.extra_json.device_name%>
+							<% 
+								// 장치 별칭 우선 표시, 없으면 address, 그래도 없으면 SRN 표시
+								let displayName = device.srn; // 기본값: SRN
+								
+								// extra_json이 문자열인 경우 파싱 시도
+								let extraJson = device.extra_json;
+								if (typeof extraJson === 'string') {
+									try {
+										extraJson = JSON.parse(extraJson);
+									} catch (e) {
+										extraJson = {};
+									}
+								} else if (!extraJson || typeof extraJson !== 'object') {
+									extraJson = {};
+								}
+								
+								// 우선순위: extra_json.device_name > address > srn
+								if (extraJson && extraJson.device_name && typeof extraJson.device_name === 'string' && extraJson.device_name.trim()) {
+									displayName = extraJson.device_name.trim();
+								} else if (device.address && typeof device.address === 'string' && device.address.trim()) {
+									displayName = device.address.trim();
+								}
+							%>
+							<%=displayName%>
 						</div>
 						<div class="state">
 							<div key="is_longtime_ago_data" class="sq disorder"><img src="/images/mobile/icon_spread_gray.svg" alt=""></div>
