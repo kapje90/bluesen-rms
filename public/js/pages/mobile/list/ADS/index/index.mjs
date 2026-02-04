@@ -19,6 +19,9 @@ const contents = document.getElementById('contents');
 
 const srn = getMobileDeviceSrnByUrl();
 
+/** 마지막 수신 데이터(DI 또는 AI) 시각 - 데스크톱과 동일 기준으로 표시용 */
+let lastReceivedDataDt = 0;
+
 const tdType = [
   TargetDataType.ADS.DI, // 유량, 탁도, 세정 상태
   TargetDataType.ADS.AI, // 탁도, 염소, 이온, 수온, 전기전도 값
@@ -88,8 +91,7 @@ const updateAnalogData = (data, dt) => {
   updateValue(contents, 'i5_ec_val', data.i5_ec_val); // 전기전도도
   updateValue(contents, 'i5_water_temp_val', data.i5_water_temp_val); // 수온
 
-  document.getElementById('data-refresh-date').textContent =
-    parsedDt.toLocaleString('sv').replace(/[-]/g, '.').replace(/[,]/g, '');
+  updateLastReceivedTimeDisplay(parsedDt);
 
   return true;
 };
@@ -156,7 +158,22 @@ const updateDigitalData = (data, dt) => {
   updateCleaner(contents, 'i5_tu_cleaning_stts', data.i5_tu_cleaning_stts);
   // 잔류염소세정
   updateCleaner(contents, 'i5_cl_cleaning_stts', data.i5_cl_cleaning_stts);
+
+  updateLastReceivedTimeDisplay(parsedDt);
 };
+
+/**
+ * 마지막 수신 데이터(DI 또는 AI) 시각으로 하단 시간 표시 갱신.
+ * DI/AI 중 더 최신 dt일 때만 갱신하여 데스크톱과 동일 기준 유지.
+ * @param {Date} parsedDt
+ */
+function updateLastReceivedTimeDisplay(parsedDt) {
+  const t = parsedDt.getTime();
+  if (t <= lastReceivedDataDt) return;
+  lastReceivedDataDt = t;
+  const el = document.getElementById('data-refresh-date');
+  if (el) el.textContent = parsedDt.toLocaleString('sv').replace(/[-]/g, '.').replace(/[,]/g, '');
+}
 
 /**
  * 세정시작 버튼

@@ -23,6 +23,11 @@ const REQUIRED_SUBSCRIPTION_LIST = {
  * @returns {Object<string, boolean>}
  */
 const parseDigitalHexString = (hexString, FIELD_ORDER) => {
+  if (typeof hexString !== 'string') {
+    logger.warn('parseDigitalHexString received invalid input', { type: typeof hexString, value: hexString });
+    return {};
+  }
+
   const result = {};
   const expectedLength = FIELD_ORDER.length * 2;
   const actualLength = hexString.length;
@@ -91,6 +96,11 @@ const serializeDigitalHexString = (object, FIELD_ORDER) => {
  */
 const parseAnalogHexString = (hexString, FIELD_ORDER) => {
   if (typeof hexString === 'object' && hexString !== null) return hexString;
+
+  if (typeof hexString !== 'string') {
+    logger.warn('parseAnalogHexString received invalid input', { type: typeof hexString, value: hexString });
+    return {};
+  }
 
   const result = {};
   const expectedLength = FIELD_ORDER.stringLength;

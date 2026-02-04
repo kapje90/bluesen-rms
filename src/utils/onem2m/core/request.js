@@ -62,6 +62,7 @@ const request = async (url, method, requestId = null, origin = null, ty = null, 
           });
         }
         else {
+          console.error(`[OneM2M Request Fail] ${option.method} ${option.url} - ${error.code}`, error);
           resolve({
             err: {
               data: error.code

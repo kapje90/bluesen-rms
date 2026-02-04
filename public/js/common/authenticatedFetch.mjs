@@ -98,8 +98,25 @@ export const authenticatedFetch = async (url, options = {}) => {
       const response = await fetch(url, optionsCopy);
 
       if (response.status === 401) {
-        const data = await response.json();
-        if (['ERR_MDD_JWT_001', 'ERR_SRV_AUTH_012', 'ERR_SRV_AUTH_014', 'ERR_SRV_AUTH_016'].includes(data.code)) {
+        let data = null;
+        try {
+          data = await response.clone().json();
+        } catch (err) {
+          data = null;
+        }
+
+        const refreshableCodes = new Set([
+          'ERR_MDD_JWT_001',
+          'ERR_SRV_AUTH_012',
+          'ERR_SRV_AUTH_014',
+          'ERR_SRV_AUTH_016',
+          // 토큰/CSRF 불일치로 간헐적 401 발생 시 재시도
+          'ERR_SRV_AUTH_009',
+          'ERR_SRV_AUTH_013',
+        ]);
+
+        const shouldRefresh = !data || refreshableCodes.has(data.code);
+        if (shouldRefresh) {
           if (retries === maxRetries) {
             throw new Error('Max retries reached. Authentication failed.');
           }

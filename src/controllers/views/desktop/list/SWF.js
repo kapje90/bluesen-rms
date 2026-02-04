@@ -14,6 +14,7 @@ const DeviceService = require('../../../../core/service/device');
 const AlarmService = require('../../../../core/service/alarm');
 
 const onem2m = require('../../../../utils/onem2m');
+const config = require('../../../../../config');
 
 module.exports = wrapAsyncDBController(async (req, res) => {
   const { deviceSrn } = req.params;
@@ -57,6 +58,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       prevDevice,
       device,
       nextDevice,
+      version: config.version,
     }
   );
 }, false);

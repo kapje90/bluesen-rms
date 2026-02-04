@@ -492,10 +492,14 @@ class Device {
     }
     
     // 빈 데이터인 경우에도 시간을 업데이트하지 않음 (중복 업데이트 방지)
+    // 이미 유효한 값이 있을 때 2시간보다 오래된 dt로 덮어쓰지 않음 → 2시간 녹색 유지
     if (!isEmptyData && parsedDt) {
       const newAiDt = parsedDt.getTime();
-      this.setAiDt(newAiDt);
-      
+      const twoHoursAgo = Date.now() - (2 * 60 * 60 * 1000);
+      const mayUpdate = newAiDt > currentAiDt && (currentAiDt === 0 || newAiDt > twoHoursAgo);
+      if (mayUpdate) {
+        this.setAiDt(newAiDt);
+      }
       // 디버깅 로그 (SWF 장치만)
       if (isSWF) {
         console.log('[updateAnalogData] aiDt 업데이트:', {
@@ -653,8 +657,14 @@ class Device {
    */
   updateDigitalData(data, dt) {
     const parsedDt = this._parseDt(dt);
-    if (parsedDt <= this.getDiDt()) return false;
-    this.setDiDt(parsedDt.getTime());
+    if (!parsedDt) return false;
+    const currentDiDt = this.getDiDt();
+    if (parsedDt <= currentDiDt) return false;
+    const newDiDt = parsedDt.getTime();
+    const twoHoursAgo = Date.now() - (2 * 60 * 60 * 1000);
+    if (currentDiDt === 0 || newDiDt > twoHoursAgo) {
+      this.setDiDt(newDiDt);
+    }
 
     // Flow 상태 업데이트
     if (data.i5_sample_water_stts !== undefined) {

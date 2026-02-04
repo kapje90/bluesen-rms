@@ -1,6 +1,7 @@
 const Joi = require('joi');
 
 const logger = require('../../../../logger');
+const lastReceivedStore = require('../../lastReceivedStore');
 
 const bluesen = require('../../../utils/bluesen');
 const onem2m = require('../../../utils/onem2m/core');
@@ -131,6 +132,13 @@ const getAlarmMonitoringRoomId = (userIdx) => `USERS/${userIdx}/AlarmMonitoring`
  * @returns 
  */
 const createDataResponse = (event, srn, data, dt, st) => { return { event, srn, data, dt, st }; };
+
+/** AI/DI 수신 시 통신 아이콘 2시간 녹색 유지용 저장 (페이지 재진입 시 복원) */
+const updateLastReceivedIfData = (srn, tdType, dt) => {
+  if (!srn || !dt) return;
+  const isData = tdType === 'DI' || tdType === 'AI' || tdType.endsWith('/DI') || tdType.endsWith('/AI');
+  if (isData && !String(tdType).startsWith('Info/Request')) lastReceivedStore.set(srn, dt);
+};
 
 /**
  * 
@@ -399,6 +407,7 @@ const _dataSend = async (socket, cache, srn, tdType, typeName) => {
           afterConversion: JSON.stringify(convertedData).substring(0, 200)
         });
 
+        updateLastReceivedIfData(srn, tdType, convertedResponse.dt);
         socket.emit(SEND_EVENT_NAME, convertedResponse);
         return;
       }
@@ -420,6 +429,7 @@ const _dataSend = async (socket, cache, srn, tdType, typeName) => {
       });
     }
 
+    updateLastReceivedIfData(srn, tdType, cacheResp.dt);
     socket.emit(SEND_EVENT_NAME, cacheResp);
   } else {
     // Info/Request 타입 캐시 미발견
@@ -1041,6 +1051,7 @@ const _dataSend = async (socket, cache, srn, tdType, typeName) => {
       });
     }
 
+    updateLastReceivedIfData(srn, tdType, response.dt);
     socket.emit(SEND_EVENT_NAME, response);
   }
 };

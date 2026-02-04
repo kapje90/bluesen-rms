@@ -386,7 +386,10 @@ const getDataByTempGroup = async (someKey, inputMid) => {
  * @param {string} s 
  * @returns 
  */
-const parseDateTime = s => new Date(s.replace(/^(\d{4})(\d{2})(\d{2})[T]?(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6Z'));
+const parseDateTime = s => {
+  if (typeof s !== 'string') return new Date(0);
+  return new Date(s.replace(/^(\d{4})(\d{2})(\d{2})[T]?(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:$6Z'));
+};
 
 /**
  * Date 객체를 onem2m 시간 문자열로 변환

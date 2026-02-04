@@ -2,6 +2,7 @@ const { wrapAsyncDBController } = require('../../../middleware/asyncWrapper');
 const { errors } = require('../../../utils/response');
 
 const config = require('../../../../config');
+const lastReceivedStore = require('../../../messaging/lastReceivedStore');
 
 const RmsUserRepository = require('../../../core/repository/user');
 const RmsPermissionsRepository = require('../../../core/repository/permissions');
@@ -63,6 +64,8 @@ module.exports = wrapAsyncDBController(async (req, res) => {
 
     alarmList[item.device_srn].push(item.created_dt.toISOString());
   }
+  const lastReceivedBySrn = lastReceivedStore.getAll();
+
   res.render(
     'pages/desktop/main',
     {
@@ -76,6 +79,7 @@ module.exports = wrapAsyncDBController(async (req, res) => {
       alarmList,
       recogCount,
       startDate,
+      lastReceivedBySrn: lastReceivedBySrn || {},
       KAKAO_MAP_API_KEY: config.KAKAO_MAP_API_KEY,
     }
   );

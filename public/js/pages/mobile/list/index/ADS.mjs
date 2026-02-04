@@ -186,8 +186,14 @@ class Device {
    */
   updateAnalogData(data, dt) {
     const parsedDt = this._parseDt(dt);
-    if (parsedDt <= this.getAiDt()) return false;
-    this.setAiDt(parsedDt.getTime());
+    if (!parsedDt) return false;
+    const currentAiDt = this.getAiDt();
+    if (parsedDt <= currentAiDt) return false;
+    const newAiDt = parsedDt.getTime();
+    const twoHoursAgo = Date.now() - (2 * 60 * 60 * 1000);
+    if (currentAiDt === 0 || newAiDt > twoHoursAgo) {
+      this.setAiDt(newAiDt);
+    }
 
     if (data === null) {
       openFailPop(`${this.getSrn()}장치로부터 잘못된 형식의 아날로그 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.`)
@@ -222,8 +228,14 @@ class Device {
    */
   updateDigitalData(data, dt) {
     const parsedDt = this._parseDt(dt);
-    if (parsedDt <= this.getDiDt()) return false;
-    this.setDiDt(parsedDt.getTime());
+    if (!parsedDt) return false;
+    const currentDiDt = this.getDiDt();
+    if (parsedDt <= currentDiDt) return false;
+    const newDiDt = parsedDt.getTime();
+    const twoHoursAgo = Date.now() - (2 * 60 * 60 * 1000);
+    if (currentDiDt === 0 || newDiDt > twoHoursAgo) {
+      this.setDiDt(newDiDt);
+    }
 
     if (data === null) {
       openFailPop(`${this.getSrn()}장치로부터 잘못된 형식의 디지털 입력을 수신 받아 표시할 수 없는 데이터가 존재합니다.`)
@@ -517,6 +529,17 @@ const checkTimer = setInterval(
 );
 
 const { map, markerManager } = createMap();
+
+// 페이지 로드 시 서버에서 내려준 마지막 수신 시각(ai-dt/di-dt)으로 통신 아이콘 초기 상태 적용
+const initializeDeviceCommunicationStatus = () => {
+  const srns = getAllDeviceSrns();
+  for (const srn of srns) {
+    const device = getDeviceBySrn(srn);
+    if (device) device.checkLongtimeAgo();
+  }
+};
+initializeDeviceCommunicationStatus();
+
 const type02Button = document.querySelector('.page_name.home_list .top_control .right_a > button.type02');
 const contents_map = document.querySelector('.page_name.home_list .con_list.map');
 const contents_text = document.querySelector('.page_name.home_list .con_list.text');

@@ -235,6 +235,8 @@
               lng="<%=device.lng%>" 
               deviceType="<%=device.type_name%>"
               data-status="problem"
+              ai-dt="<%= (typeof lastReceivedBySrn !== 'undefined' && lastReceivedBySrn[device.srn]) ? lastReceivedBySrn[device.srn] : 0 %>"
+              di-dt="<%= (typeof lastReceivedBySrn !== 'undefined' && lastReceivedBySrn[device.srn]) ? lastReceivedBySrn[device.srn] : 0 %>"
             >
               <td key="address" class="borderLN in_text position_td padding_left">
                 <button type="button" class="plus_minus_btn" role="button" aria-expanded="true">
@@ -289,6 +291,8 @@
               lng="<%=childDevice.lng%>" 
               deviceType="<%=childDevice.type_name%>"
               data-status="problem"
+              ai-dt="<%= (typeof lastReceivedBySrn !== 'undefined' && lastReceivedBySrn[childDevice.srn]) ? lastReceivedBySrn[childDevice.srn] : 0 %>"
+              di-dt="<%= (typeof lastReceivedBySrn !== 'undefined' && lastReceivedBySrn[childDevice.srn]) ? lastReceivedBySrn[childDevice.srn] : 0 %>"
             >
               <td key="address" class="borderLN in_text position_td padding_left">
                 <%=childExtraJson.device_name || childDevice.address%>
@@ -333,6 +337,8 @@
               lng="<%=device.lng%>" 
               deviceType="<%=device.type_name%>"
               data-status="problem"
+              ai-dt="<%= (typeof lastReceivedBySrn !== 'undefined' && lastReceivedBySrn[device.srn]) ? lastReceivedBySrn[device.srn] : 0 %>"
+              di-dt="<%= (typeof lastReceivedBySrn !== 'undefined' && lastReceivedBySrn[device.srn]) ? lastReceivedBySrn[device.srn] : 0 %>"
             >
               <td key="address" class="borderLN in_text position_td">
                 <% if (device.type_name === 'SWF' && extraJson && extraJson.device_name) { %>

@@ -104,6 +104,7 @@
 									<select name="instrument_type" required="required">
 										<option value="None">선택</option>
 										<option value="Aqua2000-i5">Aqua2000-i5</option>
+										<option value="Aqua2000-Tu90+c">Aqua2000-Tu90+c</option>
 									</select>
 								</div>
 							</li>
@@ -204,7 +205,21 @@
 						<div class="box">
 							<div class="title">장치타입</div>
 							<div class="cont">
-								<div class="chk_wrap">
+								<div class="input_wrap" style="position: relative;">
+									<button type="button" id="device-type-toggle-btn"
+										style="width: 100%; height: 100%; padding: 0 13px; font-size: 15px; color: #222; text-align: left; background: #fff; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+										<span style="color: #344a9a; font-size: 13.3333px;">전체</span>
+										<img src="/images/desktop/icon_select_arrow_black.svg" alt=""
+											style="width: 10px; transition: transform 0.3s; margin-right: -5px;">
+									</button>
+								</div>
+								<div id="device-type-checkbox-container" class="chk_wrap" style="
+									display: none; 
+									margin-top: 10px; 
+									padding: 10px; 
+									border: 1px solid #eee; 
+									border-radius: 4px; 
+									background: #fff;">
 									<% const selectedTypes=targetDeviceType ? targetDeviceType.split(',') : null; %>
 										<% for(const deviceType of deviceTypes) { %>
 											<div class="item">
@@ -220,6 +235,30 @@
 											</div>
 											<% } %>
 								</div>
+								<script>
+									(function () {
+										const toggleBtn = document.getElementById('device-type-toggle-btn');
+										const container = document.getElementById('device-type-checkbox-container');
+										const arrow = toggleBtn.querySelector('img');
+
+										if (toggleBtn && container) {
+											toggleBtn.addEventListener('click', (e) => {
+												e.preventDefault();
+												e.stopPropagation();
+												const isHidden = container.style.display === 'none';
+												container.style.display = isHidden ? 'block' : 'none';
+												if (arrow) arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+											});
+
+											document.addEventListener('click', (e) => {
+												if (!toggleBtn.contains(e.target) && !container.contains(e.target)) {
+													container.style.display = 'none';
+													if (arrow) arrow.style.transform = 'rotate(0deg)';
+												}
+											});
+										}
+									})();
+								</script>
 							</div>
 						</div>
 						<div class="box">

@@ -1,4 +1,5 @@
 const config = require('../../../../../config');
+const lastReceivedStore = require('../../../../messaging/lastReceivedStore');
 
 const { wrapAsyncDBController } = require('../../../../middleware/asyncWrapper');
 const RmsDeviceRepository = require('../../../../core/repository/device');
@@ -77,10 +78,12 @@ const ListByADS = wrapAsyncDBController(async (req, res) => {
   const { deviceList, cityList } = await deviceService.getDeviceListWithUtils(
     req.user.id, 'ADS'
   );
+  const lastReceivedBySrn = lastReceivedStore.getAll() || {};
 
   res.render('pages/mobile/list/ADS', {
     deviceList,
     cityList,
+    lastReceivedBySrn,
     title: 'ADS',
     showTopHeaderRight: false,
     bottomTabbarTargetOn: 'main',

@@ -49,11 +49,24 @@ const ERROR_CODES = {
   ),
 };
 
+// Helper for safe date stringification
+const toValidDateISO = (d) => {
+  if (!d) return undefined;
+  const date = new Date(d);
+  if (isNaN(date.getTime())) {
+    logger.warn(`[toValidDateISO] Invalid Date input: ${d}`);
+    return undefined;
+  }
+  return onem2m.stringfyDateTime(date);
+};
+
 const getLastAI = wrapAsyncDBController(async (req, res, next) => {
   try {
     const { deviceSrn } = req.params;
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    if (!device) throw new errors.NotFoundError('Device not found');
 
     // SRN 기반 타입 보정: SRN이 'SWF-'로 시작하면 type_name을 'SWF'로 강제 설정
     if (device.srn && device.srn.startsWith('SWF-')) {
@@ -84,6 +97,8 @@ const getLastDI = wrapAsyncDBController(async (req, res, next) => {
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
 
+    if (!device) throw new errors.NotFoundError('Device not found');
+
     // SRN 기반 타입 보정: SRN이 'SWF-'로 시작하면 type_name을 'SWF'로 강제 설정
     if (device.srn && device.srn.startsWith('SWF-')) {
       device.type_name = 'SWF';
@@ -109,9 +124,12 @@ const getLastDI = wrapAsyncDBController(async (req, res, next) => {
 
 const getAI = wrapAsyncDBController(async (req, res, next) => {
   try {
+    logger.warn(`[getAI] Query Params:`, req.query);
     const { deviceSrn } = req.params;
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
+
+    if (!device) throw new errors.NotFoundError('Device not found');
 
     // SRN 기반 타입 보정: SRN이 'SWF-'로 시작하면 type_name을 'SWF'로 강제 설정
     if (device.srn && device.srn.startsWith('SWF-')) {
@@ -123,8 +141,8 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
 
     const { start, end } = req.query;
 
-    const ms = start ? onem2m.stringfyDateTime(start) : undefined;
-    const us = end ? onem2m.stringfyDateTime(end) : undefined;
+    const ms = toValidDateISO(start);
+    const us = toValidDateISO(end);
 
     const [aiResponse, firstRecive, lastRecive] = await Promise.all([
       onem2m.fetchAllOnem2mData(
@@ -136,25 +154,34 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
           us
         },
         (response) => {
-          return response['m2m:rsp']?.['m2m:cin'] ?? [];
+          const list = response['m2m:rsp']?.['m2m:cin'];
+          return Array.isArray(list) ? list : (list ? [list] : []);
         },
         (accumulated, cinList) => {
-          const parsed = cinList.map(cin => ({
-            dt: onem2m.parseDateTime(cin.lt),
-            data: bluesen.parseAnalogHexString(
-              cin.con,
-              bluesen.SWF.define.ValidateSchema.AI.rawSchema
-            )
-          }));
-          return [...accumulated, ...parsed];
+          if (!Array.isArray(cinList)) return accumulated;
+          const parsed = cinList.map(cin => {
+            try {
+              return {
+                dt: onem2m.parseDateTime(cin.lt),
+                data: bluesen.parseAnalogHexString(
+                  cin.con,
+                  bluesen.SWF.define.ValidateSchema.AI.rawSchema
+                )
+              };
+            } catch (e) {
+              logger.warn(`getAI map error`, e);
+              return null;
+            }
+          }).filter(item => item !== null);
+          return accumulated.concat(parsed);
         }
       ),
       onem2m.core.get(`${deviceSrn}/AI/ol`),
       onem2m.core.get(`${deviceSrn}/AI/la`),
     ]);
-    if (aiResponse.err && aiResponse.err.status !== 404) throw ERROR_CODES.GET_LIST_AI_FAIL;
-    if (firstRecive.err && firstRecive.err.status !== 404) throw ERROR_CODES.GET_LIST_AI_FAIL;
-    if (lastRecive.err && lastRecive.err.status !== 404) throw ERROR_CODES.GET_LIST_AI_FAIL;
+    if (aiResponse.err && aiResponse.err.status !== 404) logger.warn('[getAI] aiResponse Error:', aiResponse.err);
+    if (firstRecive.err && firstRecive.err.status !== 404) logger.warn('[getAI] firstRecive Error:', firstRecive.err);
+    if (lastRecive.err && lastRecive.err.status !== 404) logger.warn('[getAI] lastRecive Error:', lastRecive.err);
 
     if (aiResponse.err || firstRecive.err || lastRecive.err) {
       return res.success(
@@ -174,8 +201,8 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
       {
         data: aiResponse,
         limitRange: {
-          start: onem2m.parseDateTime(firstRecive['m2m:cin'].lt),
-          end: onem2m.parseDateTime(lastRecive['m2m:cin'].lt),
+          start: onem2m.parseDateTime(firstRecive['m2m:cin']?.lt || ''),
+          end: onem2m.parseDateTime(lastRecive['m2m:cin']?.lt || ''),
         }
       }
     );
@@ -191,6 +218,7 @@ const getAI = wrapAsyncDBController(async (req, res, next) => {
 
 const getDI = wrapAsyncDBController(async (req, res, next) => {
   try {
+    logger.warn(`[getDI] Query Params:`, req.query);
     const { deviceSrn } = req.params;
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
@@ -205,8 +233,8 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
 
     const { start, end } = req.query;
 
-    const ms = start ? onem2m.stringfyDateTime(start) : undefined;
-    const us = end ? onem2m.stringfyDateTime(end) : undefined;
+    const ms = toValidDateISO(start);
+    const us = toValidDateISO(end);
 
     const [aiResponse, firstRecive, lastRecive] = await Promise.all([
       onem2m.fetchAllOnem2mData(
@@ -218,25 +246,34 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
           us
         },
         (response) => {
-          return response['m2m:rsp']?.['m2m:cin'] ?? [];
+          const list = response['m2m:rsp']?.['m2m:cin'];
+          return Array.isArray(list) ? list : (list ? [list] : []);
         },
         (accumulated, cinList) => {
-          const parsed = cinList.map(cin => ({
-            dt: onem2m.parseDateTime(cin.lt),
-            data: bluesen.parseDigitalHexString(
-              cin.con,
-              bluesen.SWF.define.ValidateSchema.DI.rawSchema
-            )
-          }));
-          return [...accumulated, ...parsed];
+          if (!Array.isArray(cinList)) return accumulated;
+          const parsed = cinList.map(cin => {
+            try {
+              return {
+                dt: onem2m.parseDateTime(cin.lt),
+                data: bluesen.parseDigitalHexString(
+                  cin.con,
+                  bluesen.SWF.define.ValidateSchema.DI.rawSchema
+                )
+              };
+            } catch (e) {
+              logger.warn(`getDI map error`, e);
+              return null;
+            }
+          }).filter(item => item !== null);
+          return accumulated.concat(parsed);
         }
       ),
       onem2m.core.get(`${deviceSrn}/DI/ol`),
       onem2m.core.get(`${deviceSrn}/DI/la`),
     ]);
-    if (aiResponse.err && aiResponse.err.status !== 404) throw ERROR_CODES.GET_LIST_DI_FAIL;
-    if (firstRecive.err && firstRecive.err.status !== 404) throw ERROR_CODES.GET_LIST_DI_FAIL;
-    if (lastRecive.err && lastRecive.err.status !== 404) throw ERROR_CODES.GET_LIST_DI_FAIL;
+    if (aiResponse.err && aiResponse.err.status !== 404) logger.warn('[getDI] aiResponse Error:', aiResponse.err);
+    if (firstRecive.err && firstRecive.err.status !== 404) logger.warn('[getDI] firstRecive Error:', firstRecive.err);
+    if (lastRecive.err && lastRecive.err.status !== 404) logger.warn('[getDI] lastRecive Error:', lastRecive.err);
 
     if (aiResponse.err || firstRecive.err || lastRecive.err) {
       return res.success(
@@ -256,8 +293,8 @@ const getDI = wrapAsyncDBController(async (req, res, next) => {
       {
         data: aiResponse,
         limitRange: {
-          start: onem2m.parseDateTime(firstRecive['m2m:cin'].lt),
-          end: onem2m.parseDateTime(lastRecive['m2m:cin'].lt),
+          start: onem2m.parseDateTime(firstRecive['m2m:cin']?.lt || ''),
+          end: onem2m.parseDateTime(lastRecive['m2m:cin']?.lt || ''),
         }
       }
     );
@@ -278,12 +315,16 @@ const mergeAndFlattenTimeSeriesData = (aiResponse, diResponse) => {
   const timeSet = new Set();
 
   aiResponse.forEach(item => {
+    // Safety check for item.dt
+    if (!item.dt || typeof item.dt.toISOString !== 'function') return;
     const timeStr = item.dt.toISOString();
     aiMap.set(timeStr, item.data);
     timeSet.add(timeStr);
   });
 
   diResponse.forEach(item => {
+    // Safety check for item.dt
+    if (!item.dt || typeof item.dt.toISOString !== 'function') return;
     const timeStr = item.dt.toISOString();
     diMap.set(timeStr, item.data);
     timeSet.add(timeStr);
@@ -350,6 +391,7 @@ const mergeAndFlattenTimeSeriesData = (aiResponse, diResponse) => {
 
 const getAIDI = wrapAsyncDBController(async (req, res, next) => {
   try {
+    logger.warn(`[getAIDI] Query Params:`, req.query);
     const { deviceSrn } = req.params;
     const deviceRep = new DeviceRepository(req.dbConn);
     const device = await deviceRep.findWithTypeNameBySrnAndUIdx(deviceSrn, req.user.id);
@@ -364,8 +406,8 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
 
     const { start, end, mode = 'api', format = 'xlsx' } = req.query;
 
-    const ms = start ? onem2m.stringfyDateTime(start) : undefined;
-    const us = end ? onem2m.stringfyDateTime(end) : undefined;
+    const ms = toValidDateISO(start);
+    const us = toValidDateISO(end);
 
     const [aiResponse, aiFirstReceive, aiLastReceive] = await Promise.all([
       onem2m.fetchAllOnem2mData(
@@ -377,17 +419,26 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
           us
         },
         (response) => {
-          return response['m2m:rsp']?.['m2m:cin'] ?? [];
+          const list = response['m2m:rsp']?.['m2m:cin'];
+          return Array.isArray(list) ? list : (list ? [list] : []);
         },
         (accumulated, cinList) => {
-          const parsed = cinList.map(cin => ({
-            dt: onem2m.parseDateTime(cin.lt),
-            data: bluesen.parseAnalogHexString(
-              cin.con,
-              bluesen.SWF.define.ValidateSchema.AI.rawSchema
-            )
-          }));
-          return [...accumulated, ...parsed];
+          if (!Array.isArray(cinList)) return accumulated;
+          const parsed = cinList.map(cin => {
+            try {
+              return {
+                dt: onem2m.parseDateTime(cin.lt),
+                data: bluesen.parseAnalogHexString(
+                  cin.con,
+                  bluesen.SWF.define.ValidateSchema.AI.rawSchema
+                )
+              };
+            } catch (e) {
+              logger.warn(`getAIDI AI map error`, e);
+              return null;
+            }
+          }).filter(item => item !== null);
+          return accumulated.concat(parsed);
         }
       ),
       onem2m.core.get(`${deviceSrn}/AI/ol`),
@@ -404,33 +455,33 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
           us
         },
         (response) => {
-          return response['m2m:rsp']?.['m2m:cin'] ?? [];
+          const list = response['m2m:rsp']?.['m2m:cin'];
+          return Array.isArray(list) ? list : (list ? [list] : []);
         },
         (accumulated, cinList) => {
-          const parsed = cinList.map(cin => ({
-            dt: onem2m.parseDateTime(cin.lt),
-            data: bluesen.parseDigitalHexString(
-              cin.con,
-              bluesen.SWF.define.ValidateSchema.DI.rawSchema
-            )
-          }));
-          return [...accumulated, ...parsed];
+          if (!Array.isArray(cinList)) return accumulated;
+          const parsed = cinList.map(cin => {
+            try {
+              return {
+                dt: onem2m.parseDateTime(cin.lt),
+                data: bluesen.parseDigitalHexString(
+                  cin.con,
+                  bluesen.SWF.define.ValidateSchema.DI.rawSchema
+                )
+              };
+            } catch (e) {
+              logger.warn(`getAIDI DI map error`, e);
+              return null;
+            }
+          }).filter(item => item !== null);
+          return accumulated.concat(parsed);
         }
       ),
       onem2m.core.get(`${deviceSrn}/DI/ol`),
       onem2m.core.get(`${deviceSrn}/DI/la`),
     ]);
 
-    const hasSeriousErr = (aiResponse.err && aiResponse.err.status !== 404) ||
-      (aiFirstReceive.err && aiFirstReceive.err.status !== 404) ||
-      (aiLastReceive.err && aiLastReceive.err.status !== 404) ||
-      (diResponse.err && diResponse.err.status !== 404) ||
-      (diFirstReceive.err && diFirstReceive.err.status !== 404) ||
-      (diLastReceive.err && diLastReceive.err.status !== 404);
 
-    if (hasSeriousErr) {
-      throw ERROR_CODES.GET_LIST_AI_DI_FAIL;
-    }
 
     if (mode === 'download') {
       const downloadService = new DownloadService();
@@ -541,17 +592,17 @@ const getAIDI = wrapAsyncDBController(async (req, res, next) => {
       SUCCESS_CODE.LIST_AIDI,
       {
         ai: {
-          data: aiResponse,
+          data: aiResponse || [],
           limitRange: {
-            start: onem2m.parseDateTime(aiFirstReceive['m2m:cin'].lt),
-            end: onem2m.parseDateTime(aiLastReceive['m2m:cin'].lt),
+            start: onem2m.parseDateTime(aiFirstReceive && aiFirstReceive['m2m:cin']?.lt || ''),
+            end: onem2m.parseDateTime(aiLastReceive && aiLastReceive['m2m:cin']?.lt || ''),
           }
         },
         di: {
-          data: diResponse,
+          data: diResponse || [],
           limitRange: {
-            start: onem2m.parseDateTime(diFirstReceive['m2m:cin'].lt),
-            end: onem2m.parseDateTime(diLastReceive['m2m:cin'].lt),
+            start: onem2m.parseDateTime(diFirstReceive && diFirstReceive['m2m:cin']?.lt || ''),
+            end: onem2m.parseDateTime(diLastReceive && diLastReceive['m2m:cin']?.lt || ''),
           }
         }
       }

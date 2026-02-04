@@ -63,6 +63,9 @@ const AI_CACHE = {};
 const AO_CACHE = {};
 const DI_CACHE = {};
 
+/** 마지막 수신 데이터(DI 또는 AI) 시각 - 데스크톱/모바일 동일 기준으로 표시용 */
+let lastReceivedDataDt = 0;
+
 let chartState;
 
 const chartToolTipStatus = {
@@ -90,6 +93,23 @@ const checkLongtimeAgo = () => {
     dashboardView.querySelector(`[key="i5_comm_stts"].line`).classList.remove('problem');
     dashboardView.querySelector(`[key="plc_comm_stts"].line`).classList.remove('problem');
   }
+};
+
+/**
+ * 마지막 수신 데이터(DI 또는 AI) 시각으로 상단 시간 표시 갱신.
+ * DI/AI 중 더 최신 dt일 때만 갱신하여 데스크톱·모바일 동일 기준 유지.
+ * @param {Date} parsedDt
+ */
+const updateLastReceivedTimeDisplay = (parsedDt) => {
+  const t = parsedDt.getTime();
+  if (t <= lastReceivedDataDt) return;
+  lastReceivedDataDt = t;
+  const refreshTimeStr = parsedDt.toLocaleString('sv').replace(/[-]/g, '.').replace(/[,]/g, '');
+  const parts = refreshTimeStr.split(' ');
+  const dateEl = dashboardView.querySelector('[key="di-update-date"]');
+  const timeEl = dashboardView.querySelector('[key="di-update-time"]');
+  if (dateEl) dateEl.textContent = parts[0];
+  if (timeEl) timeEl.textContent = parts[1];
 };
 
 // 장치 구독
@@ -201,6 +221,8 @@ const updateAnalogData = (data, dt) => {
   updateValue('ec_1hour_avr_val', data.ec_1hour_avr_val, 1);        // 전기전도도 1시간 평균값
   updateValue('ec_1hour_avr_lo_val', data.ec_1hour_avr_lo_val, 1);  // 전기전도도 1시간 평균기준LO값
   updateValue('ec_1hour_avr_hi_val', data.ec_1hour_avr_hi_val, 1);  // 전기전도도 1시간 평균기준HI값
+
+  updateLastReceivedTimeDisplay(parsedDt);
 
   if (addDataToChart({ data, lt: parsedDt.toISOString() }, true)) {
     if (chartState && chartState.isRealtime) {
@@ -596,11 +618,8 @@ const updateDigitalData = (data, dt) => {
 
   // updateCommStts('plc_comm_stts', data.plc_comm_stts);  // 현장장비 통신상태
   // updateCommStts('i5_comm_stts', data.i5_comm_stts);    // 수질계측기 통신상태
-  // 연결상태 시간 갱신
-  const refreshTimeStr = parsedDt.toLocaleString('sv').replace(/[-]/g, '.').replace(/[,]/g, '');
-  const refreshTimeStrSplit = refreshTimeStr.split(' ')
-  dashboardView.querySelector('[key="di-update-date"]').textContent = refreshTimeStrSplit[0];
-  dashboardView.querySelector('[key="di-update-time"]').textContent = refreshTimeStrSplit[1];
+  // 연결상태 시간 갱신 (DI/AI 중 최신 시각 기준)
+  updateLastReceivedTimeDisplay(parsedDt);
 
   checkLongtimeAgo();
 

@@ -60,6 +60,8 @@
 						lat="<%=device.lat%>" 
 						lng="<%=device.lng%>" 
 						data-status="problem"
+						ai-dt="<%= (typeof lastReceivedBySrn !== 'undefined' && lastReceivedBySrn[device.srn]) ? lastReceivedBySrn[device.srn] : 0 %>"
+						di-dt="<%= (typeof lastReceivedBySrn !== 'undefined' && lastReceivedBySrn[device.srn]) ? lastReceivedBySrn[device.srn] : 0 %>"
 				>
 					<div class="tit">
 						<div class="text">

@@ -241,31 +241,38 @@ const createINFO = wrapAsyncDBController(async (req, res) => {
       extra_json: JSON.stringify(mergedExtraJson)
     });
 
-    const recive = await onem2m.core.create(
-      4,
+    const cntAndCin = await onem2m.createContentOrLastContainer(
       `${device.srn}`,
       `Info`,
-      {
-        con: {
-          serial_number: device.srn,
-          installation_date: device.install_dt,
-          city: device.city,
-          address: device.address,
-          latitude: device.lat,
-          longitude: device.lng,
-          ...mergedExtraJson
-        }
-      }
+      JSON.stringify({
+        serial_number: device.srn,
+        installation_date: device.install_dt,
+        city: device.city,
+        address: device.address,
+        latitude: device.lat,
+        longitude: device.lng,
+        ...mergedExtraJson
+      })
     );
-    if (recive.err)
-      throw ERROR_CODES.CREATE_FAIL;
 
-    const cin = recive['m2m:cin'] || {};
+    if (cntAndCin.err) {
+      console.error('[createINFO] OneM2M Create Error:', JSON.stringify(cntAndCin.err));
+      throw new errors.BadRequestError('ERR_CTR_DVCS_OUT_003', `OneM2M Create Failed: ${cntAndCin.err.message || JSON.stringify(cntAndCin.err)}`);
+    }
 
-    const requestRecive = await _createRequest(deviceSrn, "AO", await req.user.data, cin.rn);
+    const cin = cntAndCin.cin || cntAndCin || {};
+    // note: createContentOrLastContainer returns {cnt, cin} or cin depending on implementation, 
+    // but based on easyway.js: returns cinRecive (which has m2m:cin) OR recive.cin.
+    // actually easyway.js createContentOrLastContainer returns `cinRecive` object from core.create 
+    // OR `recive.cin` if it had to create container.
+    // Let's standardise extraction.
 
-    if (requestRecive.err)
-      throw ERROR_CODES.CREATE_FAIL;
+    const requestRecive = await _createRequest(deviceSrn, "INFO", await req.user.data, cin.rn || (cin['m2m:cin'] ? cin['m2m:cin'].rn : 'unknown'));
+
+    if (requestRecive.err) {
+      console.error('[createINFO] Request Create Error:', JSON.stringify(requestRecive.err));
+      throw new errors.BadRequestError('ERR_CTR_DVCS_OUT_003', `Request Create Failed: ${requestRecive.err.message || JSON.stringify(requestRecive.err)}`);
+    }
 
     AlarmService.userAlarmGenerate({
       deviceType: device.type_name,

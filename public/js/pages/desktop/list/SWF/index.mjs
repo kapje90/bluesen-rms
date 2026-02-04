@@ -2495,6 +2495,9 @@ const adjustPopupPhaseEvent = (popup) => {
 };
 
 
+const DEFAULT_OPERATION_WAIT_TIME = 600;
+const DEFAULT_DATA_TRANSFER_TIME = 7200;
+
 const parsePopupDataForForceSetting = (popup) => {
   const tab = popup.querySelector('.tab_con.con03');
   const AO = {};
@@ -2514,8 +2517,8 @@ const parsePopupDataForForceSetting = (popup) => {
   const data_transfer_time = tab.querySelector('input[key="data_transfer_time"]').value;
 
   // 사양서의 Int 타입 준수를 위해 숫자로 변환
-  INFO['operation_wait_time'] = operation_wait_time === '' ? '' : parseInt(operation_wait_time, 10);
-  INFO['data_transfer_time'] = data_transfer_time === '' ? '' : parseInt(data_transfer_time, 10);
+  INFO['operation_wait_time'] = operation_wait_time === '' ? DEFAULT_OPERATION_WAIT_TIME : parseInt(operation_wait_time, 10);
+  INFO['data_transfer_time'] = data_transfer_time === '' ? DEFAULT_DATA_TRANSFER_TIME : parseInt(data_transfer_time, 10);
 
   // DO.em_closing_enable_ctrl = tab.querySelector('input[key="em_closure_sel_stts"]').checked;
 
@@ -2551,10 +2554,16 @@ const adjustPopupForceeEvent = (popup) => {
       tab.querySelector('input[key="operation_end_time_mm"]').value = INFO_CACHE.operation_end_time.slice(2, 4);
     }
     const operation_wait_time_input = tab.querySelector('input[key="operation_wait_time"]');
-    if (operation_wait_time_input) operation_wait_time_input.value = INFO_CACHE.operation_wait_time || '';
+    if (operation_wait_time_input) {
+      const value = INFO_CACHE.operation_wait_time;
+      operation_wait_time_input.value = (value === undefined || value === null || value === '') ? DEFAULT_OPERATION_WAIT_TIME : value;
+    }
 
     const data_transfer_time_input = tab.querySelector('input[key="data_transfer_time"]');
-    if (data_transfer_time_input) data_transfer_time_input.value = INFO_CACHE.data_transfer_time || '';
+    if (data_transfer_time_input) {
+      const value = INFO_CACHE.data_transfer_time;
+      data_transfer_time_input.value = (value === undefined || value === null || value === '') ? DEFAULT_DATA_TRANSFER_TIME : value;
+    }
   }
 
   popup.orgFoData = parsePopupDataForForceSetting(popup);
@@ -2582,6 +2591,9 @@ const adjustPopupForceeEvent = (popup) => {
     const aoBody = findChangedValues(popup.orgFoData.AO, newData.AO);
     const doBody = findChangedValues(popup.orgFoData.DO, newData.DO);
     const infoBody = findChangedValues(popup.orgFoData.INFO, newData.INFO);
+
+
+
     const isAOChanged = Object.keys(aoBody).length ? true : false;
     const isDOChanged = Object.keys(doBody).length ? true : false;
     const isINFOChanged = Object.keys(infoBody).length ? true : false;
@@ -2629,9 +2641,11 @@ const adjustPopupForceeEvent = (popup) => {
       );
     }
     if (isINFOChanged) {
+      // INFO는 일부 필드만 보내면 서버 검증에서 실패하는 케이스가 있어 전체 값을 전송한다.
+      const fullInfoBody = { ...newData.INFO };
       await outputRequest(
         "INFO",
-        infoBody,
+        fullInfoBody,
         () => {
           state.isINFOSuccess = true;
           okAction();

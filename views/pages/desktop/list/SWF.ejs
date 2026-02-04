@@ -10,9 +10,17 @@
 	<script defer src="/plugins/hammer@2.0.8/index.min.js"></script>
 	<script defer src="/plugins/chartjs@4.4.7/index.min.js"></script>
 	<script defer src="/plugins/chartjs-plugin-zoom@2.0.1/index.min.js"></script>
-	<script defer type="module" src="/js/pages/desktop/list/SWF/index.mjs"></script>
+	<script defer type="module" src="/js/pages/desktop/list/SWF/index.mjs?v=<%=version%>"></script>
+	<script id="device-data-json" type="application/json">
+		<%- JSON.stringify(device ? { extra_json: device.extra_json } : {}) %>
+	</script>
 	<script>
-		window.DEVICE_DATA = <%- JSON.stringify(device ? { extra_json: device.extra_json } : {}) %>;
+		try {
+			window.DEVICE_DATA = JSON.parse(document.getElementById('device-data-json').textContent);
+		} catch (e) {
+			console.error('Failed to parse device data', e);
+			window.DEVICE_DATA = {};
+		}
 	</script>
 
 
@@ -768,26 +776,31 @@
 							</div>
 							<div class="item item02">
 								<div class="left_tit">
-									<div class="line_tit">기타설정</div>
+									<div class="line_tit">운영 대기시간</div>
 								</div>
 								<div class="right_con">
-									<div class="flex_row_wrap">
-										<div class="time_wrap">
-											<div class="left">운영 대기시간(초)</div>
-											<div class="right">
-												<div class="input_wrap">
-													<input key="operation_wait_time" type="number" min="0"
-														class="full_st">
-												</div>
+									<div class="time_wrap" style="display: inline-flex;">
+										<div class="right" style="width: auto;">
+											<div class="input_wrap">
+												<input key="operation_wait_time" style="width: 75px;" type="number"
+													min="0" class="">
+												<span>초</span>
 											</div>
 										</div>
-										<div class="time_wrap">
-											<div class="left">데이터 전송주기(초)</div>
-											<div class="right">
-												<div class="input_wrap">
-													<input key="data_transfer_time" type="number" min="0"
-														class="full_st">
-												</div>
+									</div>
+								</div>
+							</div>
+							<div class="item item03">
+								<div class="left_tit">
+									<div class="line_tit">데이터 전송주기</div>
+								</div>
+								<div class="right_con">
+									<div class="time_wrap" style="display: inline-flex;">
+										<div class="right" style="width: auto;">
+											<div class="input_wrap">
+												<input key="data_transfer_time" style="width: 75px;" type="number"
+													min="0" class="">
+												<span>초</span>
 											</div>
 										</div>
 									</div>
