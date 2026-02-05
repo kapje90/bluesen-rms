@@ -133,6 +133,17 @@ const getAlarmMonitoringRoomId = (userIdx) => `USERS/${userIdx}/AlarmMonitoring`
  */
 const createDataResponse = (event, srn, data, dt, st) => { return { event, srn, data, dt, st }; };
 
+/** 클라이언트 parseDt가 처리할 수 있도록 lt 값을 문자열로 정규화 (숫자 타임스탬프 → ISO 등) */
+const normalizeDtForDisplay = (lt) => {
+  if (lt == null) return lt;
+  if (typeof lt === 'number') return new Date(lt).toISOString();
+  return String(lt).trim() || lt;
+};
+
+/** OneM2M 응답에서 CIN 객체 추출 (직접 m2m:cin 또는 m2m:rsp 래핑 지원) */
+const getCinFromResponse = (resp) =>
+  resp?.["m2m:cin"] ?? resp?.["m2m:rsp"]?.["m2m:cin"] ?? resp?.["m2m:rsp"]?.["pc"]?.["m2m:cin"];
+
 /** AI/DI 수신 시 통신 아이콘 2시간 녹색 유지용 저장 (페이지 재진입 시 복원) */
 const updateLastReceivedIfData = (srn, tdType, dt) => {
   if (!srn || !dt) return;
@@ -361,7 +372,9 @@ const _dataSend = async (socket, cache, srn, tdType, typeName) => {
   }
 
   const cacheResp = await cache.get(srn, tdType);
-  if (cacheResp) {
+  // DI/AI는 상단 '마지막 수신 일시' 정확도를 위해 캐시를 쓰지 않고 항상 모비우스에서 최신값 조회
+  const skipCacheForData = tdType === 'DI' || tdType === 'AI';
+  if (cacheResp && !skipCacheForData) {
     // Info/Request 타입 캐시 확인
     if (tdType.startsWith('Info/Request')) {
       console.error('[Info/Request _dataSend] 캐시에서 데이터 발견', JSON.stringify({
@@ -586,14 +599,14 @@ const _dataSend = async (socket, cache, srn, tdType, typeName) => {
 
           try {
             const fallbackResp = await onem2m.get(fallbackPath);
-            if (!fallbackResp?.err && fallbackResp?.["m2m:cin"]) {
+            if (!fallbackResp?.err && getCinFromResponse(fallbackResp)) {
               console.error('[Info/Request _dataSend] 대체 경로 성공', {
                 fallbackPath,
-                hasCin: !!fallbackResp["m2m:cin"]
+                hasCin: !!getCinFromResponse(fallbackResp)
               });
               logger.error('[Info/Request _dataSend] 대체 경로 성공', {
                 fallbackPath,
-                hasCin: !!fallbackResp["m2m:cin"]
+                hasCin: !!getCinFromResponse(fallbackResp)
               });
               // 대체 경로에서 데이터를 가져왔으므로 계속 진행
               onem2mResp = fallbackResp;
@@ -629,10 +642,25 @@ const _dataSend = async (socket, cache, srn, tdType, typeName) => {
       }
     }
 
-    const cin = onem2mResp?.["m2m:cin"];
-    const lt = cin?.lt;
+    const cin = getCinFromResponse(onem2mResp);
+    // lookup 테이블의 lt(Last Modified Time)가 최신 수신 시각. 동일 의미 대체 키 지원 후 ct 폴백
+    const lt = cin?.lt ?? cin?.lastModifiedTime ?? cin?.ct ?? cin?.creationTime;
     const st = cin?.st;
     const con = cin?.con;
+
+    // DI/AI일 때 표시용 시각이 어디서 왔는지 확인용 로그 (lookup.lt vs ct 구분)
+    if (tdType === 'DI' || tdType === 'AI' || tdType.endsWith('/DI') || tdType.endsWith('/AI')) {
+      logger.debug('[DI/AI _dataSend] CIN 시각 필드', {
+        srn,
+        tdType,
+        cinKeys: cin ? Object.keys(cin) : [],
+        lt: cin?.lt,
+        lastModifiedTime: cin?.lastModifiedTime,
+        ct: cin?.ct,
+        creationTime: cin?.creationTime,
+        resolvedLt: lt
+      });
+    }
 
     if (!(lt && con)) {
       if (tdType.startsWith('Info/Request') || tdType === 'Info') {
@@ -749,7 +777,8 @@ const _dataSend = async (socket, cache, srn, tdType, typeName) => {
         }
       }
     }
-    const response = createDataResponse(tdType, srn, data, lt, st);
+    const dtForClient = normalizeDtForDisplay(lt);
+    const response = createDataResponse(tdType, srn, data, dtForClient, st);
     cache.set(srn, tdType, response);
 
     // Info/Request/result 데이터 전송 디버깅
@@ -902,8 +931,8 @@ const _dataSend = async (socket, cache, srn, tdType, typeName) => {
               currentPollPath
             });
 
-            if (!pollResp?.err && pollResp?.["m2m:cin"]) {
-              const pollCin = pollResp["m2m:cin"];
+            const pollCin = getCinFromResponse(pollResp);
+            if (!pollResp?.err && pollCin) {
               const pollCon = pollCin?.con;
               let pollData = pollCon;
 
@@ -958,7 +987,8 @@ const _dataSend = async (socket, cache, srn, tdType, typeName) => {
                 });
 
                 // 장비 응답 전송
-                const pollResponse = createDataResponse(tdType, srn, pollData, pollCin.lt, pollCin.st);
+                const pollLt = pollCin?.lt ?? pollCin?.lastModifiedTime ?? pollCin?.ct ?? pollCin?.creationTime;
+                const pollResponse = createDataResponse(tdType, srn, pollData, normalizeDtForDisplay(pollLt), pollCin.st);
                 cache.set(srn, tdType, pollResponse);
                 socket.emit(SEND_EVENT_NAME, pollResponse);
                 return;
@@ -1190,15 +1220,7 @@ const onDeviceData = (socket, cache) => {
       });
 
       if (typeof req.tdType === 'string' && (dataTypeSet.has(req.tdType) || isInfoRequestType)) {
-        console.error('[onDeviceData] _dataSend 호출', JSON.stringify({
-          srn: req.srn,
-          tdType: req.tdType,
-          detail: req.detail,
-          fullTdType: req.detail ? `${req.tdType}/${req.detail}` : req.tdType,
-          actualTypeName,
-          isInfoRequestType
-        }));
-        logger.error('[onDeviceData] _dataSend 호출', {
+        logger.debug('[onDeviceData] _dataSend 호출', {
           srn: req.srn,
           tdType: req.tdType,
           detail: req.detail,
@@ -1208,54 +1230,17 @@ const onDeviceData = (socket, cache) => {
         });
 
         try {
-          // req.detail 체크 디버깅
-          console.error('[onDeviceData] req.detail 체크 시작', JSON.stringify({
-            srn: req.srn,
-            step: 'before req.detail check'
-          }));
-          logger.error('[onDeviceData] req.detail 체크 시작', {
-            srn: req.srn,
-            step: 'before req.detail check'
-          });
-
-          console.error('[onDeviceData] req.detail 체크', JSON.stringify({
-            srn: req.srn,
-            hasDetail: !!req.detail,
-            detailType: typeof req.detail,
-            detailValue: req.detail,
-            detailLength: req.detail ? req.detail.length : 0
-          }));
-          logger.error('[onDeviceData] req.detail 체크', {
-            srn: req.srn,
-            hasDetail: !!req.detail,
-            detailType: typeof req.detail,
-            detailValue: req.detail,
-            detailLength: req.detail ? req.detail.length : 0
-          });
-
           if (req.detail) {
             const fullTdType = `${req.tdType}/${req.detail}`;
-            console.error('[onDeviceData] _dataSend 호출 직전 (detail 있음)', JSON.stringify({
+            logger.debug('[onDeviceData] _dataSend 호출 (detail 있음)', {
               srn: req.srn,
               tdType: req.tdType,
-              detail: req.detail,
-              fullTdType,
-              actualTypeName
-            }));
-            logger.error('[onDeviceData] _dataSend 호출 직전 (detail 있음)', {
-              srn: req.srn,
-              tdType: req.tdType,
-              detail: req.detail,
               fullTdType,
               actualTypeName
             });
             try {
               await _dataSend(socket, cache, req.srn, fullTdType, actualTypeName);
-              console.error('[onDeviceData] _dataSend 호출 완료 (detail 있음)', JSON.stringify({
-                srn: req.srn,
-                fullTdType
-              }));
-              logger.error('[onDeviceData] _dataSend 호출 완료 (detail 있음)', {
+              logger.debug('[onDeviceData] _dataSend 호출 완료 (detail 있음)', {
                 srn: req.srn,
                 fullTdType
               });
@@ -1275,12 +1260,7 @@ const onDeviceData = (socket, cache) => {
             }
           }
           else {
-            console.error('[onDeviceData] _dataSend 호출 직전 (detail 없음)', JSON.stringify({
-              srn: req.srn,
-              tdType: req.tdType,
-              actualTypeName
-            }));
-            logger.error('[onDeviceData] _dataSend 호출 직전 (detail 없음)', {
+            logger.debug('[onDeviceData] _dataSend 호출 (detail 없음)', {
               srn: req.srn,
               tdType: req.tdType,
               actualTypeName

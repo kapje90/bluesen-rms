@@ -175,16 +175,37 @@ export const TargetDataType = {
 
 
 
+/**
+ * OneM2M/모비우스 시각 문자열을 Date로 파싱.
+ * - 15자: YYYYMMDDTHHmmss (예: 20260204T180231)
+ * - 14자: YYYYMMDDHHmmss (예: 20260204180231)
+ * - 기타: new Date(s) (ISO 등)
+ */
 export const parseDt = (s) => {
-  if (s.length !== 15) return null;
-  return new Date(Date.UTC(
-    Number(s[0] + s[1] + s[2] + s[3]),
-    Number(s[4] + s[5]) - 1,
-    Number(s[6] + s[7]),
-    Number(s[9] + s[10]),
-    Number(s[11] + s[12]),
-    Number(s[13] + s[14])
-  ));
+  if (s == null || typeof s !== 'string') return null;
+  const t = s.trim();
+  if (t.length === 15 && t[8] === 'T') {
+    return new Date(Date.UTC(
+      Number(t.slice(0, 4)),
+      Number(t.slice(4, 6)) - 1,
+      Number(t.slice(6, 8)),
+      Number(t.slice(9, 11)),
+      Number(t.slice(11, 13)),
+      Number(t.slice(13, 15))
+    ));
+  }
+  if (t.length === 14 && /^\d{14}$/.test(t)) {
+    return new Date(Date.UTC(
+      Number(t.slice(0, 4)),
+      Number(t.slice(4, 6)) - 1,
+      Number(t.slice(6, 8)),
+      Number(t.slice(8, 10)),
+      Number(t.slice(10, 12)),
+      Number(t.slice(12, 14))
+    ));
+  }
+  const d = new Date(t);
+  return Number.isNaN(d.getTime()) ? null : d;
 };
 export const getAiDt = (ele) => Number(ele.getAttribute("ai-dt") || '0');
 export const setAiDt = (ele, value) => { ele.setAttribute('ai-dt', value); };
