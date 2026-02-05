@@ -170,7 +170,7 @@ const ValidateSchema = {
       sensor1_cleaning_period: Joi.number().integer().min(0).max(65535),
       sensor1_cleaning_delay: Joi.number().integer().min(0).max(65535),
       sensor1_cleaning_high: Joi.number().min(0).max(200),
-      sensor1_cleaning_low: Joi.number().min(0).max(200),
+      sensor1_cleaning_low: Joi.number().min(0).max(10000),
       sensor2_cleaning_interval: Joi.number().integer().min(0).max(65535),
       sensor2_cleaning_period: Joi.number().integer().min(0).max(65535),
       sensor2_cleaning_delay: Joi.number().integer().min(0).max(65535),

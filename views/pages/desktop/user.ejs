@@ -182,12 +182,14 @@
 								</button>
 							</div>
 							<div id="organization-checkbox-container" class="chk_wrap" style="
-									display: none; 
-									margin-top: 10px; 
-									padding: 10px; 
-									border: 1px solid #eee; 
-									border-radius: 4px; 
-									background: #fff;">
+									display: none;
+									margin-top: 10px;
+									padding: 10px;
+									border: 1px solid #eee;
+									border-radius: 4px;
+									background: #fff;
+									flex-direction: column;
+									gap: 10px;">
 								<% const selectedOrgs=organization ? organization.split(',') : null; %>
 									<% for(const org of organizations) { %>
 										<div class="item">
@@ -213,8 +215,8 @@
 										toggleBtn.addEventListener('click', (e) => {
 											e.preventDefault();
 											e.stopPropagation();
-											const isHidden = container.style.display === 'none';
-											container.style.display = isHidden ? 'block' : 'none';
+											const isHidden = container.style.display === 'none' || !container.style.display;
+											container.style.display = isHidden ? 'flex' : 'none';
 											if (arrow) arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
 										});
 

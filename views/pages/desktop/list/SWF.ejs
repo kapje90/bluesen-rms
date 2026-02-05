@@ -10,7 +10,7 @@
 	<script defer src="/plugins/hammer@2.0.8/index.min.js"></script>
 	<script defer src="/plugins/chartjs@4.4.7/index.min.js"></script>
 	<script defer src="/plugins/chartjs-plugin-zoom@2.0.1/index.min.js"></script>
-	<script defer type="module" src="/js/pages/desktop/list/SWF/index.mjs?v=<%=version%>"></script>
+	<script defer type="module" src="/js/pages/desktop/list/SWF/index.mjs?v=<%= typeof version !== 'undefined' ? version : '' %>"></script>
 	<script id="device-data-json" type="application/json">
 		<%- JSON.stringify(device ? { extra_json: device.extra_json } : {}) %>
 	</script>
@@ -783,7 +783,7 @@
 										<div class="right" style="width: auto;">
 											<div class="input_wrap">
 												<input key="operation_wait_time" style="width: 75px;" type="number"
-													min="0" class="">
+													min="0" placeholder="600" class="">
 												<span>초</span>
 											</div>
 										</div>
@@ -799,7 +799,7 @@
 										<div class="right" style="width: auto;">
 											<div class="input_wrap">
 												<input key="data_transfer_time" style="width: 75px;" type="number"
-													min="0" class="">
+													min="0" placeholder="7200" class="">
 												<span>초</span>
 											</div>
 										</div>

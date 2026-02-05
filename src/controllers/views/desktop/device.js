@@ -77,13 +77,25 @@ module.exports = wrapAsyncDBController(async (req, res) => {
   catch (err) {
     logger.error('[device controller] 검색 오류:', err);
   }
+
+  // 장치타입 필터 목록 표시 순서 (개발/실서버 동일 UI)
+  const DEVICE_TYPE_DISPLAY_ORDER = ['ADS', 'SWF', 'UCX', 'AQUA2000-5X', 'AQUA20005X', 'P2', 'P3', 'AQUA20006P'];
+  const deviceTypes = [...RmsDeviceTypeRepository.list].sort((a, b) => {
+    const ai = DEVICE_TYPE_DISPLAY_ORDER.indexOf(a.name);
+    const bi = DEVICE_TYPE_DISPLAY_ORDER.indexOf(b.name);
+    if (ai === -1 && bi === -1) return 0;
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
+
   res.render(
     'pages/desktop/device',
     {
       menuActive: 'device',
       userName: user.name,
       userRole: RmsRolesRepository.idxToDescription[user.r_idx],
-      deviceTypes: RmsDeviceTypeRepository.list,
+      deviceTypes,
       deviceSrnList,
       devices,
       users,

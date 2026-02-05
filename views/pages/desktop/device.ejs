@@ -214,15 +214,17 @@
 									</button>
 								</div>
 								<div id="device-type-checkbox-container" class="chk_wrap" style="
-									display: none; 
-									margin-top: 10px; 
-									padding: 10px; 
-									border: 1px solid #eee; 
-									border-radius: 4px; 
-									background: #fff;">
+									display: none;
+									margin-top: 10px;
+									padding: 10px;
+									border: 1px solid #eee;
+									border-radius: 4px;
+									background: #fff;
+									flex-direction: column;
+									gap: 10px;">
 									<% const selectedTypes=targetDeviceType ? targetDeviceType.split(',') : null; %>
 										<% for(const deviceType of deviceTypes) { %>
-											<div class="item">
+											<div class="item" style="margin-bottom: 0;">
 												<label>
 													<input type="checkbox" name="left-deviceType"
 														value="<%=deviceType.name%>" <%=(selectedTypes===null ||
@@ -245,8 +247,8 @@
 											toggleBtn.addEventListener('click', (e) => {
 												e.preventDefault();
 												e.stopPropagation();
-												const isHidden = container.style.display === 'none';
-												container.style.display = isHidden ? 'block' : 'none';
+												const isHidden = container.style.display === 'none' || !container.style.display;
+												container.style.display = isHidden ? 'flex' : 'none';
 												if (arrow) arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
 											});
 

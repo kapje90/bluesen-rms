@@ -2516,9 +2516,11 @@ const parsePopupDataForForceSetting = (popup) => {
   const operation_wait_time = tab.querySelector('input[key="operation_wait_time"]').value;
   const data_transfer_time = tab.querySelector('input[key="data_transfer_time"]').value;
 
-  // 사양서의 Int 타입 준수를 위해 숫자로 변환
-  INFO['operation_wait_time'] = operation_wait_time === '' ? DEFAULT_OPERATION_WAIT_TIME : parseInt(operation_wait_time, 10);
-  INFO['data_transfer_time'] = data_transfer_time === '' ? DEFAULT_DATA_TRANSFER_TIME : parseInt(data_transfer_time, 10);
+  // 사양서의 Int 타입 준수를 위해 숫자로 변환. 빈값 또는 0이면 기본값 사용
+  const owNum = parseInt(operation_wait_time, 10);
+  const dtNum = parseInt(data_transfer_time, 10);
+  INFO['operation_wait_time'] = (operation_wait_time === '' || isNaN(owNum) || owNum === 0) ? DEFAULT_OPERATION_WAIT_TIME : owNum;
+  INFO['data_transfer_time'] = (data_transfer_time === '' || isNaN(dtNum) || dtNum === 0) ? DEFAULT_DATA_TRANSFER_TIME : dtNum;
 
   // DO.em_closing_enable_ctrl = tab.querySelector('input[key="em_closure_sel_stts"]').checked;
 
@@ -2556,13 +2558,15 @@ const adjustPopupForceeEvent = (popup) => {
     const operation_wait_time_input = tab.querySelector('input[key="operation_wait_time"]');
     if (operation_wait_time_input) {
       const value = INFO_CACHE.operation_wait_time;
-      operation_wait_time_input.value = (value === undefined || value === null || value === '') ? DEFAULT_OPERATION_WAIT_TIME : value;
+      const isEmpty = value === undefined || value === null || value === '' || Number(value) === 0;
+      operation_wait_time_input.value = isEmpty ? DEFAULT_OPERATION_WAIT_TIME : value;
     }
 
     const data_transfer_time_input = tab.querySelector('input[key="data_transfer_time"]');
     if (data_transfer_time_input) {
       const value = INFO_CACHE.data_transfer_time;
-      data_transfer_time_input.value = (value === undefined || value === null || value === '') ? DEFAULT_DATA_TRANSFER_TIME : value;
+      const isEmpty = value === undefined || value === null || value === '' || Number(value) === 0;
+      data_transfer_time_input.value = isEmpty ? DEFAULT_DATA_TRANSFER_TIME : value;
     }
   }
 
